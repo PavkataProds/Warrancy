@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.CategoriesPage"
+             Title="Categories">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Browse by Category" FontSize="20" FontAttributes="Bold" />
+
+            <!-- Each button navigates to a filtered category page -->
+            <Button Text="Electronics" Clicked="OnCategoryClicked" />
+            <Button Text="Appliances" Clicked="OnCategoryClicked" />
+            <Button Text="Fashion" Clicked="OnCategoryClicked" />
+            <Button Text="Furniture" Clicked="OnCategoryClicked" />
+            <Button Text="Automotive" Clicked="OnCategoryClicked" />
+            <Button Text="Toys" Clicked="OnCategoryClicked" />
+            <Button Text="Home and Garden" Clicked="OnCategoryClicked" />
+            <Button Text="Sports and Outdoors" Clicked="OnCategoryClicked" />
+            <Button Text="Other" Clicked="OnCategoryClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
