@@ -7,9 +7,9 @@
     Shell.FlyoutBehavior="Flyout"
     Title="WarrancyApplication">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent Title="All Items" ContentTemplate="{DataTemplate local:AllItemsPage}" />
+        <ShellContent Title="Categories" ContentTemplate="{DataTemplate local:CategoriesPage}" />
+    </TabBar>
 
 </Shell>
