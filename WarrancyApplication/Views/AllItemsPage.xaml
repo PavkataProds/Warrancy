@@ -5,11 +5,16 @@
             x:Class="WarrancyApplication.AllItemsPage"  
             Title="Warranties">  
 
-   <Grid RowDefinitions="*,Auto">  
-       <CollectionView x:Name="ItemsListView" SelectionMode="None">  
+   <Grid RowDefinitions="*,Auto">
+        <Grid.GestureRecognizers>
+            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight"/>
+            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft"/>
+        </Grid.GestureRecognizers>
+
+        <CollectionView x:Name="ItemsListView" SelectionMode="None">  
            <CollectionView.ItemTemplate>  
                <DataTemplate>  
-                   <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="White">  
+                   <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
                        <VerticalStackLayout Spacing="6">  
                            <HorizontalStackLayout>
                                 <Image Source="{Binding ImageUrl}" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" BackgroundColor="Transparent" />  
@@ -21,10 +26,17 @@
                                    <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
                                    <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
                                </Grid>  
-                           </HorizontalStackLayout>  
+                           </HorizontalStackLayout>
 
-                           <Label Text="Expires: {Binding ExpiryDate, StringFormat='{0:MMM dd, yyyy}'}" FontSize="Small" />  
-                           <ProgressBar Progress="{Binding Progress}" HeightRequest="8" BackgroundColor="LightGray" ProgressColor="Orange" />  
+                            <Label>
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Expires: " />
+                                        <Span Text="{Binding ExpiryDate, StringFormat='{0:MMM dd, yyyy}'}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <ProgressBar Progress="{Binding Progress}" HeightRequest="8" BackgroundColor="LightGray" ProgressColor="Blue" />  
                        </VerticalStackLayout>  
                    </Border>  
                </DataTemplate>  
