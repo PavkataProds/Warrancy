@@ -9,7 +9,7 @@
             <Label Text="Browse by Category" FontSize="20" FontAttributes="Bold" />
 
             <!-- Each button navigates to a filtered category page -->
-            <Button Text="Electronics" Clicked="OnCategoryClicked" />
+            <Button Text="Electronics" Clicked="OnCategoryClicked"/>
             <Button Text="Appliances" Clicked="OnCategoryClicked" />
             <Button Text="Fashion" Clicked="OnCategoryClicked" />
             <Button Text="Furniture" Clicked="OnCategoryClicked" />

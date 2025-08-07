@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="WarrancyApplication.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:WarrancyApplication"
+    Shell.FlyoutBehavior="Flyout"
+    Title="WarrancyApplication">
+
+    <FlyoutItem Title="All Items">
+        <!--Icon="box.png"-->
+        <ShellContent ContentTemplate="{DataTemplate local:AllItemsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Categories">
+        <!--Icon="tags.png"-->
+        <ShellContent ContentTemplate="{DataTemplate local:CategoriesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Settings">
+        <!--Icon="settings.png"-->
+        <ShellContent ContentTemplate="{DataTemplate local:SettingsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Info">
+        <!--Icon="info.png"-->
+        <ShellContent ContentTemplate="{DataTemplate local:InfoPage}" />
+    </FlyoutItem>
+</Shell>
