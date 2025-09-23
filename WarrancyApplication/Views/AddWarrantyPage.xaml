@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
             xmlns:sys="clr-namespace:System;assembly=System.Runtime"  
@@ -9,6 +8,12 @@
        <VerticalStackLayout Padding="20" Spacing="15">  
            <Label Text="Title" />  
            <Entry x:Name="TitleEntry" Placeholder="Enter item name" />  
+
+           <Label Text="Product Name" />
+           <Entry x:Name="ProductNameEntry" Placeholder="Enter product name" />
+
+           <Label Text="Serial Number" />
+           <Entry x:Name="SerialNumberEntry" Placeholder="Enter serial number" />
 
            <Label Text="Category" />  
            <Picker x:Name="CategoryPicker">  
