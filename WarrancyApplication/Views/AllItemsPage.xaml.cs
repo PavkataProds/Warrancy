@@ -1,4 +1,3 @@
-
 using WarrancyApplication.Models;
 
 namespace WarrancyApplication;
@@ -9,24 +8,22 @@ public partial class AllItemsPage : ContentPage
     {
         InitializeComponent();
         ItemsListView.ItemsSource = WarrantyRepository.Warranties;
-        LoadData(); // Load on startup
-    }
-
-    private async void LoadData()
-    {
-        var saved = await StorageHelper.LoadAsync();
-        WarrantyRepository.Warranties.Clear();
-
-        foreach (var item in saved)
-            WarrantyRepository.Warranties.Add(item);
     }
 
     private async void OnAddItemClicked(object sender, EventArgs e)
     {
         await Navigation.PushAsync(new AddWarrantyPage(async warranty =>
         {
-            WarrantyRepository.Warranties.Add(warranty);
-            await StorageHelper.SaveAsync(WarrantyRepository.Warranties.ToList());
+            try
+            {
+                return await WarrantyRepository.AddWarrantyAsync(warranty);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error adding warranty: {ex.Message}");
+                await DisplayAlert("Error", "Failed to connect to the server. Please check your internet connection and try again.", "OK");
+                return false;
+            }
         }));
     }
 

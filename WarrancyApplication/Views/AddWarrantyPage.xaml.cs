@@ -4,9 +4,9 @@ namespace WarrancyApplication;
 
 public partial class AddWarrantyPage : ContentPage
 {
-    private readonly Action<Warranty> onAdd;
+    private readonly Func<Warranty, Task<bool>> onAdd;
 
-    public AddWarrantyPage(Action<Warranty> onAddCallback)
+    public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
@@ -15,33 +15,52 @@ public partial class AddWarrantyPage : ContentPage
     private async void OnAddClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
+            string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
+            string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ||
             CategoryPicker.SelectedIndex == -1 ||
             string.IsNullOrWhiteSpace(WarrantyLengthEntry.Text) ||
-            !int.TryParse(WarrantyLengthEntry.Text, out int months) ||
-            months <= 0)
+            !int.TryParse(WarrantyLengthEntry.Text, out int warrantyMonths) ||
+            warrantyMonths <= 0)
         {
             await DisplayAlert("Validation", "Please enter valid data.", "OK");
             return;
         }
 
-        var selectedCategory = CategoryPicker.SelectedItem?.ToString();
-        if (string.IsNullOrWhiteSpace(selectedCategory))
+        try
         {
-            await DisplayAlert("Validation", "Please select a valid category.", "OK");
-            return;
+            var expirationDate = DateTime.UtcNow.AddMonths(warrantyMonths);
+            var warranty = new Warranty
+            {
+                Title = TitleEntry.Text,
+                ProductName = ProductNameEntry.Text,
+                SerialNumber = SerialNumberEntry.Text,
+                ExpirationDate = expirationDate,
+                OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
+            };
+
+            // Set category using DocumentElement if needed later
+            string selectedCategory = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized";
+
+            if (onAdd != null)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Attempting to add warranty: {warranty.Title}");
+                bool success = await onAdd(warranty);
+                if (!success)
+                {
+                    System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Failed to add warranty");
+                    await DisplayAlert("Error", "Failed to save warranty. Please try again.", "OK");
+                    return;
+                }
+                System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully added warranty");
+            }
+            
+            await Navigation.PopAsync();
         }
-
-        var warranty = new Warranty
+        catch (Exception ex)
         {
-            Title = TitleEntry.Text,
-            Category = selectedCategory,
-            PurchaseDate = PurchaseDatePicker.Date,
-            ExpiryDate = PurchaseDatePicker.Date.AddMonths(months),
-            ImageUrl = string.IsNullOrWhiteSpace(ImageUrlEntry.Text) ? "placeholder.png" : ImageUrlEntry.Text
-        };
-
-        onAdd?.Invoke(warranty);
-        await Navigation.PopAsync();
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Exception: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred while saving the warranty. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"Error in OnAddClicked: {ex.Message}");
+        }
     }
-
 }
