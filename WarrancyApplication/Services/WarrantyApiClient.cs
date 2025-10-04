@@ -9,9 +9,9 @@ public class WarrantyApiClient
 {
     private readonly HttpClient _client;
 #if DEBUG
-    private readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP
+    private readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
 #else
-    private readonly string _baseUrl = "https://api.yourserver.com"; // Production URL
+    private readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Azure production URL
 #endif
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -30,6 +30,8 @@ public class WarrantyApiClient
         _client = new HttpClient();
 #endif
         _client.BaseAddress = new Uri(_baseUrl);
+        _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+        
         Debug.WriteLine($"[Frontend] WarrantyApiClient initialized with base URL: {_baseUrl}");
     }
 
