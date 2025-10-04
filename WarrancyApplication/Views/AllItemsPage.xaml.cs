@@ -1,13 +1,55 @@
 using WarrancyApplication.Models;
+using System.Linq;
 
 namespace WarrancyApplication;
 
 public partial class AllItemsPage : ContentPage
 {
+    private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000"); // Use your actual user ID logic here
+
     public AllItemsPage()
     {
         InitializeComponent();
-        ItemsListView.ItemsSource = WarrantyRepository.Warranties;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        
+        try
+        {
+            await LoadWarranties();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error loading warranties: {ex.Message}");
+            await DisplayAlert("Error", "Failed to load warranties. Please check your internet connection.", "OK");
+        }
+    }
+
+    private async Task LoadWarranties()
+    {
+        await WarrantyRepository.LoadUserWarrantiesAsync(_userId);
+        ItemsListView.ItemsSource = WarrantyRepository.Warranties
+            .OrderByDescending(w => w.Progress)
+            .ToList();
+    }
+
+    private async void OnWarrantiesRefreshing(object sender, EventArgs e)
+    {
+        try
+        {
+            await LoadWarranties();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error refreshing warranties: {ex.Message}");
+            await DisplayAlert("Error", "Failed to refresh warranties. Please check your internet connection.", "OK");
+        }
+        finally
+        {
+            WarrantiesRefreshView.IsRefreshing = false;
+        }
     }
 
     private async void OnAddItemClicked(object sender, EventArgs e)

@@ -9,10 +9,27 @@ namespace WarrancyApplication.Models
 {
     public class Warranty : Document
     {
-        public DateTime ExpirationDate { get; set; }
+        public required DateTime WarrantyStart { get; set; }
+        public required DateTime ExpirationDate { get; set; }
         public required string ProductName { get; set; }
-        public required string SerialNumber { get; set; }
+        public string? SerialNumber { get; set; }
+        public required string Category { get; set; }
+
         [JsonIgnore]
-        public string Category { get; set; } = "Uncategorized";
+        public double Progress
+        {
+            get
+            {
+                var totalDuration = (ExpirationDate - WarrantyStart).TotalDays;
+                var elapsedDuration = (DateTime.Now - WarrantyStart).TotalDays;
+                
+                if (elapsedDuration >= totalDuration)
+                    return 1.0;
+                if (elapsedDuration <= 0)
+                    return 0.0;
+                
+                return elapsedDuration / totalDuration;
+            }
+        }
     }
 }

@@ -16,30 +16,29 @@ public partial class AddWarrantyPage : ContentPage
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
-            string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ||
             CategoryPicker.SelectedIndex == -1 ||
             string.IsNullOrWhiteSpace(WarrantyLengthEntry.Text) ||
             !int.TryParse(WarrantyLengthEntry.Text, out int warrantyMonths) ||
             warrantyMonths <= 0)
         {
-            await DisplayAlert("Validation", "Please enter valid data.", "OK");
+            await DisplayAlert("Validation", "Please enter valid data. Title, Product Name, Category, and Warranty Length are required.", "OK");
             return;
         }
 
         try
         {
-            var expirationDate = DateTime.UtcNow.AddMonths(warrantyMonths);
+            var warrantyStart = PurchaseDatePicker.Date.Date;
+            var expirationDate = warrantyStart.AddMonths(warrantyMonths);
             var warranty = new Warranty
             {
                 Title = TitleEntry.Text,
                 ProductName = ProductNameEntry.Text,
-                SerialNumber = SerialNumberEntry.Text,
+                SerialNumber = string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ? null : SerialNumberEntry.Text,
+                WarrantyStart = warrantyStart,
                 ExpirationDate = expirationDate,
+                Category = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized",
                 OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
             };
-
-            // Set category using DocumentElement if needed later
-            string selectedCategory = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized";
 
             if (onAdd != null)
             {

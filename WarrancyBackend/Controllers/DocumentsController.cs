@@ -4,6 +4,7 @@ using WarrancyBackend.Services;
 using System;
 using System.Threading.Tasks;
 using System.Diagnostics;
+using System.Linq;
 
 namespace WarrancyBackend.Controllers
 {
@@ -32,13 +33,24 @@ namespace WarrancyBackend.Controllers
             return Ok(doc);
         }
 
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetUserDocuments(Guid userId)
+        {
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            Debug.WriteLine($"[Backend] Found documents for user: {userId}");
+            return Ok(documents);
+        }
+
         [HttpPost("warranty")]
         public async Task<IActionResult> AddWarranty([FromBody] Warranty warranty)
         {
             try
             {
                 Debug.WriteLine($"[Backend] POST /api/documents/warranty");
-                Debug.WriteLine($"[Backend] Received warranty - Title: {warranty.Title}, ProductName: {warranty.ProductName}, SerialNumber: {warranty.SerialNumber}");
+                Debug.WriteLine($"[Backend] Received warranty - Title: {warranty.Title}, ProductName: {warranty.ProductName}, " +
+                    $"SerialNumber: {warranty.SerialNumber ?? "Not specified"}, Category: {warranty.Category}, " +
+                    $"Start Date: {warranty.WarrantyStart:yyyy-MM-dd}, Expiration Date: {warranty.ExpirationDate:yyyy-MM-dd}");
                 
                 if (warranty.OwnerId == Guid.Empty)
                 {
@@ -56,6 +68,16 @@ namespace WarrancyBackend.Controllers
                 Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
                 throw;
             }
+        }
+
+        [HttpGet("user/{userId}/warranties")]
+        public async Task<IActionResult> GetUserWarranties(Guid userId)
+        {
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/warranties");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            var warranties = documents.OfType<Warranty>().ToList();
+            Debug.WriteLine($"[Backend] Found {warranties.Count} warranties for user: {userId}");
+            return Ok(warranties);
         }
     }
 }

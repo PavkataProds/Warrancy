@@ -107,4 +107,35 @@ public class WarrantyApiClient
             return null;
         }
     }
+
+    public async Task<List<Warranty>?> GetUserWarrantiesAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Getting warranties for user: {userId}");
+
+            var response = await _client.GetAsync($"api/documents/user/{userId}/warranties");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var warranties = JsonSerializer.Deserialize<List<Warranty>>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[Frontend] Successfully retrieved {warranties?.Count} warranties");
+                return warranties;
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error getting warranties: {response.StatusCode}");
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetUserWarrantiesAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            return null;
+        }
+    }
 }
