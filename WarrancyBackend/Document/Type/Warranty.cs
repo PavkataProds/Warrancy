@@ -4,9 +4,10 @@
 
     public class Warranty : Document
     {
-        public DateTime ExpirationDate { get; set; }
+        public required DateTime WarrantyStart { get; set; }
+        public required DateTime ExpirationDate { get; set; }
         public required string ProductName { get; set; }
-        public required string SerialNumber { get; set; }
+        public string? SerialNumber { get; set; }
+        public required string Category { get; set; }
     }
-
 }

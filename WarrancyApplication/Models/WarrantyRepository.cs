@@ -40,4 +40,31 @@ public static class WarrantyRepository
     {
         return await _apiClient.GetWarrantyAsync(id);
     }
+
+    public static async Task LoadUserWarrantiesAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Loading warranties for user: {userId}");
+            var warranties = await _apiClient.GetUserWarrantiesAsync(userId);
+            
+            if (warranties != null)
+            {
+                Warranties.Clear();
+                foreach (var warranty in warranties)
+                {
+                    Warranties.Add(warranty);
+                }
+                Debug.WriteLine($"[Repository] Successfully loaded {warranties.Count} warranties");
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to load warranties");
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception loading warranties: {ex.Message}");
+        }
+    }
 }

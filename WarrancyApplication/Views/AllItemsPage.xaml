@@ -2,8 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
             xmlns:local="clr-namespace:WarrancyApplication.Models"  
+            xmlns:converters="clr-namespace:WarrancyApplication.Converters"
             x:Class="WarrancyApplication.AllItemsPage"  
             Title="Warranties">  
+
+    <ContentPage.Resources>
+        <converters:ProgressColorConverter x:Key="ProgressColorConverter"/>
+    </ContentPage.Resources>
 
    <Grid RowDefinitions="*,Auto">
         <Grid.GestureRecognizers>
@@ -11,37 +16,55 @@
             <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft"/>
         </Grid.GestureRecognizers>
 
-        <CollectionView x:Name="ItemsListView" SelectionMode="None">  
-           <CollectionView.ItemTemplate>  
-               <DataTemplate>  
-                   <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
-                       <VerticalStackLayout Spacing="6">  
-                           <HorizontalStackLayout>
-                                <Image Source="{Binding ImageUrl}" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" BackgroundColor="Transparent" />  
-                               <Grid Padding="10,0">  
-                                   <Grid.RowDefinitions>  
-                                       <RowDefinition Height="Auto" />  
-                                       <RowDefinition Height="Auto" />  
-                                   </Grid.RowDefinitions>  
-                                   <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
-                                   <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
-                               </Grid>  
-                           </HorizontalStackLayout>
+        <RefreshView x:Name="WarrantiesRefreshView" Grid.Row="0" RefreshColor="Blue" Refreshing="OnWarrantiesRefreshing">
+            <CollectionView x:Name="ItemsListView" SelectionMode="None">  
+               <CollectionView.ItemTemplate>  
+                   <DataTemplate>  
+                       <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
+                           <VerticalStackLayout Spacing="6">  
+                               <HorizontalStackLayout>
+                                    <Image Source="{Binding ImageUrl}" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" BackgroundColor="Transparent" />  
+                                   <Grid Padding="10,0">  
+                                       <Grid.RowDefinitions>  
+                                           <RowDefinition Height="Auto" />  
+                                           <RowDefinition Height="Auto" />  
+                                       </Grid.RowDefinitions>  
+                                       <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
+                                       <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
+                                   </Grid>  
+                               </HorizontalStackLayout>
 
-                            <Label>
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="Expires: " />
-                                        <Span Text="{Binding ExpiryDate, StringFormat='{0:MMM dd, yyyy}'}" />
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
-                            <ProgressBar Progress="{Binding Progress}" HeightRequest="8" BackgroundColor="LightGray" ProgressColor="Blue" />  
-                       </VerticalStackLayout>  
-                   </Border>  
-               </DataTemplate>  
-           </CollectionView.ItemTemplate>  
-       </CollectionView>  
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Expires: " />
+                                            <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Grid ColumnDefinitions="*,Auto" RowSpacing="2">
+                                    <ProgressBar Grid.Column="0" Progress="{Binding Progress}" HeightRequest="8" 
+                                               BackgroundColor="LightGray">
+                                        <ProgressBar.ProgressColor>
+                                            <MultiBinding Converter="{StaticResource ProgressColorConverter}">
+                                                <Binding Path="Progress" />
+                                            </MultiBinding>
+                                        </ProgressBar.ProgressColor>
+                                    </ProgressBar>
+                                    <Label Grid.Column="1" Margin="5,0,0,0" VerticalOptions="Center">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="{}{0:P0}">
+                                                <Binding Path="Progress" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                    </Label>
+                                </Grid>
+                           </VerticalStackLayout>  
+                       </Border>  
+                   </DataTemplate>  
+               </CollectionView.ItemTemplate>  
+           </CollectionView>  
+        </RefreshView>
 
        <Button Text="Add"  
                Clicked="OnAddItemClicked"  

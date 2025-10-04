@@ -6,16 +6,16 @@
 
    <ScrollView>  
        <VerticalStackLayout Padding="20" Spacing="15">  
-           <Label Text="Title" />  
+           <Label Text="Title *" />  
            <Entry x:Name="TitleEntry" Placeholder="Enter item name" />  
 
-           <Label Text="Product Name" />
+           <Label Text="Product Name *" />
            <Entry x:Name="ProductNameEntry" Placeholder="Enter product name" />
 
-           <Label Text="Serial Number" />
-           <Entry x:Name="SerialNumberEntry" Placeholder="Enter serial number" />
+           <Label Text="Serial Number (Optional)" />
+           <Entry x:Name="SerialNumberEntry" Placeholder="Enter serial number if available" />
 
-           <Label Text="Category" />  
+           <Label Text="Category *" />  
            <Picker x:Name="CategoryPicker">  
                <Picker.ItemsSource>  
                    <x:Array Type="{x:Type x:String}">  
@@ -30,16 +30,21 @@
                </Picker.ItemsSource>  
            </Picker>  
 
-           <Label Text="Purchase Date" />  
+           <Label Text="Warranty Start Date *" />  
            <DatePicker x:Name="PurchaseDatePicker" Date="{x:Static sys:DateTime.Now}" />
 
-            <Label Text="Warranty Length (in months)" />
-            <Entry x:Name="WarrantyLengthEntry" Placeholder="e.g. 12" Keyboard="Numeric" />
+           <Label Text="Warranty Length (in months) *" />
+           <Entry x:Name="WarrantyLengthEntry" Placeholder="e.g. 12" Keyboard="Numeric" />
 
-            <Label Text="Image URL" />  
+           <Label Text="Image URL" />  
            <Entry x:Name="ImageUrlEntry" Placeholder="e.g. electronics.png or https://..." />  
 
-           <Button Text="Add Warranty" Clicked="OnAddClicked" />  
+           <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
+
+           <Button Text="Add Warranty" 
+                  Clicked="OnAddClicked"
+                  Style="{StaticResource ModernButton}"
+                  Margin="0,20,0,0" />  
        </VerticalStackLayout>  
    </ScrollView>  
 </ContentPage>
