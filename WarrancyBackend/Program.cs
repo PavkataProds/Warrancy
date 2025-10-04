@@ -34,17 +34,6 @@ builder.Services.AddAuthentication("Bearer")
         };
     });
 
-// Add CORS for MAUI WebView or browser app
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowMAUI", policy =>
-    {
-        policy.WithOrigins("https://yourmauiappurl")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
-
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -54,7 +43,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseCors("AllowMAUI");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
