@@ -1,4 +1,6 @@
-﻿namespace WarrancyApplication
+﻿using WarrancyApplication.Views.Shared;
+
+namespace WarrancyApplication
 {
     public partial class App : Application
     {

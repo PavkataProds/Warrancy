@@ -3,14 +3,14 @@ using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
 
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Add;
 
-public partial class AddContractPage : ContentPage
+public partial class AddInvoicePage : ContentPage
 {
-    private readonly Func<Contract, Task<bool>> onAdd;
+    private readonly Func<Invoice, Task<bool>> onAdd;
     private string? selectedImagePath;
 
-    public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
+    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
@@ -95,43 +95,58 @@ public partial class AddContractPage : ContentPage
     private async void OnAddClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
-            string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ||
-            string.IsNullOrWhiteSpace(PartyAEntry.Text) ||
-            string.IsNullOrWhiteSpace(PartyBEntry.Text) ||
-            ContractTypePicker.SelectedIndex == -1)
+            string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
+            string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
+            string.IsNullOrWhiteSpace(CustomerNameEntry.Text) ||
+            string.IsNullOrWhiteSpace(TotalAmountEntry.Text) ||
+            !decimal.TryParse(TotalAmountEntry.Text, out decimal totalAmount))
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Contract Number, Contract Type, Party A, Party B).", "OK");
+            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Invoice Number, Supplier Name, Customer Name, Total Amount).", "OK");
             return;
         }
 
-        if (EndDatePicker.Date <= StartDatePicker.Date)
+        if (DueDatePicker.Date <= IssueDatePicker.Date)
         {
-            await DisplayAlert("Validation", "End Date must be after Start Date.", "OK");
+            await DisplayAlert("Validation", "Due Date must be after Issue Date.", "OK");
             return;
         }
 
         try
         {
-            var contract = new Contract
+            var invoice = new Invoice
             {
                 Title = TitleEntry.Text,
-                ContractNumber = ContractNumberEntry.Text,
-                ContractType = ContractTypePicker.SelectedItem?.ToString() ?? "Other",
-                PartyA = PartyAEntry.Text,
-                PartyB = PartyBEntry.Text,
-                StartDate = StartDatePicker.Date.Date,
-                EndDate = EndDatePicker.Date.Date,
-                Status = StatusPicker.SelectedItem?.ToString() ?? "Active",
+                InvoiceNumber = InvoiceNumberEntry.Text,
+                SupplierName = SupplierNameEntry.Text,
+                CustomerName = CustomerNameEntry.Text,
+                IssueDate = IssueDatePicker.Date.Date,
+                DueDate = DueDatePicker.Date.Date,
+                TotalAmount = totalAmount,
                 Currency = CurrencyPicker.SelectedItem?.ToString() ?? "USD",
+                Status = StatusPicker.SelectedItem?.ToString() ?? "Pending",
+                PaymentMethod = PaymentMethodPicker.SelectedItem?.ToString(),
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
                 OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
             };
 
-            // Parse contract value if provided
-            if (!string.IsNullOrWhiteSpace(ContractValueEntry.Text) && 
-                decimal.TryParse(ContractValueEntry.Text, out decimal contractValue))
+            // Parse tax amount if provided
+            if (!string.IsNullOrWhiteSpace(TaxAmountEntry.Text) && 
+                decimal.TryParse(TaxAmountEntry.Text, out decimal taxAmount))
             {
-                contract.ContractValue = contractValue;
+                invoice.TaxAmount = taxAmount;
+            }
+
+            // Parse net amount if provided
+            if (!string.IsNullOrWhiteSpace(NetAmountEntry.Text) && 
+                decimal.TryParse(NetAmountEntry.Text, out decimal netAmount))
+            {
+                invoice.NetAmount = netAmount;
+            }
+
+            // Set payment date if status is paid
+            if (invoice.Status == "Paid")
+            {
+                invoice.PaymentDate = PaymentDatePicker.Date.Date;
             }
 
             // Add image element if an image was selected
@@ -142,28 +157,28 @@ public partial class AddContractPage : ContentPage
                     ImageUrl = selectedImagePath,
                     Order = 0
                 };
-                contract.AddElement(imageElement);
+                invoice.AddElement(imageElement);
             }
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to add contract: {contract.Title}");
-                bool success = await onAdd(contract);
+                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title}");
+                bool success = await onAdd(invoice);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine("[AddContractPage] Failed to add contract");
-                    await DisplayAlert("Error", "Failed to save contract. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Failed to add invoice");
+                    await DisplayAlert("Error", "Failed to save invoice. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully added contract");
+                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Successfully added invoice");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Exception: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving the contract. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Exception: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred while saving the invoice. Please try again.", "OK");
         }
     }
 }

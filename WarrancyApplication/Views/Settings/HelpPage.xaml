@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="WarrancyApplication.Views.InboxPage"
-             Title="Inbox"
+             x:Class="WarrancyApplication.Views.Settings.HelpPage"
+             Title="Help"
              BackgroundColor="#F5F5F5">
     
     <ScrollView>
@@ -11,11 +11,11 @@
             <!-- Header -->
             <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
                 <VerticalStackLayout Spacing="5">
-                    <Label Text="Inbox" 
+                    <Label Text="Help &amp; Support" 
                            FontSize="24" 
                            FontAttributes="Bold" 
                            TextColor="#1a1a1a" />
-                    <Label Text="Your messages and notifications" 
+                    <Label Text="Frequently asked questions and support" 
                            FontSize="14" 
                            TextColor="#666666" />
                 </VerticalStackLayout>
@@ -27,13 +27,13 @@
                     Margin="0,8,0,0"
                     Padding="20">
                 <VerticalStackLayout Spacing="20" VerticalOptions="Center">
-                    <Label Text="No Messages" 
+                    <Label Text="Help Center" 
                            FontSize="20" 
                            FontAttributes="Bold" 
                            TextColor="#007ACC"
                            HorizontalOptions="Center" />
                     
-                    <Label Text="Your inbox is empty. Messages and notifications will appear here." 
+                    <Label Text="FAQs, tutorials, and support resources will be available here soon." 
                            FontSize="16" 
                            TextColor="#666666"
                            HorizontalOptions="Center"

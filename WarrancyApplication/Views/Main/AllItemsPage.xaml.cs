@@ -1,6 +1,6 @@
 using WarrancyApplication.Models.Types;
-using WarrancyApplication.Views;
 using WarrancyApplication.Models;
+using WarrancyApplication.Views.Shared;
 using System.Linq;
 
 namespace WarrancyApplication;
@@ -313,7 +313,7 @@ public partial class AllItemsPage : ContentPage
     private async void OnAddWarrantyClicked(object sender, EventArgs e)
     {
         await CloseDropdown();
-        var page = new AddWarrantyPage(async (warranty) =>
+        var page = new Views.Add.AddWarrantyPage(async (warranty) =>
         {
             try
             {
@@ -343,7 +343,7 @@ public partial class AllItemsPage : ContentPage
     private async void OnAddContractClicked(object sender, EventArgs e)
     {
         await CloseDropdown();
-        var page = new Views.AddContractPage(async (contract) =>
+        var page = new Views.Add.AddContractPage(async (contract) =>
         {
             try
             {
@@ -373,7 +373,7 @@ public partial class AllItemsPage : ContentPage
     private async void OnAddInvoiceClicked(object sender, EventArgs e)
     {
         await CloseDropdown();
-        var page = new Views.AddInvoicePage(async (invoice) =>
+        var page = new Views.Add.AddInvoicePage(async (invoice) =>
         {
             try
             {
@@ -403,7 +403,7 @@ public partial class AllItemsPage : ContentPage
     private async void OnAddCertificateClicked(object sender, EventArgs e)
     {
         await CloseDropdown();
-        var page = new Views.AddCertificatePage(async (certificate) =>
+        var page = new Views.Add.AddCertificatePage(async (certificate) =>
         {
             try
             {

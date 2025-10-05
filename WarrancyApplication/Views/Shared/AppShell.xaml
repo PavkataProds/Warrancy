@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Shell
-    x:Class="WarrancyApplication.AppShell"
+    x:Class="WarrancyApplication.Views.Shared.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:WarrancyApplication"
-    xmlns:views="clr-namespace:WarrancyApplication.Views"
+    xmlns:main="clr-namespace:WarrancyApplication.Views.Main"
+    xmlns:settings="clr-namespace:WarrancyApplication.Views.Settings"
     Shell.FlyoutBehavior="Flyout"
     Title="WarrancyApplication">
 
@@ -15,27 +16,27 @@
 
     <!-- Inbox Section -->
     <FlyoutItem Title="Inbox">
-        <ShellContent ContentTemplate="{DataTemplate views:InboxPage}" />
+        <ShellContent ContentTemplate="{DataTemplate main:InboxPage}" />
     </FlyoutItem>
 
     <!-- Account Section -->
     <FlyoutItem Title="Account">
-        <ShellContent ContentTemplate="{DataTemplate views:AccountPage}" />
+        <ShellContent ContentTemplate="{DataTemplate settings:AccountPage}" />
     </FlyoutItem>
 
     <!-- Appearance Section -->
     <FlyoutItem Title="Appearance">
-        <ShellContent ContentTemplate="{DataTemplate views:AppearancePage}" />
+        <ShellContent ContentTemplate="{DataTemplate settings:AppearancePage}" />
     </FlyoutItem>
 
     <!-- Help Section -->
     <FlyoutItem Title="Help">
-        <ShellContent ContentTemplate="{DataTemplate views:HelpPage}" />
+        <ShellContent ContentTemplate="{DataTemplate settings:HelpPage}" />
     </FlyoutItem>
 
     <!-- About Us Section -->
     <FlyoutItem Title="About Us">
-        <ShellContent ContentTemplate="{DataTemplate views:AboutUsPage}" />
+        <ShellContent ContentTemplate="{DataTemplate settings:AboutUsPage}" />
     </FlyoutItem>
 
 </Shell>

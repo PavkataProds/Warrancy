@@ -1,16 +1,15 @@
 using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
-using WarrancyApplication.Models;
 
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Add;
 
-public partial class AddInvoicePage : ContentPage
+public partial class AddWarrantyPage : ContentPage
 {
-    private readonly Func<Invoice, Task<bool>> onAdd;
+    private readonly Func<Warranty, Task<bool>> onAdd;
     private string? selectedImagePath;
 
-    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
+    public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
@@ -58,6 +57,7 @@ public partial class AddInvoicePage : ContentPage
     {
         try
         {
+            // Save the image to local app data
             var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
             
             using (var stream = await photo.OpenReadAsync())
@@ -68,10 +68,12 @@ public partial class AddInvoicePage : ContentPage
 
             selectedImagePath = newFile;
 
+            // Update UI
             PreviewImage.Source = ImageSource.FromFile(newFile);
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
+            // Update button text to indicate image is selected
             TakePhotoButton.Text = "Retake Photo";
             PickPhotoButton.Text = "Change Image";
         }
@@ -83,11 +85,13 @@ public partial class AddInvoicePage : ContentPage
 
     private void OnRemoveImageClicked(object sender, EventArgs e)
     {
+        // Clear the selected image
         selectedImagePath = null;
         PreviewImage.Source = null;
         ImagePreviewFrame.IsVisible = false;
         RemoveImageButton.IsVisible = false;
 
+        // Reset button text
         TakePhotoButton.Text = "Take Photo";
         PickPhotoButton.Text = "Gallery";
     }
@@ -95,59 +99,30 @@ public partial class AddInvoicePage : ContentPage
     private async void OnAddClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
-            string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
-            string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
-            string.IsNullOrWhiteSpace(CustomerNameEntry.Text) ||
-            string.IsNullOrWhiteSpace(TotalAmountEntry.Text) ||
-            !decimal.TryParse(TotalAmountEntry.Text, out decimal totalAmount))
+            string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
+            CategoryPicker.SelectedIndex == -1 ||
+            string.IsNullOrWhiteSpace(WarrantyLengthEntry.Text) ||
+            !int.TryParse(WarrantyLengthEntry.Text, out int warrantyMonths) ||
+            warrantyMonths <= 0)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Invoice Number, Supplier Name, Customer Name, Total Amount).", "OK");
-            return;
-        }
-
-        if (DueDatePicker.Date <= IssueDatePicker.Date)
-        {
-            await DisplayAlert("Validation", "Due Date must be after Issue Date.", "OK");
+            await DisplayAlert("Validation", "Please enter valid data. Title, Product Name, Category, and Warranty Length are required.", "OK");
             return;
         }
 
         try
         {
-            var invoice = new Invoice
+            var warrantyStart = PurchaseDatePicker.Date.Date;
+            var expirationDate = warrantyStart.AddMonths(warrantyMonths);
+            var warranty = new Warranty
             {
                 Title = TitleEntry.Text,
-                InvoiceNumber = InvoiceNumberEntry.Text,
-                SupplierName = SupplierNameEntry.Text,
-                CustomerName = CustomerNameEntry.Text,
-                IssueDate = IssueDatePicker.Date.Date,
-                DueDate = DueDatePicker.Date.Date,
-                TotalAmount = totalAmount,
-                Currency = CurrencyPicker.SelectedItem?.ToString() ?? "USD",
-                Status = StatusPicker.SelectedItem?.ToString() ?? "Pending",
-                PaymentMethod = PaymentMethodPicker.SelectedItem?.ToString(),
-                Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
+                ProductName = ProductNameEntry.Text,
+                SerialNumber = string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ? null : SerialNumberEntry.Text,
+                WarrantyStart = warrantyStart,
+                ExpirationDate = expirationDate,
+                Category = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized",
                 OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
             };
-
-            // Parse tax amount if provided
-            if (!string.IsNullOrWhiteSpace(TaxAmountEntry.Text) && 
-                decimal.TryParse(TaxAmountEntry.Text, out decimal taxAmount))
-            {
-                invoice.TaxAmount = taxAmount;
-            }
-
-            // Parse net amount if provided
-            if (!string.IsNullOrWhiteSpace(NetAmountEntry.Text) && 
-                decimal.TryParse(NetAmountEntry.Text, out decimal netAmount))
-            {
-                invoice.NetAmount = netAmount;
-            }
-
-            // Set payment date if status is paid
-            if (invoice.Status == "Paid")
-            {
-                invoice.PaymentDate = PaymentDatePicker.Date.Date;
-            }
 
             // Add image element if an image was selected
             if (!string.IsNullOrEmpty(selectedImagePath))
@@ -157,28 +132,29 @@ public partial class AddInvoicePage : ContentPage
                     ImageUrl = selectedImagePath,
                     Order = 0
                 };
-                invoice.AddElement(imageElement);
+                warranty.AddElement(imageElement);
             }
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title}");
-                bool success = await onAdd(invoice);
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Attempting to add warranty: {warranty.Title}");
+                bool success = await onAdd(warranty);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Failed to add invoice");
-                    await DisplayAlert("Error", "Failed to save invoice. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Failed to add warranty");
+                    await DisplayAlert("Error", "Failed to save warranty. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Successfully added invoice");
+                System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully added warranty");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Exception: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving the invoice. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Exception: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred while saving the warranty. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"Error in OnAddClicked: {ex.Message}");
         }
     }
 }

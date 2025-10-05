@@ -1,4 +1,4 @@
-﻿namespace WarrancyApplication
+namespace WarrancyApplication.Views.Shared
 {
     public partial class AppShell : Shell
     {
