@@ -21,16 +21,29 @@ builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer(options =>
     {
         var jwtSettings = builder.Configuration.GetSection("Jwt");
+        
+        // Get JWT values with null checks
+        var issuer = jwtSettings["Issuer"];
+        var audience = jwtSettings["Audience"];
+        var key = jwtSettings["Key"];
+        
+        // Validate that all required JWT settings are present
+        if (string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience) || string.IsNullOrEmpty(key))
+        {
+            throw new InvalidOperationException(
+                "JWT configuration is incomplete. Please ensure Issuer, Audience, and Key are configured in appsettings.json");
+        }
+        
         options.TokenValidationParameters = new()
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtSettings["Issuer"],
-            ValidAudience = jwtSettings["Audience"],
+            ValidIssuer = issuer,
+            ValidAudience = audience,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtSettings["Key"]))
+                Encoding.UTF8.GetBytes(key))
         };
     });
 

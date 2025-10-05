@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Net.Http.Json;
+using System.Net; // Add this for HttpStatusCode
 using WarrancyApplication.Models;
 
 namespace WarrancyApplication;
@@ -20,19 +21,39 @@ public class WarrantyApiClient
 
     public WarrantyApiClient()
     {
+        var handler = new HttpClientHandler();
+        
 #if DEBUG
-        var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true // Only for development
-        };
-        _client = new HttpClient(handler);
+        // For development - ignore SSL certificate errors
+        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 #else
-        _client = new HttpClient();
+        // For production - allow self-signed certificates for now (remove in final production)
+        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 #endif
+        
+        _client = new HttpClient(handler);
         _client.BaseAddress = new Uri(_baseUrl);
         _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+        _client.Timeout = TimeSpan.FromSeconds(30); // Add timeout
         
         Debug.WriteLine($"[Frontend] WarrantyApiClient initialized with base URL: {_baseUrl}");
+    }
+
+    // Test connection method
+    public async Task<bool> TestConnectionAsync()
+    {
+        try
+        {
+            Debug.WriteLine("[Frontend] Testing connection to backend...");
+            var response = await _client.GetAsync("api/documents/user/00000000-0000-0000-0000-000000000000/warranties");
+            Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
+            return response.StatusCode != HttpStatusCode.NotFound; // Any response means connection works
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
+            return false;
+        }
     }
 
     public async Task<Guid?> AddWarrantyAsync(Warranty warranty)
@@ -45,6 +66,14 @@ public class WarrantyApiClient
             Debug.WriteLine($"[Frontend] SerialNumber: {warranty.SerialNumber}");
             Debug.WriteLine($"[Frontend] OwnerId: {warranty.OwnerId}");
             Debug.WriteLine($"[Frontend] ExpirationDate: {warranty.ExpirationDate}");
+
+            // Test connection first
+            var connectionTest = await TestConnectionAsync();
+            if (!connectionTest)
+            {
+                Debug.WriteLine("[Frontend] Connection test failed before adding warranty");
+                throw new HttpRequestException("Cannot connect to the server. Please check your internet connection.");
+            }
 
             var json = JsonSerializer.Serialize(warranty);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
@@ -60,22 +89,32 @@ public class WarrantyApiClient
                 Debug.WriteLine($"[Frontend] Warranty created successfully with ID: {createdWarranty?.Id}");
                 return createdWarranty?.Id;
             }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
             else
             {
                 Debug.WriteLine($"[Frontend] Error creating warranty: {response.StatusCode}");
                 Debug.WriteLine($"[Frontend] Error details: {responseContent}");
-                return null;
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
             }
+        }
+        catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException)
+        {
+            Debug.WriteLine("[Frontend] Request timed out");
+            throw new TimeoutException("Request timed out. Please check your internet connection.");
+        }
+        catch (HttpRequestException)
+        {
+            throw; // Re-throw HTTP exceptions as-is
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in AddWarrantyAsync: {ex.Message}");
             Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
-            if (ex is HttpRequestException httpEx)
-            {
-                Debug.WriteLine($"[Frontend] HTTP error details: {httpEx.Message}");
-            }
-            return null;
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
         }
     }
 
@@ -95,6 +134,11 @@ public class WarrantyApiClient
                 var warranty = JsonSerializer.Deserialize<Warranty>(responseContent, _jsonOptions);
                 Debug.WriteLine($"[Frontend] Successfully retrieved warranty: {warranty?.Title}");
                 return warranty;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                return null;
             }
             else
             {
@@ -127,17 +171,22 @@ public class WarrantyApiClient
                 Debug.WriteLine($"[Frontend] Successfully retrieved {warranties?.Count} warranties");
                 return warranties;
             }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                return new List<Warranty>(); // Return empty list instead of null
+            }
             else
             {
                 Debug.WriteLine($"[Frontend] Error getting warranties: {response.StatusCode}");
-                return null;
+                return new List<Warranty>(); // Return empty list instead of null
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserWarrantiesAsync: {ex.Message}");
             Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
-            return null;
+            return new List<Warranty>(); // Return empty list instead of null
         }
     }
 }
