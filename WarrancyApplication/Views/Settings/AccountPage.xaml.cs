@@ -1,4 +1,4 @@
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Settings;
 
 public partial class AccountPage : ContentPage
 {

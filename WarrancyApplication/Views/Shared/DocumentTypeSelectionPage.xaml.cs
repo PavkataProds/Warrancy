@@ -1,7 +1,7 @@
-using WarrancyApplication.Views;
+using WarrancyApplication.Views.Add;
 using WarrancyApplication.Models;
 
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Shared;
 
 public partial class DocumentTypeSelectionPage : ContentPage
 {

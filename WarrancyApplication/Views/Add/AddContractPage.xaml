@@ -2,68 +2,78 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-             x:Class="WarrancyApplication.Views.AddCertificatePage"
-             Title="Add Certificate">
+             x:Class="WarrancyApplication.Views.Add.AddContractPage"
+             Title="Add Contract">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="15">
             <Label Text="Title *" />
-            <Entry x:Name="TitleEntry" Placeholder="Enter certificate title" />
+            <Entry x:Name="TitleEntry" Placeholder="Enter contract title" />
 
-            <Label Text="Certificate Number *" />
-            <Entry x:Name="CertificateNumberEntry" Placeholder="Enter certificate number" />
+            <Label Text="Contract Number *" />
+            <Entry x:Name="ContractNumberEntry" Placeholder="Enter contract number" />
 
-            <Label Text="Certificate Type *" />
-            <Picker x:Name="CertificateTypePicker">
+            <Label Text="Contract Type *" />
+            <Picker x:Name="ContractTypePicker">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
-                        <x:String>Professional Certification</x:String>
-                        <x:String>Academic Degree</x:String>
-                        <x:String>Training Certificate</x:String>
-                        <x:String>Safety Certificate</x:String>
-                        <x:String>Quality Certificate</x:String>
-                        <x:String>Compliance Certificate</x:String>
-                        <x:String>ISO Certificate</x:String>
+                        <x:String>Employment</x:String>
+                        <x:String>Service Agreement</x:String>
+                        <x:String>Purchase Agreement</x:String>
+                        <x:String>Lease Agreement</x:String>
+                        <x:String>Partnership Agreement</x:String>
+                        <x:String>Consulting Agreement</x:String>
+                        <x:String>Non-Disclosure Agreement</x:String>
                         <x:String>Other</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
 
-            <Label Text="Holder Name *" />
-            <Entry x:Name="HolderNameEntry" Placeholder="Enter certificate holder name" />
+            <Label Text="Party A (First Contracting Party) *" />
+            <Entry x:Name="PartyAEntry" Placeholder="Enter first party name" />
 
-            <Label Text="Issuing Authority *" />
-            <Entry x:Name="IssuingAuthorityEntry" Placeholder="Enter issuing organization/authority" />
+            <Label Text="Party B (Second Contracting Party) *" />
+            <Entry x:Name="PartyBEntry" Placeholder="Enter second party name" />
 
-            <Label Text="Issue Date *" />
-            <DatePicker x:Name="IssueDatePicker" Date="{x:Static sys:DateTime.Now}" />
+            <Label Text="Start Date *" />
+            <DatePicker x:Name="StartDatePicker" Date="{x:Static sys:DateTime.Now}" />
 
-            <Label Text="Expiration Date *" />
-            <DatePicker x:Name="ExpirationDatePicker" Date="{x:Static sys:DateTime.Now}" />
+            <Label Text="End Date *" />
+            <DatePicker x:Name="EndDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Contract Value (Optional)" />
+            <Entry x:Name="ContractValueEntry" Placeholder="Enter contract value" Keyboard="Numeric" />
+
+            <Label Text="Currency" />
+            <Picker x:Name="CurrencyPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>USD</x:String>
+                        <x:String>EUR</x:String>
+                        <x:String>GBP</x:String>
+                        <x:String>BGN</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
             <Label Text="Status" />
             <Picker x:Name="StatusPicker" SelectedIndex="0">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
                         <x:String>Active</x:String>
-                        <x:String>Expired</x:String>
-                        <x:String>Revoked</x:String>
-                        <x:String>Suspended</x:String>
+                        <x:String>Draft</x:String>
                         <x:String>Pending</x:String>
+                        <x:String>Expired</x:String>
+                        <x:String>Terminated</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
 
-            <Label Text="Scope (Optional)" />
-            <Entry x:Name="ScopeEntry" Placeholder="What the certificate covers" />
-
-            <Label Text="Standard Reference (Optional)" />
-            <Entry x:Name="StandardReferenceEntry" Placeholder="e.g., ISO 9001:2015, OSHA standards" />
-
             <Label Text="Description (Optional)" />
-            <Editor x:Name="DescriptionEditor" Placeholder="Enter certificate description" HeightRequest="100" />
+            <Editor x:Name="DescriptionEditor" Placeholder="Enter contract description" HeightRequest="100" />
 
-            <Label Text="Certificate Document (Optional)" />
+            <Label Text="Contract Document (Optional)" />
             
             <!-- Image Preview -->
             <Border x:Name="ImagePreviewFrame" 
@@ -110,7 +120,7 @@
 
             <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
 
-            <Button Text="Add Certificate" 
+            <Button Text="Add Contract" 
                    Clicked="OnAddClicked"
                    BackgroundColor="{StaticResource Primary}"
                    TextColor="White"

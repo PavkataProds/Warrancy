@@ -3,7 +3,7 @@ using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
 
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Add;
 
 public partial class AddCertificatePage : ContentPage
 {

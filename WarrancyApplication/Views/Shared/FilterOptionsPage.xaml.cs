@@ -1,6 +1,6 @@
 using WarrancyApplication.Models;
 
-namespace WarrancyApplication.Views;
+namespace WarrancyApplication.Views.Shared;
 
 public partial class FilterOptionsPage : ContentPage
 {

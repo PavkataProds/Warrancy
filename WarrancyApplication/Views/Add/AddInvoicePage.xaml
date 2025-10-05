@@ -2,47 +2,31 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-             x:Class="WarrancyApplication.Views.AddContractPage"
-             Title="Add Contract">
+             x:Class="WarrancyApplication.Views.Add.AddInvoicePage"
+             Title="Add Invoice">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="15">
             <Label Text="Title *" />
-            <Entry x:Name="TitleEntry" Placeholder="Enter contract title" />
+            <Entry x:Name="TitleEntry" Placeholder="Enter invoice title" />
 
-            <Label Text="Contract Number *" />
-            <Entry x:Name="ContractNumberEntry" Placeholder="Enter contract number" />
+            <Label Text="Invoice Number *" />
+            <Entry x:Name="InvoiceNumberEntry" Placeholder="Enter invoice number" />
 
-            <Label Text="Contract Type *" />
-            <Picker x:Name="ContractTypePicker">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Employment</x:String>
-                        <x:String>Service Agreement</x:String>
-                        <x:String>Purchase Agreement</x:String>
-                        <x:String>Lease Agreement</x:String>
-                        <x:String>Partnership Agreement</x:String>
-                        <x:String>Consulting Agreement</x:String>
-                        <x:String>Non-Disclosure Agreement</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+            <Label Text="Supplier Name *" />
+            <Entry x:Name="SupplierNameEntry" Placeholder="Enter supplier/vendor name" />
 
-            <Label Text="Party A (First Contracting Party) *" />
-            <Entry x:Name="PartyAEntry" Placeholder="Enter first party name" />
+            <Label Text="Customer Name *" />
+            <Entry x:Name="CustomerNameEntry" Placeholder="Enter customer name" />
 
-            <Label Text="Party B (Second Contracting Party) *" />
-            <Entry x:Name="PartyBEntry" Placeholder="Enter second party name" />
+            <Label Text="Issue Date *" />
+            <DatePicker x:Name="IssueDatePicker" Date="{x:Static sys:DateTime.Now}" />
 
-            <Label Text="Start Date *" />
-            <DatePicker x:Name="StartDatePicker" Date="{x:Static sys:DateTime.Now}" />
+            <Label Text="Due Date *" />
+            <DatePicker x:Name="DueDatePicker" Date="{x:Static sys:DateTime.Now}" />
 
-            <Label Text="End Date *" />
-            <DatePicker x:Name="EndDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Contract Value (Optional)" />
-            <Entry x:Name="ContractValueEntry" Placeholder="Enter contract value" Keyboard="Numeric" />
+            <Label Text="Total Amount *" />
+            <Entry x:Name="TotalAmountEntry" Placeholder="Enter total amount" Keyboard="Numeric" />
 
             <Label Text="Currency" />
             <Picker x:Name="CurrencyPicker" SelectedIndex="0">
@@ -57,23 +41,45 @@
                 </Picker.ItemsSource>
             </Picker>
 
+            <Label Text="Tax Amount (Optional)" />
+            <Entry x:Name="TaxAmountEntry" Placeholder="Enter tax amount" Keyboard="Numeric" />
+
+            <Label Text="Net Amount (Optional)" />
+            <Entry x:Name="NetAmountEntry" Placeholder="Enter net amount" Keyboard="Numeric" />
+
             <Label Text="Status" />
-            <Picker x:Name="StatusPicker" SelectedIndex="0">
+            <Picker x:Name="StatusPicker" SelectedIndex="1">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
-                        <x:String>Active</x:String>
-                        <x:String>Draft</x:String>
+                        <x:String>Paid</x:String>
                         <x:String>Pending</x:String>
-                        <x:String>Expired</x:String>
-                        <x:String>Terminated</x:String>
+                        <x:String>Overdue</x:String>
+                        <x:String>Cancelled</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
 
-            <Label Text="Description (Optional)" />
-            <Editor x:Name="DescriptionEditor" Placeholder="Enter contract description" HeightRequest="100" />
+            <Label Text="Payment Method (Optional)" />
+            <Picker x:Name="PaymentMethodPicker">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Cash</x:String>
+                        <x:String>Credit Card</x:String>
+                        <x:String>Bank Transfer</x:String>
+                        <x:String>Check</x:String>
+                        <x:String>PayPal</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
-            <Label Text="Contract Document (Optional)" />
+            <Label Text="Payment Date (Optional)" />
+            <DatePicker x:Name="PaymentDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Description (Optional)" />
+            <Editor x:Name="DescriptionEditor" Placeholder="Enter invoice description" HeightRequest="100" />
+
+            <Label Text="Invoice Document (Optional)" />
             
             <!-- Image Preview -->
             <Border x:Name="ImagePreviewFrame" 
@@ -120,7 +126,7 @@
 
             <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
 
-            <Button Text="Add Contract" 
+            <Button Text="Add Invoice" 
                    Clicked="OnAddClicked"
                    BackgroundColor="{StaticResource Primary}"
                    TextColor="White"
