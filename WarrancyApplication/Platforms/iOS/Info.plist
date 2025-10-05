@@ -30,5 +30,9 @@
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.warrancy.app</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs access to the camera to take photos of your warranty items.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app needs access to your photo library to select images for your warranty items.</string>
 </dict>
 </plist>

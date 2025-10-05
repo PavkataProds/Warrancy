@@ -1,4 +1,5 @@
 using WarrancyApplication.Models;
+using WarrancyApplication.Views;
 using System.Linq;
 
 namespace WarrancyApplication;
@@ -6,6 +7,8 @@ namespace WarrancyApplication;
 public partial class AllItemsPage : ContentPage
 {
     private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000"); // Use your actual user ID logic here
+    private List<Warranty> _allWarranties = new List<Warranty>();
+    private FilterOptionsPage.FilterSettings? _currentFilters;
 
     public AllItemsPage()
     {
@@ -42,9 +45,85 @@ public partial class AllItemsPage : ContentPage
     private async Task LoadWarranties()
     {
         await WarrantyRepository.LoadUserWarrantiesAsync(_userId);
-        ItemsListView.ItemsSource = WarrantyRepository.Warranties
-            .OrderByDescending(w => w.Progress)
+        _allWarranties = WarrantyRepository.Warranties.ToList();
+        ApplyFiltersAndSort();
+        UpdateFilterButtonText();
+    }
+
+    private void ApplyFiltersAndSort()
+    {
+        var filteredWarranties = _allWarranties.AsEnumerable();
+
+        // Apply filters if they exist
+        if (_currentFilters != null)
+        {
+            // Category filter
+            if (!string.IsNullOrEmpty(_currentFilters.SelectedCategory))
+            {
+                filteredWarranties = filteredWarranties.Where(w => w.Category.Equals(_currentFilters.SelectedCategory, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Date range filter
+            if (_currentFilters.DateFilterEnabled && _currentFilters.FromDate.HasValue && _currentFilters.ToDate.HasValue)
+            {
+                filteredWarranties = filteredWarranties.Where(w => 
+                    w.ExpirationDate >= _currentFilters.FromDate.Value && 
+                    w.ExpirationDate <= _currentFilters.ToDate.Value);
+            }
+
+            // Apply sorting
+            filteredWarranties = _currentFilters.SortOption switch
+            {
+                0 => filteredWarranties.OrderByDescending(w => w.Progress), // Progress (Default)
+                1 => filteredWarranties.OrderBy(w => w.ExpirationDate), // Expiration Date - Earliest First
+                2 => filteredWarranties.OrderByDescending(w => w.ExpirationDate), // Expiration Date - Latest First
+                3 => filteredWarranties.OrderBy(w => w.Title), // Title A-Z
+                4 => filteredWarranties.OrderByDescending(w => w.Title), // Title Z-A
+                _ => filteredWarranties.OrderByDescending(w => w.Progress)
+            };
+        }
+        else
+        {
+            // Default sorting by progress
+            filteredWarranties = filteredWarranties.OrderByDescending(w => w.Progress);
+        }
+
+        ItemsListView.ItemsSource = filteredWarranties.ToList();
+    }
+
+    private void UpdateFilterButtonText()
+    {
+        if (ToolbarItems.Count > 0)
+        {
+            var filterButton = ToolbarItems[0];
+            if (_currentFilters?.HasActiveFilters == true)
+            {
+                filterButton.Text = "Filter *";
+            }
+            else
+            {
+                filterButton.Text = "Filter";
+            }
+        }
+    }
+
+    private async void OnFilterClicked(object sender, EventArgs e)
+    {
+        // Get available categories from current warranties
+        var availableCategories = _allWarranties
+            .Select(w => w.Category)
+            .Distinct()
             .ToList();
+
+        var filterPage = new FilterOptionsPage(OnFiltersApplied, availableCategories, _currentFilters);
+        await Navigation.PushAsync(filterPage);
+    }
+
+    private void OnFiltersApplied(FilterOptionsPage.FilterSettings filterSettings)
+    {
+        _currentFilters = filterSettings;
+        ApplyFiltersAndSort();
+        UpdateFilterButtonText();
     }
 
     private async void OnWarrantiesRefreshing(object sender, EventArgs e)

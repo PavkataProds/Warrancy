@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.AboutUsPage"
+             Title="About Us"
+             BackgroundColor="#F5F5F5">
+    
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0">
+            
+            <!-- Header -->
+            <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="About Us" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="#1a1a1a" />
+                    <Label Text="Learn more about our company and app" 
+                           FontSize="14" 
+                           TextColor="#666666" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- App Information -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0" 
+                    Margin="0,8,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="20">
+                    <Label Text="Warrancy" 
+                           FontSize="28" 
+                           FontAttributes="Bold" 
+                           TextColor="#007ACC"
+                           HorizontalOptions="Center" />
+                    
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Version 1.0 (Snapshot)" 
+                               FontSize="16" 
+                               TextColor="#666666"
+                               HorizontalOptions="Center" />
+                        
+                        <Label Text="Developed by ne i martin kimov" 
+                               FontSize="16" 
+                               TextColor="#666666"
+                               HorizontalOptions="Center" />
+                        
+                        <Label Text="Track, manage and categorize all your product warranties in one place." 
+                               FontSize="16" 
+                               TextColor="#495057"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,10,0,0" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Company Information Placeholder -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0" 
+                    Margin="0,8,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Company Information" 
+                           FontSize="18" 
+                           FontAttributes="Bold" 
+                           TextColor="#1a1a1a" />
+                    
+                    <Label Text="Detailed company information, mission statement, and contact details will be available here soon." 
+                           FontSize="14" 
+                           TextColor="#666666"
+                           HorizontalTextAlignment="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

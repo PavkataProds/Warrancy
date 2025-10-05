@@ -1,4 +1,4 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
             xmlns:sys="clr-namespace:System;assembly=System.Runtime"  
             x:Class="WarrancyApplication.AddWarrantyPage"  
@@ -36,14 +36,56 @@
            <Label Text="Warranty Length (in months) *" />
            <Entry x:Name="WarrantyLengthEntry" Placeholder="e.g. 12" Keyboard="Numeric" />
 
-           <Label Text="Image URL" />  
-           <Entry x:Name="ImageUrlEntry" Placeholder="e.g. electronics.png or https://..." />  
+           <Label Text="Product Image (Optional)" />
+           
+           <!-- Image Preview -->
+           <Border x:Name="ImagePreviewFrame" 
+                   IsVisible="False"
+                   BackgroundColor="LightGray"
+                   Stroke="Gray"
+                   StrokeThickness="1"
+                   HeightRequest="200"
+                   Padding="5">
+               <Border.StrokeShape>
+                   <RoundRectangle CornerRadius="8" />
+               </Border.StrokeShape>
+               <Image x:Name="PreviewImage" 
+                      Aspect="AspectFit" />
+           </Border>
+           
+           <!-- Image Action Buttons -->
+           <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+               <Button x:Name="TakePhotoButton"
+                       Grid.Column="0"
+                       Text="Take Photo"
+                       Clicked="OnTakePhotoClicked"
+                       BackgroundColor="{StaticResource Primary}"
+                       TextColor="White"
+                       CornerRadius="8" />
+               
+               <Button x:Name="PickPhotoButton"
+                       Grid.Column="1"
+                       Text="Gallery"
+                       Clicked="OnPickPhotoClicked"
+                       BackgroundColor="{StaticResource Primary}"
+                       TextColor="White"
+                       CornerRadius="8" />
+           </Grid>
+           
+           <!-- Remove Image Button (only visible when image is selected) -->
+           <Button x:Name="RemoveImageButton"
+                   Text="Remove Image"
+                   Clicked="OnRemoveImageClicked"
+                   IsVisible="False"
+                   BackgroundColor="Red"
+                   TextColor="White"
+                   CornerRadius="8" />
 
            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
 
            <Button Text="Add Warranty" 
                   Clicked="OnAddClicked"
-                  BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                  BackgroundColor="{StaticResource Primary}"
                   TextColor="White"
                   CornerRadius="8"
                   HeightRequest="50"

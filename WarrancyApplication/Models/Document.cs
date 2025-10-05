@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication.Models
 {
