@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Net.Http.Json;
 using System.Net; // Add this for HttpStatusCode
-using WarrancyApplication.Models;
+using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication;
@@ -48,7 +48,7 @@ public class WarrantyApiClient
         try
         {
             Debug.WriteLine("[Frontend] Testing connection to backend...");
-            var response = await _client.GetAsync("api/documents/user/00000000-0000-0000-0000-000000000000/warranties");
+            var response = await _client.GetAsync("api/warranties/user/00000000-0000-0000-0000-000000000000");
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != HttpStatusCode.NotFound; // Any response means connection works
         }
@@ -81,7 +81,7 @@ public class WarrantyApiClient
             var json = JsonSerializer.Serialize(warranty, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PostAsJsonAsync("api/documents/warranty", warranty, _jsonOptions);
+            var response = await _client.PostAsJsonAsync("api/warranties", warranty, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
@@ -163,7 +163,7 @@ public class WarrantyApiClient
         {
             Debug.WriteLine($"[Frontend] Getting warranties for user: {userId}");
 
-            var response = await _client.GetAsync($"api/documents/user/{userId}/warranties");
+            var response = await _client.GetAsync($"api/warranties/user/{userId}");
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
@@ -190,6 +190,43 @@ public class WarrantyApiClient
             Debug.WriteLine($"[Frontend] Exception in GetUserWarrantiesAsync: {ex.Message}");
             Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
             return new List<Warranty>(); // Return empty list instead of null
+        }
+    }
+
+    // Add method to get expiring warranties from the new controller
+    public async Task<List<Warranty>?> GetExpiringWarrantiesAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Getting expiring warranties for user: {userId}");
+
+            var response = await _client.GetAsync($"api/warranties/user/{userId}/expiring");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var warranties = JsonSerializer.Deserialize<List<Warranty>>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[Frontend] Successfully retrieved {warranties?.Count} expiring warranties");
+                return warranties;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                return new List<Warranty>();
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error getting expiring warranties: {response.StatusCode}");
+                return new List<Warranty>();
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetExpiringWarrantiesAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            return new List<Warranty>();
         }
     }
 }

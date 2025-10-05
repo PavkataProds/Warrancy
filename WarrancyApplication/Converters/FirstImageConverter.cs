@@ -1,5 +1,6 @@
 using System.Globalization;
 using WarrancyApplication.Models.Element;
+using WarrancyApplication.Models.Types;
 
 namespace WarrancyApplication.Converters
 {

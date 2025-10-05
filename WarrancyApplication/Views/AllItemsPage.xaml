@@ -16,79 +16,345 @@
         <converters:FirstImageConverter x:Key="FirstImageConverter"/>
     </ContentPage.Resources>
 
-   <Grid RowDefinitions="*,Auto">
+   <Grid RowDefinitions="Auto,*,Auto">
         <Grid.GestureRecognizers>
             <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight"/>
             <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft"/>
         </Grid.GestureRecognizers>
 
-        <RefreshView x:Name="WarrantiesRefreshView" Grid.Row="0" RefreshColor="Blue" Refreshing="OnWarrantiesRefreshing">
-            <CollectionView x:Name="ItemsListView" SelectionMode="None">  
-               <CollectionView.ItemTemplate>  
-                   <DataTemplate>  
-                       <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
-                           <VerticalStackLayout Spacing="6">  
-                               <HorizontalStackLayout>
-                                   <!-- Warranty Image with Default Fallback -->
-                                   <Border StrokeShape="RoundRectangle 8" 
-                                           Stroke="LightGray" 
-                                           StrokeThickness="1"
-                                           WidthRequest="60" 
-                                           HeightRequest="60" 
-                                           BackgroundColor="White">
-                                       <!-- Always shows an image: either actual photo or default electronics.png -->
-                                       <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
-                                              Aspect="AspectFill" 
-                                              WidthRequest="60" 
-                                              HeightRequest="60" />
-                                   </Border>
-                                   
-                                   <Grid Padding="10,0">  
-                                       <Grid.RowDefinitions>  
-                                           <RowDefinition Height="Auto" />  
-                                           <RowDefinition Height="Auto" />  
-                                       </Grid.RowDefinitions>  
-                                       <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
-                                       <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
-                                   </Grid>  
-                               </HorizontalStackLayout>
+        <!-- Document Type Tabs -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" BackgroundColor="LightGray" HeightRequest="50">
+            <Button x:Name="WarrantiesTab" 
+                    Grid.Column="0" 
+                    Text="Warranties" 
+                    Clicked="OnWarrantiesTabClicked"
+                    BackgroundColor="White"
+                    TextColor="Black"
+                    CornerRadius="0"
+                    BorderWidth="0" />
+            <Button x:Name="ContractsTab" 
+                    Grid.Column="1" 
+                    Text="Contracts" 
+                    Clicked="OnContractsTabClicked"
+                    BackgroundColor="LightGray"
+                    TextColor="Gray"
+                    CornerRadius="0"
+                    BorderWidth="0" />
+            <Button x:Name="InvoicesTab" 
+                    Grid.Column="2" 
+                    Text="Invoices" 
+                    Clicked="OnInvoicesTabClicked"
+                    BackgroundColor="LightGray"
+                    TextColor="Gray"
+                    CornerRadius="0"
+                    BorderWidth="0" />
+            <Button x:Name="CertificatesTab" 
+                    Grid.Column="3" 
+                    Text="Certificates" 
+                    Clicked="OnCertificatesTabClicked"
+                    BackgroundColor="LightGray"
+                    TextColor="Gray"
+                    CornerRadius="0"
+                    BorderWidth="0" />
+        </Grid>
 
-                                <Label>
-                                    <Label.FormattedText>
-                                        <FormattedString>
-                                            <Span Text="Expires: " />
-                                            <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
-                                        </FormattedString>
-                                    </Label.FormattedText>
-                                </Label>
-                                <Grid ColumnDefinitions="*,Auto" RowSpacing="2">
-                                    <ProgressBar Grid.Column="0" Progress="{Binding Progress}" HeightRequest="8" 
-                                               BackgroundColor="LightGray">
-                                        <ProgressBar.ProgressColor>
-                                            <MultiBinding Converter="{StaticResource ProgressColorConverter}">
-                                                <Binding Path="Progress" />
-                                            </MultiBinding>
-                                        </ProgressBar.ProgressColor>
-                                    </ProgressBar>
-                                    <Label Grid.Column="1" Margin="5,0,0,0" VerticalOptions="Center">
-                                        <Label.Text>
-                                            <MultiBinding StringFormat="{}{0:P0}">
-                                                <Binding Path="Progress" />
-                                            </MultiBinding>
-                                        </Label.Text>
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" x:Name="ContentGrid">
+            <!-- Warranties View -->
+            <RefreshView x:Name="WarrantiesRefreshView" RefreshColor="Blue" Refreshing="OnWarrantiesRefreshing">
+                <CollectionView x:Name="WarrantiesListView" SelectionMode="None">  
+                   <CollectionView.ItemTemplate>  
+                       <DataTemplate>  
+                           <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
+                               <VerticalStackLayout Spacing="6">  
+                                   <HorizontalStackLayout>
+                                       <Border StrokeShape="RoundRectangle 8" 
+                                               Stroke="LightGray" 
+                                               StrokeThickness="1"
+                                               WidthRequest="60" 
+                                               HeightRequest="60" 
+                                               BackgroundColor="White">
+                                           <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
+                                                  Aspect="AspectFill" 
+                                                  WidthRequest="60" 
+                                                  HeightRequest="60" />
+                                       </Border>
+                                       
+                                       <Grid Padding="10,0">  
+                                           <Grid.RowDefinitions>  
+                                               <RowDefinition Height="Auto" />  
+                                               <RowDefinition Height="Auto" />  
+                                           </Grid.RowDefinitions>  
+                                           <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
+                                           <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
+                                       </Grid>  
+                                   </HorizontalStackLayout>
+
+                                    <Label>
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Expires: " />
+                                                <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
                                     </Label>
-                                </Grid>
-                           </VerticalStackLayout>  
-                       </Border>  
-                   </DataTemplate>  
-               </CollectionView.ItemTemplate>  
-           </CollectionView>  
-        </RefreshView>
+                                    <Grid ColumnDefinitions="*,Auto" RowSpacing="2">
+                                        <ProgressBar Grid.Column="0" Progress="{Binding Progress}" HeightRequest="8" 
+                                                   BackgroundColor="LightGray">
+                                            <ProgressBar.ProgressColor>
+                                                <MultiBinding Converter="{StaticResource ProgressColorConverter}">
+                                                    <Binding Path="Progress" />
+                                                </MultiBinding>
+                                            </ProgressBar.ProgressColor>
+                                        </ProgressBar>
+                                        <Label Grid.Column="1" Margin="5,0,0,0" VerticalOptions="Center">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0:P0}">
+                                                    <Binding Path="Progress" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </Grid>
+                               </VerticalStackLayout>  
+                           </Border>  
+                       </DataTemplate>  
+                   </CollectionView.ItemTemplate>  
+               </CollectionView>  
+            </RefreshView>
 
-       <Button Text="Add"  
-               Clicked="OnAddItemClicked"  
-               HorizontalOptions="End"  
-               VerticalOptions="End"  
-               Margin="10" Grid.Row="1" />  
+            <!-- Contracts View -->
+            <RefreshView x:Name="ContractsRefreshView" RefreshColor="Blue" Refreshing="OnContractsRefreshing" IsVisible="False">
+                <CollectionView x:Name="ContractsListView" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
+                                <VerticalStackLayout Spacing="6">
+                                    <HorizontalStackLayout>
+                                        <Border StrokeShape="RoundRectangle 8" 
+                                                Stroke="LightGray" 
+                                                StrokeThickness="1"
+                                                WidthRequest="60" 
+                                                HeightRequest="60" 
+                                                BackgroundColor="White">
+                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
+                                                   Aspect="AspectFill" 
+                                                   WidthRequest="60" 
+                                                   HeightRequest="60" />
+                                        </Border>
+                                        
+                                        <Grid Padding="10,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
+                                            <Label Grid.Row="1" Text="{Binding ContractType}" FontSize="Small" TextColor="DarkGray" />
+                                        </Grid>
+                                    </HorizontalStackLayout>
+
+                                    <Label>
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="End Date: " />
+                                                <Span Text="{Binding EndDate, StringFormat='{0:MMM dd, yyyy}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <HorizontalStackLayout>
+                                        <Label Text="Status: " FontSize="Small"/>
+                                        <Label Text="{Binding Status}" FontSize="Small" FontAttributes="Bold" TextColor="Blue"/>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Invoices View -->
+            <RefreshView x:Name="InvoicesRefreshView" RefreshColor="Blue" Refreshing="OnInvoicesRefreshing" IsVisible="False">
+                <CollectionView x:Name="InvoicesListView" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
+                                <VerticalStackLayout Spacing="6">
+                                    <HorizontalStackLayout>
+                                        <Border StrokeShape="RoundRectangle 8" 
+                                                Stroke="LightGray" 
+                                                StrokeThickness="1"
+                                                WidthRequest="60" 
+                                                HeightRequest="60" 
+                                                BackgroundColor="White">
+                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
+                                                   Aspect="AspectFill" 
+                                                   WidthRequest="60" 
+                                                   HeightRequest="60" />
+                                        </Border>
+                                        
+                                        <Grid Padding="10,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
+                                            <Label Grid.Row="1" Text="{Binding InvoiceNumber}" FontSize="Small" TextColor="DarkGray" />
+                                        </Grid>
+                                    </HorizontalStackLayout>
+
+                                    <Label>
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Amount: " />
+                                                <Span Text="{Binding TotalAmount, StringFormat='{0:C}'}" FontAttributes="Bold"/>
+                                                <Span Text=" " />
+                                                <Span Text="{Binding Currency}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <HorizontalStackLayout>
+                                        <Label Text="Status: " FontSize="Small"/>
+                                        <Label Text="{Binding Status}" FontSize="Small" FontAttributes="Bold" TextColor="Green"/>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Certificates View -->
+            <RefreshView x:Name="CertificatesRefreshView" RefreshColor="Blue" Refreshing="OnCertificatesRefreshing" IsVisible="False">
+                <CollectionView x:Name="CertificatesListView" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
+                                <VerticalStackLayout Spacing="6">
+                                    <HorizontalStackLayout>
+                                        <Border StrokeShape="RoundRectangle 8" 
+                                                Stroke="LightGray" 
+                                                StrokeThickness="1"
+                                                WidthRequest="60" 
+                                                HeightRequest="60" 
+                                                BackgroundColor="White">
+                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
+                                                   Aspect="AspectFill" 
+                                                   WidthRequest="60" 
+                                                   HeightRequest="60" />
+                                        </Border>
+                                        
+                                        <Grid Padding="10,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
+                                            <Label Grid.Row="1" Text="{Binding CertificateType}" FontSize="Small" TextColor="DarkGray" />
+                                        </Grid>
+                                    </HorizontalStackLayout>
+
+                                    <Label>
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Expires: " />
+                                                <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <HorizontalStackLayout>
+                                        <Label Text="Authority: " FontSize="Small"/>
+                                        <Label Text="{Binding IssuingAuthority}" FontSize="Small" FontAttributes="Bold" TextColor="Purple"/>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+        </Grid>
+
+        <!-- Add Button with Dropdown -->
+        <Grid Grid.Row="2" BackgroundColor="White" Padding="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Main Add Button -->
+            <Button x:Name="MainAddButton" 
+                    Grid.Row="0"
+                    Text="+ Add Document" 
+                    BackgroundColor="#2196F3" 
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    CornerRadius="25"
+                    Clicked="OnAddButtonClicked"
+                    Margin="0,0,0,5">
+                <Button.Shadow>
+                    <Shadow Brush="Black" Opacity="0.3" Radius="8" Offset="0,4"/>
+                </Button.Shadow>
+            </Button>
+
+            <!-- Dropdown Menu (Initially Hidden) -->
+            <StackLayout x:Name="DropdownMenu" 
+                         Grid.Row="1"
+                         IsVisible="False" 
+                         Spacing="5"
+                         Margin="0,5,0,0">
+                
+                <Button Text="Warranty" 
+                        BackgroundColor="#FF9800" 
+                        TextColor="White"
+                        FontSize="14"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        Clicked="OnAddWarrantyClicked">
+                    <Button.Shadow>
+                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
+                    </Button.Shadow>
+                </Button>
+
+                <Button Text="Contract" 
+                        BackgroundColor="#4CAF50" 
+                        TextColor="White"
+                        FontSize="14"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        Clicked="OnAddContractClicked">
+                    <Button.Shadow>
+                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
+                    </Button.Shadow>
+                </Button>
+
+                <Button Text="Invoice" 
+                        BackgroundColor="#E91E63" 
+                        TextColor="White"
+                        FontSize="14"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        Clicked="OnAddInvoiceClicked">
+                    <Button.Shadow>
+                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
+                    </Button.Shadow>
+                </Button>
+
+                <Button Text="Certificate" 
+                        BackgroundColor="#9C27B0" 
+                        TextColor="White"
+                        FontSize="14"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        Clicked="OnAddCertificateClicked">
+                    <Button.Shadow>
+                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
+                    </Button.Shadow>
+                </Button>
+
+            </StackLayout>
+        </Grid>
    </Grid>  
 </ContentPage>

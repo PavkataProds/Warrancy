@@ -1,5 +1,5 @@
 ﻿using System.Text.Json;
-using WarrancyApplication.Models;
+using WarrancyApplication.Models.Types;
 
 public static class StorageHelper
 {

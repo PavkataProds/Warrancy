@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             x:Class="WarrancyApplication.Views.AddCertificatePage"
+             Title="Add Certificate">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Title *" />
+            <Entry x:Name="TitleEntry" Placeholder="Enter certificate title" />
+
+            <Label Text="Certificate Number *" />
+            <Entry x:Name="CertificateNumberEntry" Placeholder="Enter certificate number" />
+
+            <Label Text="Certificate Type *" />
+            <Picker x:Name="CertificateTypePicker">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Professional Certification</x:String>
+                        <x:String>Academic Degree</x:String>
+                        <x:String>Training Certificate</x:String>
+                        <x:String>Safety Certificate</x:String>
+                        <x:String>Quality Certificate</x:String>
+                        <x:String>Compliance Certificate</x:String>
+                        <x:String>ISO Certificate</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Holder Name *" />
+            <Entry x:Name="HolderNameEntry" Placeholder="Enter certificate holder name" />
+
+            <Label Text="Issuing Authority *" />
+            <Entry x:Name="IssuingAuthorityEntry" Placeholder="Enter issuing organization/authority" />
+
+            <Label Text="Issue Date *" />
+            <DatePicker x:Name="IssueDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Expiration Date *" />
+            <DatePicker x:Name="ExpirationDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Status" />
+            <Picker x:Name="StatusPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Active</x:String>
+                        <x:String>Expired</x:String>
+                        <x:String>Revoked</x:String>
+                        <x:String>Suspended</x:String>
+                        <x:String>Pending</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Scope (Optional)" />
+            <Entry x:Name="ScopeEntry" Placeholder="What the certificate covers" />
+
+            <Label Text="Standard Reference (Optional)" />
+            <Entry x:Name="StandardReferenceEntry" Placeholder="e.g., ISO 9001:2015, OSHA standards" />
+
+            <Label Text="Description (Optional)" />
+            <Editor x:Name="DescriptionEditor" Placeholder="Enter certificate description" HeightRequest="100" />
+
+            <Label Text="Certificate Document (Optional)" />
+            
+            <!-- Image Preview -->
+            <Border x:Name="ImagePreviewFrame" 
+                    IsVisible="False"
+                    BackgroundColor="LightGray"
+                    Stroke="Gray"
+                    StrokeThickness="1"
+                    HeightRequest="200"
+                    Padding="5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Image x:Name="PreviewImage" 
+                       Aspect="AspectFit" />
+            </Border>
+            
+            <!-- Image Action Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="TakePhotoButton"
+                        Grid.Column="0"
+                        Text="Take Photo"
+                        Clicked="OnTakePhotoClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8" />
+                
+                <Button x:Name="PickPhotoButton"
+                        Grid.Column="1"
+                        Text="Gallery"
+                        Clicked="OnPickPhotoClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8" />
+            </Grid>
+            
+            <!-- Remove Image Button -->
+            <Button x:Name="RemoveImageButton"
+                    Text="Remove Image"
+                    Clicked="OnRemoveImageClicked"
+                    IsVisible="False"
+                    BackgroundColor="Red"
+                    TextColor="White"
+                    CornerRadius="8" />
+
+            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
+
+            <Button Text="Add Certificate" 
+                   Clicked="OnAddClicked"
+                   BackgroundColor="{StaticResource Primary}"
+                   TextColor="White"
+                   CornerRadius="8"
+                   HeightRequest="50"
+                   Margin="0,20,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

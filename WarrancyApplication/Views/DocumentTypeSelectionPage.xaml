@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.DocumentTypeSelectionPage"
+             Title="Add Document">
+
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="20">
+            <Label Text="Choose Document Type" 
+                   FontSize="Large" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center" 
+                   Margin="0,0,0,20"/>
+
+            <!-- Warranty Option -->
+            <Border Stroke="LightGray" 
+                    StrokeShape="RoundRectangle 15" 
+                    Padding="20"
+                    BackgroundColor="LightBlue">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWarrantyTapped"/>
+                </Border.GestureRecognizers>
+                <StackLayout Spacing="10">
+                    <Label Text="W" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkBlue"/>
+                    <Label Text="Warranty" 
+                           FontSize="Medium" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"/>
+                    <Label Text="Product warranties and guarantees" 
+                           FontSize="Small" 
+                           TextColor="DarkGray" 
+                           HorizontalOptions="Center"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Contract Option -->
+            <Border Stroke="LightGray" 
+                    StrokeShape="RoundRectangle 15" 
+                    Padding="20"
+                    BackgroundColor="LightGreen">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnContractTapped"/>
+                </Border.GestureRecognizers>
+                <StackLayout Spacing="10">
+                    <Label Text="C" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkGreen"/>
+                    <Label Text="Contract" 
+                           FontSize="Medium" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"/>
+                    <Label Text="Legal agreements and contracts" 
+                           FontSize="Small" 
+                           TextColor="DarkGray" 
+                           HorizontalOptions="Center"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Invoice Option -->
+            <Border Stroke="LightGray" 
+                    StrokeShape="RoundRectangle 15" 
+                    Padding="20"
+                    BackgroundColor="LightCoral">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnInvoiceTapped"/>
+                </Border.GestureRecognizers>
+                <StackLayout Spacing="10">
+                    <Label Text="I" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkRed"/>
+                    <Label Text="Invoice" 
+                           FontSize="Medium" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"/>
+                    <Label Text="Bills and payment documents" 
+                           FontSize="Small" 
+                           TextColor="DarkGray" 
+                           HorizontalOptions="Center"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Certificate Option -->
+            <Border Stroke="LightGray" 
+                    StrokeShape="RoundRectangle 15" 
+                    Padding="20"
+                    BackgroundColor="LightYellow">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCertificateTapped"/>
+                </Border.GestureRecognizers>
+                <StackLayout Spacing="10">
+                    <Label Text="T" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkOrange"/>
+                    <Label Text="Certificate" 
+                           FontSize="Medium" 
+                           FontAttributes="Bold" 
+                           HorizontalOptions="Center"/>
+                    <Label Text="Certifications and qualifications" 
+                           FontSize="Small" 
+                           TextColor="DarkGray" 
+                           HorizontalOptions="Center"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Cancel Button -->
+            <Button Text="Cancel" 
+                    Clicked="OnCancelClicked"
+                    BackgroundColor="Gray"
+                    TextColor="White"
+                    Margin="0,20,0,0"/>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>
