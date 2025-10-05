@@ -20,6 +20,18 @@ public partial class AllItemsPage : ContentPage
         {
             await LoadWarranties();
         }
+        catch (UnauthorizedAccessException)
+        {
+            await DisplayAlert("Authentication Required", "Please log in to access your warranties.", "OK");
+        }
+        catch (TimeoutException)
+        {
+            await DisplayAlert("Timeout", "The request timed out. Please check your internet connection and try again.", "OK");
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlert("Connection Error", $"Cannot connect to server: {ex.Message}", "OK");
+        }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading warranties: {ex.Message}");
@@ -41,6 +53,18 @@ public partial class AllItemsPage : ContentPage
         {
             await LoadWarranties();
         }
+        catch (UnauthorizedAccessException)
+        {
+            await DisplayAlert("Authentication Required", "Please log in to refresh your warranties.", "OK");
+        }
+        catch (TimeoutException)
+        {
+            await DisplayAlert("Timeout", "The request timed out. Please check your internet connection and try again.", "OK");
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlert("Connection Error", $"Cannot connect to server: {ex.Message}", "OK");
+        }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error refreshing warranties: {ex.Message}");
@@ -58,7 +82,28 @@ public partial class AllItemsPage : ContentPage
         {
             try
             {
-                return await WarrantyRepository.AddWarrantyAsync(warranty);
+                var success = await WarrantyRepository.AddWarrantyAsync(warranty);
+                if (success)
+                {
+                    // Refresh the list after successful addition
+                    await LoadWarranties();
+                }
+                return success;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                await DisplayAlert("Authentication Required", "Please log in to add warranties.", "OK");
+                return false;
+            }
+            catch (TimeoutException)
+            {
+                await DisplayAlert("Timeout", "The request timed out. Please check your internet connection and try again.", "OK");
+                return false;
+            }
+            catch (HttpRequestException ex)
+            {
+                await DisplayAlert("Connection Error", $"Cannot connect to server: {ex.Message}", "OK");
+                return false;
             }
             catch (Exception ex)
             {
