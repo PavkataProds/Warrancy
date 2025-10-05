@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             x:Class="WarrancyApplication.Views.AddContractPage"
+             Title="Add Contract">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Title *" />
+            <Entry x:Name="TitleEntry" Placeholder="Enter contract title" />
+
+            <Label Text="Contract Number *" />
+            <Entry x:Name="ContractNumberEntry" Placeholder="Enter contract number" />
+
+            <Label Text="Contract Type *" />
+            <Picker x:Name="ContractTypePicker">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Employment</x:String>
+                        <x:String>Service Agreement</x:String>
+                        <x:String>Purchase Agreement</x:String>
+                        <x:String>Lease Agreement</x:String>
+                        <x:String>Partnership Agreement</x:String>
+                        <x:String>Consulting Agreement</x:String>
+                        <x:String>Non-Disclosure Agreement</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Party A (First Contracting Party) *" />
+            <Entry x:Name="PartyAEntry" Placeholder="Enter first party name" />
+
+            <Label Text="Party B (Second Contracting Party) *" />
+            <Entry x:Name="PartyBEntry" Placeholder="Enter second party name" />
+
+            <Label Text="Start Date *" />
+            <DatePicker x:Name="StartDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="End Date *" />
+            <DatePicker x:Name="EndDatePicker" Date="{x:Static sys:DateTime.Now}" />
+
+            <Label Text="Contract Value (Optional)" />
+            <Entry x:Name="ContractValueEntry" Placeholder="Enter contract value" Keyboard="Numeric" />
+
+            <Label Text="Currency" />
+            <Picker x:Name="CurrencyPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>USD</x:String>
+                        <x:String>EUR</x:String>
+                        <x:String>GBP</x:String>
+                        <x:String>BGN</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Status" />
+            <Picker x:Name="StatusPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Active</x:String>
+                        <x:String>Draft</x:String>
+                        <x:String>Pending</x:String>
+                        <x:String>Expired</x:String>
+                        <x:String>Terminated</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Description (Optional)" />
+            <Editor x:Name="DescriptionEditor" Placeholder="Enter contract description" HeightRequest="100" />
+
+            <Label Text="Contract Document (Optional)" />
+            
+            <!-- Image Preview -->
+            <Border x:Name="ImagePreviewFrame" 
+                    IsVisible="False"
+                    BackgroundColor="LightGray"
+                    Stroke="Gray"
+                    StrokeThickness="1"
+                    HeightRequest="200"
+                    Padding="5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Image x:Name="PreviewImage" 
+                       Aspect="AspectFit" />
+            </Border>
+            
+            <!-- Image Action Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="TakePhotoButton"
+                        Grid.Column="0"
+                        Text="Take Photo"
+                        Clicked="OnTakePhotoClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8" />
+                
+                <Button x:Name="PickPhotoButton"
+                        Grid.Column="1"
+                        Text="Gallery"
+                        Clicked="OnPickPhotoClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8" />
+            </Grid>
+            
+            <!-- Remove Image Button -->
+            <Button x:Name="RemoveImageButton"
+                    Text="Remove Image"
+                    Clicked="OnRemoveImageClicked"
+                    IsVisible="False"
+                    BackgroundColor="Red"
+                    TextColor="White"
+                    CornerRadius="8" />
+
+            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
+
+            <Button Text="Add Contract" 
+                   Clicked="OnAddClicked"
+                   BackgroundColor="{StaticResource Primary}"
+                   TextColor="White"
+                   CornerRadius="8"
+                   HeightRequest="50"
+                   Margin="0,20,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

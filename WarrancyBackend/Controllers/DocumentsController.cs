@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using WarrancyBackend.Document;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Services;
 using System;
@@ -38,46 +39,169 @@ namespace WarrancyBackend.Controllers
         {
             Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}");
             var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            Debug.WriteLine($"[Backend] Found documents for user: {userId}");
+            Debug.WriteLine($"[Backend] Found {documents.Count()} documents for user: {userId}");
             return Ok(documents);
         }
 
-        [HttpPost("warranty")]
-        public async Task<IActionResult> AddWarranty([FromBody] Warranty warranty)
+        [HttpGet("user/{userId}/summary")]
+        public async Task<IActionResult> GetUserDocumentsSummary(Guid userId)
+        {
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/summary");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            
+            var summary = new
+            {
+                TotalDocuments = documents.Count(),
+                Warranties = documents.OfType<Warranty>().Count(),
+                Contracts = documents.OfType<Contract>().Count(),
+                Invoices = documents.OfType<Invoice>().Count(),
+                Certificates = documents.OfType<Certificate>().Count(),
+                DocumentsByType = new
+                {
+                    Warranties = documents.OfType<Warranty>().Select(w => new { w.Id, w.Title, w.ExpirationDate }).ToList(),
+                    Contracts = documents.OfType<Contract>().Select(c => new { c.Id, c.Title, c.EndDate }).ToList(),
+                    Invoices = documents.OfType<Invoice>().Select(i => new { i.Id, i.Title, i.DueDate }).ToList(),
+                    Certificates = documents.OfType<Certificate>().Select(c => new { c.Id, c.Title, c.ExpirationDate }).ToList()
+                }
+            };
+            
+            Debug.WriteLine($"[Backend] Document summary for user {userId}: {summary.TotalDocuments} total documents");
+            return Ok(summary);
+        }
+
+        [HttpGet("user/{userId}/expiring")]
+        public async Task<IActionResult> GetUserExpiringDocuments(Guid userId, [FromQuery] int daysAhead = 30)
+        {
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/expiring?daysAhead={daysAhead}");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            var cutoffDate = DateTime.UtcNow.AddDays(daysAhead);
+            
+            var expiringWarranties = documents.OfType<Warranty>()
+                .Where(w => w.ExpirationDate <= cutoffDate && w.ExpirationDate > DateTime.UtcNow)
+                .Select(w => new { 
+                    Id = w.Id, 
+                    Title = w.Title, 
+                    Type = "Warranty", 
+                    ExpirationDate = w.ExpirationDate,
+                    ProductName = w.ProductName,
+                    Category = w.Category
+                });
+                
+            var expiringContracts = documents.OfType<Contract>()
+                .Where(c => c.EndDate <= cutoffDate && c.EndDate > DateTime.UtcNow)
+                .Select(c => new { 
+                    Id = c.Id, 
+                    Title = c.Title, 
+                    Type = "Contract", 
+                    ExpirationDate = c.EndDate,
+                    ContractNumber = c.ContractNumber,
+                    ContractType = c.ContractType
+                });
+                
+            var expiringCertificates = documents.OfType<Certificate>()
+                .Where(c => c.ExpirationDate <= cutoffDate && c.ExpirationDate > DateTime.UtcNow)
+                .Select(c => new { 
+                    Id = c.Id, 
+                    Title = c.Title, 
+                    Type = "Certificate", 
+                    ExpirationDate = c.ExpirationDate,
+                    CertificateNumber = c.CertificateNumber,
+                    IssuingAuthority = c.IssuingAuthority
+                });
+
+            var allExpiring = expiringWarranties
+                .Concat(expiringContracts.Cast<dynamic>())
+                .Concat(expiringCertificates.Cast<dynamic>())
+                .OrderBy(d => d.ExpirationDate)
+                .ToList();
+
+            Debug.WriteLine($"[Backend] Found {allExpiring.Count} documents expiring within {daysAhead} days for user: {userId}");
+            return Ok(allExpiring);
+        }
+
+        [HttpGet("user/{userId}/recent")]
+        public async Task<IActionResult> GetUserRecentDocuments(Guid userId, [FromQuery] int daysBack = 7)
+        {
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/recent?daysBack={daysBack}");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            var cutoffDate = DateTime.UtcNow.AddDays(-daysBack);
+            
+            var recentDocuments = documents
+                .Where(d => d.CreatedAt >= cutoffDate)
+                .OrderByDescending(d => d.CreatedAt)
+                .Select(d => new
+                {
+                    Id = d.Id,
+                    Title = d.Title,
+                    Type = d.GetType().Name,
+                    CreatedAt = d.CreatedAt
+                })
+                .ToList();
+
+            Debug.WriteLine($"[Backend] Found {recentDocuments.Count} recent documents for user: {userId}");
+            return Ok(recentDocuments);
+        }
+
+        [HttpGet("user/{userId}/search")]
+        public async Task<IActionResult> SearchUserDocuments(Guid userId, [FromQuery] string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return BadRequest("Search query is required");
+            }
+
+            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/search?query={query}");
+            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
+            
+            var searchResults = documents
+                .Where(d => d.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Select(d => new
+                {
+                    Id = d.Id,
+                    Title = d.Title,
+                    Type = d.GetType().Name,
+                    CreatedAt = d.CreatedAt,
+                    UpdatedAt = d.UpdatedAt
+                })
+                .OrderByDescending(d => d.UpdatedAt)
+                .ToList();
+
+            Debug.WriteLine($"[Backend] Found {searchResults.Count} documents matching query '{query}' for user: {userId}");
+            return Ok(searchResults);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteDocument(Guid id)
         {
             try
             {
-                Debug.WriteLine($"[Backend] POST /api/documents/warranty");
-                Debug.WriteLine($"[Backend] Received warranty - Title: {warranty.Title}, ProductName: {warranty.ProductName}, " +
-                    $"SerialNumber: {warranty.SerialNumber ?? "Not specified"}, Category: {warranty.Category}, " +
-                    $"Start Date: {warranty.WarrantyStart:yyyy-MM-dd}, Expiration Date: {warranty.ExpirationDate:yyyy-MM-dd}");
-                
-                if (warranty.OwnerId == Guid.Empty)
+                Debug.WriteLine($"[Backend] DELETE /api/documents/{id}");
+                var document = await _documentService.GetDocumentAsync(id);
+                if (document == null)
                 {
-                    Debug.WriteLine("[Backend] Error: OwnerId is empty");
-                    return BadRequest("OwnerId is required");
+                    Debug.WriteLine($"[Backend] Document not found: {id}");
+                    return NotFound();
                 }
 
-                await _documentService.AddDocumentAsync(warranty);
-                Debug.WriteLine($"[Backend] Warranty created successfully with ID: {warranty.Id}");
-                return CreatedAtAction(nameof(GetDocument), new { id = warranty.Id }, warranty);
+                await _documentService.DeleteDocumentAsync(id);
+                Debug.WriteLine($"[Backend] Document deleted successfully: {id}");
+                return NoContent();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[Backend] Error creating warranty: {ex.Message}");
+                Debug.WriteLine($"[Backend] Error deleting document: {ex.Message}");
                 Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
-                throw;
+                return StatusCode(500, "An error occurred while deleting the document");
             }
         }
 
-        [HttpGet("user/{userId}/warranties")]
-        public async Task<IActionResult> GetUserWarranties(Guid userId)
+        [HttpGet]
+        public async Task<IActionResult> GetAllDocuments()
         {
-            Debug.WriteLine($"[Backend] GET /api/documents/user/{userId}/warranties");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var warranties = documents.OfType<Warranty>().ToList();
-            Debug.WriteLine($"[Backend] Found {warranties.Count} warranties for user: {userId}");
-            return Ok(warranties);
+            Debug.WriteLine($"[Backend] GET /api/documents");
+            var documents = await _documentService.GetAllDocumentsAsync();
+            Debug.WriteLine($"[Backend] Found {documents.Count()} total documents");
+            return Ok(documents);
         }
     }
 }

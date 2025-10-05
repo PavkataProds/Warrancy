@@ -1,5 +1,5 @@
 using Microsoft.Maui.Storage;
-using WarrancyApplication.Models;
+using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication;

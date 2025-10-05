@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
-using WarrancyApplication.Models;
+using WarrancyApplication.Models.Types;
 
 namespace WarrancyApplication;
 
@@ -65,6 +65,31 @@ public static class WarrantyRepository
         catch (Exception ex)
         {
             Debug.WriteLine($"[Repository] Exception loading warranties: {ex.Message}");
+        }
+    }
+
+    public static async Task<List<Warranty>?> GetExpiringWarrantiesAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Loading expiring warranties for user: {userId}");
+            var warranties = await _apiClient.GetExpiringWarrantiesAsync(userId);
+            
+            if (warranties != null)
+            {
+                Debug.WriteLine($"[Repository] Successfully loaded {warranties.Count} expiring warranties");
+                return warranties;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to load expiring warranties");
+                return new List<Warranty>();
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception loading expiring warranties: {ex.Message}");
+            return new List<Warranty>();
         }
     }
 }
