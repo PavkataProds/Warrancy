@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.HelpPage"
+             Title="Help"
+             BackgroundColor="#F5F5F5">
+    
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0">
+            
+            <!-- Header -->
+            <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Help &amp; Support" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="#1a1a1a" />
+                    <Label Text="Frequently asked questions and support" 
+                           FontSize="14" 
+                           TextColor="#666666" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Placeholder Content -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0" 
+                    Margin="0,8,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="20" VerticalOptions="Center">
+                    <Label Text="Help Center" 
+                           FontSize="20" 
+                           FontAttributes="Bold" 
+                           TextColor="#007ACC"
+                           HorizontalOptions="Center" />
+                    
+                    <Label Text="FAQs, tutorials, and support resources will be available here soon." 
+                           FontSize="16" 
+                           TextColor="#666666"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

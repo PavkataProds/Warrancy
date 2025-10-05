@@ -4,10 +4,16 @@
             xmlns:local="clr-namespace:WarrancyApplication.Models"  
             xmlns:converters="clr-namespace:WarrancyApplication.Converters"
             x:Class="WarrancyApplication.AllItemsPage"  
-            Title="Warranties">  
+            Title="My Documents">  
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Filter" 
+                     Clicked="OnFilterClicked" />
+    </ContentPage.ToolbarItems>
 
     <ContentPage.Resources>
         <converters:ProgressColorConverter x:Key="ProgressColorConverter"/>
+        <converters:FirstImageConverter x:Key="FirstImageConverter"/>
     </ContentPage.Resources>
 
    <Grid RowDefinitions="*,Auto">
@@ -23,7 +29,20 @@
                        <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
                            <VerticalStackLayout Spacing="6">  
                                <HorizontalStackLayout>
-                                    <Image Source="{Binding ImageUrl}" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" BackgroundColor="Transparent" />  
+                                   <!-- Warranty Image with Default Fallback -->
+                                   <Border StrokeShape="RoundRectangle 8" 
+                                           Stroke="LightGray" 
+                                           StrokeThickness="1"
+                                           WidthRequest="60" 
+                                           HeightRequest="60" 
+                                           BackgroundColor="White">
+                                       <!-- Always shows an image: either actual photo or default electronics.png -->
+                                       <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
+                                              Aspect="AspectFill" 
+                                              WidthRequest="60" 
+                                              HeightRequest="60" />
+                                   </Border>
+                                   
                                    <Grid Padding="10,0">  
                                        <Grid.RowDefinitions>  
                                            <RowDefinition Height="Auto" />  
@@ -70,6 +89,6 @@
                Clicked="OnAddItemClicked"  
                HorizontalOptions="End"  
                VerticalOptions="End"  
-               Margin="10" />  
+               Margin="10" Grid.Row="1" />  
    </Grid>  
 </ContentPage>

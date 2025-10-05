@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using System.Net; // Add this for HttpStatusCode
 using WarrancyApplication.Models;
+using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication;
 
@@ -16,7 +17,9 @@ public class WarrantyApiClient
 #endif
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = false
     };
 
     public WarrantyApiClient()
@@ -75,10 +78,10 @@ public class WarrantyApiClient
                 throw new HttpRequestException("Cannot connect to the server. Please check your internet connection.");
             }
 
-            var json = JsonSerializer.Serialize(warranty);
+            var json = JsonSerializer.Serialize(warranty, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PostAsJsonAsync("api/documents/warranty", warranty);
+            var response = await _client.PostAsJsonAsync("api/documents/warranty", warranty, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
