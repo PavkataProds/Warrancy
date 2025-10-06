@@ -1,601 +1,552 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Input;
+using Microsoft.Maui.Controls;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models;
-using WarrancyApplication.Views.Shared;
-using System.Linq;
+using WarrancyApplication.Views.Add;
 
 namespace WarrancyApplication;
 
-public partial class AllItemsPage : ContentPage
+public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 {
     private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
     
-    // Document collections
-    private List<Warranty> _allWarranties = new List<Warranty>();
-    private List<Contract> _allContracts = new List<Contract>();
-    private List<Invoice> _allInvoices = new List<Invoice>();
-    private List<Certificate> _allCertificates = new List<Certificate>();
+    public ObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
+    public ObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
     
-    private FilterOptionsPage.FilterSettings? _currentFilters;
-    private string _currentTab = "Warranties";
-    private bool _isDropdownOpen = false;
+    private string _searchText = "";
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            OnPropertyChanged(nameof(SearchText));
+            ApplyFilters();
+        }
+    }
+
+    private string _selectedFilter = "All";
+    public string SelectedFilter
+    {
+        get => _selectedFilter;
+        set
+        {
+            _selectedFilter = value;
+            OnPropertyChanged(nameof(SelectedFilter));
+            ApplyFilters();
+            UpdateFilterButtons();
+        }
+    }
+
+    private bool _isRefreshing = false;
+    public bool IsRefreshing
+    {
+        get => _isRefreshing;
+        set
+        {
+            _isRefreshing = value;
+            OnPropertyChanged(nameof(IsRefreshing));
+        }
+    }
+
+    public ICommand RefreshCommand { get; }
 
     public AllItemsPage()
     {
         InitializeComponent();
+        RefreshCommand = new Command(async () => await RefreshDataAsync());
+        BindingContext = this;
+        SetupEventHandlers();
+    }
+
+    private void SetupEventHandlers()
+    {
+        // Connect add button (now a Border with TapGestureRecognizer)
+        var addButton = FindByName("AddButton") as Border;
+        if (addButton != null)
+        {
+            var tapGesture = new TapGestureRecognizer();
+            tapGesture.Tapped += OnAddButtonClicked;
+            addButton.GestureRecognizers.Add(tapGesture);
+        }
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadAllDocuments();
+        await LoadAllDocumentData();
     }
 
-    private async Task LoadAllDocuments()
+    // Refresh logic
+    private async Task RefreshDataAsync()
     {
         try
         {
-            // Load all document types
-            await LoadWarranties();
-            await LoadContracts();
-            await LoadInvoices();
-            await LoadCertificates();
+            IsRefreshing = true;
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Refreshing data...");
+            
+            await LoadAllDocumentData();
+            
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Data refresh completed");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Error loading documents: {ex.Message}");
-            await DisplayAlert("Error", "Failed to load documents. Please check your internet connection.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error during refresh: {ex.Message}");
+            await DisplayAlert("Refresh Error", "Failed to refresh data. Please try again.", "OK");
+        }
+        finally
+        {
+            IsRefreshing = false;
         }
     }
 
-    private async Task LoadWarranties()
+    // Filter tap event handlers
+    private void OnAllFilterTapped(object sender, TappedEventArgs e)
+    {
+        SelectedFilter = "All";
+    }
+
+    private void OnActiveFilterTapped(object sender, TappedEventArgs e)
+    {
+        SelectedFilter = "Active";
+    }
+
+    private void OnExpiringFilterTapped(object sender, TappedEventArgs e)
+    {
+        SelectedFilter = "Expiring";
+    }
+
+    private void OnElectronicsFilterTapped(object sender, TappedEventArgs e)
+    {
+        SelectedFilter = "Electronics";
+    }
+
+    private async Task LoadAllDocumentData()
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Starting to load warranties for user: {_userId}");
-            await WarrantyRepository.LoadUserWarrantiesAsync(_userId);
-            _allWarranties = WarrantyRepository.Warranties.ToList();
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {_allWarranties.Count} warranties from repository");
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Loading all documents data...");
             
-            if (_allWarranties.Count > 0)
+            // Load all document types in parallel
+            await Task.WhenAll(
+                WarrantyRepository.LoadUserWarrantiesAsync(_userId),
+                ContractRepository.LoadUserContractsAsync(_userId),
+                InvoiceRepository.LoadUserInvoicesAsync(_userId),
+                CertificateRepository.LoadUserCertificatesAsync(_userId)
+            );
+
+            // Clear and populate documents
+            AllDocuments.Clear();
+            
+            // Add warranties
+            foreach (var warranty in WarrantyRepository.Warranties)
             {
-                foreach (var warranty in _allWarranties)
+                AllDocuments.Add(new DocumentViewModel
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Warranty: {warranty.Title} - Expiration: {warranty.ExpirationDate}");
-                }
+                    Id = warranty.Id,
+                    Title = warranty.ProductName,
+                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    DocumentType = "Warranty",
+                    ExpirationDate = warranty.ExpirationDate,
+                    Status = GetWarrantyStatus(warranty),
+                    StatusColor = GetStatusColor(warranty.ExpirationDate),
+                    Icon = GetCategoryIcon(warranty.Category),
+                    IconBackgroundColor = GetIconBackgroundColor("Warranty"),
+                    OriginalDocument = warranty
+                });
             }
-            
-            if (_currentTab == "Warranties")
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Setting warranties as data source for current tab");
-                ApplyFiltersAndSort();
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading warranties: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Stack trace: {ex.StackTrace}");
-        }
-    }
 
-    private async Task LoadContracts()
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Starting to load contracts for user: {_userId}");
-            await ContractRepository.LoadUserContractsAsync(_userId);
-            _allContracts = ContractRepository.Contracts.ToList();
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {_allContracts.Count} contracts from repository");
-            
-            if (_allContracts.Count > 0)
+            // Add contracts
+            foreach (var contract in ContractRepository.Contracts)
             {
-                foreach (var contract in _allContracts)
+                AllDocuments.Add(new DocumentViewModel
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Contract: {contract.Title} - {contract.ContractNumber}");
-                }
+                    Id = contract.Id,
+                    Title = contract.Title,
+                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
+                    DocumentType = "Contract",
+                    ExpirationDate = contract.EndDate,
+                    Status = GetContractStatus(contract),
+                    StatusColor = GetStatusColor(contract.EndDate),
+                    Icon = "??",
+                    IconBackgroundColor = GetIconBackgroundColor("Contract"),
+                    OriginalDocument = contract
+                });
             }
-            
-            if (_currentTab == "Contracts")
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Setting contracts as data source for current tab");
-                ContractsListView.ItemsSource = _allContracts;
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading contracts: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Stack trace: {ex.StackTrace}");
-        }
-    }
 
-    private async Task LoadInvoices()
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Starting to load invoices for user: {_userId}");
-            await InvoiceRepository.LoadUserInvoicesAsync(_userId);
-            _allInvoices = InvoiceRepository.Invoices.ToList();
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {_allInvoices.Count} invoices from repository");
-            
-            if (_allInvoices.Count > 0)
+            // Add invoices
+            foreach (var invoice in InvoiceRepository.Invoices)
             {
-                foreach (var invoice in _allInvoices)
+                AllDocuments.Add(new DocumentViewModel
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Invoice: {invoice.Title} - {invoice.InvoiceNumber}");
-                }
+                    Id = invoice.Id,
+                    Title = invoice.Title,
+                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    DocumentType = "Invoice",
+                    ExpirationDate = invoice.DueDate,
+                    Status = GetInvoiceStatus(invoice),
+                    StatusColor = GetStatusColor(invoice.DueDate),
+                    Icon = "??",
+                    IconBackgroundColor = GetIconBackgroundColor("Invoice"),
+                    OriginalDocument = invoice
+                });
             }
-            
-            if (_currentTab == "Invoices")
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Setting invoices as data source for current tab");
-                InvoicesListView.ItemsSource = _allInvoices;
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading invoices: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Stack trace: {ex.StackTrace}");
-        }
-    }
 
-    private async Task LoadCertificates()
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Starting to load certificates for user: {_userId}");
-            await CertificateRepository.LoadUserCertificatesAsync(_userId);
-            _allCertificates = CertificateRepository.Certificates.ToList();
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {_allCertificates.Count} certificates from repository");
-            
-            if (_allCertificates.Count > 0)
+            // Add certificates
+            foreach (var certificate in CertificateRepository.Certificates)
             {
-                foreach (var certificate in _allCertificates)
+                AllDocuments.Add(new DocumentViewModel
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Certificate: {certificate.Title} - {certificate.CertificateNumber}");
-                }
+                    Id = certificate.Id,
+                    Title = certificate.Title,
+                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
+                    DocumentType = "Certificate",
+                    ExpirationDate = certificate.ExpirationDate,
+                    Status = GetCertificateStatus(certificate),
+                    StatusColor = GetStatusColor(certificate.ExpirationDate),
+                    Icon = "??",
+                    IconBackgroundColor = GetIconBackgroundColor("Certificate"),
+                    OriginalDocument = certificate
+                });
             }
-            
-            if (_currentTab == "Certificates")
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Setting certificates as data source for current tab");
-                CertificatesListView.ItemsSource = _allCertificates;
-            }
+
+            var totalCount = AllDocuments.Count;
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {totalCount} total documents");
+
+            // Apply initial filters
+            ApplyFilters();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading certificates: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Stack trace: {ex.StackTrace}");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading documents: {ex.Message}");
+            
+            // Only show alert if not refreshing (to avoid duplicate error messages)
+            if (!IsRefreshing)
+            {
+                await DisplayAlert("Error", "Failed to load documents. Please check your internet connection.", "OK");
+            }
         }
     }
 
-    #region Tab Management
-    private void OnWarrantiesTabClicked(object sender, EventArgs e)
+    private void ApplyFilters()
     {
-        SwitchToTab("Warranties");
-    }
+        var filtered = AllDocuments.AsEnumerable();
 
-    private void OnContractsTabClicked(object sender, EventArgs e)
-    {
-        SwitchToTab("Contracts");
-    }
-
-    private void OnInvoicesTabClicked(object sender, EventArgs e)
-    {
-        SwitchToTab("Invoices");
-    }
-
-    private void OnCertificatesTabClicked(object sender, EventArgs e)
-    {
-        SwitchToTab("Certificates");
-    }
-
-    private void SwitchToTab(string tabName)
-    {
-        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Switching to tab: {tabName}");
-        _currentTab = tabName;
-
-        // Close dropdown if open
-        CloseDropdownSync();
-
-        // Reset all tab styles
-        ResetTabStyles();
-
-        // Show the selected tab and update its style
-        switch (tabName)
+        // Apply text search
+        if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            case "Warranties":
-                WarrantiesTab.BackgroundColor = Colors.White;
-                WarrantiesTab.TextColor = Colors.Black;
-                WarrantiesRefreshView.IsVisible = true;
-                ApplyFiltersAndSort();
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Warranties tab active - showing {_allWarranties.Count} warranties");
+            filtered = filtered.Where(d => 
+                d.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                d.Subtitle.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                d.DocumentType.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Apply category filter
+        switch (SelectedFilter)
+        {
+            case "Active":
+                filtered = filtered.Where(d => d.Status == "Active");
                 break;
-            case "Contracts":
-                ContractsTab.BackgroundColor = Colors.White;
-                ContractsTab.TextColor = Colors.Black;
-                ContractsRefreshView.IsVisible = true;
-                ContractsListView.ItemsSource = _allContracts;
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Contracts tab active - showing {_allContracts.Count} contracts");
+            case "Expiring":
+                filtered = filtered.Where(d => d.Status == "Expiring" || d.Status == "Overdue" || d.Status == "Due Soon");
                 break;
-            case "Invoices":
-                InvoicesTab.BackgroundColor = Colors.White;
-                InvoicesTab.TextColor = Colors.Black;
-                InvoicesRefreshView.IsVisible = true;
-                InvoicesListView.ItemsSource = _allInvoices;
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Invoices tab active - showing {_allInvoices.Count} invoices");
-                break;
-            case "Certificates":
-                CertificatesTab.BackgroundColor = Colors.White;
-                CertificatesTab.TextColor = Colors.Black;
-                CertificatesRefreshView.IsVisible = true;
-                CertificatesListView.ItemsSource = _allCertificates;
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Certificates tab active - showing {_allCertificates.Count} certificates");
+            case "Electronics":
+                filtered = filtered.Where(d => 
+                    d.DocumentType == "Warranty" && 
+                    d.Subtitle.Contains("Electronics", StringComparison.OrdinalIgnoreCase));
                 break;
         }
+
+        FilteredDocuments.Clear();
+        foreach (var doc in filtered.OrderBy(d => d.ExpirationDate))
+        {
+            FilteredDocuments.Add(doc);
+        }
+
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Filter: {SelectedFilter}, Search: '{SearchText}')");
     }
 
-    private void ResetTabStyles()
+    private void UpdateFilterButtons()
     {
-        // Hide all views
-        WarrantiesRefreshView.IsVisible = false;
-        ContractsRefreshView.IsVisible = false;
-        InvoicesRefreshView.IsVisible = false;
-        CertificatesRefreshView.IsVisible = false;
+        // Update filter button styles based on selection
+        var allFilter = FindByName("AllFilter") as Border;
+        var activeFilter = FindByName("ActiveFilter") as Border;
+        var expiringFilter = FindByName("ExpiringFilter") as Border;
+        var electronicsFilter = FindByName("ElectronicsFilter") as Border;
 
-        // Reset all tab styles
-        WarrantiesTab.BackgroundColor = Colors.LightGray;
-        WarrantiesTab.TextColor = Colors.Gray;
-        ContractsTab.BackgroundColor = Colors.LightGray;
-        ContractsTab.TextColor = Colors.Gray;
-        InvoicesTab.BackgroundColor = Colors.LightGray;
-        InvoicesTab.TextColor = Colors.Gray;
-        CertificatesTab.BackgroundColor = Colors.LightGray;
-        CertificatesTab.TextColor = Colors.Gray;
+        // Reset all filters to inactive style
+        ResetFilterButton(allFilter);
+        ResetFilterButton(activeFilter);
+        ResetFilterButton(expiringFilter);
+        ResetFilterButton(electronicsFilter);
+
+        // Activate the selected filter
+        var activeFilterButton = SelectedFilter switch
+        {
+            "All" => allFilter,
+            "Active" => activeFilter,
+            "Expiring" => expiringFilter,
+            "Electronics" => electronicsFilter,
+            _ => allFilter
+        };
+
+        SetActiveFilterButton(activeFilterButton);
     }
-    #endregion
 
-    #region Dropdown Menu Management
+    private void ResetFilterButton(Border? border)
+    {
+        if (border != null)
+        {
+            border.BackgroundColor = Color.FromArgb("#374151"); // DarkSurfaceVariant
+            border.Stroke = Color.FromArgb("#4b5563"); // Gray600
+            
+            var label = border.Content as Label;
+            if (label != null)
+            {
+                label.TextColor = Color.FromArgb("#d1d5db"); // Gray300
+            }
+        }
+    }
+
+    private void SetActiveFilterButton(Border? border)
+    {
+        if (border != null)
+        {
+            border.BackgroundColor = Color.FromArgb("#3b82f6"); // AccentLight
+            border.Stroke = Colors.Transparent;
+            
+            var label = border.Content as Label;
+            if (label != null)
+            {
+                label.TextColor = Color.FromArgb("#f9fafb"); // Gray100
+            }
+        }
+    }
+
+    private void OnDocumentSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is DocumentViewModel selectedDoc)
+        {
+            // Handle document selection - navigate to detail page
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Selected document: {selectedDoc.Title} ({selectedDoc.DocumentType})");
+            
+            // For now, just show an alert with document details
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                await DisplayAlert(
+                    selectedDoc.DocumentType, 
+                    $"{selectedDoc.Title}\n{selectedDoc.Subtitle}\n\nStatus: {selectedDoc.Status}\n{selectedDoc.ExpirationText}",
+                    "OK");
+                
+                // Clear selection
+                ((CollectionView)sender).SelectedItem = null;
+            });
+        }
+    }
+
     private async void OnAddButtonClicked(object sender, EventArgs e)
     {
-        if (_isDropdownOpen)
+        try
         {
-            await CloseDropdown();
+            var action = await DisplayActionSheet(
+                "Add New Document", 
+                "Cancel", 
+                null, 
+                "Warranty", 
+                "Contract", 
+                "Invoice", 
+                "Certificate");
+
+            switch (action)
+            {
+                case "Warranty":
+                    var addWarrantyPage = new AddWarrantyPage(async (warranty) =>
+                    {
+                        var success = await WarrantyRepository.AddWarrantyAsync(warranty);
+                        if (success)
+                        {
+                            await LoadAllDocumentData(); // Refresh the list
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addWarrantyPage);
+                    break;
+                    
+                case "Contract":
+                    var addContractPage = new AddContractPage(async (contract) =>
+                    {
+                        var success = await ContractRepository.AddContractAsync(contract);
+                        if (success)
+                        {
+                            await LoadAllDocumentData(); // Refresh the list
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addContractPage);
+                    break;
+                    
+                case "Invoice":
+                    var addInvoicePage = new AddInvoicePage(async (invoice) =>
+                    {
+                        var success = await InvoiceRepository.AddInvoiceAsync(invoice);
+                        if (success)
+                        {
+                            await LoadAllDocumentData(); // Refresh the list
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addInvoicePage);
+                    break;
+                    
+                case "Certificate":
+                    var addCertificatePage = new AddCertificatePage(async (certificate) =>
+                    {
+                        var success = await CertificateRepository.AddCertificateAsync(certificate);
+                        if (success)
+                        {
+                            await LoadAllDocumentData(); // Refresh the list
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addCertificatePage);
+                    break;
+            }
         }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in OnAddButtonClicked: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+        }
+    }
+
+    // Status calculation methods
+    private string GetWarrantyStatus(Warranty warranty)
+    {
+        var daysUntilExpiration = (warranty.ExpirationDate - DateTime.Now).Days;
+        
+        if (daysUntilExpiration < 0)
+            return "Expired";
+        else if (daysUntilExpiration <= 30)
+            return "Expiring";
         else
-        {
-            await OpenDropdown();
-        }
+            return "Active";
     }
 
-    private async Task OpenDropdown()
+    private string GetContractStatus(Contract contract)
     {
-        _isDropdownOpen = true;
-        MainAddButton.Text = "Close Menu";
-        DropdownMenu.IsVisible = true;
+        var daysUntilEnd = (contract.EndDate - DateTime.Now).Days;
         
-        // Animate the dropdown appearing
-        DropdownMenu.Opacity = 0;
-        DropdownMenu.TranslationY = -20;
-        
-        await Task.WhenAll(
-            DropdownMenu.FadeTo(1, 250, Easing.CubicOut),
-            DropdownMenu.TranslateTo(0, 0, 250, Easing.CubicOut)
-        );
-    }
-
-    private async Task CloseDropdown()
-    {
-        if (!_isDropdownOpen) return;
-        
-        _isDropdownOpen = false;
-        MainAddButton.Text = "+ Add Document";
-        
-        // Animate the dropdown disappearing
-        await Task.WhenAll(
-            DropdownMenu.FadeTo(0, 200, Easing.CubicIn),
-            DropdownMenu.TranslateTo(0, -20, 200, Easing.CubicIn)
-        );
-        
-        DropdownMenu.IsVisible = false;
-    }
-
-    private void CloseDropdownSync()
-    {
-        if (_isDropdownOpen)
-        {
-            _isDropdownOpen = false;
-            MainAddButton.Text = "+ Add Document";
-            DropdownMenu.IsVisible = false;
-        }
-    }
-    #endregion
-
-    #region Add Document Handlers
-    private async void OnAddWarrantyClicked(object sender, EventArgs e)
-    {
-        await CloseDropdown();
-        var page = new Views.Add.AddWarrantyPage(async (warranty) =>
-        {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Adding warranty: {warranty.Title}");
-                var success = await WarrantyRepository.AddWarrantyAsync(warranty);
-                if (success)
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Warranty added successfully, refreshing documents");
-                    await LoadAllDocuments();
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Failed to add warranty");
-                }
-                return success;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error adding warranty: {ex.Message}");
-                await DisplayAlert("Error", "Failed to add warranty. Please try again.", "OK");
-                return false;
-            }
-        });
-        await Navigation.PushAsync(page);
-    }
-
-    private async void OnAddContractClicked(object sender, EventArgs e)
-    {
-        await CloseDropdown();
-        var page = new Views.Add.AddContractPage(async (contract) =>
-        {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Adding contract: {contract.Title}");
-                var success = await ContractRepository.AddContractAsync(contract);
-                if (success)
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Contract added successfully, refreshing documents");
-                    await LoadAllDocuments();
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Failed to add contract");
-                }
-                return success;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error adding contract: {ex.Message}");
-                await DisplayAlert("Error", "Failed to add contract. Please try again.", "OK");
-                return false;
-            }
-        });
-        await Navigation.PushAsync(page);
-    }
-
-    private async void OnAddInvoiceClicked(object sender, EventArgs e)
-    {
-        await CloseDropdown();
-        var page = new Views.Add.AddInvoicePage(async (invoice) =>
-        {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Adding invoice: {invoice.Title}");
-                var success = await InvoiceRepository.AddInvoiceAsync(invoice);
-                if (success)
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Invoice added successfully, refreshing documents");
-                    await LoadAllDocuments();
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Failed to add invoice");
-                }
-                return success;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error adding invoice: {ex.Message}");
-                await DisplayAlert("Error", "Failed to add invoice. Please try again.", "OK");
-                return false;
-            }
-        });
-        await Navigation.PushAsync(page);
-    }
-
-    private async void OnAddCertificateClicked(object sender, EventArgs e)
-    {
-        await CloseDropdown();
-        var page = new Views.Add.AddCertificatePage(async (certificate) =>
-        {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Adding certificate: {certificate.Title}");
-                var success = await CertificateRepository.AddCertificateAsync(certificate);
-                if (success)
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Certificate added successfully, refreshing documents");
-                    await LoadAllDocuments();
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Failed to add certificate");
-                }
-                return success;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error adding certificate: {ex.Message}");
-                await DisplayAlert("Error", "Failed to add certificate. Please try again.", "OK");
-                return false;
-            }
-        });
-        await Navigation.PushAsync(page);
-    }
-    #endregion
-
-    private void ApplyFiltersAndSort()
-    {
-        if (_currentTab != "Warranties") return;
-
-        var filteredWarranties = _allWarranties.AsEnumerable();
-
-        // Apply filters if they exist
-        if (_currentFilters != null)
-        {
-            // Category filter
-            if (!string.IsNullOrEmpty(_currentFilters.SelectedCategory))
-            {
-                filteredWarranties = filteredWarranties.Where(w => w.Category.Equals(_currentFilters.SelectedCategory, StringComparison.OrdinalIgnoreCase));
-            }
-
-            // Date range filter
-            if (_currentFilters.DateFilterEnabled && _currentFilters.FromDate.HasValue && _currentFilters.ToDate.HasValue)
-            {
-                filteredWarranties = filteredWarranties.Where(w => 
-                    w.ExpirationDate >= _currentFilters.FromDate.Value && 
-                    w.ExpirationDate <= _currentFilters.ToDate.Value);
-            }
-
-            // Apply sorting
-            filteredWarranties = _currentFilters.SortOption switch
-            {
-                0 => filteredWarranties.OrderByDescending(w => w.Progress), // Progress (Default)
-                1 => filteredWarranties.OrderBy(w => w.ExpirationDate), // Expiration Date - Earliest First
-                2 => filteredWarranties.OrderByDescending(w => w.ExpirationDate), // Expiration Date - Latest First
-                3 => filteredWarranties.OrderBy(w => w.Title), // Title A-Z
-                4 => filteredWarranties.OrderByDescending(w => w.Title), // Title Z-A
-                _ => filteredWarranties.OrderByDescending(w => w.Progress)
-            };
-        }
+        if (daysUntilEnd < 0)
+            return "Expired";
+        else if (daysUntilEnd <= 30)
+            return "Expiring";
         else
-        {
-            // Default sorting by progress
-            filteredWarranties = filteredWarranties.OrderByDescending(w => w.Progress);
-        }
-
-        WarrantiesListView.ItemsSource = filteredWarranties.ToList();
+            return "Active";
     }
 
-    private void UpdateFilterButtonText()
+    private string GetInvoiceStatus(Invoice invoice)
     {
-        if (ToolbarItems.Count > 0)
+        var daysUntilDue = (invoice.DueDate - DateTime.Now).Days;
+        
+        if (daysUntilDue < 0)
+            return "Overdue";
+        else if (daysUntilDue <= 7)
+            return "Due Soon";
+        else
+            return "Active";
+    }
+
+    private string GetCertificateStatus(Certificate certificate)
+    {
+        var daysUntilExpiration = (certificate.ExpirationDate - DateTime.Now).Days;
+        
+        if (daysUntilExpiration < 0)
+            return "Expired";
+        else if (daysUntilExpiration <= 30)
+            return "Expiring";
+        else
+            return "Active";
+    }
+
+    private Color GetStatusColor(DateTime expirationDate)
+    {
+        var daysUntilExpiration = (expirationDate - DateTime.Now).Days;
+        
+        if (daysUntilExpiration < 0)
+            return Color.FromArgb("#ef4444"); // Red
+        else if (daysUntilExpiration <= 30)
+            return Color.FromArgb("#f59e0b"); // Orange/Warning
+        else
+            return Color.FromArgb("#10b981"); // Green/Success
+    }
+
+    private string GetCategoryIcon(string category)
+    {
+        return category?.ToLower() switch
         {
-            var filterButton = ToolbarItems[0];
-            if (_currentFilters?.HasActiveFilters == true)
-            {
-                filterButton.Text = "Filter *";
-            }
+            "electronics" => "??",
+            "appliances" => "??",
+            "automotive" => "??",
+            "furniture" => "??",
+            "tools" => "??",
+            "clothing" => "??",
+            "jewelry" => "??",
+            "sports" => "?",
+            "books" => "??",
+            "toys" => "??",
+            _ => "??"
+        };
+    }
+
+    private Color GetIconBackgroundColor(string documentType)
+    {
+        return documentType switch
+        {
+            "Warranty" => Color.FromArgb("#6366f1"), // Primary
+            "Contract" => Color.FromArgb("#06b6d4"), // Secondary  
+            "Invoice" => Color.FromArgb("#f59e0b"), // Warning
+            "Certificate" => Color.FromArgb("#10b981"), // Success
+            _ => Color.FromArgb("#6b7280") // Gray
+        };
+    }
+
+    public new event PropertyChangedEventHandler? PropertyChanged;
+    
+    protected new virtual void OnPropertyChanged(string propertyName)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}
+
+public class DocumentViewModel
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public string DocumentType { get; set; } = "";
+    public DateTime ExpirationDate { get; set; }
+    public string Status { get; set; } = "";
+    public required Color StatusColor { get; set; }
+    public string Icon { get; set; } = "";
+    public required Color IconBackgroundColor { get; set; }
+    public required object OriginalDocument { get; set; }
+
+    public string ExpirationText => $"Expires: {ExpirationDate:MMM dd, yyyy}";
+    public string DaysLeftText
+    {
+        get
+        {
+            var days = (ExpirationDate - DateTime.Now).Days;
+            if (days < 0)
+                return $"{Math.Abs(days)} days overdue";
+            else if (days == 0)
+                return "Expires today";
+            else if (days == 1)
+                return "1 day left";
             else
-            {
-                filterButton.Text = "Filter";
-            }
+                return $"{days} days left";
         }
-    }
-
-    private async void OnFilterClicked(object sender, EventArgs e)
-    {
-        // Close dropdown if open
-        await CloseDropdown();
-
-        // Only show filters for warranties for now
-        if (_currentTab != "Warranties")
-        {
-            await DisplayAlert("Info", "Filtering is currently only available for warranties.", "OK");
-            return;
-        }
-
-        // Get available categories from current warranties
-        var availableCategories = _allWarranties
-            .Select(w => w.Category)
-            .Distinct()
-            .ToList();
-
-        var filterPage = new FilterOptionsPage(OnFiltersApplied, availableCategories, _currentFilters);
-        await Navigation.PushAsync(filterPage);
-    }
-
-    private void OnFiltersApplied(FilterOptionsPage.FilterSettings filterSettings)
-    {
-        _currentFilters = filterSettings;
-        ApplyFiltersAndSort();
-        UpdateFilterButtonText();
-    }
-
-    #region Refresh Handlers
-    private async void OnWarrantiesRefreshing(object sender, EventArgs e)
-    {
-        try
-        {
-            await LoadWarranties();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing warranties: {ex.Message}");
-            await DisplayAlert("Error", "Failed to refresh warranties.", "OK");
-        }
-        finally
-        {
-            WarrantiesRefreshView.IsRefreshing = false;
-        }
-    }
-
-    private async void OnContractsRefreshing(object sender, EventArgs e)
-    {
-        try
-        {
-            await LoadContracts();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing contracts: {ex.Message}");
-            await DisplayAlert("Error", "Failed to refresh contracts.", "OK");
-        }
-        finally
-        {
-            ContractsRefreshView.IsRefreshing = false;
-        }
-    }
-
-    private async void OnInvoicesRefreshing(object sender, EventArgs e)
-    {
-        try
-        {
-            await LoadInvoices();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing invoices: {ex.Message}");
-            await DisplayAlert("Error", "Failed to refresh invoices.", "OK");
-        }
-        finally
-        {
-            InvoicesRefreshView.IsRefreshing = false;
-        }
-    }
-
-    private async void OnCertificatesRefreshing(object sender, EventArgs e)
-    {
-        try
-        {
-            await LoadCertificates();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing certificates: {ex.Message}");
-            await DisplayAlert("Error", "Failed to refresh certificates.", "OK");
-        }
-        finally
-        {
-            CertificatesRefreshView.IsRefreshing = false;
-        }
-    }
-    #endregion
-
-    private void OnSwipedLeft(object sender, SwipedEventArgs e)
-    {
-        Shell.Current.FlyoutIsPresented = false;
-    }
-
-    private void OnSwipedRight(object sender, SwipedEventArgs e)
-    {
-        Shell.Current.FlyoutIsPresented = true;
     }
 }

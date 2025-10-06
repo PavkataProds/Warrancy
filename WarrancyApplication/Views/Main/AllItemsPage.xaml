@@ -1,360 +1,208 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
-            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
-            xmlns:local="clr-namespace:WarrancyApplication.Models"  
-            xmlns:converters="clr-namespace:WarrancyApplication.Converters"
-            x:Class="WarrancyApplication.AllItemsPage"  
-            Title="My Documents">  
-
-    <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Filter" 
-                     Clicked="OnFilterClicked" />
-    </ContentPage.ToolbarItems>
-
-    <ContentPage.Resources>
-        <converters:ProgressColorConverter x:Key="ProgressColorConverter"/>
-        <converters:FirstImageConverter x:Key="FirstImageConverter"/>
-    </ContentPage.Resources>
-
-   <Grid RowDefinitions="Auto,*,Auto">
-        <Grid.GestureRecognizers>
-            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight"/>
-            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft"/>
-        </Grid.GestureRecognizers>
-
-        <!-- Document Type Tabs -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" BackgroundColor="LightGray" HeightRequest="50">
-            <Button x:Name="WarrantiesTab" 
-                    Grid.Column="0" 
-                    Text="Warranties" 
-                    Clicked="OnWarrantiesTabClicked"
-                    BackgroundColor="White"
-                    TextColor="Black"
-                    CornerRadius="0"
-                    BorderWidth="0" />
-            <Button x:Name="ContractsTab" 
-                    Grid.Column="1" 
-                    Text="Contracts" 
-                    Clicked="OnContractsTabClicked"
-                    BackgroundColor="LightGray"
-                    TextColor="Gray"
-                    CornerRadius="0"
-                    BorderWidth="0" />
-            <Button x:Name="InvoicesTab" 
-                    Grid.Column="2" 
-                    Text="Invoices" 
-                    Clicked="OnInvoicesTabClicked"
-                    BackgroundColor="LightGray"
-                    TextColor="Gray"
-                    CornerRadius="0"
-                    BorderWidth="0" />
-            <Button x:Name="CertificatesTab" 
-                    Grid.Column="3" 
-                    Text="Certificates" 
-                    Clicked="OnCertificatesTabClicked"
-                    BackgroundColor="LightGray"
-                    TextColor="Gray"
-                    CornerRadius="0"
-                    BorderWidth="0" />
-        </Grid>
-
-        <!-- Main Content Area -->
-        <Grid Grid.Row="1" x:Name="ContentGrid">
-            <!-- Warranties View -->
-            <RefreshView x:Name="WarrantiesRefreshView" RefreshColor="Blue" Refreshing="OnWarrantiesRefreshing">
-                <CollectionView x:Name="WarrantiesListView" SelectionMode="None">  
-                   <CollectionView.ItemTemplate>  
-                       <DataTemplate>  
-                           <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">  
-                               <VerticalStackLayout Spacing="6">  
-                                   <HorizontalStackLayout>
-                                       <Border StrokeShape="RoundRectangle 8" 
-                                               Stroke="LightGray" 
-                                               StrokeThickness="1"
-                                               WidthRequest="60" 
-                                               HeightRequest="60" 
-                                               BackgroundColor="White">
-                                           <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
-                                                  Aspect="AspectFill" 
-                                                  WidthRequest="60" 
-                                                  HeightRequest="60" />
-                                       </Border>
-                                       
-                                       <Grid Padding="10,0">  
-                                           <Grid.RowDefinitions>  
-                                               <RowDefinition Height="Auto" />  
-                                               <RowDefinition Height="Auto" />  
-                                           </Grid.RowDefinitions>  
-                                           <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>  
-                                           <Label Grid.Row="1" Text="{Binding Category}" FontSize="Small" TextColor="DarkGray" />  
-                                       </Grid>  
-                                   </HorizontalStackLayout>
-
-                                    <Label>
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="Expires: " />
-                                                <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                    <Grid ColumnDefinitions="*,Auto" RowSpacing="2">
-                                        <ProgressBar Grid.Column="0" Progress="{Binding Progress}" HeightRequest="8" 
-                                                   BackgroundColor="LightGray">
-                                            <ProgressBar.ProgressColor>
-                                                <MultiBinding Converter="{StaticResource ProgressColorConverter}">
-                                                    <Binding Path="Progress" />
-                                                </MultiBinding>
-                                            </ProgressBar.ProgressColor>
-                                        </ProgressBar>
-                                        <Label Grid.Column="1" Margin="5,0,0,0" VerticalOptions="Center">
-                                            <Label.Text>
-                                                <MultiBinding StringFormat="{}{0:P0}">
-                                                    <Binding Path="Progress" />
-                                                </MultiBinding>
-                                            </Label.Text>
-                                        </Label>
-                                    </Grid>
-                               </VerticalStackLayout>  
-                           </Border>  
-                       </DataTemplate>  
-                   </CollectionView.ItemTemplate>  
-               </CollectionView>  
-            </RefreshView>
-
-            <!-- Contracts View -->
-            <RefreshView x:Name="ContractsRefreshView" RefreshColor="Blue" Refreshing="OnContractsRefreshing" IsVisible="False">
-                <CollectionView x:Name="ContractsListView" SelectionMode="None">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
-                                <VerticalStackLayout Spacing="6">
-                                    <HorizontalStackLayout>
-                                        <Border StrokeShape="RoundRectangle 8" 
-                                                Stroke="LightGray" 
-                                                StrokeThickness="1"
-                                                WidthRequest="60" 
-                                                HeightRequest="60" 
-                                                BackgroundColor="White">
-                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
-                                                   Aspect="AspectFill" 
-                                                   WidthRequest="60" 
-                                                   HeightRequest="60" />
-                                        </Border>
-                                        
-                                        <Grid Padding="10,0">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
-                                            <Label Grid.Row="1" Text="{Binding ContractType}" FontSize="Small" TextColor="DarkGray" />
-                                        </Grid>
-                                    </HorizontalStackLayout>
-
-                                    <Label>
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="End Date: " />
-                                                <Span Text="{Binding EndDate, StringFormat='{0:MMM dd, yyyy}'}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-
-                                    <HorizontalStackLayout>
-                                        <Label Text="Status: " FontSize="Small"/>
-                                        <Label Text="{Binding Status}" FontSize="Small" FontAttributes="Bold" TextColor="Blue"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </RefreshView>
-
-            <!-- Invoices View -->
-            <RefreshView x:Name="InvoicesRefreshView" RefreshColor="Blue" Refreshing="OnInvoicesRefreshing" IsVisible="False">
-                <CollectionView x:Name="InvoicesListView" SelectionMode="None">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
-                                <VerticalStackLayout Spacing="6">
-                                    <HorizontalStackLayout>
-                                        <Border StrokeShape="RoundRectangle 8" 
-                                                Stroke="LightGray" 
-                                                StrokeThickness="1"
-                                                WidthRequest="60" 
-                                                HeightRequest="60" 
-                                                BackgroundColor="White">
-                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
-                                                   Aspect="AspectFill" 
-                                                   WidthRequest="60" 
-                                                   HeightRequest="60" />
-                                        </Border>
-                                        
-                                        <Grid Padding="10,0">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
-                                            <Label Grid.Row="1" Text="{Binding InvoiceNumber}" FontSize="Small" TextColor="DarkGray" />
-                                        </Grid>
-                                    </HorizontalStackLayout>
-
-                                    <Label>
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="Amount: " />
-                                                <Span Text="{Binding TotalAmount, StringFormat='{0:C}'}" FontAttributes="Bold"/>
-                                                <Span Text=" " />
-                                                <Span Text="{Binding Currency}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-
-                                    <HorizontalStackLayout>
-                                        <Label Text="Status: " FontSize="Small"/>
-                                        <Label Text="{Binding Status}" FontSize="Small" FontAttributes="Bold" TextColor="Green"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </RefreshView>
-
-            <!-- Certificates View -->
-            <RefreshView x:Name="CertificatesRefreshView" RefreshColor="Blue" Refreshing="OnCertificatesRefreshing" IsVisible="False">
-                <CollectionView x:Name="CertificatesListView" SelectionMode="None">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Stroke="LightGray" StrokeShape="RoundRectangle 15" Margin="10" Padding="10" BackgroundColor="Transparent">
-                                <VerticalStackLayout Spacing="6">
-                                    <HorizontalStackLayout>
-                                        <Border StrokeShape="RoundRectangle 8" 
-                                                Stroke="LightGray" 
-                                                StrokeThickness="1"
-                                                WidthRequest="60" 
-                                                HeightRequest="60" 
-                                                BackgroundColor="White">
-                                            <Image Source="{Binding Elements, Converter={StaticResource FirstImageConverter}}" 
-                                                   Aspect="AspectFill" 
-                                                   WidthRequest="60" 
-                                                   HeightRequest="60" />
-                                        </Border>
-                                        
-                                        <Grid Padding="10,0">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Label Grid.Row="0" Text="{Binding Title}" FontAttributes="Bold" FontSize="Medium"/>
-                                            <Label Grid.Row="1" Text="{Binding CertificateType}" FontSize="Small" TextColor="DarkGray" />
-                                        </Grid>
-                                    </HorizontalStackLayout>
-
-                                    <Label>
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="Expires: " />
-                                                <Span Text="{Binding ExpirationDate, StringFormat='{0:MMM dd, yyyy}'}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-
-                                    <HorizontalStackLayout>
-                                        <Label Text="Authority: " FontSize="Small"/>
-                                        <Label Text="{Binding IssuingAuthority}" FontSize="Small" FontAttributes="Bold" TextColor="Purple"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </RefreshView>
-        </Grid>
-
-        <!-- Add Button with Dropdown -->
-        <Grid Grid.Row="2" BackgroundColor="White" Padding="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.AllItemsPage"
+             x:Name="AllItemsPageRef"
+             Title="All Items" 
+             BackgroundColor="{StaticResource DarkBackground}">
+    
+    <Grid>
+        <Grid RowDefinitions="Auto,*"
+              BackgroundColor="{StaticResource DarkBackground}">
             
-            <!-- Main Add Button -->
-            <Button x:Name="MainAddButton" 
-                    Grid.Row="0"
-                    Text="+ Add Document" 
-                    BackgroundColor="#2196F3" 
-                    TextColor="White"
-                    FontSize="16"
-                    FontAttributes="Bold"
-                    HeightRequest="50"
-                    CornerRadius="25"
-                    Clicked="OnAddButtonClicked"
-                    Margin="0,0,0,5">
-                <Button.Shadow>
-                    <Shadow Brush="Black" Opacity="0.3" Radius="8" Offset="0,4"/>
-                </Button.Shadow>
-            </Button>
+            <!-- Search Header -->
+            <Border Grid.Row="0" 
+                    StrokeThickness="0" 
+                    Padding="20,20,20,15"
+                    Margin="0"
+                    BackgroundColor="{StaticResource DarkBackground}">
+                <StackLayout Spacing="15">
+                    <!-- Search Bar -->
+                    <Border BackgroundColor="{StaticResource DarkSurfaceVariant}" 
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="{StaticResource Gray700}"
+                            StrokeThickness="1"
+                            Padding="15,10">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Label Text="🔍" 
+                                   FontSize="18" 
+                                   TextColor="{StaticResource Gray400}"
+                                   VerticalOptions="Center" />
+                            <Entry x:Name="SearchEntry"
+                                   Placeholder="Search warranties, items, or brands..." 
+                                   BackgroundColor="Transparent"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   HorizontalOptions="FillAndExpand"
+                                   FontSize="16"
+                                   Text="{Binding SearchText}" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Filter Buttons -->
+                    <ScrollView Orientation="Horizontal">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Border x:Name="AllFilter"
+                                    BackgroundColor="{StaticResource AccentLight}" 
+                                    StrokeShape="RoundRectangle 15"
+                                    Padding="12,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnAllFilterTapped" />
+                                </Border.GestureRecognizers>
+                                <Label Text="All" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray100}" />
+                            </Border>
+                            <Border x:Name="ActiveFilter"
+                                    BackgroundColor="{StaticResource DarkSurfaceVariant}" 
+                                    StrokeShape="RoundRectangle 15"
+                                    Stroke="{StaticResource Gray600}"
+                                    Padding="12,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnActiveFilterTapped" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Active" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray300}" />
+                            </Border>
+                            <Border x:Name="ExpiringFilter"
+                                    BackgroundColor="{StaticResource DarkSurfaceVariant}" 
+                                    StrokeShape="RoundRectangle 15"
+                                    Stroke="{StaticResource Gray600}"
+                                    Padding="12,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnExpiringFilterTapped" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Expiring" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray300}" />
+                            </Border>
+                            <Border x:Name="ElectronicsFilter"
+                                    BackgroundColor="{StaticResource DarkSurfaceVariant}" 
+                                    StrokeShape="RoundRectangle 15"
+                                    Stroke="{StaticResource Gray600}"
+                                    Padding="12,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnElectronicsFilterTapped" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Electronics" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray300}" />
+                            </Border>
+                        </StackLayout>
+                    </ScrollView>
+                </StackLayout>
+            </Border>
 
-            <!-- Dropdown Menu (Initially Hidden) -->
-            <StackLayout x:Name="DropdownMenu" 
-                         Grid.Row="1"
-                         IsVisible="False" 
-                         Spacing="5"
-                         Margin="0,5,0,0">
-                
-                <Button Text="Warranty" 
-                        BackgroundColor="#FF9800" 
-                        TextColor="White"
-                        FontSize="14"
-                        HeightRequest="45"
-                        CornerRadius="22"
-                        Clicked="OnAddWarrantyClicked">
-                    <Button.Shadow>
-                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
-                    </Button.Shadow>
-                </Button>
-
-                <Button Text="Contract" 
-                        BackgroundColor="#4CAF50" 
-                        TextColor="White"
-                        FontSize="14"
-                        HeightRequest="45"
-                        CornerRadius="22"
-                        Clicked="OnAddContractClicked">
-                    <Button.Shadow>
-                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
-                    </Button.Shadow>
-                </Button>
-
-                <Button Text="Invoice" 
-                        BackgroundColor="#E91E63" 
-                        TextColor="White"
-                        FontSize="14"
-                        HeightRequest="45"
-                        CornerRadius="22"
-                        Clicked="OnAddInvoiceClicked">
-                    <Button.Shadow>
-                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
-                    </Button.Shadow>
-                </Button>
-
-                <Button Text="Certificate" 
-                        BackgroundColor="#9C27B0" 
-                        TextColor="White"
-                        FontSize="14"
-                        HeightRequest="45"
-                        CornerRadius="22"
-                        Clicked="OnAddCertificateClicked">
-                    <Button.Shadow>
-                        <Shadow Brush="Black" Opacity="0.2" Radius="4" Offset="0,2"/>
-                    </Button.Shadow>
-                </Button>
-
-            </StackLayout>
+            <!-- Items List with RefreshView -->
+            <RefreshView Grid.Row="1"
+                         x:Name="RefreshView"
+                         IsRefreshing="{Binding IsRefreshing}"
+                         Command="{Binding RefreshCommand}"
+                         RefreshColor="{StaticResource AccentLight}">
+                <CollectionView x:Name="DocumentsCollectionView"
+                                ItemsSource="{Binding FilteredDocuments}"
+                                BackgroundColor="{StaticResource DarkBackground}"
+                                SelectionMode="Single"
+                                SelectionChanged="OnDocumentSelected">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="20,7.5,20,7.5">
+                                <Border Style="{StaticResource Card}" 
+                                        Padding="15"
+                                        BackgroundColor="{StaticResource DarkCard}">
+                                    <StackLayout Spacing="10">
+                                        <StackLayout Orientation="Horizontal" Spacing="15">
+                                            <Border WidthRequest="50" HeightRequest="50" 
+                                                    BackgroundColor="{Binding IconBackgroundColor}"
+                                                    StrokeShape="RoundRectangle 8">
+                                                <Label Text="{Binding Icon}" 
+                                                       FontSize="24" 
+                                                       TextColor="{StaticResource Gray100}"
+                                                       HorizontalOptions="Center" 
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                            
+                                            <StackLayout HorizontalOptions="FillAndExpand">
+                                                <Label Text="{Binding Title}" 
+                                                       Style="{StaticResource Body}" 
+                                                       TextColor="{StaticResource Gray100}" />
+                                                <Label Text="{Binding Subtitle}" 
+                                                       Style="{StaticResource Caption}" 
+                                                       TextColor="{StaticResource Gray400}" />
+                                            </StackLayout>
+                                            
+                                            <StackLayout HorizontalOptions="End">
+                                                <Border BackgroundColor="{Binding StatusColor}" 
+                                                        StrokeShape="RoundRectangle 10"
+                                                        Padding="8,4">
+                                                    <Label Text="{Binding Status}" 
+                                                           Style="{StaticResource Caption}" 
+                                                           TextColor="{StaticResource Gray100}" 
+                                                           FontSize="10" />
+                                                </Border>
+                                            </StackLayout>
+                                        </StackLayout>
+                                        
+                                        <StackLayout Orientation="Horizontal" Spacing="20">
+                                            <Label Text="{Binding ExpirationText}" 
+                                                   Style="{StaticResource Caption}" 
+                                                   TextColor="{StaticResource Gray500}" />
+                                            <Label Text="{Binding DaysLeftText}" 
+                                                   Style="{StaticResource Caption}" 
+                                                   TextColor="{Binding StatusColor}" />
+                                        </StackLayout>
+                                    </StackLayout>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <ContentView>
+                            <StackLayout HorizontalOptions="Center" 
+                                         VerticalOptions="Center"
+                                         Spacing="15"
+                                         Padding="40">
+                                <Label Text="📄" 
+                                       FontSize="48" 
+                                       HorizontalOptions="Center" />
+                                <Label Text="No documents found" 
+                                       Style="{StaticResource Body}"
+                                       TextColor="{StaticResource Gray400}"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Try adjusting your search or filters" 
+                                       Style="{StaticResource Caption}"
+                                       TextColor="{StaticResource Gray500}"
+                                       HorizontalOptions="Center" />
+                            </StackLayout>
+                        </ContentView>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
         </Grid>
-   </Grid>  
+
+        <!-- Floating Action Button -->
+        <Border x:Name="AddButton"
+                WidthRequest="60"
+                HeightRequest="60"
+                BackgroundColor="{StaticResource AccentLight}"
+                StrokeShape="RoundRectangle 30"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="20,20,20,120">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}"
+                        Offset="0,4"
+                        Radius="8"
+                        Opacity="0.3" />
+            </Border.Shadow>
+            <Label Text="+"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource Gray100}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+
+    </Grid>
 </ContentPage>

@@ -36,6 +36,47 @@ public partial class FilterOptionsPage : ContentPage
         LoadCurrentFilters();
     }
 
+    // Constructor for simple filter navigation from HomePage
+    public FilterOptionsPage(string filterType)
+    {
+        InitializeComponent();
+        _onFiltersApplied = (settings) => { /* Default action - could navigate back */ };
+        _availableCategories = new List<string> { "Electronics", "Appliances", "Automotive", "Home & Garden", "Other" };
+        
+        InitializeCategoryPicker();
+        SetDefaultDates();
+        
+        // Pre-configure based on filter type
+        ConfigureForFilterType(filterType);
+    }
+
+    private void ConfigureForFilterType(string filterType)
+    {
+        switch (filterType.ToLower())
+        {
+            case "active":
+                Title = "Active Warranties";
+                // Could set specific filters for active items
+                break;
+            case "expiring":
+                Title = "Expiring Soon";
+                // Could set specific date range for expiring items
+                var thirtyDaysFromNow = DateTime.Now.AddDays(30);
+                FromDatePicker.Date = DateTime.Now;
+                ToDatePicker.Date = thirtyDaysFromNow;
+                break;
+            case "recent":
+                Title = "Recent Documents";
+                // Set date range for recent items (last month)
+                FromDatePicker.Date = DateTime.Now.AddDays(-30);
+                ToDatePicker.Date = DateTime.Now;
+                break;
+            default:
+                Title = "Filter Options";
+                break;
+        }
+    }
+
     private void InitializeCategoryPicker()
     {
         CategoryPicker.Items.Clear();

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.ProfileMenuPage"
+             BackgroundColor="{StaticResource DarkBackground}"
+             Title="Profile">
+
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="15">
+            
+            <!-- Profile Section -->
+            <Border Style="{StaticResource Card}" Padding="20">
+                <StackLayout Spacing="15">
+                    <!-- Profile Header -->
+                    <StackLayout Orientation="Horizontal" Spacing="15">
+                        <Border WidthRequest="80" HeightRequest="80" 
+                                BackgroundColor="{StaticResource Primary}"
+                                StrokeShape="RoundRectangle 40">
+                            <Label Text="&#xE77B;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="40" 
+                                   TextColor="{StaticResource Gray100}"
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center" />
+                        </Border>
+                        
+                        <StackLayout VerticalOptions="Center" Spacing="5">
+                            <Label Text="John Doe" Style="{StaticResource SubHeadline}" 
+                                   TextColor="{StaticResource Gray100}" />
+                            <Label Text="john.doe@example.com" Style="{StaticResource Caption}" 
+                                   TextColor="{StaticResource Gray300}" />
+                        </StackLayout>
+                    </StackLayout>
+                    
+                    <!-- Edit Profile Button -->
+                    <Button Text="Edit Profile" 
+                            Style="{StaticResource SecondaryButton}" 
+                            Clicked="OnEditProfileClicked" />
+                </StackLayout>
+            </Border>
+
+            <!-- Account Section -->
+            <Label Text="Account" Style="{StaticResource Title}" 
+                   TextColor="{StaticResource Gray100}" 
+                   Margin="0,10,0,5" />
+            
+            <Border Style="{StaticResource Card}">
+                <StackLayout>
+                    <!-- Account Settings -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAccountSettingsClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE713;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource AccentLight}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Account Settings" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Manage your account preferences" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- Security -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSecurityClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE72E;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Success}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Security" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Password and 2FA settings" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- Notifications -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNotificationsClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE7E7;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Warning}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Notifications" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Manage notification preferences" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                </StackLayout>
+            </Border>
+
+            <!-- App Settings Section -->
+            <Label Text="App Settings" Style="{StaticResource Title}" 
+                   TextColor="{StaticResource Gray100}" 
+                   Margin="0,10,0,5" />
+            
+            <Border Style="{StaticResource Card}">
+                <StackLayout>
+                    <!-- Theme -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnThemeClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE706;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Info}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Theme" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Dark mode, colors, and appearance" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- Language -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLanguageClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE774;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource AccentLight}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Language" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="App language and region" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- Storage -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnStorageClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE896;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Success}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Storage" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Data usage and storage options" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                </StackLayout>
+            </Border>
+
+            <!-- Support Section -->
+            <Label Text="Support" Style="{StaticResource Title}" 
+                   TextColor="{StaticResource Gray100}" 
+                   Margin="0,10,0,5" />
+            
+            <Border Style="{StaticResource Card}">
+                <StackLayout>
+                    <!-- Help Center -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnHelpClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE897;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Info}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Help Center" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="FAQs, guides, and support" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- Contact Us -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnContactClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE715;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource AccentLight}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="Contact Us" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Get in touch with our team" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Divider -->
+                    <BoxView Height="1" BackgroundColor="{StaticResource Gray700}" Margin="15,0" />
+                    
+                    <!-- About -->
+                    <Border Padding="15" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAboutClicked" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Label Text="&#xE946;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="24" 
+                                   TextColor="{StaticResource Warning}"
+                                   VerticalOptions="Center" />
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="About" Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="App version and information" Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                            </StackLayout>
+                            <Label Text="&#xE76C;" 
+                                   FontFamily="FluentUI" 
+                                   FontSize="16" 
+                                   TextColor="{StaticResource Gray500}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                    </Border>
+                </StackLayout>
+            </Border>
+
+            <!-- Sign Out Button -->
+            <Button Text="Sign Out" 
+                    BackgroundColor="{StaticResource Error}" 
+                    TextColor="{StaticResource Gray100}"
+                    Margin="0,20,0,0"
+                    Clicked="OnSignOutClicked" />
+            
+            <!-- Version Info -->
+            <Label Text="Version 1.0.0" 
+                   Style="{StaticResource Caption}" 
+                   TextColor="{StaticResource Gray500}"
+                   HorizontalOptions="Center" 
+                   Margin="0,20,0,0" />
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

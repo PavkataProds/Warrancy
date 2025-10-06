@@ -7,7 +7,23 @@ namespace WarrancyApplication
         public App()
         {
             InitializeComponent();
+            
+            // Force dark theme consistently
+            SetDarkTheme();
+            
             LoadWarranties();
+        }
+
+        private void SetDarkTheme()
+        {
+            // Set the user app theme to dark
+            UserAppTheme = AppTheme.Dark;
+            
+            // Override RequestedTheme for all platforms
+            if (Current != null)
+            {
+                Current.UserAppTheme = AppTheme.Dark;
+            }
         }
 
         private async void LoadWarranties()
@@ -19,7 +35,12 @@ namespace WarrancyApplication
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            var window = new Window(new AppShell());
+            
+            // Set window title and properties
+            window.Title = "Warrancy - Warranty Management";
+            
+            return window;
         }
     }
 }

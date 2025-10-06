@@ -3,44 +3,125 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Main.InboxPage"
              Title="Inbox"
-             BackgroundColor="#F5F5F5">
+             BackgroundColor="{StaticResource DarkBackground}">
     
     <ScrollView>
-        <VerticalStackLayout Spacing="0" Padding="0">
+        <StackLayout Padding="20" Spacing="15">
             
-            <!-- Header -->
-            <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
-                <VerticalStackLayout Spacing="5">
+            <!-- Header Card -->
+            <Border Style="{StaticResource Card}" Padding="20">
+                <StackLayout Spacing="10">
                     <Label Text="Inbox" 
-                           FontSize="24" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
+                           Style="{StaticResource Headline}" 
+                           TextColor="{StaticResource Gray100}" />
                     <Label Text="Your messages and notifications" 
-                           FontSize="14" 
-                           TextColor="#666666" />
-                </VerticalStackLayout>
+                           Style="{StaticResource Body}" 
+                           TextColor="{StaticResource Gray300}" />
+                </StackLayout>
             </Border>
 
-            <!-- Placeholder Content -->
-            <Border BackgroundColor="White" 
-                    StrokeThickness="0" 
-                    Margin="0,8,0,0"
-                    Padding="20">
-                <VerticalStackLayout Spacing="20" VerticalOptions="Center">
-                    <Label Text="No Messages" 
-                           FontSize="20" 
-                           FontAttributes="Bold" 
-                           TextColor="#007ACC"
+            <!-- Notification Settings Card -->
+            <Border Style="{StaticResource Card}" Padding="20">
+                <StackLayout Spacing="15">
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Label Text="&#xE7E7;" 
+                               FontFamily="FluentUI" 
+                               FontSize="24" 
+                               TextColor="{StaticResource AccentLight}"
+                               VerticalOptions="Center" />
+                        <Label Text="Notification Settings" 
+                               Style="{StaticResource Title}" 
+                               TextColor="{StaticResource Gray100}"
+                               VerticalOptions="Center" />
+                    </StackLayout>
+                    
+                    <StackLayout Spacing="10">
+                        <!-- Warranty Expiration Notifications -->
+                        <StackLayout Orientation="Horizontal">
+                            <Label Text="Warranty Expiration Alerts" 
+                                   Style="{StaticResource Body}" 
+                                   TextColor="{StaticResource Gray200}"
+                                   HorizontalOptions="FillAndExpand"
+                                   VerticalOptions="Center" />
+                            <Switch IsToggled="True" />
+                        </StackLayout>
+                        
+                        <!-- Document Updates -->
+                        <StackLayout Orientation="Horizontal">
+                            <Label Text="Document Updates" 
+                                   Style="{StaticResource Body}" 
+                                   TextColor="{StaticResource Gray200}"
+                                   HorizontalOptions="FillAndExpand"
+                                   VerticalOptions="Center" />
+                            <Switch IsToggled="True" />
+                        </StackLayout>
+                        
+                        <!-- System Notifications -->
+                        <StackLayout Orientation="Horizontal">
+                            <Label Text="System Notifications" 
+                                   Style="{StaticResource Body}" 
+                                   TextColor="{StaticResource Gray200}"
+                                   HorizontalOptions="FillAndExpand"
+                                   VerticalOptions="Center" />
+                            <Switch IsToggled="False" />
+                        </StackLayout>
+                    </StackLayout>
+                </StackLayout>
+            </Border>
+
+            <!-- Empty State Card -->
+            <Border Style="{StaticResource Card}" Padding="40,60">
+                <StackLayout Spacing="20" HorizontalOptions="Center">
+                    <Label Text="&#xE715;" 
+                           FontFamily="FluentUI" 
+                           FontSize="80" 
+                           TextColor="{StaticResource Gray600}"
                            HorizontalOptions="Center" />
                     
-                    <Label Text="Your inbox is empty. Messages and notifications will appear here." 
-                           FontSize="16" 
-                           TextColor="#666666"
+                    <Label Text="No Messages Yet" 
+                           Style="{StaticResource SubHeadline}"
                            HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
+                           TextColor="{StaticResource Gray300}" />
+                    
+                    <Label Text="Your notifications and messages will appear here. Enable notifications above to stay updated on your warranties and documents." 
+                           Style="{StaticResource Body}"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource Gray400}" />
+                </StackLayout>
             </Border>
 
-        </VerticalStackLayout>
+            <!-- Recent Notifications (when messages exist) -->
+            <!-- This section would be populated dynamically -->
+            <Border Style="{StaticResource Card}" Padding="20" IsVisible="False">
+                <StackLayout Spacing="15">
+                    <Label Text="Recent Notifications" 
+                           Style="{StaticResource Title}" 
+                           TextColor="{StaticResource Gray100}" />
+                    
+                    <StackLayout Spacing="15">
+                        <!-- Sample notification items -->
+                        <StackLayout Orientation="Horizontal" Spacing="15">
+                            <Border WidthRequest="8" HeightRequest="8" 
+                                    BackgroundColor="{StaticResource Success}"
+                                    StrokeShape="Ellipse"
+                                    VerticalOptions="Center" />
+                            <StackLayout HorizontalOptions="FillAndExpand">
+                                <Label Text="Warranty reminder" 
+                                       Style="{StaticResource Body}" 
+                                       TextColor="{StaticResource Gray100}" />
+                                <Label Text="Your laptop warranty expires in 30 days" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}" />
+                                <Label Text="2 hours ago" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray500}" />
+                            </StackLayout>
+                        </StackLayout>
+                    </StackLayout>
+                </StackLayout>
+            </Border>
+
+        </StackLayout>
     </ScrollView>
 </ContentPage>

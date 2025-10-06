@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Main.HomePage"
+             Title="Home"
+             BackgroundColor="{StaticResource DarkBackground}">
+    
+    <RefreshView x:Name="MainRefreshView" 
+                 Command="{Binding RefreshCommand}"
+                 RefreshColor="{StaticResource AccentLight}">
+        <ScrollView>
+            <StackLayout Padding="20" Spacing="20">
+                
+                <!-- Welcome Card with Animation -->
+                <Border Style="{StaticResource Card}" Padding="25">
+                    <StackLayout Spacing="12">
+                        <StackLayout Orientation="Horizontal" Spacing="8">
+                            <Label Text="{Binding WelcomeMessage}" 
+                                   Style="{StaticResource Headline}" 
+                                   TextColor="{StaticResource Gray100}"
+                                   VerticalOptions="Center" />
+                            <Image Source="fireworks.png" 
+                                   WidthRequest="24" HeightRequest="24"
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding IsEveningTime}" />
+                        </StackLayout>
+                        <Label Text="Manage your warranties, contracts, and documents with ease" 
+                               Style="{StaticResource Body}" 
+                               TextColor="{StaticResource Gray300}" />
+                    </StackLayout>
+                </Border>
+
+                <!-- Quick Actions - Enhanced -->
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <StackLayout Spacing="15">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Image Source="quick_start.png" 
+                                   WidthRequest="24" HeightRequest="24"
+                                   VerticalOptions="Center" />
+                            <Label Text="Quick Actions" 
+                                   Style="{StaticResource Title}" 
+                                   TextColor="{StaticResource Gray100}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                        
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="15" RowSpacing="15">
+                            <!-- Add Warranty Button -->
+                            <Border Grid.Column="0" 
+                                    Style="{StaticResource Card}"
+                                    BackgroundColor="{StaticResource AccentLight}"
+                                    Padding="15">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnAddWarrantyClicked" />
+                                </Border.GestureRecognizers>
+                                <StackLayout Spacing="8" HorizontalOptions="Center">
+                                    <Image Source="add_document.png" 
+                                           WidthRequest="32" HeightRequest="32"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="Add Warranty" 
+                                           Style="{StaticResource Caption}" 
+                                           TextColor="{StaticResource Gray100}"
+                                           HorizontalOptions="Center" 
+                                           FontAttributes="Bold" />
+                                </StackLayout>
+                            </Border>
+                            
+                            <!-- Scan Document Button -->
+                            <Border Grid.Column="1" 
+                                    Style="{StaticResource Card}"
+                                    BackgroundColor="{StaticResource Secondary}"
+                                    Padding="15">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnScanDocumentClicked" />
+                                </Border.GestureRecognizers>
+                                <StackLayout Spacing="8" HorizontalOptions="Center">
+                                    <Image Source="document_icon_white.png" 
+                                           WidthRequest="32" HeightRequest="32"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="Scan Document" 
+                                           Style="{StaticResource Caption}" 
+                                           TextColor="{StaticResource Gray100}"
+                                           HorizontalOptions="Center" 
+                                           FontAttributes="Bold" />
+                                </StackLayout>
+                            </Border>
+                        </Grid>
+                    </StackLayout>
+                </Border>
+
+                <!-- Statistics Dashboard -->
+                <StackLayout Spacing="15">
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Image Source="dashboard.png" 
+                               WidthRequest="24" HeightRequest="24"
+                               VerticalOptions="Center" />
+                        <Label Text="Dashboard" 
+                               Style="{StaticResource Title}" 
+                               TextColor="{StaticResource Gray100}"
+                               VerticalOptions="Center" />
+                    </StackLayout>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="15" RowSpacing="15">
+                        <!-- Active Warranties -->
+                        <Border Grid.Column="0" Grid.Row="0" 
+                                Style="{StaticResource Card}" 
+                                Padding="20">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnActiveWarrantiesClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Spacing="10">
+                                <Image Source="active.png" 
+                                       WidthRequest="36" HeightRequest="36"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding ActiveWarrantiesCount}" 
+                                       Style="{StaticResource Headline}" 
+                                       TextColor="{StaticResource Gray100}"
+                                       HorizontalOptions="Center"
+                                       FontSize="28" />
+                                <Label Text="Active Warranties" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}"
+                                       HorizontalOptions="Center" 
+                                       HorizontalTextAlignment="Center" />
+                            </StackLayout>
+                        </Border>
+                        
+                        <!-- Expiring Soon -->
+                        <Border Grid.Column="1" Grid.Row="0" 
+                                Style="{StaticResource Card}" 
+                                Padding="20">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnExpiringClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Spacing="10">
+                                <Image Source="expired.png" 
+                                       WidthRequest="36" HeightRequest="36"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding ExpiringCount}" 
+                                       Style="{StaticResource Headline}" 
+                                       TextColor="{StaticResource Gray100}"
+                                       HorizontalOptions="Center"
+                                       FontSize="28" />
+                                <Label Text="Expiring Soon" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}"
+                                       HorizontalOptions="Center" 
+                                       HorizontalTextAlignment="Center" />
+                            </StackLayout>
+                        </Border>
+                        
+                        <!-- Total Documents -->
+                        <Border Grid.Column="0" Grid.Row="1" 
+                                Style="{StaticResource Card}" 
+                                Padding="20">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTotalDocumentsClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Spacing="10">
+                                <Image Source="box.png" 
+                                       WidthRequest="36" HeightRequest="36"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding TotalDocumentsCount}" 
+                                       Style="{StaticResource Headline}" 
+                                       TextColor="{StaticResource Gray100}"
+                                       HorizontalOptions="Center"
+                                       FontSize="28" />
+                                <Label Text="Total Documents" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}"
+                                       HorizontalOptions="Center" 
+                                       HorizontalTextAlignment="Center" />
+                            </StackLayout>
+                        </Border>
+                        
+                        <!-- This Month -->
+                        <Border Grid.Column="1" Grid.Row="1" 
+                                Style="{StaticResource Card}" 
+                                Padding="20">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnThisMonthClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Spacing="10">
+                                <Image Source="recently_added.png" 
+                                       WidthRequest="36" HeightRequest="36"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding ThisMonthCount}" 
+                                       Style="{StaticResource Headline}" 
+                                       TextColor="{StaticResource Gray100}"
+                                       HorizontalOptions="Center"
+                                       FontSize="28" />
+                                <Label Text="Added This Month" 
+                                       Style="{StaticResource Caption}" 
+                                       TextColor="{StaticResource Gray400}"
+                                       HorizontalOptions="Center" 
+                                       HorizontalTextAlignment="Center" />
+                            </StackLayout>
+                        </Border>
+                    </Grid>
+                </StackLayout>
+
+                <!-- Recent Activity -->
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <StackLayout Spacing="15">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Image Source="rrecent.png" 
+                                   WidthRequest="24" HeightRequest="24"
+                                   VerticalOptions="Center" />
+                            <Label Text="Recent Activity" 
+                                   Style="{StaticResource Title}" 
+                                   TextColor="{StaticResource Gray100}"
+                                   VerticalOptions="Center" />
+                        </StackLayout>
+                        
+                        <CollectionView ItemsSource="{Binding RecentActivities}"
+                                       BackgroundColor="Transparent">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="0,8" ColumnDefinitions="Auto,*" ColumnSpacing="15">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnRecentActivityClicked" />
+                                        </Grid.GestureRecognizers>
+                                        
+                                        <Border Grid.Column="0" 
+                                               WidthRequest="40" HeightRequest="40"
+                                               BackgroundColor="{StaticResource DarkSurfaceVariant}"
+                                               StrokeShape="RoundRectangle 20">
+                                            <Image Source="{Binding Icon}" 
+                                                   WidthRequest="20" HeightRequest="20"
+                                                   HorizontalOptions="Center" 
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        
+                                        <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" 
+                                                   Style="{StaticResource Body}" 
+                                                   TextColor="{StaticResource Gray100}" />
+                                            <Label Text="{Binding Subtitle}" 
+                                                   Style="{StaticResource Caption}" 
+                                                   TextColor="{StaticResource Gray500}" />
+                                        </StackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
+                                <StackLayout Padding="20" HorizontalOptions="Center">
+                                    <StackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnAddWarrantyClicked" />
+                                    </StackLayout.GestureRecognizers>
+                                    <Image Source="document_icon_white.png" 
+                                           WidthRequest="48" HeightRequest="48"
+                                           HorizontalOptions="Center" 
+                                           Opacity="0.5" />
+                                    <Label Text="No recent activity" 
+                                           Style="{StaticResource Body}" 
+                                           TextColor="{StaticResource Gray500}"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="Tap here to add your first warranty or document" 
+                                           Style="{StaticResource Caption}" 
+                                           TextColor="{StaticResource AccentLight}"
+                                           HorizontalOptions="Center"
+                                           HorizontalTextAlignment="Center" 
+                                           FontAttributes="Bold" />
+                                </StackLayout>
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+                    </StackLayout>
+                </Border>
+
+            </StackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
