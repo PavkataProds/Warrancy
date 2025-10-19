@@ -4,12 +4,15 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Maui.Graphics;
+using System.Windows.Input;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Main;
 
 public partial class HomePage : ContentPage, INotifyPropertyChanged
 {
-    private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
+    private readonly AuthenticationService _authService = AuthenticationService.Instance;
+    private Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
     
     // Storage threshold for membership (in MB) - lowered for demo visibility
     private const double FREE_STORAGE_LIMIT_MB = 100;
@@ -40,10 +43,13 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     // Tab state
     private bool _isHistoryTabSelected = true;
     private bool _isExpiringTabSelected = false;
-    private Color _historyTabBackground = Color.FromArgb("#30ffffff");
+    private Color _historyTabBackground = Color.FromArgb("#25ffffff");
     private Color _expiringTabBackground = Colors.Transparent;
     private Color _historyTabTextColor = Colors.White;
     private Color _expiringTabTextColor = Color.FromArgb("#9ca3af");
+
+    // Refresh state
+    private bool _isRefreshing;
 
     // Properties
     public string GreetingMessage
@@ -153,24 +159,78 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     public ObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
     public ObservableCollection<ExpiringDocumentItem> ExpiringDocuments { get; set; } = new();
 
+    public bool IsRefreshing
+    {
+        get => _isRefreshing;
+        set => SetProperty(ref _isRefreshing, value);
+    }
+
+    public ICommand RefreshCommand { get; }
+
     public HomePage()
     {
         InitializeComponent();
         _chartDrawable = new DonutChartDrawable();
+        RefreshCommand = new Command(async () => await ExecuteRefreshCommand());
         BindingContext = this;
+        InitializeUser();
         SetGreetingMessage();
     }
 
-    protected override async void OnAppearing()
+    private async void InitializeUser()
     {
-        base.OnAppearing();
-        await LoadDashboardData();
+        try
+        {
+            var userId = await _authService.GetUserIdAsync();
+            if (userId.HasValue)
+            {
+                _userId = userId.Value;
+                System.Diagnostics.Debug.WriteLine($"[HomePage] Using authenticated user ID: {_userId}");
+            }
+            
+            // Update greeting with user's name
+            await UpdateGreetingMessage();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error initializing user: {ex.Message}");
+        }
+    }
+
+    private async Task UpdateGreetingMessage()
+    {
+        try
+        {
+            var userName = await _authService.GetUserNameAsync();
+            if (string.IsNullOrEmpty(userName))
+            {
+                userName = "User";
+            }
+            
+            // Extract first name if full name is provided
+            var firstName = userName.Split(' ')[0];
+            
+            var hour = DateTime.Now.Hour;
+            string greeting = hour switch
+            {
+                < 12 => "Good Morning",
+                < 17 => "Good Afternoon",
+                _ => "Good Evening"
+            };
+            
+            GreetingMessage = $"{greeting}, {firstName}!";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error updating greeting: {ex.Message}");
+            SetGreetingMessage(); // Fallback to default
+        }
     }
 
     private void SetGreetingMessage()
     {
         var hour = DateTime.Now.Hour;
-        var userName = "John"; // This would come from user settings/profile
+        var userName = "User"; // Fallback
         
         string greeting = hour switch
         {
@@ -180,6 +240,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         };
         
         GreetingMessage = $"{greeting}, {userName}!";
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        System.Diagnostics.Debug.WriteLine("[HomePage] OnAppearing called - Loading dashboard data");
+        await LoadDashboardData();
+    }
+    
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        System.Diagnostics.Debug.WriteLine("[HomePage] OnNavigatedTo called - Refreshing dashboard");
+        
+        // Reload data whenever we navigate to this page
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            await LoadDashboardData();
+        });
     }
 
     private async Task LoadDashboardData()
@@ -298,9 +377,20 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         InvoicesCount = invoicesCount.ToString();
         CertificatesCount = certificatesCount.ToString();
 
-        // Update donut chart
-        ChartDrawable.UpdateData(warrantiesCount, contractsCount, invoicesCount, certificatesCount);
-        DonutChart?.Invalidate();
+        // Update donut chart - ensure this happens on the UI thread
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            try
+            {
+                ChartDrawable.UpdateData(warrantiesCount, contractsCount, invoicesCount, certificatesCount);
+                DonutChart?.Invalidate();
+                System.Diagnostics.Debug.WriteLine($"[HomePage] Chart updated with W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[HomePage] Error updating chart: {ex.Message}");
+            }
+        });
     }
 
     private double CalculateStorageSize()
@@ -455,7 +545,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         IsHistoryTabSelected = true;
         IsExpiringTabSelected = false;
-        HistoryTabBackground = Color.FromArgb("#30ffffff");
+        HistoryTabBackground = Color.FromArgb("#25ffffff");
         ExpiringTabBackground = Colors.Transparent;
         HistoryTabTextColor = Colors.White;
         ExpiringTabTextColor = Color.FromArgb("#9ca3af");
@@ -466,7 +556,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         IsHistoryTabSelected = false;
         IsExpiringTabSelected = true;
         HistoryTabBackground = Colors.Transparent;
-        ExpiringTabBackground = Color.FromArgb("#30ffffff");
+        ExpiringTabBackground = Color.FromArgb("#25ffffff");
         HistoryTabTextColor = Color.FromArgb("#9ca3af");
         ExpiringTabTextColor = Colors.White;
     }
@@ -696,9 +786,35 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine($"Error refreshing statistics: {ex.Message}");
         }
     }
+
+    private async Task ExecuteRefreshCommand()
+    {
+        try
+        {
+            IsRefreshing = true;
+            
+            // Update greeting message based on current time and user
+            await UpdateGreetingMessage();
+            
+            // Reload all dashboard data
+            await LoadDashboardData();
+            
+            // Optional: Show a brief success indicator
+            // await DisplayAlert("Refreshed", "Dashboard updated successfully!", "OK");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error refreshing dashboard: {ex.Message}");
+            await DisplayAlert("Refresh Failed", "Unable to refresh dashboard. Please check your connection.", "OK");
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
 }
 
-// Donut Chart Drawable
+// Donut Chart Drawable - SIMPLIFIED FOR RELIABILITY
 public class DonutChartDrawable : IDrawable
 {
     private int _warrantiesCount;
@@ -714,73 +830,139 @@ public class DonutChartDrawable : IDrawable
         _invoicesCount = invoices;
         _certificatesCount = certificates;
         _total = warranties + contracts + invoices + certificates;
+        
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Data updated - Total: {_total}, W:{warranties}, C:{contracts}, I:{invoices}, Cert:{certificates}");
     }
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Draw called - Size: {dirtyRect.Width}x{dirtyRect.Height}, Total: {_total}");
+        
+        if (dirtyRect.Width < 10 || dirtyRect.Height < 10)
+        {
+            System.Diagnostics.Debug.WriteLine("[DonutChart] Rect too small!");
+            return;
+        }
+        
+        float centerX = dirtyRect.Center.X;
+        float centerY = dirtyRect.Center.Y;
+        float outerRadius = Math.Min(dirtyRect.Width, dirtyRect.Height) / 2.3f;
+        float innerRadius = outerRadius * 0.6f;
+        
+        canvas.Antialias = true;
+        
         if (_total == 0)
         {
-            // Draw empty state circle
-            canvas.StrokeColor = Color.FromArgb("#30ffffff");
-            canvas.StrokeSize = 30;
-            canvas.DrawCircle(dirtyRect.Center.X, dirtyRect.Center.Y, 70);
+            // Draw empty donut
+            canvas.FillColor = Color.FromArgb("#50ffffff");
+            canvas.FillCircle(centerX, centerY, outerRadius);
+            canvas.FillColor = Color.FromArgb("#1a1f2e");
+            canvas.FillCircle(centerX, centerY, innerRadius);
+            System.Diagnostics.Debug.WriteLine($"[DonutChart] Drew empty donut");
             return;
         }
 
-        var centerX = dirtyRect.Center.X;
-        var centerY = dirtyRect.Center.Y;
-        var radius = 70f;
-        var strokeWidth = 30f;
-
-        // Calculate angles for each segment
-        float startAngle = -90; // Start from top
+        // Draw segments using simple approach
+        float startAngle = -90f; // Start at top
         
-        // Warranties segment (Accent - Blue)
+        // Warranties - Blue (#6366f1)
         if (_warrantiesCount > 0)
         {
-            var sweepAngle = (_warrantiesCount / (float)_total) * 360;
-            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
-                Color.FromArgb("#667eea"), Color.FromArgb("#764ba2"));
+            float sweepAngle = (_warrantiesCount / (float)_total) * 360f;
+            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#6366f1"), "Warranties");
             startAngle += sweepAngle;
         }
 
-        // Contracts segment (Purple)
+        // Contracts - Purple (#8b5cf6)
         if (_contractsCount > 0)
         {
-            var sweepAngle = (_contractsCount / (float)_total) * 360;
-            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
-                Color.FromArgb("#a855f7"), Color.FromArgb("#ec4899"));
+            float sweepAngle = (_contractsCount / (float)_total) * 360f;
+            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#8b5cf6"), "Contracts");
             startAngle += sweepAngle;
         }
 
-        // Invoices segment (Teal)
+        // Invoices - Teal (#14b8a6)
         if (_invoicesCount > 0)
         {
-            var sweepAngle = (_invoicesCount / (float)_total) * 360;
-            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
-                Color.FromArgb("#14b8a6"), Color.FromArgb("#06b6d4"));
+            float sweepAngle = (_invoicesCount / (float)_total) * 360f;
+            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#14b8a6"), "Invoices");
             startAngle += sweepAngle;
         }
 
-        // Certificates segment (Warning - Yellow/Orange)
+        // Certificates - Orange (#f59e0b)
         if (_certificatesCount > 0)
         {
-            var sweepAngle = (_certificatesCount / (float)_total) * 360;
-            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
-                Color.FromArgb("#f59e0b"), Color.FromArgb("#f97316"));
+            float sweepAngle = (_certificatesCount / (float)_total) * 360f;
+            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#f59e0b"), "Certificates");
         }
+        
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Finished drawing all segments");
     }
 
-    private void DrawDonutSegment(ICanvas canvas, float centerX, float centerY, float radius, 
-        float strokeWidth, float startAngle, float sweepAngle, Color color1, Color color2)
+    private void DrawSegmentSimple(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius, float startAngle, float sweepAngle, Color color, string label)
     {
-        // For simplicity, we'll use solid color instead of gradient
-        canvas.StrokeColor = color1;
-        canvas.StrokeSize = strokeWidth;
-        canvas.StrokeLineCap = LineCap.Round;
-        
-        var rect = new RectF(centerX - radius, centerY - radius, radius * 2, radius * 2);
-        canvas.DrawArc(rect, startAngle, startAngle + sweepAngle, false, false);
+        try
+        {
+            if (sweepAngle < 0.5f) return;
+            
+            // Use many points to create smooth arcs
+            int segments = Math.Max(10, (int)(sweepAngle / 2)); // More segments for smoother curves
+            float angleStep = sweepAngle / segments;
+            
+            var path = new PathF();
+            
+            // Start at inner radius
+            float currentAngle = startAngle;
+            float rad = currentAngle * (float)Math.PI / 180f;
+            float x = centerX + innerRadius * (float)Math.Cos(rad);
+            float y = centerY + innerRadius * (float)Math.Sin(rad);
+            path.MoveTo(x, y);
+            
+            // Draw line to outer radius at start angle
+            x = centerX + outerRadius * (float)Math.Cos(rad);
+            y = centerY + outerRadius * (float)Math.Sin(rad);
+            path.LineTo(x, y);
+            
+            // Draw outer arc using line segments
+            for (int i = 1; i <= segments; i++)
+            {
+                currentAngle = startAngle + (i * angleStep);
+                rad = currentAngle * (float)Math.PI / 180f;
+                x = centerX + outerRadius * (float)Math.Cos(rad);
+                y = centerY + outerRadius * (float)Math.Sin(rad);
+                path.LineTo(x, y);
+            }
+            
+            // Draw line to inner radius at end angle
+            currentAngle = startAngle + sweepAngle;
+            rad = currentAngle * (float)Math.PI / 180f;
+            x = centerX + innerRadius * (float)Math.Cos(rad);
+            y = centerY + innerRadius * (float)Math.Sin(rad);
+            path.LineTo(x, y);
+            
+            // Draw inner arc backwards using line segments
+            for (int i = segments - 1; i >= 0; i--)
+            {
+                currentAngle = startAngle + (i * angleStep);
+                rad = currentAngle * (float)Math.PI / 180f;
+                x = centerX + innerRadius * (float)Math.Cos(rad);
+                y = centerY + innerRadius * (float)Math.Sin(rad);
+                path.LineTo(x, y);
+            }
+            
+            path.Close();
+            
+            // Fill the segment
+            canvas.FillColor = color;
+            canvas.FillPath(path);
+            
+            float percentage = (sweepAngle / 360f) * 100f;
+            System.Diagnostics.Debug.WriteLine($"[DonutChart] {label}: {sweepAngle:F1}° = {percentage:F1}%");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DonutChart] Error drawing {label}: {ex.Message}");
+        }
     }
 }
 

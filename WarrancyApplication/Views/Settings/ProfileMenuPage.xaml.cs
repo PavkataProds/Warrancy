@@ -1,9 +1,11 @@
 using System.ComponentModel;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Settings;
 
 public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 {
+    private readonly AuthenticationService _authService;
     private string _userName = "John Doe";
     private string _userEmail = "john.doe@example.com";
     private string _appVersion = "1.0.0";
@@ -41,18 +43,29 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     public ProfileMenuPage()
     {
         InitializeComponent();
+        _authService = AuthenticationService.Instance;
         BindingContext = this;
         LoadUserProfile();
     }
 
-    private void LoadUserProfile()
+    private async void LoadUserProfile()
     {
         try
         {
-            // TODO: Load from actual user service/storage
-            // For now using default values
-            UserName = "John Doe";
-            UserEmail = "john.doe@example.com";
+            // Load from authentication service
+            var userName = await _authService.GetUserNameAsync();
+            var userEmail = await _authService.GetUserEmailAsync();
+            
+            if (!string.IsNullOrEmpty(userName))
+            {
+                UserName = userName;
+            }
+            
+            if (!string.IsNullOrEmpty(userEmail))
+            {
+                UserEmail = userEmail;
+            }
+            
             AppVersion = "1.0.0";
             
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Loaded user profile: {UserName} ({UserEmail})");
@@ -653,21 +666,15 @@ What would you like to configure?";
             {
                 try
                 {
-                    // TODO: Implement actual sign out logic
-                    await Task.Delay(1000); // Simulate sign out process
+                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Clearing authentication...");
                     
-                    // Clear user data
-                    UserName = "";
-                    UserEmail = "";
+                    // Clear authentication data
+                    await _authService.ClearAuthenticationAsync();
                     
-                    // TODO: Clear authentication tokens
-                    // TODO: Clear cached data if needed
-                    // TODO: Navigate to login page
+                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Authentication cleared, navigating to login...");
                     
-                    await DisplayAlert("Signed Out", "You have been signed out successfully.", "OK");
-                    
-                    // TODO: Navigate to login/welcome screen
-                    // await Shell.Current.GoToAsync("//login");
+                    // Navigate to login page
+                    Application.Current!.MainPage = new Views.Auth.LoginPage();
                 }
                 catch (Exception signOutEx)
                 {
