@@ -2,94 +2,226 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
             xmlns:sys="clr-namespace:System;assembly=System.Runtime"  
             x:Class="WarrancyApplication.Views.Add.AddWarrantyPage"  
-            Title="Add Warranty">  
+            Title="Add Warranty"
+            BackgroundColor="{StaticResource DarkBackground}">  
 
    <ScrollView>  
-       <VerticalStackLayout Padding="20" Spacing="15">  
-           <Label Text="Title *" />  
-           <Entry x:Name="TitleEntry" Placeholder="Enter item name" />  
-
-           <Label Text="Product Name *" />
-           <Entry x:Name="ProductNameEntry" Placeholder="Enter product name" />
-
-           <Label Text="Serial Number (Optional)" />
-           <Entry x:Name="SerialNumberEntry" Placeholder="Enter serial number if available" />
-
-           <Label Text="Category *" />  
-           <Picker x:Name="CategoryPicker">  
-               <Picker.ItemsSource>  
-                   <x:Array Type="{x:Type x:String}">  
-                       <x:String>Electronics</x:String>  
-                       <x:String>Appliances</x:String>  
-                       <x:String>Fashion</x:String>  
-                       <x:String>Health</x:String>  
-                       <x:String>Home</x:String>  
-                       <x:String>Sports</x:String>  
-                       <x:String>Other</x:String>  
-                   </x:Array>  
-               </Picker.ItemsSource>  
-           </Picker>  
-
-           <Label Text="Warranty Start Date *" />  
-           <DatePicker x:Name="PurchaseDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-           <Label Text="Warranty Length (in months) *" />
-           <Entry x:Name="WarrantyLengthEntry" Placeholder="e.g. 12" Keyboard="Numeric" />
-
-           <Label Text="Product Image (Optional)" />
+       <VerticalStackLayout Padding="20" Spacing="0">
            
-           <!-- Image Preview -->
-           <Border x:Name="ImagePreviewFrame" 
-                   IsVisible="False"
-                   BackgroundColor="LightGray"
-                   Stroke="Gray"
-                   StrokeThickness="1"
-                   HeightRequest="200"
-                   Padding="5">
-               <Border.StrokeShape>
-                   <RoundRectangle CornerRadius="8" />
-               </Border.StrokeShape>
-               <Image x:Name="PreviewImage" 
-                      Aspect="AspectFit" />
+           <!-- Header Section -->
+           <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
+               <Label Text="???" 
+                      FontSize="40" 
+                      HorizontalOptions="Center" />
+               <Label Text="New Warranty" 
+                      Style="{StaticResource Headline}"
+                      HorizontalOptions="Center" />
+               <Label Text="Fill in the details below to add a new warranty" 
+                      Style="{StaticResource Caption}"
+                      TextColor="{StaticResource Gray400}"
+                      HorizontalOptions="Center" />
+           </VerticalStackLayout>
+           
+           <!-- Basic Information Card -->
+           <Border Style="{StaticResource Card}" 
+                   Padding="20" 
+                   Margin="0,0,0,15">
+               <VerticalStackLayout Spacing="15">
+                   <Label Text="Basic Information" 
+                          Style="{StaticResource SubHeadline}"
+                          Margin="0,0,0,5" />
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Title *" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="12"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <Entry x:Name="TitleEntry" 
+                                  Placeholder="Enter item name"
+                                  PlaceholderColor="{StaticResource Gray500}"
+                                  TextColor="{StaticResource Gray100}"
+                                  BackgroundColor="Transparent" />
+                       </Border>
+                   </VerticalStackLayout>
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Product Name *" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="12"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <Entry x:Name="ProductNameEntry" 
+                                  Placeholder="Enter product name"
+                                  PlaceholderColor="{StaticResource Gray500}"
+                                  TextColor="{StaticResource Gray100}"
+                                  BackgroundColor="Transparent" />
+                       </Border>
+                   </VerticalStackLayout>
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Serial Number (Optional)" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="12"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <Entry x:Name="SerialNumberEntry" 
+                                  Placeholder="Enter serial number if available"
+                                  PlaceholderColor="{StaticResource Gray500}"
+                                  TextColor="{StaticResource Gray100}"
+                                  BackgroundColor="Transparent" />
+                       </Border>
+                   </VerticalStackLayout>
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Category *" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="0"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <Picker x:Name="CategoryPicker"
+                                   TextColor="{StaticResource Gray200}"
+                                   TitleColor="{StaticResource Gray400}"
+                                   BackgroundColor="Transparent"
+                                   Margin="12,0">
+                               <Picker.ItemsSource>  
+                                   <x:Array Type="{x:Type x:String}">  
+                                       <x:String>Electronics</x:String>  
+                                       <x:String>Appliances</x:String>  
+                                       <x:String>Fashion</x:String>  
+                                       <x:String>Health</x:String>  
+                                       <x:String>Home</x:String>  
+                                       <x:String>Sports</x:String>  
+                                       <x:String>Other</x:String>  
+                                   </x:Array>  
+                               </Picker.ItemsSource>  
+                           </Picker>
+                       </Border>
+                   </VerticalStackLayout>
+               </VerticalStackLayout>
            </Border>
            
-           <!-- Image Action Buttons -->
-           <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-               <Button x:Name="TakePhotoButton"
-                       Grid.Column="0"
-                       Text="Take Photo"
-                       Clicked="OnTakePhotoClicked"
-                       BackgroundColor="{StaticResource Primary}"
-                       TextColor="White"
-                       CornerRadius="8" />
-               
-               <Button x:Name="PickPhotoButton"
-                       Grid.Column="1"
-                       Text="Gallery"
-                       Clicked="OnPickPhotoClicked"
-                       BackgroundColor="{StaticResource Primary}"
-                       TextColor="White"
-                       CornerRadius="8" />
-           </Grid>
+           <!-- Warranty Details Card -->
+           <Border Style="{StaticResource Card}" 
+                   Padding="20" 
+                   Margin="0,0,0,15">
+               <VerticalStackLayout Spacing="15">
+                   <Label Text="Warranty Details" 
+                          Style="{StaticResource SubHeadline}"
+                          Margin="0,0,0,5" />
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Warranty Start Date *" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="12"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <DatePicker x:Name="PurchaseDatePicker" 
+                                      Date="{x:Static sys:DateTime.Now}"
+                                      TextColor="{StaticResource Gray200}"
+                                      BackgroundColor="Transparent"
+                                      Format="MMM dd, yyyy" />
+                       </Border>
+                   </VerticalStackLayout>
+                   
+                   <VerticalStackLayout Spacing="8">
+                       <Label Text="Warranty Length (in months) *" 
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}" />
+                       <Border Style="{StaticResource Card}"
+                               Padding="12"
+                               BackgroundColor="{StaticResource Gray850}">
+                           <Entry x:Name="WarrantyLengthEntry" 
+                                  Placeholder="e.g. 12"
+                                  Keyboard="Numeric"
+                                  PlaceholderColor="{StaticResource Gray500}"
+                                  TextColor="{StaticResource Gray100}"
+                                  BackgroundColor="Transparent" />
+                       </Border>
+                   </VerticalStackLayout>
+               </VerticalStackLayout>
+           </Border>
            
-           <!-- Remove Image Button (only visible when image is selected) -->
-           <Button x:Name="RemoveImageButton"
-                   Text="Remove Image"
-                   Clicked="OnRemoveImageClicked"
-                   IsVisible="False"
-                   BackgroundColor="Red"
-                   TextColor="White"
-                   CornerRadius="8" />
-
-           <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
-
+           <!-- Product Image Card -->
+           <Border Style="{StaticResource Card}" 
+                   Padding="20" 
+                   Margin="0,0,0,20">
+               <VerticalStackLayout Spacing="15">
+                   <Label Text="Product Image (Optional)" 
+                          Style="{StaticResource SubHeadline}"
+                          Margin="0,0,0,5" />
+                   
+                   <!-- Image Preview -->
+                   <Border x:Name="ImagePreviewFrame" 
+                           IsVisible="False"
+                           BackgroundColor="{StaticResource Gray850}"
+                           Stroke="{StaticResource Gray700}"
+                           StrokeThickness="1"
+                           HeightRequest="200"
+                           Padding="5"
+                           StrokeShape="RoundRectangle 12">
+                       <Image x:Name="PreviewImage" 
+                              Aspect="AspectFit" />
+                   </Border>
+                   
+                   <!-- Image Action Buttons -->
+                   <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                       <Button x:Name="TakePhotoButton"
+                               Grid.Column="0"
+                               Text="?? Take Photo"
+                               Clicked="OnTakePhotoClicked"
+                               Style="{StaticResource SecondaryButton}"
+                               HeightRequest="44" />
+                       
+                       <Button x:Name="PickPhotoButton"
+                               Grid.Column="1"
+                               Text="??? Gallery"
+                               Clicked="OnPickPhotoClicked"
+                               Style="{StaticResource SecondaryButton}"
+                               HeightRequest="44" />
+                   </Grid>
+                   
+                   <!-- Remove Image Button (only visible when image is selected) -->
+                   <Button x:Name="RemoveImageButton"
+                           Text="??? Remove Image"
+                           Clicked="OnRemoveImageClicked"
+                           IsVisible="False"
+                           BackgroundColor="Transparent"
+                           TextColor="{StaticResource Error}"
+                           BorderColor="{StaticResource Error}"
+                           BorderWidth="2"
+                           CornerRadius="8"
+                           HeightRequest="44" />
+               </VerticalStackLayout>
+           </Border>
+           
+           <!-- Required Fields Note -->
+           <Label Text="* Required fields" 
+                  Style="{StaticResource Caption}" 
+                  TextColor="{StaticResource Gray500}"
+                  HorizontalOptions="Center"
+                  Margin="0,0,0,15" />
+           
+           <!-- Add Button -->
            <Button Text="Add Warranty" 
-                  Clicked="OnAddClicked"
-                  BackgroundColor="{StaticResource Primary}"
-                  TextColor="White"
-                  CornerRadius="8"
-                  HeightRequest="50"
-                  Margin="0,20,0,0" />  
+                   Clicked="OnAddClicked"
+                   Style="{StaticResource PrimaryButton}"
+                   HeightRequest="56"
+                   CornerRadius="28"
+                   FontSize="18"
+                   Margin="0,0,0,20">
+               <Button.Shadow>
+                   <Shadow Brush="{StaticResource AccentLight}"
+                           Opacity="0.3"
+                           Radius="10"
+                           Offset="0,4" />
+               </Button.Shadow>
+           </Button>
        </VerticalStackLayout>  
    </ScrollView>  
 </ContentPage>

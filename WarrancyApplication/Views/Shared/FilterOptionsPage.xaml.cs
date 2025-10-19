@@ -1,4 +1,5 @@
 using WarrancyApplication.Models;
+using Microsoft.Maui.Controls.Shapes;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -7,15 +8,21 @@ public partial class FilterOptionsPage : ContentPage
     public class FilterSettings
     {
         public string? SelectedCategory { get; set; }
+        public string? SelectedDocumentType { get; set; }
+        public string? SelectedStatus { get; set; }
         public int SortOption { get; set; } = 0; // Default to Progress sort
         public bool DateFilterEnabled { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
+        public string? QuickDateFilter { get; set; }
 
         public bool HasActiveFilters =>
             !string.IsNullOrEmpty(SelectedCategory) ||
+            !string.IsNullOrEmpty(SelectedDocumentType) ||
+            !string.IsNullOrEmpty(SelectedStatus) ||
             SortOption != 0 ||
-            DateFilterEnabled;
+            DateFilterEnabled ||
+            !string.IsNullOrEmpty(QuickDateFilter);
     }
 
     private readonly Action<FilterSettings> _onFiltersApplied;
@@ -23,6 +30,10 @@ public partial class FilterOptionsPage : ContentPage
     private readonly FilterSettings? _currentFilters;
     private DateTime _defaultFromDate;
     private DateTime _defaultToDate;
+
+    // Track selected filters for UI feedback
+    private string? _selectedDocType;
+    private string? _selectedStatus;
 
     public FilterOptionsPage(Action<FilterSettings> onFiltersApplied, List<string> availableCategories, FilterSettings? currentFilters = null)
     {
@@ -55,24 +66,25 @@ public partial class FilterOptionsPage : ContentPage
         switch (filterType.ToLower())
         {
             case "active":
-                Title = "Active Warranties";
-                // Could set specific filters for active items
+                Title = "Active Documents";
+                _selectedStatus = "Active";
+                UpdateStatusButtonStyles();
                 break;
             case "expiring":
                 Title = "Expiring Soon";
-                // Could set specific date range for expiring items
+                _selectedStatus = "Expiring";
+                UpdateStatusButtonStyles();
                 var thirtyDaysFromNow = DateTime.Now.AddDays(30);
                 FromDatePicker.Date = DateTime.Now;
                 ToDatePicker.Date = thirtyDaysFromNow;
                 break;
             case "recent":
                 Title = "Recent Documents";
-                // Set date range for recent items (last month)
                 FromDatePicker.Date = DateTime.Now.AddDays(-30);
                 ToDatePicker.Date = DateTime.Now;
                 break;
             default:
-                Title = "Filter Options";
+                Title = "Advanced Filters";
                 break;
         }
     }
@@ -113,6 +125,12 @@ public partial class FilterOptionsPage : ContentPage
             }
         }
 
+        // Set document type and status
+        _selectedDocType = _currentFilters.SelectedDocumentType;
+        _selectedStatus = _currentFilters.SelectedStatus;
+        UpdateDocTypeButtonStyles();
+        UpdateStatusButtonStyles();
+
         // Set sort option
         SortPicker.SelectedIndex = _currentFilters.SortOption;
 
@@ -128,6 +146,87 @@ public partial class FilterOptionsPage : ContentPage
         }
     }
 
+    // Document Type Filter Handlers
+    private void OnDocTypeWarrantiesClicked(object sender, EventArgs e)
+    {
+        _selectedDocType = _selectedDocType == "Warranty" ? null : "Warranty";
+        UpdateDocTypeButtonStyles();
+    }
+
+    private void OnDocTypeContractsClicked(object sender, EventArgs e)
+    {
+        _selectedDocType = _selectedDocType == "Contract" ? null : "Contract";
+        UpdateDocTypeButtonStyles();
+    }
+
+    private void OnDocTypeInvoicesClicked(object sender, EventArgs e)
+    {
+        _selectedDocType = _selectedDocType == "Invoice" ? null : "Invoice";
+        UpdateDocTypeButtonStyles();
+    }
+
+    private void OnDocTypeCertificatesClicked(object sender, EventArgs e)
+    {
+        _selectedDocType = _selectedDocType == "Certificate" ? null : "Certificate";
+        UpdateDocTypeButtonStyles();
+    }
+
+    // Status Filter Handlers
+    private void OnStatusActiveClicked(object sender, EventArgs e)
+    {
+        _selectedStatus = _selectedStatus == "Active" ? null : "Active";
+        UpdateStatusButtonStyles();
+    }
+
+    private void OnStatusExpiringClicked(object sender, EventArgs e)
+    {
+        _selectedStatus = _selectedStatus == "Expiring" ? null : "Expiring";
+        UpdateStatusButtonStyles();
+    }
+
+    private void OnStatusExpiredClicked(object sender, EventArgs e)
+    {
+        _selectedStatus = _selectedStatus == "Expired" ? null : "Expired";
+        UpdateStatusButtonStyles();
+    }
+
+    private void UpdateDocTypeButtonStyles()
+    {
+        var accentColor = Color.FromArgb("#3b82f6");
+        var normalBg = Colors.Transparent;
+        var accentText = Color.FromArgb("#f9fafb");
+        var normalText = Color.FromArgb("#d1d5db");
+
+        WarrantiesButton.BackgroundColor = _selectedDocType == "Warranty" ? accentColor : normalBg;
+        WarrantiesButton.TextColor = _selectedDocType == "Warranty" ? accentText : normalText;
+
+        ContractsButton.BackgroundColor = _selectedDocType == "Contract" ? accentColor : normalBg;
+        ContractsButton.TextColor = _selectedDocType == "Contract" ? accentText : normalText;
+
+        InvoicesButton.BackgroundColor = _selectedDocType == "Invoice" ? accentColor : normalBg;
+        InvoicesButton.TextColor = _selectedDocType == "Invoice" ? accentText : normalText;
+
+        CertificatesButton.BackgroundColor = _selectedDocType == "Certificate" ? accentColor : normalBg;
+        CertificatesButton.TextColor = _selectedDocType == "Certificate" ? accentText : normalText;
+    }
+
+    private void UpdateStatusButtonStyles()
+    {
+        var accentColor = Color.FromArgb("#3b82f6");
+        var normalBg = Colors.Transparent;
+        var accentText = Color.FromArgb("#f9fafb");
+        var normalText = Color.FromArgb("#d1d5db");
+
+        ActiveStatusButton.BackgroundColor = _selectedStatus == "Active" ? accentColor : normalBg;
+        ActiveStatusButton.TextColor = _selectedStatus == "Active" ? accentText : normalText;
+
+        ExpiringStatusButton.BackgroundColor = _selectedStatus == "Expiring" ? accentColor : normalBg;
+        ExpiringStatusButton.TextColor = _selectedStatus == "Expiring" ? accentText : normalText;
+
+        ExpiredStatusButton.BackgroundColor = _selectedStatus == "Expired" ? accentColor : normalBg;
+        ExpiredStatusButton.TextColor = _selectedStatus == "Expired" ? accentText : normalText;
+    }
+
     private bool IsDateFilterActive()
     {
         // Check if the dates are different from the default dates
@@ -141,6 +240,8 @@ public partial class FilterOptionsPage : ContentPage
         var filterSettings = new FilterSettings
         {
             SelectedCategory = CategoryPicker.SelectedIndex > 0 ? CategoryPicker.Items[CategoryPicker.SelectedIndex] : null,
+            SelectedDocumentType = _selectedDocType,
+            SelectedStatus = _selectedStatus,
             SortOption = SortPicker.SelectedIndex,
             DateFilterEnabled = dateFilterActive,
             FromDate = dateFilterActive ? FromDatePicker.Date : null,
@@ -162,16 +263,72 @@ public partial class FilterOptionsPage : ContentPage
 
     private async void OnClearFiltersClicked(object sender, EventArgs e)
     {
+        // Reset UI
+        CategoryPicker.SelectedIndex = 0;
+        SortPicker.SelectedIndex = 0;
+        SetDefaultDates();
+        _selectedDocType = null;
+        _selectedStatus = null;
+        UpdateDocTypeButtonStyles();
+        UpdateStatusButtonStyles();
+        
         var clearSettings = new FilterSettings
         {
             SelectedCategory = null,
+            SelectedDocumentType = null,
+            SelectedStatus = null,
             SortOption = 0,
             DateFilterEnabled = false,
             FromDate = null,
             ToDate = null
         };
-
+        
         _onFiltersApplied?.Invoke(clearSettings);
         await Navigation.PopAsync();
+    }
+    
+    private void OnResetDatesClicked(object sender, EventArgs e)
+    {
+        SetDefaultDates();
+    }
+    
+    private void OnExpiringSoonClicked(object sender, EventArgs e)
+    {
+        // Set date range for items expiring in the next 30 days
+        FromDatePicker.Date = DateTime.Now;
+        ToDatePicker.Date = DateTime.Now.AddDays(30);
+        SortPicker.SelectedIndex = 1; // Expiration Date - Earliest First
+        _selectedStatus = "Expiring";
+        UpdateStatusButtonStyles();
+    }
+    
+    private void OnRecentlyAddedClicked(object sender, EventArgs e)
+    {
+        // Set date range for recently added items (last 7 days)
+        FromDatePicker.Date = DateTime.Now.AddDays(-7);
+        ToDatePicker.Date = DateTime.Now;
+        SortPicker.SelectedIndex = 0; // Default progress sort
+    }
+    
+    private void OnActiveOnlyClicked(object sender, EventArgs e)
+    {
+        // Show only active warranties (not expired)
+        FromDatePicker.Date = DateTime.Now;
+        ToDatePicker.Date = DateTime.Now.AddYears(10);
+        SortPicker.SelectedIndex = 1; // Expiration Date - Earliest First
+        _selectedStatus = "Active";
+        UpdateStatusButtonStyles();
+    }
+    
+    private void OnShowAllClicked(object sender, EventArgs e)
+    {
+        // Reset to show all items
+        CategoryPicker.SelectedIndex = 0;
+        SortPicker.SelectedIndex = 0;
+        SetDefaultDates();
+        _selectedDocType = null;
+        _selectedStatus = null;
+        UpdateDocTypeButtonStyles();
+        UpdateStatusButtonStyles();
     }
 }

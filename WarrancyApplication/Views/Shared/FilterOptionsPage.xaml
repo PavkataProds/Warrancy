@@ -2,132 +2,299 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.FilterOptionsPage"
-             Title="Filter"
-             BackgroundColor="#F5F5F5">
+             Title="Advanced Filters"
+             BackgroundColor="{StaticResource DarkBackground}">
     
     <ScrollView>
         <VerticalStackLayout Spacing="0" Padding="0">
             
             <!-- Header -->
-            <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Filter Options" 
-                           FontSize="24" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
-                    <Label Text="Customize how your warranties are displayed" 
-                           FontSize="14" 
-                           TextColor="#666666" />
+            <Border BackgroundColor="{StaticResource DarkCard}" 
+                    StrokeThickness="0" 
+                    Padding="20,20,20,15">
+                <VerticalStackLayout Spacing="8">
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="⚙️" FontSize="24" VerticalOptions="Center" />
+                        <Label Text="Advanced Filters" 
+                               Style="{StaticResource Headline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Text="Fine-tune your document view with detailed filtering" 
+                           Style="{StaticResource Caption}"
+                           TextColor="{StaticResource Gray400}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Document Type Filter Section -->
+            <Border BackgroundColor="{StaticResource DarkCard}" 
+                    StrokeThickness="0" 
+                    Margin="0,1,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="📁" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Document Type" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                        <Button x:Name="WarrantiesButton"
+                                Grid.Column="0" Grid.Row="0"
+                                Text="🛡️ Warranties"
+                                Clicked="OnDocTypeWarrantiesClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button x:Name="ContractsButton"
+                                Grid.Column="1" Grid.Row="0"
+                                Text="📝 Contracts"
+                                Clicked="OnDocTypeContractsClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button x:Name="InvoicesButton"
+                                Grid.Column="0" Grid.Row="1"
+                                Text="🧾 Invoices"
+                                Clicked="OnDocTypeInvoicesClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button x:Name="CertificatesButton"
+                                Grid.Column="1" Grid.Row="1"
+                                Text="🏆 Certificates"
+                                Clicked="OnDocTypeCertificatesClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Status Filter Section -->
+            <Border BackgroundColor="{StaticResource DarkCard}" 
+                    StrokeThickness="0" 
+                    Margin="0,1,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="📊" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Status Filter" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Button x:Name="ActiveStatusButton"
+                                Grid.Column="0"
+                                Text="✅ Active"
+                                Clicked="OnStatusActiveClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button x:Name="ExpiringStatusButton"
+                                Grid.Column="1"
+                                Text="⏰ Expiring"
+                                Clicked="OnStatusExpiringClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button x:Name="ExpiredStatusButton"
+                                Grid.Column="2"
+                                Text="❌ Expired"
+                                Clicked="OnStatusExpiredClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Category Filter Section -->
-            <Border BackgroundColor="White" 
+            <Border BackgroundColor="{StaticResource DarkCard}" 
                     StrokeThickness="0" 
-                    Margin="0,8,0,0"
+                    Margin="0,1,0,0"
                     Padding="20">
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="Filter by Category" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="🏷️" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Filter by Category" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     
-                    <Picker x:Name="CategoryPicker" 
-                            Title="Select a category"
-                            BackgroundColor="White"
-                            TextColor="#212529">
-                        <Picker.Items>
-                            <x:String>All Categories</x:String>
-                        </Picker.Items>
-                    </Picker>
+                    <Border Style="{StaticResource Card}"
+                            Padding="0"
+                            BackgroundColor="{StaticResource Gray850}">
+                        <Picker x:Name="CategoryPicker" 
+                                Title="Select a category"
+                                BackgroundColor="Transparent"
+                                TextColor="{StaticResource Gray200}"
+                                TitleColor="{StaticResource Gray400}"
+                                Margin="12,0">
+                            <Picker.Items>
+                                <x:String>All Categories</x:String>
+                            </Picker.Items>
+                        </Picker>
+                    </Border>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Sort Options Section -->
-            <Border BackgroundColor="White" 
+            <Border BackgroundColor="{StaticResource DarkCard}" 
                     StrokeThickness="0" 
-                    Margin="0,8,0,0"
+                    Margin="0,1,0,0"
                     Padding="20">
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="Sort Options" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="🔄" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Sort Options" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     
-                    <Picker x:Name="SortPicker" 
-                            Title="Select sort order" 
-                            SelectedIndex="0"
-                            BackgroundColor="White"
-                            TextColor="#212529">
-                        <Picker.Items>
-                            <x:String>Progress (Default)</x:String>
-                            <x:String>Expiration Date - Earliest First</x:String>
-                            <x:String>Expiration Date - Latest First</x:String>
-                            <x:String>Title A-Z</x:String>
-                            <x:String>Title Z-A</x:String>
-                        </Picker.Items>
-                    </Picker>
+                    <Border Style="{StaticResource Card}"
+                            Padding="0"
+                            BackgroundColor="{StaticResource Gray850}">
+                        <Picker x:Name="SortPicker" 
+                                Title="Select sort order" 
+                                SelectedIndex="0"
+                                BackgroundColor="Transparent"
+                                TextColor="{StaticResource Gray200}"
+                                TitleColor="{StaticResource Gray400}"
+                                Margin="12,0">
+                            <Picker.Items>
+                                <x:String>Progress (Default)</x:String>
+                                <x:String>Expiration Date - Earliest First</x:String>
+                                <x:String>Expiration Date - Latest First</x:String>
+                                <x:String>Title A-Z</x:String>
+                                <x:String>Title Z-A</x:String>
+                            </Picker.Items>
+                        </Picker>
+                    </Border>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Date Filter Section -->
-            <Border BackgroundColor="White" 
+            <Border BackgroundColor="{StaticResource DarkCard}" 
                     StrokeThickness="0" 
-                    Margin="0,8,0,0"
+                    Margin="0,1,0,0"
                     Padding="20">
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="Date Filter" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="📅" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Date Filter" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
-                        <VerticalStackLayout Grid.Column="0" Spacing="8">
-                            <Label Text="From Date" 
-                                   FontSize="14" 
-                                   FontAttributes="Bold"
-                                   TextColor="#495057" />
-                            <DatePicker x:Name="FromDatePicker" 
-                                       BackgroundColor="White"
-                                       TextColor="#212529" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="1" Spacing="8">
-                            <Label Text="To Date" 
-                                   FontSize="14" 
-                                   FontAttributes="Bold"
-                                   TextColor="#495057" />
-                            <DatePicker x:Name="ToDatePicker" 
-                                       BackgroundColor="White"
-                                       TextColor="#212529" />
-                        </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" 
+                                Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="From Date" 
+                                       Style="{StaticResource Caption}"
+                                       TextColor="{StaticResource Gray400}" />
+                                <DatePicker x:Name="FromDatePicker" 
+                                           BackgroundColor="Transparent"
+                                           TextColor="{StaticResource Gray200}"
+                                           Format="MMM dd, yyyy"
+                                           HorizontalOptions="Fill" />
+                            </VerticalStackLayout>
+                        </Border>
+                        
+                        <Border Grid.Column="1" 
+                                Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="To Date" 
+                                       Style="{StaticResource Caption}"
+                                       TextColor="{StaticResource Gray400}" />
+                                <DatePicker x:Name="ToDatePicker" 
+                                           BackgroundColor="Transparent"
+                                           TextColor="{StaticResource Gray200}"
+                                           Format="MMM dd, yyyy"
+                                           HorizontalOptions="Fill" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    
+                    <!-- Date Reset Button -->
+                    <Button Text="🔄 Reset Dates" 
+                            Clicked="OnResetDatesClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource AccentLight}"
+                            BorderColor="{StaticResource Gray700}"
+                            BorderWidth="1"
+                            HeightRequest="40"
+                            CornerRadius="8"
+                            FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Quick Filter Presets -->
+            <Border BackgroundColor="{StaticResource DarkCard}" 
+                    StrokeThickness="0" 
+                    Margin="0,1,0,0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="⚡" FontSize="20" VerticalOptions="Center" />
+                        <Label Text="Quick Filters" 
+                               Style="{StaticResource SubHeadline}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                        <Button Grid.Column="0" Grid.Row="0"
+                                Text="⏰ Expiring Soon"
+                                Clicked="OnExpiringSoonClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button Grid.Column="1" Grid.Row="0"
+                                Text="🆕 Recently Added"
+                                Clicked="OnRecentlyAddedClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button Grid.Column="0" Grid.Row="1"
+                                Text="✅ Active Only"
+                                Clicked="OnActiveOnlyClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        <Button Grid.Column="1" Grid.Row="1"
+                                Text="📚 Show All"
+                                Clicked="OnShowAllClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Action Buttons -->
-            <Border BackgroundColor="White" 
+            <Border BackgroundColor="{StaticResource DarkCard}" 
                     StrokeThickness="0" 
-                    Margin="0,8,0,0"
+                    Margin="0,1,0,0"
                     Padding="20,20,20,40">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <Button Grid.Column="0" 
-                            Text="Apply Filters" 
-                            BackgroundColor="#007ACC"
-                            TextColor="White"
-                            FontAttributes="Bold" 
-                            HeightRequest="48"
-                            CornerRadius="8"
+                            Text="✓ Apply Filters" 
+                            Style="{StaticResource PrimaryButton}"
+                            HeightRequest="50"
+                            CornerRadius="25"
                             FontSize="16"
-                            Clicked="OnApplyFiltersClicked" />
+                            Clicked="OnApplyFiltersClicked">
+                        <Button.Shadow>
+                            <Shadow Brush="{StaticResource AccentLight}"
+                                    Opacity="0.3"
+                                    Radius="10"
+                                    Offset="0,4" />
+                        </Button.Shadow>
+                    </Button>
                     <Button Grid.Column="1" 
-                            Text="Clear All" 
+                            Text="🔄 Clear All" 
                             BackgroundColor="Transparent"
-                            TextColor="#007ACC"
-                            BorderColor="#007ACC"
+                            TextColor="{StaticResource Gray300}"
+                            BorderColor="{StaticResource Gray600}"
                             BorderWidth="2"
                             FontAttributes="Bold" 
-                            HeightRequest="48"
-                            CornerRadius="8"
+                            HeightRequest="50"
+                            CornerRadius="25"
                             FontSize="16"
                             Clicked="OnClearFiltersClicked" />
                 </Grid>

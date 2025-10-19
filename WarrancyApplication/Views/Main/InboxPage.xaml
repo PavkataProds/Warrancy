@@ -5,123 +5,722 @@
              Title="Inbox"
              BackgroundColor="{StaticResource DarkBackground}">
     
-    <ScrollView>
-        <StackLayout Padding="20" Spacing="15">
-            
-            <!-- Header Card -->
-            <Border Style="{StaticResource Card}" Padding="20">
-                <StackLayout Spacing="10">
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Top Bar with Inbox Title and Notifications -->
+        <Grid Grid.Row="0" Padding="20,20,20,12" ColumnDefinitions="*,Auto">
+            <!-- Title -->
+            <StackLayout Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                <Label Text="📬" 
+                       FontSize="32" 
+                       VerticalOptions="Center" />
+                <StackLayout VerticalOptions="Center">
                     <Label Text="Inbox" 
-                           Style="{StaticResource Headline}" 
+                           FontSize="28" 
+                           FontAttributes="Bold"
                            TextColor="{StaticResource Gray100}" />
-                    <Label Text="Your messages and notifications" 
-                           Style="{StaticResource Body}" 
-                           TextColor="{StaticResource Gray300}" />
-                </StackLayout>
-            </Border>
-
-            <!-- Notification Settings Card -->
-            <Border Style="{StaticResource Card}" Padding="20">
-                <StackLayout Spacing="15">
-                    <StackLayout Orientation="Horizontal" Spacing="10">
-                        <Label Text="&#xE7E7;" 
-                               FontFamily="FluentUI" 
-                               FontSize="24" 
-                               TextColor="{StaticResource AccentLight}"
-                               VerticalOptions="Center" />
-                        <Label Text="Notification Settings" 
-                               Style="{StaticResource Title}" 
-                               TextColor="{StaticResource Gray100}"
-                               VerticalOptions="Center" />
-                    </StackLayout>
-                    
-                    <StackLayout Spacing="10">
-                        <!-- Warranty Expiration Notifications -->
-                        <StackLayout Orientation="Horizontal">
-                            <Label Text="Warranty Expiration Alerts" 
-                                   Style="{StaticResource Body}" 
-                                   TextColor="{StaticResource Gray200}"
-                                   HorizontalOptions="FillAndExpand"
-                                   VerticalOptions="Center" />
-                            <Switch IsToggled="True" />
-                        </StackLayout>
-                        
-                        <!-- Document Updates -->
-                        <StackLayout Orientation="Horizontal">
-                            <Label Text="Document Updates" 
-                                   Style="{StaticResource Body}" 
-                                   TextColor="{StaticResource Gray200}"
-                                   HorizontalOptions="FillAndExpand"
-                                   VerticalOptions="Center" />
-                            <Switch IsToggled="True" />
-                        </StackLayout>
-                        
-                        <!-- System Notifications -->
-                        <StackLayout Orientation="Horizontal">
-                            <Label Text="System Notifications" 
-                                   Style="{StaticResource Body}" 
-                                   TextColor="{StaticResource Gray200}"
-                                   HorizontalOptions="FillAndExpand"
-                                   VerticalOptions="Center" />
-                            <Switch IsToggled="False" />
-                        </StackLayout>
-                    </StackLayout>
-                </StackLayout>
-            </Border>
-
-            <!-- Empty State Card -->
-            <Border Style="{StaticResource Card}" Padding="40,60">
-                <StackLayout Spacing="20" HorizontalOptions="Center">
-                    <Label Text="&#xE715;" 
-                           FontFamily="FluentUI" 
-                           FontSize="80" 
-                           TextColor="{StaticResource Gray600}"
-                           HorizontalOptions="Center" />
-                    
-                    <Label Text="No Messages Yet" 
-                           Style="{StaticResource SubHeadline}"
-                           HorizontalOptions="Center"
-                           TextColor="{StaticResource Gray300}" />
-                    
-                    <Label Text="Your notifications and messages will appear here. Enable notifications above to stay updated on your warranties and documents." 
-                           Style="{StaticResource Body}"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
+                    <Label Text="Messages &amp; conversations" 
+                           FontSize="13" 
                            TextColor="{StaticResource Gray400}" />
                 </StackLayout>
-            </Border>
+            </StackLayout>
+            
+            <!-- Notifications Button with Badge -->
+            <Grid Grid.Column="1" 
+                  WidthRequest="56" HeightRequest="56"
+                  VerticalOptions="Center"
+                  Padding="4">
+                <Border x:Name="NotificationButton"
+                        WidthRequest="48" HeightRequest="48" 
+                        BackgroundColor="{StaticResource DarkCard}"
+                        StrokeShape="RoundRectangle 14"
+                        Stroke="{StaticResource Gray700}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnShowNotificationsClicked" />
+                    </Border.GestureRecognizers>
+                    <Label Text="🔔" 
+                           FontSize="22" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center" />
+                </Border>
+                
+                <!-- Notification Badge (outside the button border) -->
+                <Border WidthRequest="20" HeightRequest="20" 
+                        BackgroundColor="{StaticResource Error}"
+                        StrokeShape="Ellipse"
+                        Stroke="{StaticResource DarkBackground}"
+                        StrokeThickness="2"
+                        HorizontalOptions="End"
+                        VerticalOptions="Start">
+                    <Label Text="3" 
+                           FontSize="11" 
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource White}"
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </Grid>
 
-            <!-- Recent Notifications (when messages exist) -->
-            <!-- This section would be populated dynamically -->
-            <Border Style="{StaticResource Card}" Padding="20" IsVisible="False">
-                <StackLayout Spacing="15">
-                    <Label Text="Recent Notifications" 
-                           Style="{StaticResource Title}" 
-                           TextColor="{StaticResource Gray100}" />
+        <!-- Main Content with Pull-to-Refresh -->
+        <RefreshView Grid.Row="1" 
+                     x:Name="RefreshViewControl"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}"
+                     RefreshColor="{StaticResource AccentLight}">
+            <ScrollView x:Name="MainScrollView">
+                <StackLayout Padding="20,8,20,20" Spacing="20">
                     
-                    <StackLayout Spacing="15">
-                        <!-- Sample notification items -->
-                        <StackLayout Orientation="Horizontal" Spacing="15">
-                            <Border WidthRequest="8" HeightRequest="8" 
-                                    BackgroundColor="{StaticResource Success}"
-                                    StrokeShape="Ellipse"
-                                    VerticalOptions="Center" />
-                            <StackLayout HorizontalOptions="FillAndExpand">
-                                <Label Text="Warranty reminder" 
-                                       Style="{StaticResource Body}" 
-                                       TextColor="{StaticResource Gray100}" />
-                                <Label Text="Your laptop warranty expires in 30 days" 
-                                       Style="{StaticResource Caption}" 
-                                       TextColor="{StaticResource Gray400}" />
-                                <Label Text="2 hours ago" 
-                                       Style="{StaticResource Caption}" 
-                                       TextColor="{StaticResource Gray500}" />
-                            </StackLayout>
+                    <!-- Notifications Section (Hidden by default, shown when bell clicked) -->
+                    <StackLayout x:Name="NotificationsSection" IsVisible="False" Spacing="12">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Label Text="Notifications" 
+                                   FontSize="18" 
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Gray100}"
+                                   HorizontalOptions="FillAndExpand"
+                                   VerticalOptions="Center" />
+                            <Border BackgroundColor="{StaticResource Error}" 
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="6,2">
+                                <Label Text="3 New" 
+                                       FontSize="11" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource White}" />
+                            </Border>
+                            <Label Text="✕" 
+                                   FontSize="20" 
+                                   TextColor="{StaticResource Gray400}"
+                                   VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnHideNotificationsClicked" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </StackLayout>
+                        
+                        <!-- Notification Item 1 - Warranty Expiring -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Warning}"
+                                StrokeThickness="1"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnNotificationItemClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                <!-- Icon -->
+                                <Border Grid.Column="0" 
+                                        WidthRequest="54" HeightRequest="54" 
+                                        BackgroundColor="{StaticResource Warning}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="⚠️" 
+                                           FontSize="28" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <!-- Content -->
+                                <StackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="Warranty Expiring Soon" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your laptop warranty expires in 7 days. Consider renewal options." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="2 hours ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                                
+                                <!-- Badge -->
+                                <Border Grid.Column="2" 
+                                        WidthRequest="12" HeightRequest="12" 
+                                        BackgroundColor="{StaticResource Warning}"
+                                        StrokeShape="Ellipse"
+                                        VerticalOptions="Start"
+                                        Margin="0,4,0,0" />
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Notification Item 2 - Document Uploaded -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Success}"
+                                StrokeThickness="1"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnNotificationItemClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                <!-- Icon -->
+                                <Border Grid.Column="0" 
+                                        WidthRequest="54" HeightRequest="54" 
+                                        BackgroundColor="{StaticResource Success}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="✅" 
+                                           FontSize="28" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <!-- Content -->
+                                <StackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="Document Successfully Uploaded" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your invoice for Smart TV has been saved to the cloud." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="5 hours ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                                
+                                <!-- Badge -->
+                                <Border Grid.Column="2" 
+                                        WidthRequest="12" HeightRequest="12" 
+                                        BackgroundColor="{StaticResource Success}"
+                                        StrokeShape="Ellipse"
+                                        VerticalOptions="Start"
+                                        Margin="0,4,0,0" />
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Notification Item 3 - System Update -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Info}"
+                                StrokeThickness="1"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnNotificationItemClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                <!-- Icon -->
+                                <Border Grid.Column="0" 
+                                        WidthRequest="54" HeightRequest="54" 
+                                        BackgroundColor="{StaticResource Info}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="🔔" 
+                                           FontSize="28" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <!-- Content -->
+                                <StackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="New Features Available" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Check out the latest updates including document sharing and cloud sync." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="Yesterday" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                                
+                                <!-- Badge -->
+                                <Border Grid.Column="2" 
+                                        WidthRequest="12" HeightRequest="12" 
+                                        BackgroundColor="{StaticResource Info}"
+                                        StrokeShape="Ellipse"
+                                        VerticalOptions="Start"
+                                        Margin="0,4,0,0" />
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Mark All as Read Button -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16,12"
+                                Margin="0,8,0,0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMarkAllReadClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Orientation="Horizontal" 
+                                         Spacing="10" 
+                                         HorizontalOptions="Center">
+                                <Label Text="Mark All as Read" 
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource AccentLight}"
+                                       VerticalOptions="Center" />
+                                <Label Text="✓" 
+                                       FontSize="18" 
+                                       TextColor="{StaticResource AccentLight}"
+                                       VerticalOptions="Center" />
+                            </StackLayout>
+                        </Border>
                     </StackLayout>
-                </StackLayout>
-            </Border>
+                    
+                    <!-- Send Document Action -->
+                    <Border BackgroundColor="{StaticResource AccentDark}" 
+                            StrokeShape="RoundRectangle 20"
+                            Padding="24,20">
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource AccentDark}" 
+                                    Offset="0,6" 
+                                    Radius="20" 
+                                    Opacity="0.5" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAddDocumentClicked" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                            <!-- Icon -->
+                            <Border Grid.Column="0" 
+                                    WidthRequest="56" HeightRequest="56" 
+                                    BackgroundColor="{StaticResource White}"
+                                    StrokeShape="RoundRectangle 16">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,2" 
+                                            Radius="8" 
+                                            Opacity="0.1" />
+                                </Border.Shadow>
+                                <Label Text="📄" 
+                                       FontSize="30" 
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <!-- Text Content -->
+                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                <Label Text="Send Document" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource White}" />
+                                <Label Text="Share warranties, invoices, or certificates" 
+                                       FontSize="14" 
+                                       TextColor="{StaticResource White}"
+                                       Opacity="0.9" />
+                            </StackLayout>
+                            
+                            <!-- Arrow Icon -->
+                            <Label Grid.Column="2" 
+                                   Text="→" 
+                                   FontSize="32" 
+                                   TextColor="{StaticResource White}"
+                                   VerticalOptions="Center"
+                                   Opacity="0.8" />
+                        </Grid>
+                    </Border>
 
-        </StackLayout>
-    </ScrollView>
+                    <!-- All Chats / Messages -->
+                    <StackLayout Spacing="12">
+                        <StackLayout Orientation="Horizontal" Spacing="10">
+                            <Label Text="Messages" 
+                                   FontSize="18" 
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Gray100}"
+                                   HorizontalOptions="FillAndExpand"
+                                   VerticalOptions="Center" />
+                            <Border BackgroundColor="{StaticResource AccentLight}" 
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4">
+                                <Label Text="8 Conversations" 
+                                       FontSize="11" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource White}" />
+                            </Border>
+                        </StackLayout>
+                        
+                        <!-- Chat Item 1 - Service Center -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource AccentLight}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="🔧" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="Tech Service Center" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your laptop is ready for pickup!" 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="10 min ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                                
+                                <Border Grid.Column="2" 
+                                        WidthRequest="24" HeightRequest="24" 
+                                        BackgroundColor="{StaticResource Success}"
+                                        StrokeShape="Ellipse"
+                                        VerticalOptions="Start">
+                                    <Label Text="2" 
+                                           FontSize="12" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource White}"
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 2 - Insurance Company -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Info}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="🏢" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="SafeGuard Insurance" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Claim approved. Check your email for details." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="2 hours ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                                
+                                <Border Grid.Column="2" 
+                                        WidthRequest="24" HeightRequest="24" 
+                                        BackgroundColor="{StaticResource Success}"
+                                        StrokeShape="Ellipse"
+                                        VerticalOptions="Start">
+                                    <Label Text="1" 
+                                           FontSize="12" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource White}"
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 3 - Family Member -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Warning}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="👤" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="Sarah Johnson" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Thanks for sharing the warranty document!" 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="Yesterday" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 4 - Manufacturer Support -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Success}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="🏭" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="Samsung Support" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your warranty has been extended by 6 months." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="2 days ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 5 - Retailer -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Secondary}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="🏪" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="BestBuy Store #245" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your order is ready for pickup at customer service." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="3 days ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 6 - Warranty Provider -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource AccentDark}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="📋" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="Extended Warranty Co." 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Your extended warranty plan has been activated." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="1 week ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 7 - Online Support -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Magenta}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="💬" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="Warrancy Support" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="How can we help you today?" 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="2 weeks ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Chat Item 8 - Delivery Service -->
+                        <Border BackgroundColor="{StaticResource DarkCard}" 
+                                StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Gray700}"
+                                Padding="16">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.15" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnChatClicked" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Grid.Column="0" 
+                                        WidthRequest="52" HeightRequest="52" 
+                                        BackgroundColor="{StaticResource Gray700}"
+                                        StrokeShape="RoundRectangle 14"
+                                        VerticalOptions="Start">
+                                    <Label Text="📦" 
+                                           FontSize="26" 
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <StackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="FedEx Delivery" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Gray100}" />
+                                    <Label Text="Package delivered successfully." 
+                                           FontSize="14" 
+                                           TextColor="{StaticResource Gray300}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="3 weeks ago" 
+                                           FontSize="12" 
+                                           TextColor="{StaticResource Gray500}" />
+                                </StackLayout>
+                            </Grid>
+                        </Border>
+                    </StackLayout>
+
+                </StackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
 </ContentPage>
