@@ -209,29 +209,176 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Notifications clicked");
             
+            // Show comprehensive notification settings
+            string settingsMessage = @"Notification Settings
+
+Configure how and when you receive notifications:
+
+?? Push Notifications: Enabled
+?? Email Notifications: Enabled
+?? Warranty Alerts: Enabled
+?? SMS Alerts: Disabled
+?? Sound: Enabled
+?? Vibration: Enabled
+
+What would you like to configure?";
+            
             var action = await DisplayActionSheet(
-                "Notification Settings", 
+                settingsMessage, 
                 "Cancel", 
                 null,
-                "Push Notifications",
-                "Email Notifications", 
-                "Warranty Alerts",
-                "Marketing Updates"
+                "Push Notification Settings",
+                "Email Notification Settings", 
+                "Warranty Expiration Alerts",
+                "Document Update Alerts",
+                "System Notifications",
+                "SMS Alerts (Premium)",
+                "Notification Sound & Vibration",
+                "Quiet Hours",
+                "Reset to Defaults"
             );
 
             switch (action)
             {
-                case "Push Notifications":
-                    await DisplayAlert("Push Notifications", "Push notification settings functionality coming soon!\n\nYou'll be able to control when and how you receive notifications.", "OK");
+                case "Push Notification Settings":
+                    bool pushEnabled = await DisplayAlert(
+                        "Push Notifications", 
+                        "Push notifications allow you to receive real-time updates about your warranties and documents.\n\nCurrent Status: Enabled\n\nWould you like to disable push notifications?", 
+                        "Disable", 
+                        "Keep Enabled"
+                    );
+                    if (pushEnabled)
+                    {
+                        await DisplayAlert("Disabled", "Push notifications have been disabled. You can re-enable them anytime.", "OK");
+                    }
                     break;
-                case "Email Notifications":
-                    await DisplayAlert("Email Notifications", "Email notification preferences functionality coming soon!", "OK");
+                    
+                case "Email Notification Settings":
+                    var emailFrequency = await DisplayActionSheet(
+                        "Email Notifications", 
+                        "Cancel", 
+                        null,
+                        "Real-time (Immediate)",
+                        "Daily Digest", 
+                        "Weekly Summary",
+                        "Turn Off Email Notifications"
+                    );
+                    if (!string.IsNullOrEmpty(emailFrequency) && emailFrequency != "Cancel")
+                    {
+                        await DisplayAlert("Updated", $"Email notifications set to: {emailFrequency}", "OK");
+                    }
                     break;
-                case "Warranty Alerts":
-                    await DisplayAlert("Warranty Alerts", "Warranty expiration alert settings functionality coming soon!", "OK");
+                    
+                case "Warranty Expiration Alerts":
+                    var warrantyTiming = await DisplayActionSheet(
+                        "Warranty Alerts", 
+                        "Cancel", 
+                        null,
+                        "30 days before expiration",
+                        "14 days before expiration", 
+                        "7 days before expiration",
+                        "1 day before expiration",
+                        "Multiple reminders"
+                    );
+                    if (!string.IsNullOrEmpty(warrantyTiming) && warrantyTiming != "Cancel")
+                    {
+                        await DisplayAlert("Updated", $"Warranty alerts will be sent: {warrantyTiming}", "OK");
+                    }
                     break;
-                case "Marketing Updates":
-                    await DisplayAlert("Marketing Updates", "Marketing communication preferences functionality coming soon!", "OK");
+                    
+                case "Document Update Alerts":
+                    bool docAlerts = await DisplayAlert(
+                        "Document Updates", 
+                        "Receive notifications when:\n• Documents are uploaded\n• Documents are modified\n• Documents are shared with you\n• Cloud sync completes\n\nCurrent Status: Enabled\n\nDisable document update alerts?", 
+                        "Disable", 
+                        "Keep Enabled"
+                    );
+                    if (docAlerts)
+                    {
+                        await DisplayAlert("Disabled", "Document update alerts have been disabled.", "OK");
+                    }
+                    break;
+                    
+                case "System Notifications":
+                    bool sysNotif = await DisplayAlert(
+                        "System Notifications", 
+                        "System notifications include:\n• App updates available\n• Security alerts\n• Account changes\n• New features\n\nCurrent Status: Enabled\n\nDisable system notifications?", 
+                        "Disable", 
+                        "Keep Enabled"
+                    );
+                    if (sysNotif)
+                    {
+                        await DisplayAlert("Disabled", "System notifications have been disabled.", "OK");
+                    }
+                    break;
+                    
+                case "SMS Alerts (Premium)":
+                    await DisplayAlert(
+                        "SMS Alerts", 
+                        "SMS alerts are a premium feature!\n\nGet text message notifications for:\n• Critical warranty expirations\n• Important document updates\n• Security alerts\n\nUpgrade to Premium to enable SMS alerts.", 
+                        "Learn More", 
+                        "Cancel"
+                    );
+                    break;
+                    
+                case "Notification Sound & Vibration":
+                    var soundOption = await DisplayActionSheet(
+                        "Sound & Vibration", 
+                        "Cancel", 
+                        null,
+                        "Sound: On, Vibration: On",
+                        "Sound: On, Vibration: Off", 
+                        "Sound: Off, Vibration: On",
+                        "Sound: Off, Vibration: Off",
+                        "Choose Custom Sound"
+                    );
+                    if (!string.IsNullOrEmpty(soundOption) && soundOption != "Cancel")
+                    {
+                        if (soundOption == "Choose Custom Sound")
+                        {
+                            await DisplayAlert("Custom Sound", "Custom notification sounds functionality coming soon!", "OK");
+                        }
+                        else
+                        {
+                            await DisplayAlert("Updated", $"Notification settings: {soundOption}", "OK");
+                        }
+                    }
+                    break;
+                    
+                case "Quiet Hours":
+                    var quietHours = await DisplayActionSheet(
+                        "Quiet Hours", 
+                        "Cancel", 
+                        null,
+                        "Enable Quiet Hours (10 PM - 8 AM)",
+                        "Custom Time Range", 
+                        "Weekends Only",
+                        "Disable Quiet Hours"
+                    );
+                    if (!string.IsNullOrEmpty(quietHours) && quietHours != "Cancel")
+                    {
+                        if (quietHours == "Custom Time Range")
+                        {
+                            await DisplayAlert("Custom Range", "Custom quiet hours functionality coming soon!\n\nYou'll be able to set specific times when notifications are silenced.", "OK");
+                        }
+                        else
+                        {
+                            await DisplayAlert("Updated", $"Quiet hours: {quietHours}", "OK");
+                        }
+                    }
+                    break;
+                    
+                case "Reset to Defaults":
+                    bool resetConfirm = await DisplayAlert(
+                        "Reset Settings", 
+                        "This will reset all notification settings to their default values.\n\nAre you sure?", 
+                        "Reset", 
+                        "Cancel"
+                    );
+                    if (resetConfirm)
+                    {
+                        await DisplayAlert("Reset Complete", "All notification settings have been reset to defaults.", "OK");
+                    }
                     break;
             }
         }

@@ -2,107 +2,215 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.DocumentTypeSelectionPage"
-             Title="Add Document">
+             Title="Add Document"
+             BackgroundColor="{StaticResource DarkBackground}">
 
     <ScrollView>
-        <StackLayout Padding="20" Spacing="20">
-            <Label Text="Choose Document Type" 
-                   FontSize="Large" 
-                   FontAttributes="Bold" 
-                   HorizontalOptions="Center" 
-                   Margin="0,0,0,20"/>
+        <VerticalStackLayout Padding="20" Spacing="0">
+            
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="10" Margin="0,0,0,30">
+                <Label Text="📄" 
+                       FontSize="48" 
+                       HorizontalOptions="Center" />
+                <Label Text="Choose Document Type" 
+                       Style="{StaticResource Headline}"
+                       HorizontalOptions="Center" />
+                <Label Text="Select the type of document you'd like to add" 
+                       Style="{StaticResource Caption}"
+                       TextColor="{StaticResource Gray400}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
 
             <!-- Warranty Option -->
-            <Border Stroke="LightGray" 
-                    StrokeShape="RoundRectangle 15" 
+            <Border StrokeShape="RoundRectangle 16" 
                     Padding="20"
-                    BackgroundColor="LightBlue">
+                    Margin="0,0,0,15"
+                    BackgroundColor="{StaticResource DarkCard}"
+                    Stroke="{StaticResource Gray700}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.2" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnWarrantyTapped"/>
                 </Border.GestureRecognizers>
-                <StackLayout Spacing="10">
-                    <Label Text="W" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkBlue"/>
-                    <Label Text="Warranty" 
-                           FontSize="Medium" 
-                           FontAttributes="Bold" 
-                           HorizontalOptions="Center"/>
-                    <Label Text="Product warranties and guarantees" 
-                           FontSize="Small" 
-                           TextColor="DarkGray" 
-                           HorizontalOptions="Center"/>
-                </StackLayout>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                    <Border Grid.Column="0"
+                            WidthRequest="60" 
+                            HeightRequest="60"
+                            BackgroundColor="{StaticResource Info}"
+                            StrokeShape="RoundRectangle 12">
+                        <Label Text="🛡️" 
+                               FontSize="32" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" 
+                                        Spacing="5"
+                                        VerticalOptions="Center">
+                        <Label Text="Warranty" 
+                               Style="{StaticResource SubHeadline}"/>
+                        <Label Text="Product warranties and guarantees" 
+                               Style="{StaticResource Caption}" 
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2"
+                           Text="›" 
+                           FontSize="32" 
+                           TextColor="{StaticResource Gray500}"
+                           VerticalOptions="Center"/>
+                </Grid>
             </Border>
 
             <!-- Contract Option -->
-            <Border Stroke="LightGray" 
-                    StrokeShape="RoundRectangle 15" 
+            <Border StrokeShape="RoundRectangle 16" 
                     Padding="20"
-                    BackgroundColor="LightGreen">
+                    Margin="0,0,0,15"
+                    BackgroundColor="{StaticResource DarkCard}"
+                    Stroke="{StaticResource Gray700}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.2" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnContractTapped"/>
                 </Border.GestureRecognizers>
-                <StackLayout Spacing="10">
-                    <Label Text="C" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkGreen"/>
-                    <Label Text="Contract" 
-                           FontSize="Medium" 
-                           FontAttributes="Bold" 
-                           HorizontalOptions="Center"/>
-                    <Label Text="Legal agreements and contracts" 
-                           FontSize="Small" 
-                           TextColor="DarkGray" 
-                           HorizontalOptions="Center"/>
-                </StackLayout>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                    <Border Grid.Column="0"
+                            WidthRequest="60" 
+                            HeightRequest="60"
+                            BackgroundColor="{StaticResource Success}"
+                            StrokeShape="RoundRectangle 12">
+                        <Label Text="📝" 
+                               FontSize="32" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" 
+                                        Spacing="5"
+                                        VerticalOptions="Center">
+                        <Label Text="Contract" 
+                               Style="{StaticResource SubHeadline}"/>
+                        <Label Text="Legal agreements and contracts" 
+                               Style="{StaticResource Caption}" 
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2"
+                           Text="›" 
+                           FontSize="32" 
+                           TextColor="{StaticResource Gray500}"
+                           VerticalOptions="Center"/>
+                </Grid>
             </Border>
 
             <!-- Invoice Option -->
-            <Border Stroke="LightGray" 
-                    StrokeShape="RoundRectangle 15" 
+            <Border StrokeShape="RoundRectangle 16" 
                     Padding="20"
-                    BackgroundColor="LightCoral">
+                    Margin="0,0,0,15"
+                    BackgroundColor="{StaticResource DarkCard}"
+                    Stroke="{StaticResource Gray700}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.2" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnInvoiceTapped"/>
                 </Border.GestureRecognizers>
-                <StackLayout Spacing="10">
-                    <Label Text="I" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkRed"/>
-                    <Label Text="Invoice" 
-                           FontSize="Medium" 
-                           FontAttributes="Bold" 
-                           HorizontalOptions="Center"/>
-                    <Label Text="Bills and payment documents" 
-                           FontSize="Small" 
-                           TextColor="DarkGray" 
-                           HorizontalOptions="Center"/>
-                </StackLayout>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                    <Border Grid.Column="0"
+                            WidthRequest="60" 
+                            HeightRequest="60"
+                            BackgroundColor="{StaticResource Warning}"
+                            StrokeShape="RoundRectangle 12">
+                        <Label Text="🧾" 
+                               FontSize="32" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" 
+                                        Spacing="5"
+                                        VerticalOptions="Center">
+                        <Label Text="Invoice" 
+                               Style="{StaticResource SubHeadline}"/>
+                        <Label Text="Bills and payment documents" 
+                               Style="{StaticResource Caption}" 
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2"
+                           Text="›" 
+                           FontSize="32" 
+                           TextColor="{StaticResource Gray500}"
+                           VerticalOptions="Center"/>
+                </Grid>
             </Border>
 
             <!-- Certificate Option -->
-            <Border Stroke="LightGray" 
-                    StrokeShape="RoundRectangle 15" 
+            <Border StrokeShape="RoundRectangle 16" 
                     Padding="20"
-                    BackgroundColor="LightYellow">
+                    Margin="0,0,0,30"
+                    BackgroundColor="{StaticResource DarkCard}"
+                    Stroke="{StaticResource Gray700}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.2" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCertificateTapped"/>
                 </Border.GestureRecognizers>
-                <StackLayout Spacing="10">
-                    <Label Text="T" FontSize="40" HorizontalOptions="Center" FontAttributes="Bold" TextColor="DarkOrange"/>
-                    <Label Text="Certificate" 
-                           FontSize="Medium" 
-                           FontAttributes="Bold" 
-                           HorizontalOptions="Center"/>
-                    <Label Text="Certifications and qualifications" 
-                           FontSize="Small" 
-                           TextColor="DarkGray" 
-                           HorizontalOptions="Center"/>
-                </StackLayout>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                    <Border Grid.Column="0"
+                            WidthRequest="60" 
+                            HeightRequest="60"
+                            BackgroundColor="{StaticResource AccentLight}"
+                            StrokeShape="RoundRectangle 12">
+                        <Label Text="🏆" 
+                               FontSize="32" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" 
+                                        Spacing="5"
+                                        VerticalOptions="Center">
+                        <Label Text="Certificate" 
+                               Style="{StaticResource SubHeadline}"/>
+                        <Label Text="Certifications and qualifications" 
+                               Style="{StaticResource Caption}" 
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2"
+                           Text="›" 
+                           FontSize="32" 
+                           TextColor="{StaticResource Gray500}"
+                           VerticalOptions="Center"/>
+                </Grid>
             </Border>
 
             <!-- Cancel Button -->
             <Button Text="Cancel" 
                     Clicked="OnCancelClicked"
-                    BackgroundColor="Gray"
-                    TextColor="White"
-                    Margin="0,20,0,0"/>
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource Gray300}"
+                    BorderColor="{StaticResource Gray600}"
+                    BorderWidth="2"
+                    HeightRequest="50"
+                    CornerRadius="25"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    Margin="0,0,0,20"/>
 
-        </StackLayout>
+        </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
