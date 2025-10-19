@@ -3,120 +3,345 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              x:Class="WarrancyApplication.Views.Add.AddCertificatePage"
-             Title="Add Certificate">
+             Title="Add Certificate"
+             BackgroundColor="{StaticResource DarkBackground}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="Title *" />
-            <Entry x:Name="TitleEntry" Placeholder="Enter certificate title" />
-
-            <Label Text="Certificate Number *" />
-            <Entry x:Name="CertificateNumberEntry" Placeholder="Enter certificate number" />
-
-            <Label Text="Certificate Type *" />
-            <Picker x:Name="CertificateTypePicker">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Professional Certification</x:String>
-                        <x:String>Academic Degree</x:String>
-                        <x:String>Training Certificate</x:String>
-                        <x:String>Safety Certificate</x:String>
-                        <x:String>Quality Certificate</x:String>
-                        <x:String>Compliance Certificate</x:String>
-                        <x:String>ISO Certificate</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Holder Name *" />
-            <Entry x:Name="HolderNameEntry" Placeholder="Enter certificate holder name" />
-
-            <Label Text="Issuing Authority *" />
-            <Entry x:Name="IssuingAuthorityEntry" Placeholder="Enter issuing organization/authority" />
-
-            <Label Text="Issue Date *" />
-            <DatePicker x:Name="IssueDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Expiration Date *" />
-            <DatePicker x:Name="ExpirationDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Status" />
-            <Picker x:Name="StatusPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Active</x:String>
-                        <x:String>Expired</x:String>
-                        <x:String>Revoked</x:String>
-                        <x:String>Suspended</x:String>
-                        <x:String>Pending</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Scope (Optional)" />
-            <Entry x:Name="ScopeEntry" Placeholder="What the certificate covers" />
-
-            <Label Text="Standard Reference (Optional)" />
-            <Entry x:Name="StandardReferenceEntry" Placeholder="e.g., ISO 9001:2015, OSHA standards" />
-
-            <Label Text="Description (Optional)" />
-            <Editor x:Name="DescriptionEditor" Placeholder="Enter certificate description" HeightRequest="100" />
-
-            <Label Text="Certificate Document (Optional)" />
+        <VerticalStackLayout Padding="20" Spacing="0">
             
-            <!-- Image Preview -->
-            <Border x:Name="ImagePreviewFrame" 
-                    IsVisible="False"
-                    BackgroundColor="LightGray"
-                    Stroke="Gray"
-                    StrokeThickness="1"
-                    HeightRequest="200"
-                    Padding="5">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <Image x:Name="PreviewImage" 
-                       Aspect="AspectFit" />
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
+                <Border WidthRequest="80" HeightRequest="80"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#20f59e0b"
+                        Stroke="#30f59e0b"
+                        StrokeThickness="2"
+                        HorizontalOptions="Center"
+                        Padding="15">
+                    <Label Text="🏆" 
+                           FontSize="44" 
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="New Certificate" 
+                       Style="{StaticResource Headline}"
+                       HorizontalOptions="Center" />
+                <Label Text="Fill in the details below to add a new certificate" 
+                       Style="{StaticResource Caption}"
+                       TextColor="{StaticResource Gray400}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+            
+            <!-- Basic Information Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📋 Basic Information" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Title *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="TitleEntry" 
+                                   Placeholder="Enter certificate title"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Certificate Number *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="CertificateNumberEntry" 
+                                   Placeholder="Enter certificate number"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Certificate Type *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="CertificateTypePicker"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Professional Certification</x:String>
+                                        <x:String>Academic Degree</x:String>
+                                        <x:String>Training Certificate</x:String>
+                                        <x:String>Safety Certificate</x:String>
+                                        <x:String>Quality Certificate</x:String>
+                                        <x:String>Compliance Certificate</x:String>
+                                        <x:String>ISO Certificate</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
             
-            <!-- Image Action Buttons -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button x:Name="TakePhotoButton"
-                        Grid.Column="0"
-                        Text="Take Photo"
-                        Clicked="OnTakePhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-                
-                <Button x:Name="PickPhotoButton"
-                        Grid.Column="1"
-                        Text="Gallery"
-                        Clicked="OnPickPhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-            </Grid>
+            <!-- Holder &amp; Authority Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="👤 Holder &amp; Authority" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Holder Name *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="HolderNameEntry" 
+                                   Placeholder="Enter certificate holder name"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Issuing Authority *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="IssuingAuthorityEntry" 
+                                   Placeholder="Enter issuing organization/authority"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
             
-            <!-- Remove Image Button -->
-            <Button x:Name="RemoveImageButton"
-                    Text="Remove Image"
-                    Clicked="OnRemoveImageClicked"
-                    IsVisible="False"
-                    BackgroundColor="Red"
-                    TextColor="White"
-                    CornerRadius="8" />
-
-            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
-
-            <Button Text="Add Certificate" 
-                   Clicked="OnAddClicked"
-                   BackgroundColor="{StaticResource Primary}"
-                   TextColor="White"
-                   CornerRadius="8"
-                   HeightRequest="50"
-                   Margin="0,20,0,0" />
+            <!-- Validity Period Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📅 Validity Period" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Issue Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="IssueDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Expiration Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="ExpirationDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Status" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="StatusPicker" 
+                                    SelectedIndex="0"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Active</x:String>
+                                        <x:String>Expired</x:String>
+                                        <x:String>Revoked</x:String>
+                                        <x:String>Suspended</x:String>
+                                        <x:String>Pending</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Additional Details Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📝 Additional Details" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Scope (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="ScopeEntry" 
+                                   Placeholder="What the certificate covers"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Standard Reference (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="StandardReferenceEntry" 
+                                   Placeholder="e.g., ISO 9001:2015, OSHA standards"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Description (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Editor x:Name="DescriptionEditor" 
+                                    Placeholder="Enter certificate description"
+                                    PlaceholderColor="{StaticResource Gray500}"
+                                    TextColor="{StaticResource Gray100}"
+                                    BackgroundColor="Transparent"
+                                    HeightRequest="100"
+                                    AutoSize="TextChanges" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Certificate Document Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📎 Certificate Document (Optional)" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <!-- Image Preview -->
+                    <Border x:Name="ImagePreviewFrame" 
+                            IsVisible="False"
+                            BackgroundColor="{StaticResource Gray850}"
+                            Stroke="{StaticResource Gray700}"
+                            StrokeThickness="1"
+                            HeightRequest="200"
+                            Padding="5"
+                            StrokeShape="RoundRectangle 12">
+                        <Image x:Name="PreviewImage" 
+                               Aspect="AspectFit" />
+                    </Border>
+                    
+                    <!-- Image Action Buttons -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="TakePhotoButton"
+                                Grid.Column="0"
+                                Text="📸 Take Photo"
+                                Clicked="OnTakePhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        
+                        <Button x:Name="PickPhotoButton"
+                                Grid.Column="1"
+                                Text="🖼️ Gallery"
+                                Clicked="OnPickPhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                    </Grid>
+                    
+                    <!-- Remove Image Button -->
+                    <Button x:Name="RemoveImageButton"
+                            Text="🗑️ Remove Image"
+                            Clicked="OnRemoveImageClicked"
+                            IsVisible="False"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Error}"
+                            BorderColor="{StaticResource Error}"
+                            BorderWidth="2"
+                            CornerRadius="8"
+                            HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Required Fields Note -->
+            <Label Text="* Required fields" 
+                   Style="{StaticResource Caption}" 
+                   TextColor="{StaticResource Gray500}"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,15" />
+            
+            <!-- Add Button -->
+            <Button Text="✓ Add Certificate" 
+                    Clicked="OnAddClicked"
+                    Style="{StaticResource PrimaryButton}"
+                    HeightRequest="56"
+                    CornerRadius="28"
+                    FontSize="18"
+                    Margin="0,0,0,20">
+                <Button.Shadow>
+                    <Shadow Brush="{StaticResource Warning}"
+                            Opacity="0.3"
+                            Radius="10"
+                            Offset="0,4" />
+                </Button.Shadow>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

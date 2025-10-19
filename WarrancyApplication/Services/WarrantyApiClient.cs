@@ -27,11 +27,11 @@ public class WarrantyApiClient
         var handler = new HttpClientHandler();
         
 #if DEBUG
-        // For development - ignore SSL certificate errors
+        // For development - ignore SSL certificate errors for local testing
         handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 #else
-        // For production - allow self-signed certificates for now (remove in final production)
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+        // For production - use default validation (Azure certificates should be valid)
+        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
 #endif
         
         _client = new HttpClient(handler);

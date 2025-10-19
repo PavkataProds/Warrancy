@@ -10,9 +10,18 @@
            
            <!-- Header Section -->
            <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
-               <Label Text="???" 
-                      FontSize="40" 
-                      HorizontalOptions="Center" />
+               <Border WidthRequest="80" HeightRequest="80"
+                       StrokeShape="RoundRectangle 20"
+                       BackgroundColor="#20667eea"
+                       Stroke="#30667eea"
+                       StrokeThickness="2"
+                       HorizontalOptions="Center"
+                       Padding="15">
+                   <Label Text="&#x1F6E1;" 
+                          FontSize="44" 
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center" />
+               </Border>
                <Label Text="New Warranty" 
                       Style="{StaticResource Headline}"
                       HorizontalOptions="Center" />
@@ -27,7 +36,7 @@
                    Padding="20" 
                    Margin="0,0,0,15">
                <VerticalStackLayout Spacing="15">
-                   <Label Text="Basic Information" 
+                   <Label Text="&#x1F4CB; Basic Information" 
                           Style="{StaticResource SubHeadline}"
                           Margin="0,0,0,5" />
                    
@@ -105,12 +114,12 @@
                </VerticalStackLayout>
            </Border>
            
-           <!-- Warranty Details Card -->
+           <!-- Warranty Period Card -->
            <Border Style="{StaticResource Card}" 
                    Padding="20" 
                    Margin="0,0,0,15">
                <VerticalStackLayout Spacing="15">
-                   <Label Text="Warranty Details" 
+                   <Label Text="&#x1F4C5; Warranty Period" 
                           Style="{StaticResource SubHeadline}"
                           Margin="0,0,0,5" />
                    
@@ -152,7 +161,7 @@
                    Padding="20" 
                    Margin="0,0,0,20">
                <VerticalStackLayout Spacing="15">
-                   <Label Text="Product Image (Optional)" 
+                   <Label Text="&#x1F4CE; Product Image (Optional)" 
                           Style="{StaticResource SubHeadline}"
                           Margin="0,0,0,5" />
                    
@@ -173,14 +182,14 @@
                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                        <Button x:Name="TakePhotoButton"
                                Grid.Column="0"
-                               Text="?? Take Photo"
+                               Text="&#x1F4F8; Take Photo"
                                Clicked="OnTakePhotoClicked"
                                Style="{StaticResource SecondaryButton}"
                                HeightRequest="44" />
                        
                        <Button x:Name="PickPhotoButton"
                                Grid.Column="1"
-                               Text="??? Gallery"
+                               Text="&#x1F5BC; Gallery"
                                Clicked="OnPickPhotoClicked"
                                Style="{StaticResource SecondaryButton}"
                                HeightRequest="44" />
@@ -188,7 +197,7 @@
                    
                    <!-- Remove Image Button (only visible when image is selected) -->
                    <Button x:Name="RemoveImageButton"
-                           Text="??? Remove Image"
+                           Text="&#x1F5D1; Remove Image"
                            Clicked="OnRemoveImageClicked"
                            IsVisible="False"
                            BackgroundColor="Transparent"
@@ -208,7 +217,7 @@
                   Margin="0,0,0,15" />
            
            <!-- Add Button -->
-           <Button Text="Add Warranty" 
+           <Button Text="&#x2713; Add Warranty" 
                    Clicked="OnAddClicked"
                    Style="{StaticResource PrimaryButton}"
                    HeightRequest="56"

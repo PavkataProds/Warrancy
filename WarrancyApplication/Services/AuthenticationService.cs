@@ -1,0 +1,170 @@
+using System.Diagnostics;
+
+namespace WarrancyApplication.Services;
+
+public class AuthenticationService
+{
+    private const string AuthTokenKey = "auth_token";
+    private const string UserIdKey = "user_id";
+    private const string UserNameKey = "user_name";
+    private const string UserEmailKey = "user_email";
+    private const string AuthProviderKey = "auth_provider";
+    private const string IsAuthenticatedKey = "is_authenticated";
+
+    public static AuthenticationService Instance { get; } = new AuthenticationService();
+
+    private AuthenticationService() { }
+
+    /// <summary>
+    /// Checks if the user is currently authenticated
+    /// </summary>
+    public async Task<bool> IsAuthenticatedAsync()
+    {
+        try
+        {
+            var isAuth = await SecureStorage.GetAsync(IsAuthenticatedKey);
+            var userId = await SecureStorage.GetAsync(UserIdKey);
+            
+            bool authenticated = isAuth == "true" && !string.IsNullOrEmpty(userId);
+            Debug.WriteLine($"[AuthService] IsAuthenticated: {authenticated}");
+            return authenticated;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error checking authentication: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Gets the current user ID
+    /// </summary>
+    public async Task<Guid?> GetUserIdAsync()
+    {
+        try
+        {
+            var userIdString = await SecureStorage.GetAsync(UserIdKey);
+            if (Guid.TryParse(userIdString, out var userId))
+            {
+                return userId;
+            }
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error getting user ID: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets the current user's name
+    /// </summary>
+    public async Task<string?> GetUserNameAsync()
+    {
+        try
+        {
+            return await SecureStorage.GetAsync(UserNameKey);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error getting user name: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets the current user's email
+    /// </summary>
+    public async Task<string?> GetUserEmailAsync()
+    {
+        try
+        {
+            return await SecureStorage.GetAsync(UserEmailKey);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error getting user email: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets the authentication provider (Google, Facebook, etc.)
+    /// </summary>
+    public async Task<string?> GetAuthProviderAsync()
+    {
+        try
+        {
+            return await SecureStorage.GetAsync(AuthProviderKey);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error getting auth provider: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Saves authentication data after successful login
+    /// </summary>
+    public async Task SaveAuthenticationAsync(string token, Guid userId, string userName, string userEmail, string provider)
+    {
+        try
+        {
+            await SecureStorage.SetAsync(AuthTokenKey, token);
+            await SecureStorage.SetAsync(UserIdKey, userId.ToString());
+            await SecureStorage.SetAsync(UserNameKey, userName);
+            await SecureStorage.SetAsync(UserEmailKey, userEmail);
+            await SecureStorage.SetAsync(AuthProviderKey, provider);
+            await SecureStorage.SetAsync(IsAuthenticatedKey, "true");
+            
+            Debug.WriteLine($"[AuthService] Authentication saved for user: {userName} ({provider})");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error saving authentication: {ex.Message}");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Clears all authentication data (logout)
+    /// </summary>
+    public async Task ClearAuthenticationAsync()
+    {
+        try
+        {
+            SecureStorage.Remove(AuthTokenKey);
+            SecureStorage.Remove(UserIdKey);
+            SecureStorage.Remove(UserNameKey);
+            SecureStorage.Remove(UserEmailKey);
+            SecureStorage.Remove(AuthProviderKey);
+            SecureStorage.Remove(IsAuthenticatedKey);
+            
+            Debug.WriteLine("[AuthService] Authentication cleared");
+            await Task.CompletedTask;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error clearing authentication: {ex.Message}");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Gets the authentication token for API calls
+    /// </summary>
+    public async Task<string?> GetAuthTokenAsync()
+    {
+        try
+        {
+            return await SecureStorage.GetAsync(AuthTokenKey);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error getting auth token: {ex.Message}");
+            return null;
+        }
+    }
+}

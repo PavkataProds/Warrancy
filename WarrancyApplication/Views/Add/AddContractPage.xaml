@@ -3,130 +3,368 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              x:Class="WarrancyApplication.Views.Add.AddContractPage"
-             Title="Add Contract">
+             Title="Add Contract"
+             BackgroundColor="{StaticResource DarkBackground}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="Title *" />
-            <Entry x:Name="TitleEntry" Placeholder="Enter contract title" />
-
-            <Label Text="Contract Number *" />
-            <Entry x:Name="ContractNumberEntry" Placeholder="Enter contract number" />
-
-            <Label Text="Contract Type *" />
-            <Picker x:Name="ContractTypePicker">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Employment</x:String>
-                        <x:String>Service Agreement</x:String>
-                        <x:String>Purchase Agreement</x:String>
-                        <x:String>Lease Agreement</x:String>
-                        <x:String>Partnership Agreement</x:String>
-                        <x:String>Consulting Agreement</x:String>
-                        <x:String>Non-Disclosure Agreement</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Party A (First Contracting Party) *" />
-            <Entry x:Name="PartyAEntry" Placeholder="Enter first party name" />
-
-            <Label Text="Party B (Second Contracting Party) *" />
-            <Entry x:Name="PartyBEntry" Placeholder="Enter second party name" />
-
-            <Label Text="Start Date *" />
-            <DatePicker x:Name="StartDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="End Date *" />
-            <DatePicker x:Name="EndDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Contract Value (Optional)" />
-            <Entry x:Name="ContractValueEntry" Placeholder="Enter contract value" Keyboard="Numeric" />
-
-            <Label Text="Currency" />
-            <Picker x:Name="CurrencyPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>USD</x:String>
-                        <x:String>EUR</x:String>
-                        <x:String>GBP</x:String>
-                        <x:String>BGN</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Status" />
-            <Picker x:Name="StatusPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Active</x:String>
-                        <x:String>Draft</x:String>
-                        <x:String>Pending</x:String>
-                        <x:String>Expired</x:String>
-                        <x:String>Terminated</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Description (Optional)" />
-            <Editor x:Name="DescriptionEditor" Placeholder="Enter contract description" HeightRequest="100" />
-
-            <Label Text="Contract Document (Optional)" />
+        <VerticalStackLayout Padding="20" Spacing="0">
             
-            <!-- Image Preview -->
-            <Border x:Name="ImagePreviewFrame" 
-                    IsVisible="False"
-                    BackgroundColor="LightGray"
-                    Stroke="Gray"
-                    StrokeThickness="1"
-                    HeightRequest="200"
-                    Padding="5">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <Image x:Name="PreviewImage" 
-                       Aspect="AspectFit" />
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
+                <Border WidthRequest="80" HeightRequest="80"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#20a855f7"
+                        Stroke="#30a855f7"
+                        StrokeThickness="2"
+                        HorizontalOptions="Center"
+                        Padding="15">
+                    <Label Text="📄" 
+                           FontSize="44" 
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="New Contract" 
+                       Style="{StaticResource Headline}"
+                       HorizontalOptions="Center" />
+                <Label Text="Fill in the details below to add a new contract" 
+                       Style="{StaticResource Caption}"
+                       TextColor="{StaticResource Gray400}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+            
+            <!-- Basic Information Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📋 Basic Information" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Title *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="TitleEntry" 
+                                   Placeholder="Enter contract title"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Contract Number *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="ContractNumberEntry" 
+                                   Placeholder="Enter contract number"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Contract Type *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="ContractTypePicker"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Employment</x:String>
+                                        <x:String>Service Agreement</x:String>
+                                        <x:String>Purchase Agreement</x:String>
+                                        <x:String>Lease Agreement</x:String>
+                                        <x:String>Partnership Agreement</x:String>
+                                        <x:String>Consulting Agreement</x:String>
+                                        <x:String>Non-Disclosure Agreement</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
             
-            <!-- Image Action Buttons -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button x:Name="TakePhotoButton"
-                        Grid.Column="0"
-                        Text="Take Photo"
-                        Clicked="OnTakePhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-                
-                <Button x:Name="PickPhotoButton"
-                        Grid.Column="1"
-                        Text="Gallery"
-                        Clicked="OnPickPhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-            </Grid>
+            <!-- Parties Information Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="👥 Contracting Parties" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Party A (First Contracting Party) *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="PartyAEntry" 
+                                   Placeholder="Enter first party name"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Party B (Second Contracting Party) *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="PartyBEntry" 
+                                   Placeholder="Enter second party name"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
             
-            <!-- Remove Image Button -->
-            <Button x:Name="RemoveImageButton"
-                    Text="Remove Image"
-                    Clicked="OnRemoveImageClicked"
-                    IsVisible="False"
-                    BackgroundColor="Red"
-                    TextColor="White"
-                    CornerRadius="8" />
-
-            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
-
-            <Button Text="Add Contract" 
-                   Clicked="OnAddClicked"
-                   BackgroundColor="{StaticResource Primary}"
-                   TextColor="White"
-                   CornerRadius="8"
-                   HeightRequest="50"
-                   Margin="0,20,0,0" />
+            <!-- Contract Period Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📅 Contract Period" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Start Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="StartDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="End Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="EndDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Financial Details Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="💰 Financial Details" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Contract Value (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="ContractValueEntry" 
+                                   Placeholder="Enter contract value"
+                                   Keyboard="Numeric"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Currency" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="CurrencyPicker" 
+                                    SelectedIndex="0"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>USD</x:String>
+                                        <x:String>EUR</x:String>
+                                        <x:String>GBP</x:String>
+                                        <x:String>BGN</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Additional Details Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📝 Additional Details" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Status" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="StatusPicker" 
+                                    SelectedIndex="0"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Active</x:String>
+                                        <x:String>Draft</x:String>
+                                        <x:String>Pending</x:String>
+                                        <x:String>Expired</x:String>
+                                        <x:String>Terminated</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Description (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Editor x:Name="DescriptionEditor" 
+                                    Placeholder="Enter contract description"
+                                    PlaceholderColor="{StaticResource Gray500}"
+                                    TextColor="{StaticResource Gray100}"
+                                    BackgroundColor="Transparent"
+                                    HeightRequest="100"
+                                    AutoSize="TextChanges" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Contract Document Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📎 Contract Document (Optional)" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <!-- Image Preview -->
+                    <Border x:Name="ImagePreviewFrame" 
+                            IsVisible="False"
+                            BackgroundColor="{StaticResource Gray850}"
+                            Stroke="{StaticResource Gray700}"
+                            StrokeThickness="1"
+                            HeightRequest="200"
+                            Padding="5"
+                            StrokeShape="RoundRectangle 12">
+                        <Image x:Name="PreviewImage" 
+                               Aspect="AspectFit" />
+                    </Border>
+                    
+                    <!-- Image Action Buttons -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="TakePhotoButton"
+                                Grid.Column="0"
+                                Text="📸 Take Photo"
+                                Clicked="OnTakePhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        
+                        <Button x:Name="PickPhotoButton"
+                                Grid.Column="1"
+                                Text="🖼️ Gallery"
+                                Clicked="OnPickPhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                    </Grid>
+                    
+                    <!-- Remove Image Button -->
+                    <Button x:Name="RemoveImageButton"
+                            Text="🗑️ Remove Image"
+                            Clicked="OnRemoveImageClicked"
+                            IsVisible="False"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Error}"
+                            BorderColor="{StaticResource Error}"
+                            BorderWidth="2"
+                            CornerRadius="8"
+                            HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Required Fields Note -->
+            <Label Text="* Required fields" 
+                   Style="{StaticResource Caption}" 
+                   TextColor="{StaticResource Gray500}"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,15" />
+            
+            <!-- Add Button -->
+            <Button Text="✓ Add Contract" 
+                    Clicked="OnAddClicked"
+                    Style="{StaticResource PrimaryButton}"
+                    HeightRequest="56"
+                    CornerRadius="28"
+                    FontSize="18"
+                    Margin="0,0,0,20">
+                <Button.Shadow>
+                    <Shadow Brush="{StaticResource Purple}"
+                            Opacity="0.3"
+                            Radius="10"
+                            Offset="0,4" />
+                </Button.Shadow>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -3,136 +3,401 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              x:Class="WarrancyApplication.Views.Add.AddInvoicePage"
-             Title="Add Invoice">
+             Title="Add Invoice"
+             BackgroundColor="{StaticResource DarkBackground}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="Title *" />
-            <Entry x:Name="TitleEntry" Placeholder="Enter invoice title" />
-
-            <Label Text="Invoice Number *" />
-            <Entry x:Name="InvoiceNumberEntry" Placeholder="Enter invoice number" />
-
-            <Label Text="Supplier Name *" />
-            <Entry x:Name="SupplierNameEntry" Placeholder="Enter supplier/vendor name" />
-
-            <Label Text="Customer Name *" />
-            <Entry x:Name="CustomerNameEntry" Placeholder="Enter customer name" />
-
-            <Label Text="Issue Date *" />
-            <DatePicker x:Name="IssueDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Due Date *" />
-            <DatePicker x:Name="DueDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Total Amount *" />
-            <Entry x:Name="TotalAmountEntry" Placeholder="Enter total amount" Keyboard="Numeric" />
-
-            <Label Text="Currency" />
-            <Picker x:Name="CurrencyPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>USD</x:String>
-                        <x:String>EUR</x:String>
-                        <x:String>GBP</x:String>
-                        <x:String>BGN</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Tax Amount (Optional)" />
-            <Entry x:Name="TaxAmountEntry" Placeholder="Enter tax amount" Keyboard="Numeric" />
-
-            <Label Text="Net Amount (Optional)" />
-            <Entry x:Name="NetAmountEntry" Placeholder="Enter net amount" Keyboard="Numeric" />
-
-            <Label Text="Status" />
-            <Picker x:Name="StatusPicker" SelectedIndex="1">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Paid</x:String>
-                        <x:String>Pending</x:String>
-                        <x:String>Overdue</x:String>
-                        <x:String>Cancelled</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Payment Method (Optional)" />
-            <Picker x:Name="PaymentMethodPicker">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Cash</x:String>
-                        <x:String>Credit Card</x:String>
-                        <x:String>Bank Transfer</x:String>
-                        <x:String>Check</x:String>
-                        <x:String>PayPal</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-
-            <Label Text="Payment Date (Optional)" />
-            <DatePicker x:Name="PaymentDatePicker" Date="{x:Static sys:DateTime.Now}" />
-
-            <Label Text="Description (Optional)" />
-            <Editor x:Name="DescriptionEditor" Placeholder="Enter invoice description" HeightRequest="100" />
-
-            <Label Text="Invoice Document (Optional)" />
+        <VerticalStackLayout Padding="20" Spacing="0">
             
-            <!-- Image Preview -->
-            <Border x:Name="ImagePreviewFrame" 
-                    IsVisible="False"
-                    BackgroundColor="LightGray"
-                    Stroke="Gray"
-                    StrokeThickness="1"
-                    HeightRequest="200"
-                    Padding="5">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <Image x:Name="PreviewImage" 
-                       Aspect="AspectFit" />
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
+                <Border WidthRequest="80" HeightRequest="80"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#2014b8a6"
+                        Stroke="#3014b8a6"
+                        StrokeThickness="2"
+                        HorizontalOptions="Center"
+                        Padding="15">
+                    <Label Text="🧾" 
+                           FontSize="44" 
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="New Invoice" 
+                       Style="{StaticResource Headline}"
+                       HorizontalOptions="Center" />
+                <Label Text="Fill in the details below to add a new invoice" 
+                       Style="{StaticResource Caption}"
+                       TextColor="{StaticResource Gray400}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+            
+            <!-- Basic Information Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📋 Basic Information" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Title *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="TitleEntry" 
+                                   Placeholder="Enter invoice title"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Invoice Number *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="InvoiceNumberEntry" 
+                                   Placeholder="Enter invoice number"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Supplier Name *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="SupplierNameEntry" 
+                                   Placeholder="Enter supplier/vendor name"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Customer Name *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="CustomerNameEntry" 
+                                   Placeholder="Enter customer name"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
             
-            <!-- Image Action Buttons -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button x:Name="TakePhotoButton"
-                        Grid.Column="0"
-                        Text="Take Photo"
-                        Clicked="OnTakePhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-                
-                <Button x:Name="PickPhotoButton"
-                        Grid.Column="1"
-                        Text="Gallery"
-                        Clicked="OnPickPhotoClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="White"
-                        CornerRadius="8" />
-            </Grid>
+            <!-- Dates Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📅 Important Dates" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Issue Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="IssueDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Due Date *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="DueDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Payment Date (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <DatePicker x:Name="PaymentDatePicker" 
+                                       Date="{x:Static sys:DateTime.Now}"
+                                       TextColor="{StaticResource Gray200}"
+                                       BackgroundColor="Transparent"
+                                       Format="MMM dd, yyyy" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
             
-            <!-- Remove Image Button -->
-            <Button x:Name="RemoveImageButton"
-                    Text="Remove Image"
-                    Clicked="OnRemoveImageClicked"
-                    IsVisible="False"
-                    BackgroundColor="Red"
-                    TextColor="White"
-                    CornerRadius="8" />
-
-            <Label Text="* Required fields" FontSize="Small" TextColor="Gray" />
-
-            <Button Text="Add Invoice" 
-                   Clicked="OnAddClicked"
-                   BackgroundColor="{StaticResource Primary}"
-                   TextColor="White"
-                   CornerRadius="8"
-                   HeightRequest="50"
-                   Margin="0,20,0,0" />
+            <!-- Financial Details Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="💰 Financial Details" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Total Amount *" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="TotalAmountEntry" 
+                                   Placeholder="Enter total amount"
+                                   Keyboard="Numeric"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Currency" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="CurrencyPicker" 
+                                    SelectedIndex="0"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>USD</x:String>
+                                        <x:String>EUR</x:String>
+                                        <x:String>GBP</x:String>
+                                        <x:String>BGN</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Tax Amount (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="TaxAmountEntry" 
+                                   Placeholder="Enter tax amount"
+                                   Keyboard="Numeric"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Net Amount (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Entry x:Name="NetAmountEntry" 
+                                   Placeholder="Enter net amount"
+                                   Keyboard="Numeric"
+                                   PlaceholderColor="{StaticResource Gray500}"
+                                   TextColor="{StaticResource Gray100}"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Payment Details Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="💳 Payment Details" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Status" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="StatusPicker" 
+                                    SelectedIndex="1"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Paid</x:String>
+                                        <x:String>Pending</x:String>
+                                        <x:String>Overdue</x:String>
+                                        <x:String>Cancelled</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Payment Method (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="0"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Picker x:Name="PaymentMethodPicker"
+                                    TextColor="{StaticResource Gray200}"
+                                    TitleColor="{StaticResource Gray400}"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Cash</x:String>
+                                        <x:String>Credit Card</x:String>
+                                        <x:String>Bank Transfer</x:String>
+                                        <x:String>Check</x:String>
+                                        <x:String>PayPal</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Description (Optional)" 
+                               Style="{StaticResource Caption}"
+                               TextColor="{StaticResource Gray400}" />
+                        <Border Style="{StaticResource Card}"
+                                Padding="12"
+                                BackgroundColor="{StaticResource Gray850}">
+                            <Editor x:Name="DescriptionEditor" 
+                                    Placeholder="Enter invoice description"
+                                    PlaceholderColor="{StaticResource Gray500}"
+                                    TextColor="{StaticResource Gray100}"
+                                    BackgroundColor="Transparent"
+                                    HeightRequest="100"
+                                    AutoSize="TextChanges" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Invoice Document Card -->
+            <Border Style="{StaticResource Card}" 
+                    Padding="20" 
+                    Margin="0,0,0,20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="📎 Invoice Document (Optional)" 
+                           Style="{StaticResource SubHeadline}"
+                           Margin="0,0,0,5" />
+                    
+                    <!-- Image Preview -->
+                    <Border x:Name="ImagePreviewFrame" 
+                            IsVisible="False"
+                            BackgroundColor="{StaticResource Gray850}"
+                            Stroke="{StaticResource Gray700}"
+                            StrokeThickness="1"
+                            HeightRequest="200"
+                            Padding="5"
+                            StrokeShape="RoundRectangle 12">
+                        <Image x:Name="PreviewImage" 
+                               Aspect="AspectFit" />
+                    </Border>
+                    
+                    <!-- Image Action Buttons -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="TakePhotoButton"
+                                Grid.Column="0"
+                                Text="📸 Take Photo"
+                                Clicked="OnTakePhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                        
+                        <Button x:Name="PickPhotoButton"
+                                Grid.Column="1"
+                                Text="🖼️ Gallery"
+                                Clicked="OnPickPhotoClicked"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="44" />
+                    </Grid>
+                    
+                    <!-- Remove Image Button -->
+                    <Button x:Name="RemoveImageButton"
+                            Text="🗑️ Remove Image"
+                            Clicked="OnRemoveImageClicked"
+                            IsVisible="False"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Error}"
+                            BorderColor="{StaticResource Error}"
+                            BorderWidth="2"
+                            CornerRadius="8"
+                            HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Required Fields Note -->
+            <Label Text="* Required fields" 
+                   Style="{StaticResource Caption}" 
+                   TextColor="{StaticResource Gray500}"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,15" />
+            
+            <!-- Add Button -->
+            <Button Text="✓ Add Invoice" 
+                    Clicked="OnAddClicked"
+                    Style="{StaticResource PrimaryButton}"
+                    HeightRequest="56"
+                    CornerRadius="28"
+                    FontSize="18"
+                    Margin="0,0,0,20">
+                <Button.Shadow>
+                    <Shadow Brush="{StaticResource Teal}"
+                            Opacity="0.3"
+                            Radius="10"
+                            Offset="0,4" />
+                </Button.Shadow>
+            </Button>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

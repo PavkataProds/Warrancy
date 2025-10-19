@@ -27,9 +27,11 @@ public class InvoiceApiClient
         var handler = new HttpClientHandler();
         
 #if DEBUG
+        // For development - ignore SSL certificate errors for local testing
         handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 #else
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+        // For production - use default validation (Azure certificates should be valid)
+        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
 #endif
         
         _client = new HttpClient(handler);
