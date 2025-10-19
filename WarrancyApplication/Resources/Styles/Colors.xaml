@@ -15,10 +15,10 @@
     <Color x:Key="SecondaryDarkText">#E0E0E0</Color>
     <Color x:Key="Tertiary">#3c3c3c</Color>
 
-    <!-- Professional Accent Colors -->
-    <Color x:Key="Accent">#3b82f6</Color>
-    <Color x:Key="AccentLight">#60a5fa</Color>
-    <Color x:Key="AccentDark">#1d4ed8</Color>
+    <!-- Professional Accent Colors - Softer, more elegant -->
+    <Color x:Key="Accent">#6366f1</Color>
+    <Color x:Key="AccentLight">#818cf8</Color>
+    <Color x:Key="AccentDark">#4f46e5</Color>
 
     <!-- Base Colors -->
     <Color x:Key="White">#FFFFFF</Color>
@@ -32,7 +32,7 @@
     <Color x:Key="DarkBackground">#050505</Color>
     <Color x:Key="DarkCard">#111827</Color>
 
-    <!-- Professional Grey Scale -->
+    <!-- Professional Grey Scale - Smooth transitions -->
     <Color x:Key="Gray50">#f9fafb</Color>
     <Color x:Key="Gray100">#f3f4f6</Color>
     <Color x:Key="Gray200">#e5e7eb</Color>
@@ -46,11 +46,36 @@
     <Color x:Key="Gray900">#111827</Color>
     <Color x:Key="Gray950">#0a0a0a</Color>
 
-    <!-- Professional Status Colors -->
+    <!-- Liquid Glass Effect Colors -->
+    <Color x:Key="GlassBackground">#1a1f2e</Color>
+    <Color x:Key="GlassBorder">#2a3447</Color>
+    <Color x:Key="GlassHighlight">#ffffff</Color>
+    <Color x:Key="GlassShadow">#000000</Color>
+    
+    <!-- Soft Gradient Colors for Glass Effect -->
+    <Color x:Key="GradientStart">#0f1419</Color>
+    <Color x:Key="GradientMid">#1a1f2e</Color>
+    <Color x:Key="GradientEnd">#0d1117</Color>
+
+    <!-- Professional Status Colors - Softer shades -->
     <Color x:Key="Success">#10b981</Color>
+    <Color x:Key="SuccessLight">#34d399</Color>
     <Color x:Key="Warning">#f59e0b</Color>
-    <Color x:Key="Error">#dc2626</Color>
+    <Color x:Key="WarningLight">#fbbf24</Color>
+    <Color x:Key="Error">#ef4444</Color>
+    <Color x:Key="ErrorLight">#f87171</Color>
     <Color x:Key="Info">#3b82f6</Color>
+    <Color x:Key="InfoLight">#60a5fa</Color>
+
+    <!-- Elegant Purple/Violet tones for premium feel -->
+    <Color x:Key="Purple">#8b5cf6</Color>
+    <Color x:Key="PurpleLight">#a78bfa</Color>
+    <Color x:Key="PurpleDark">#7c3aed</Color>
+    
+    <!-- Elegant Teal tones -->
+    <Color x:Key="Teal">#14b8a6</Color>
+    <Color x:Key="TealLight">#2dd4bf</Color>
+    <Color x:Key="TealDark">#0d9488</Color>
 
     <!-- Legacy colors maintained for compatibility -->
     <Color x:Key="Magenta">#D946EF</Color>
@@ -69,6 +94,10 @@
     <SolidColorBrush x:Key="DarkSurfaceVariantBrush" Color="{StaticResource DarkSurfaceVariant}"/>
     <SolidColorBrush x:Key="DarkBackgroundBrush" Color="{StaticResource DarkBackground}"/>
     <SolidColorBrush x:Key="DarkCardBrush" Color="{StaticResource DarkCard}"/>
+
+    <!-- Glass Effect Brushes -->
+    <SolidColorBrush x:Key="GlassBackgroundBrush" Color="{StaticResource GlassBackground}"/>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="{StaticResource GlassBorder}"/>
 
     <!-- Grey Brushes -->
     <SolidColorBrush x:Key="Gray50Brush" Color="{StaticResource Gray50}"/>
@@ -89,4 +118,8 @@
     <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource Error}"/>
     <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource Info}"/>
+    
+    <!-- Premium Brushes -->
+    <SolidColorBrush x:Key="PurpleBrush" Color="{StaticResource Purple}"/>
+    <SolidColorBrush x:Key="TealBrush" Color="{StaticResource Teal}"/>
 </ResourceDictionary>

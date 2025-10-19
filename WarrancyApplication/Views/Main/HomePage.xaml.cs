@@ -3,6 +3,7 @@ using WarrancyApplication.Models.Types;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Microsoft.Maui.Graphics;
 
 namespace WarrancyApplication.Views.Main;
 
@@ -10,32 +11,45 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 {
     private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
     
+    // Storage threshold for membership (in MB) - lowered for demo visibility
+    private const double FREE_STORAGE_LIMIT_MB = 100;
+    
     // Data collections
     private List<Warranty> _warranties = new();
     private List<Contract> _contracts = new();
     private List<Invoice> _invoices = new();
     private List<Certificate> _certificates = new();
 
-    // UI properties for data binding
-    private string _activeWarrantiesCount = "0";
-    private string _expiringCount = "0";
+    // UI properties
+    private string _greetingMessage = "Good Morning!";
     private string _totalDocumentsCount = "0";
     private string _thisMonthCount = "0";
-    private string _welcomeMessage = "Welcome Back!";
-    private bool _isEveningTime = false;
-    private bool _hasExpiringItems = false;
-    private bool _isRefreshing = false;
+    private string _activeCount = "0";
+    private string _expiredCount = "0";
+    private string _storageSize = "0MB";
+    
+    // Document type counts
+    private string _warrantiesCount = "0";
+    private string _contractsCount = "0";
+    private string _invoicesCount = "0";
+    private string _certificatesCount = "0";
+    
+    // Chart drawable
+    private DonutChartDrawable _chartDrawable;
+    
+    // Tab state
+    private bool _isHistoryTabSelected = true;
+    private bool _isExpiringTabSelected = false;
+    private Color _historyTabBackground = Color.FromArgb("#30ffffff");
+    private Color _expiringTabBackground = Colors.Transparent;
+    private Color _historyTabTextColor = Colors.White;
+    private Color _expiringTabTextColor = Color.FromArgb("#9ca3af");
 
-    public string ActiveWarrantiesCount
+    // Properties
+    public string GreetingMessage
     {
-        get => _activeWarrantiesCount;
-        set => SetProperty(ref _activeWarrantiesCount, value);
-    }
-
-    public string ExpiringCount
-    {
-        get => _expiringCount;
-        set => SetProperty(ref _expiringCount, value);
+        get => _greetingMessage;
+        set => SetProperty(ref _greetingMessage, value);
     }
 
     public string TotalDocumentsCount
@@ -50,44 +64,101 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         set => SetProperty(ref _thisMonthCount, value);
     }
 
-    public string WelcomeMessage
+    public string ActiveCount
     {
-        get => _welcomeMessage;
-        set => SetProperty(ref _welcomeMessage, value);
+        get => _activeCount;
+        set => SetProperty(ref _activeCount, value);
     }
 
-    public bool IsEveningTime
+    public string ExpiredCount
     {
-        get => _isEveningTime;
-        set => SetProperty(ref _isEveningTime, value);
+        get => _expiredCount;
+        set => SetProperty(ref _expiredCount, value);
     }
 
-    public bool HasExpiringItems
+    public string StorageSize
     {
-        get => _hasExpiringItems;
-        set => SetProperty(ref _hasExpiringItems, value);
+        get => _storageSize;
+        set => SetProperty(ref _storageSize, value);
     }
 
-    public bool IsRefreshing
+    // Document type count properties
+    public string WarrantiesCount
     {
-        get => _isRefreshing;
-        set => SetProperty(ref _isRefreshing, value);
+        get => _warrantiesCount;
+        set => SetProperty(ref _warrantiesCount, value);
     }
 
-    // Refresh Command for pull-to-refresh functionality
-    public Command RefreshCommand { get; }
+    public string ContractsCount
+    {
+        get => _contractsCount;
+        set => SetProperty(ref _contractsCount, value);
+    }
 
-    public ObservableCollection<ActivityItem> RecentActivities { get; set; } = new();
+    public string InvoicesCount
+    {
+        get => _invoicesCount;
+        set => SetProperty(ref _invoicesCount, value);
+    }
+
+    public string CertificatesCount
+    {
+        get => _certificatesCount;
+        set => SetProperty(ref _certificatesCount, value);
+    }
+
+    public DonutChartDrawable ChartDrawable
+    {
+        get => _chartDrawable;
+        set => SetProperty(ref _chartDrawable, value);
+    }
+
+    // Tab properties
+    public bool IsHistoryTabSelected
+    {
+        get => _isHistoryTabSelected;
+        set => SetProperty(ref _isHistoryTabSelected, value);
+    }
+
+    public bool IsExpiringTabSelected
+    {
+        get => _isExpiringTabSelected;
+        set => SetProperty(ref _isExpiringTabSelected, value);
+    }
+
+    public Color HistoryTabBackground
+    {
+        get => _historyTabBackground;
+        set => SetProperty(ref _historyTabBackground, value);
+    }
+
+    public Color ExpiringTabBackground
+    {
+        get => _expiringTabBackground;
+        set => SetProperty(ref _expiringTabBackground, value);
+    }
+
+    public Color HistoryTabTextColor
+    {
+        get => _historyTabTextColor;
+        set => SetProperty(ref _historyTabTextColor, value);
+    }
+
+    public Color ExpiringTabTextColor
+    {
+        get => _expiringTabTextColor;
+        set => SetProperty(ref _expiringTabTextColor, value);
+    }
+
+    public ObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
+    public ObservableCollection<ExpiringDocumentItem> ExpiringDocuments { get; set; } = new();
 
     public HomePage()
     {
         InitializeComponent();
-        
-        // Initialize refresh command
-        RefreshCommand = new Command(async () => await ExecuteRefreshCommand());
-        
+        _chartDrawable = new DonutChartDrawable();
         BindingContext = this;
-        SetTimeBasedWelcome();
+        SetGreetingMessage();
     }
 
     protected override async void OnAppearing()
@@ -96,40 +167,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         await LoadDashboardData();
     }
 
-    /// <summary>
-    /// Executes the refresh command triggered by pull-to-refresh gesture
-    /// </summary>
-    private async Task ExecuteRefreshCommand()
+    private void SetGreetingMessage()
     {
-        try
+        var hour = DateTime.Now.Hour;
+        var userName = "John"; // This would come from user settings/profile
+        
+        string greeting = hour switch
         {
-            IsRefreshing = true;
-            await RefreshStatistics();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error during refresh: {ex.Message}");
-            await DisplayAlert("Refresh Error", "Failed to refresh data. Please try again.", "OK");
-        }
-        finally
-        {
-            IsRefreshing = false;
-        }
+            < 12 => "Good Morning",
+            < 17 => "Good Afternoon",
+            _ => "Good Evening"
+        };
+        
+        GreetingMessage = $"{greeting}, {userName}!";
     }
 
-    /// <summary>
-    /// Refreshes all statistics and data on the home page
-    /// </summary>
-    public async Task RefreshStatistics()
+    private async Task LoadDashboardData()
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine("[HomePage] Starting statistics refresh...");
-            
-            // Show loading state
-            ShowLoadingState(true);
-            
-            // Reload all data from repositories
             await Task.WhenAll(
                 LoadWarranties(),
                 LoadContracts(),
@@ -137,89 +193,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 LoadCertificates()
             );
 
-            // Update all UI elements
             UpdateStatistics();
-            SetTimeBasedWelcome();
-            LoadRecentActivities();
-
-            System.Diagnostics.Debug.WriteLine("[HomePage] Statistics refresh completed successfully");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[HomePage] Error refreshing statistics: {ex.Message}");
-            throw; // Re-throw to be handled by calling method
-        }
-        finally
-        {
-            ShowLoadingState(false);
-        }
-    }
-
-    /// <summary>
-    /// Manual refresh triggered by user action
-    /// </summary>
-    public async Task ManualRefresh()
-    {
-        try
-        {
-            await RefreshStatistics();
-            
-            // Show brief success feedback
-            await Task.Delay(500); // Brief delay to show refresh animation
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Refresh Failed", "Could not update statistics. Please check your connection and try again.", "OK");
-        }
-    }
-
-    private void SetTimeBasedWelcome()
-    {
-        var hour = DateTime.Now.Hour;
-        WelcomeMessage = hour switch
-        {
-            < 12 => "Good Morning! ??",
-            < 17 => "Good Afternoon! ?",
-            _ => "Good Evening!"
-        };
-        
-        IsEveningTime = hour >= 17;
-    }
-
-    private void UpdateStatistics()
-    {
-        var now = DateTime.Now;
-        var thirtyDaysFromNow = now.AddDays(30);
-        var oneMonthAgo = now.AddDays(-30);
-
-        // Active warranties
-        var activeWarranties = _warranties.Where(w => w.ExpirationDate > now).Count();
-        ActiveWarrantiesCount = activeWarranties.ToString();
-
-        // Expiring soon (within 30 days)
-        var expiringWarranties = _warranties.Where(w => 
-            w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow).Count();
-        ExpiringCount = expiringWarranties.ToString();
-        HasExpiringItems = expiringWarranties > 0;
-
-        // Total documents
-        var totalDocs = _warranties.Count + _contracts.Count + _invoices.Count + _certificates.Count;
-        TotalDocumentsCount = totalDocs.ToString();
-
-        // Added this month
-        var thisMonthDocs = _warranties.Where(w => w.CreatedAt >= oneMonthAgo).Count() +
-                           _contracts.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
-                           _invoices.Where(i => i.CreatedAt >= oneMonthAgo).Count() +
-                           _certificates.Where(c => c.CreatedAt >= oneMonthAgo).Count();
-        ThisMonthCount = thisMonthDocs.ToString();
-    }
-
-    private async Task LoadDashboardData()
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine("[HomePage] Loading dashboard data...");
-            await RefreshStatistics();
+            LoadRecentDocuments();
+            LoadExpiringDocuments();
         }
         catch (Exception ex)
         {
@@ -280,56 +256,183 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void LoadRecentActivities()
+    private void UpdateStatistics()
     {
-        RecentActivities.Clear();
-        var activities = new List<ActivityItem>();
+        var now = DateTime.Now;
+        var oneMonthAgo = now.AddMonths(-1);
+
+        // Document type counts (all documents)
+        var warrantiesCount = _warranties.Count;
+        var contractsCount = _contracts.Count;
+        var invoicesCount = _invoices.Count;
+        var certificatesCount = _certificates.Count;
+
+        // Total documents
+        var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount;
+        TotalDocumentsCount = totalDocs.ToString();
+
+        // Created this month
+        var thisMonthDocs = _warranties.Where(w => w.CreatedAt >= oneMonthAgo).Count() +
+                           _contracts.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
+                           _invoices.Where(i => i.CreatedAt >= oneMonthAgo).Count() +
+                           _certificates.Where(c => c.CreatedAt >= oneMonthAgo).Count();
+        ThisMonthCount = thisMonthDocs.ToString();
+
+        // Active documents (warranties and contracts with future expiry dates)
+        var activeDocs = _warranties.Where(w => w.ExpirationDate >= now).Count() +
+                        _contracts.Where(c => c.EndDate >= now).Count();
+        ActiveCount = activeDocs.ToString();
+
+        // Expired documents
+        var expiredDocs = _warranties.Where(w => w.ExpirationDate < now).Count() +
+                         _contracts.Where(c => c.EndDate < now).Count();
+        ExpiredCount = expiredDocs.ToString();
+
+        // Calculate storage size (simulated - in a real app, you'd check actual file sizes)
+        double totalSizeMB = CalculateStorageSize();
+        StorageSize = FormatStorageSize(totalSizeMB);
+
+        // Document type counts
+        WarrantiesCount = warrantiesCount.ToString();
+        ContractsCount = contractsCount.ToString();
+        InvoicesCount = invoicesCount.ToString();
+        CertificatesCount = certificatesCount.ToString();
+
+        // Update donut chart
+        ChartDrawable.UpdateData(warrantiesCount, contractsCount, invoicesCount, certificatesCount);
+        DonutChart?.Invalidate();
+    }
+
+    private double CalculateStorageSize()
+    {
+        // Simulated storage calculation
+        // In a real app, you would:
+        // 1. Get actual file sizes from Elements (ImageElement, etc.)
+        // 2. Sum up all attached files/images
+        // For now, we'll estimate: ~2MB per document with attachments, 0.1MB without
+        
+        var documentsWithAttachments = _warranties.Count(w => w.Elements.Any()) +
+                                      _contracts.Count(c => c.Elements.Any()) +
+                                      _invoices.Count(i => i.Elements.Any()) +
+                                      _certificates.Count(c => c.Elements.Any());
+        
+        var documentsWithoutAttachments = _warranties.Count(w => !w.Elements.Any()) +
+                                         _contracts.Count(c => !c.Elements.Any()) +
+                                         _invoices.Count(i => !i.Elements.Any()) +
+                                         _certificates.Count(c => !c.Elements.Any());
+        
+        return (documentsWithAttachments * 2.0) + (documentsWithoutAttachments * 0.1);
+    }
+
+    private string FormatStorageSize(double sizeMB)
+    {
+        if (sizeMB < 1)
+        {
+            return $"{(int)(sizeMB * 1024)}KB";
+        }
+        else if (sizeMB < 1024)
+        {
+            return $"{(int)sizeMB}MB";
+        }
+        else
+        {
+            return $"{(sizeMB / 1024):F1}GB";
+        }
+    }
+
+    private void LoadRecentDocuments()
+    {
+        RecentDocuments.Clear();
+        var recentItems = new List<DocumentItem>();
 
         // Recent warranties
-        var recentWarranties = _warranties
-            .OrderByDescending(w => w.CreatedAt)
-            .Take(2)
-            .Select(w => new ActivityItem
+        foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
+        {
+            recentItems.Add(new DocumentItem
             {
-                Icon = "active.png",
-                Title = $"{w.ProductName} Warranty Added",
-                Subtitle = GetTimeAgo(w.CreatedAt),
-                IconColor = "Success"
+                Icon = "???",
+                Title = warranty.ProductName,
+                Subtitle = "Warranty",
+                Date = GetTimeAgo(warranty.CreatedAt)
             });
+        }
+
+        // Recent contracts
+        foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
+        {
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = contract.ContractNumber,
+                Subtitle = "Contract",
+                Date = GetTimeAgo(contract.CreatedAt)
+            });
+        }
+
+        // Recent invoices
+        foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
+        {
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = invoice.InvoiceNumber,
+                Subtitle = "Invoice",
+                Date = GetTimeAgo(invoice.CreatedAt)
+            });
+        }
+
+        // Recent certificates
+        foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
+        {
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = certificate.CertificateNumber,
+                Subtitle = "Certificate",
+                Date = GetTimeAgo(certificate.CreatedAt)
+            });
+        }
+
+        // Add sorted by date
+        foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
+        {
+            RecentDocuments.Add(item);
+        }
+    }
+
+    private void LoadExpiringDocuments()
+    {
+        ExpiringDocuments.Clear();
+        var now = DateTime.Now;
+        var thirtyDaysFromNow = now.AddDays(30);
 
         // Expiring warranties
         var expiringWarranties = _warranties
-            .Where(w => w.ExpirationDate > DateTime.Now && w.ExpirationDate <= DateTime.Now.AddDays(30))
+            .Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow)
             .OrderBy(w => w.ExpirationDate)
-            .Take(2)
-            .Select(w => new ActivityItem
+            .Select(w => new ExpiringDocumentItem
             {
-                Icon = "expired.png",
-                Title = $"{w.ProductName} Expiring Soon",
-                Subtitle = $"in {(w.ExpirationDate - DateTime.Now).Days} days",
-                IconColor = "Warning"
+                Icon = "???",
+                Title = w.ProductName,
+                Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
+                DaysLeft = $"{(w.ExpirationDate - now).Days}d"
             });
 
-        // Recent contracts
-        var recentContracts = _contracts
-            .OrderByDescending(c => c.CreatedAt)
-            .Take(1)
-            .Select(c => new ActivityItem
+        // Expiring contracts
+        var expiringContracts = _contracts
+            .Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow)
+            .OrderBy(c => c.EndDate)
+            .Select(c => new ExpiringDocumentItem
             {
-                Icon = "box.png",
-                Title = $"Contract {c.ContractNumber} Added",
-                Subtitle = GetTimeAgo(c.CreatedAt),
-                IconColor = "Info"
+                Icon = "??",
+                Title = c.ContractNumber,
+                Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
+                DaysLeft = $"{(c.EndDate - now).Days}d"
             });
 
-        activities.AddRange(recentWarranties);
-        activities.AddRange(expiringWarranties);
-        activities.AddRange(recentContracts);
-
-        // Add to observable collection
-        foreach (var activity in activities.Take(5))
+        foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
         {
-            RecentActivities.Add(activity);
+            ExpiringDocuments.Add(item);
         }
     }
 
@@ -338,24 +441,43 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var timeSpan = DateTime.Now - date;
         
         if (timeSpan.Days > 0)
-            return timeSpan.Days == 1 ? "yesterday" : $"{timeSpan.Days} days ago";
+            return timeSpan.Days == 1 ? "1d ago" : $"{timeSpan.Days}d ago";
         if (timeSpan.Hours > 0)
-            return timeSpan.Hours == 1 ? "1 hour ago" : $"{timeSpan.Hours} hours ago";
+            return timeSpan.Hours == 1 ? "1h ago" : $"{timeSpan.Hours}h ago";
         if (timeSpan.Minutes > 0)
-            return timeSpan.Minutes == 1 ? "1 minute ago" : $"{timeSpan.Minutes} minutes ago";
+            return timeSpan.Minutes == 1 ? "1m ago" : $"{timeSpan.Minutes}m ago";
         
-        return "just now";
+        return "now";
     }
 
-    // Quick Action Handlers
-    private async void OnAddWarrantyClicked(object sender, EventArgs e)
+    // Tab handlers
+    private void OnHistoryTabClicked(object sender, EventArgs e)
+    {
+        IsHistoryTabSelected = true;
+        IsExpiringTabSelected = false;
+        HistoryTabBackground = Color.FromArgb("#30ffffff");
+        ExpiringTabBackground = Colors.Transparent;
+        HistoryTabTextColor = Colors.White;
+        ExpiringTabTextColor = Color.FromArgb("#9ca3af");
+    }
+
+    private void OnExpiringTabClicked(object sender, EventArgs e)
+    {
+        IsHistoryTabSelected = false;
+        IsExpiringTabSelected = true;
+        HistoryTabBackground = Colors.Transparent;
+        ExpiringTabBackground = Color.FromArgb("#30ffffff");
+        HistoryTabTextColor = Color.FromArgb("#9ca3af");
+        ExpiringTabTextColor = Colors.White;
+    }
+
+    // Quick action handlers
+    private async void OnAddDocumentClicked(object sender, EventArgs e)
     {
         try
         {
-            // Navigate to document type selection for adding any document type
             var page = new Views.Shared.DocumentTypeSelectionPage(async () =>
             {
-                // Callback when document is added - refresh dashboard
                 await LoadDashboardData();
             });
             await Navigation.PushAsync(page);
@@ -370,7 +492,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            // Check camera permissions first
             var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
             if (status != PermissionStatus.Granted)
             {
@@ -379,7 +500,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
             if (status == PermissionStatus.Granted)
             {
-                // For now, show info about scan functionality
                 bool useCamera = await DisplayAlert("Document Scanner", 
                     "Choose how you'd like to add your document:", 
                     "Take Photo", "Choose from Gallery");
@@ -403,6 +523,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         {
             await DisplayAlert("Error", $"Unable to access camera: {ex.Message}", "OK");
         }
+    }
+
+    private async void OnTemplateClicked(object sender, EventArgs e)
+    {
+        await DisplayAlert("Templates", "Template feature coming soon!", "OK");
     }
 
     private async Task TakePhotoAsync()
@@ -447,11 +572,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            // Show document type selection with the scanned image
             await DisplayAlert("Document Scanned", 
                 $"Photo captured: {photo.FileName}\n\nPlease select the document type to continue.", "OK");
             
-            // Navigate to document type selection
             var page = new Views.Shared.DocumentTypeSelectionPage(async () =>
             {
                 await LoadDashboardData();
@@ -464,62 +587,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    // Navigation handlers for stats cards
-    private async void OnActiveWarrantiesClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            // Navigate to All Items page with active filter
-            await Shell.Current.GoToAsync("//AllItems");
-            
-            // Show filter options for active warranties
-            var filterPage = new Views.Shared.FilterOptionsPage("Active");
-            await Navigation.PushAsync(filterPage);
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
-        }
-    }
-
-    private async void OnExpiringClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            // Navigate to All Items page with expiring filter
-            await Shell.Current.GoToAsync("//AllItems");
-            
-            // Show filter options for expiring warranties
-            var filterPage = new Views.Shared.FilterOptionsPage("Expiring");
-            await Navigation.PushAsync(filterPage);
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
-        }
-    }
-
-    private async void OnTotalDocumentsClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            // Navigate to All Items page
-            await Shell.Current.GoToAsync("//AllItems");
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
-        }
-    }
-
+    // Statistics card handlers
     private async void OnThisMonthClicked(object sender, EventArgs e)
     {
         try
         {
-            // Navigate to All Items page with recent filter
             await Shell.Current.GoToAsync("//AllItems");
-            
-            // Show filter options for recent documents
             var filterPage = new Views.Shared.FilterOptionsPage("Recent");
             await Navigation.PushAsync(filterPage);
         }
@@ -529,13 +602,13 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    // Recent Activity Handler
-    private async void OnRecentActivityClicked(object sender, EventArgs e)
+    private async void OnActiveClicked(object sender, EventArgs e)
     {
         try
         {
-            // Navigate to All Items page to show more details
             await Shell.Current.GoToAsync("//AllItems");
+            var filterPage = new Views.Shared.FilterOptionsPage("Active");
+            await Navigation.PushAsync(filterPage);
         }
         catch (Exception ex)
         {
@@ -543,10 +616,54 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    // Manual refresh handler (called by external triggers like buttons)
-    private async void OnRefreshClicked(object sender, EventArgs e)
+    private async void OnExpiredClicked(object sender, EventArgs e)
     {
-        await ManualRefresh();
+        try
+        {
+            await Shell.Current.GoToAsync("//AllItems");
+            var filterPage = new Views.Shared.FilterOptionsPage("Expired");
+            await Navigation.PushAsync(filterPage);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
+        }
+    }
+
+    private async void OnStorageClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            double totalSizeMB = CalculateStorageSize();
+            double percentUsed = (totalSizeMB / FREE_STORAGE_LIMIT_MB) * 100;
+            
+            string message = $"You are using {FormatStorageSize(totalSizeMB)} of {FormatStorageSize(FREE_STORAGE_LIMIT_MB)} ({percentUsed:F1}%)";
+            
+            if (totalSizeMB >= FREE_STORAGE_LIMIT_MB)
+            {
+                message += "\n\n?? You've reached your storage limit! Consider upgrading to premium for unlimited storage.";
+                
+                bool upgrade = await DisplayAlert("Storage Full", message, "Upgrade", "Cancel");
+                if (upgrade)
+                {
+                    // Navigate to premium/membership page
+                    await DisplayAlert("Premium", "Premium membership feature coming soon!", "OK");
+                }
+            }
+            else if (totalSizeMB >= FREE_STORAGE_LIMIT_MB * 0.8)
+            {
+                message += "\n\n?? You're approaching your storage limit. Consider upgrading to premium.";
+                await DisplayAlert("Storage Usage", message, "OK");
+            }
+            else
+            {
+                await DisplayAlert("Storage Usage", message, "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"Unable to check storage: {ex.Message}", "OK");
+        }
     }
 
     // INotifyPropertyChanged implementation
@@ -567,66 +684,119 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
-    private void ShowLoadingState(bool isLoading)
-    {
-        MainRefreshView.IsRefreshing = isLoading;
-        IsRefreshing = isLoading;
-    }
-
-    /// <summary>
-    /// Public method to refresh statistics - can be called from other pages when data changes
-    /// </summary>
-    public async Task RefreshStatisticsFromExternal()
+    // Public refresh method for external calls
+    public async Task RefreshStatistics()
     {
         try
         {
-            await RefreshStatistics();
+            await LoadDashboardData();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Error in external statistics refresh: {ex.Message}");
-            // Don't show error dialogs for external calls to avoid interrupting user flow
-        }
-    }
-
-    /// <summary>
-    /// Forces a complete refresh of all statistics and UI elements
-    /// </summary>
-    public async Task ForceRefresh()
-    {
-        try
-        {
-            // Force clear all cached data
-            _warranties.Clear();
-            _contracts.Clear();
-            _invoices.Clear();
-            _certificates.Clear();
-            RecentActivities.Clear();
-
-            // Reset statistics
-            ActiveWarrantiesCount = "0";
-            ExpiringCount = "0";
-            TotalDocumentsCount = "0";
-            ThisMonthCount = "0";
-            HasExpiringItems = false;
-
-            // Reload everything
-            await RefreshStatistics();
-            
-            System.Diagnostics.Debug.WriteLine("[HomePage] Force refresh completed");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error in force refresh: {ex.Message}");
-            await DisplayAlert("Refresh Error", "Failed to refresh all data. Please restart the app if the problem persists.", "OK");
+            System.Diagnostics.Debug.WriteLine($"Error refreshing statistics: {ex.Message}");
         }
     }
 }
 
-public class ActivityItem
+// Donut Chart Drawable
+public class DonutChartDrawable : IDrawable
+{
+    private int _warrantiesCount;
+    private int _contractsCount;
+    private int _invoicesCount;
+    private int _certificatesCount;
+    private int _total;
+
+    public void UpdateData(int warranties, int contracts, int invoices, int certificates)
+    {
+        _warrantiesCount = warranties;
+        _contractsCount = contracts;
+        _invoicesCount = invoices;
+        _certificatesCount = certificates;
+        _total = warranties + contracts + invoices + certificates;
+    }
+
+    public void Draw(ICanvas canvas, RectF dirtyRect)
+    {
+        if (_total == 0)
+        {
+            // Draw empty state circle
+            canvas.StrokeColor = Color.FromArgb("#30ffffff");
+            canvas.StrokeSize = 30;
+            canvas.DrawCircle(dirtyRect.Center.X, dirtyRect.Center.Y, 70);
+            return;
+        }
+
+        var centerX = dirtyRect.Center.X;
+        var centerY = dirtyRect.Center.Y;
+        var radius = 70f;
+        var strokeWidth = 30f;
+
+        // Calculate angles for each segment
+        float startAngle = -90; // Start from top
+        
+        // Warranties segment (Accent - Blue)
+        if (_warrantiesCount > 0)
+        {
+            var sweepAngle = (_warrantiesCount / (float)_total) * 360;
+            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
+                Color.FromArgb("#667eea"), Color.FromArgb("#764ba2"));
+            startAngle += sweepAngle;
+        }
+
+        // Contracts segment (Purple)
+        if (_contractsCount > 0)
+        {
+            var sweepAngle = (_contractsCount / (float)_total) * 360;
+            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
+                Color.FromArgb("#a855f7"), Color.FromArgb("#ec4899"));
+            startAngle += sweepAngle;
+        }
+
+        // Invoices segment (Teal)
+        if (_invoicesCount > 0)
+        {
+            var sweepAngle = (_invoicesCount / (float)_total) * 360;
+            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
+                Color.FromArgb("#14b8a6"), Color.FromArgb("#06b6d4"));
+            startAngle += sweepAngle;
+        }
+
+        // Certificates segment (Warning - Yellow/Orange)
+        if (_certificatesCount > 0)
+        {
+            var sweepAngle = (_certificatesCount / (float)_total) * 360;
+            DrawDonutSegment(canvas, centerX, centerY, radius, strokeWidth, startAngle, sweepAngle,
+                Color.FromArgb("#f59e0b"), Color.FromArgb("#f97316"));
+        }
+    }
+
+    private void DrawDonutSegment(ICanvas canvas, float centerX, float centerY, float radius, 
+        float strokeWidth, float startAngle, float sweepAngle, Color color1, Color color2)
+    {
+        // For simplicity, we'll use solid color instead of gradient
+        canvas.StrokeColor = color1;
+        canvas.StrokeSize = strokeWidth;
+        canvas.StrokeLineCap = LineCap.Round;
+        
+        var rect = new RectF(centerX - radius, centerY - radius, radius * 2, radius * 2);
+        canvas.DrawArc(rect, startAngle, startAngle + sweepAngle, false, false);
+    }
+}
+
+// Model classes for UI
+public class DocumentItem
 {
     public string Icon { get; set; } = "";
     public string Title { get; set; } = "";
     public string Subtitle { get; set; } = "";
-    public string IconColor { get; set; } = "Gray500";
+    public string Date { get; set; } = "";
+}
+
+public class ExpiringDocumentItem
+{
+    public string Icon { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public string DaysLeft { get; set; } = "";
 }
