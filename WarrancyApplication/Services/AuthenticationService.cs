@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Identity.Client;
 
 namespace WarrancyApplication.Services;
 
@@ -130,6 +131,7 @@ public class AuthenticationService
 
     /// <summary>
     /// Clears all authentication data (logout)
+    /// This clears SecureStorage only - for full MSAL logout, use SignOutAsync
     /// </summary>
     public async Task ClearAuthenticationAsync()
     {
@@ -148,6 +150,38 @@ public class AuthenticationService
         catch (Exception ex)
         {
             Debug.WriteLine($"[AuthService] Error clearing authentication: {ex.Message}");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Complete sign out - clears both SecureStorage AND MSAL token cache
+    /// This forces the user to sign in again and allows account switching
+    /// </summary>
+    public async Task SignOutAsync()
+    {
+        try
+        {
+            Debug.WriteLine("[AuthService] Starting complete sign out...");
+
+            // Clear SecureStorage
+            await ClearAuthenticationAsync();
+
+            // Clear MSAL token cache (allows account switching)
+            var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
+            Debug.WriteLine($"[AuthService] Found {accounts.Count()} MSAL accounts to remove");
+
+            foreach (var account in accounts)
+            {
+                await EntraConfig.PublicClientApp.RemoveAsync(account);
+                Debug.WriteLine($"[AuthService] Removed MSAL account: {account.Username}");
+            }
+
+            Debug.WriteLine("[AuthService] Complete sign out successful");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error during sign out: {ex.Message}");
             throw;
         }
     }
