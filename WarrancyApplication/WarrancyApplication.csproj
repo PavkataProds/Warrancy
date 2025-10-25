@@ -54,7 +54,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<TrimmerRootAssembly Include="Microsoft.Maui.Controls" />
+		<TrimmerRootAssembly Include="Microsoft.Maui.Controls" RootMode="All" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -77,6 +77,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Maui.Core" Version="11.2.0" />
+		<PackageReference Include="Microsoft.Identity.Client" Version="4.61.3" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
 		<PackageReference Include="Microsoft.Maui.Essentials" Version="9.0.111" />
