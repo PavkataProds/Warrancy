@@ -13,7 +13,7 @@ public static class EntraConfig
     public const string RedirectUri = "msal5c02cf35-c085-4edb-97f7-4983ab33d55d://auth";
     
     // Scopes for authentication
-    public static string[] Scopes = { "openid", "offline_access" };
+    public static string[] Scopes = { "openid", "offline_access", "profile", "email" };
     
     // iOS Keychain Security Group (must match your bundle identifier prefix)
     public const string IOSKeychainSecurityGroup = "com.warrancy.app";

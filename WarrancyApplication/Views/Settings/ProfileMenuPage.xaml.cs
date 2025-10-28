@@ -666,12 +666,12 @@ What would you like to configure?";
             {
                 try
                 {
-                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Clearing authentication...");
+                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Signing out...");
                     
-                    // Clear authentication data
-                    await _authService.ClearAuthenticationAsync();
+                    // Sign out completely
+                    await _authService.SignOutAsync();
                     
-                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Authentication cleared, navigating to login...");
+                    System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Sign out complete, navigating to login...");
                     
                     // Navigate to login page
                     Application.Current!.MainPage = new Views.Auth.LoginPage();
