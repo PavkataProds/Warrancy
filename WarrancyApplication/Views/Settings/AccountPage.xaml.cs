@@ -56,13 +56,13 @@ public partial class AccountPage : ContentPage
 
             System.Diagnostics.Debug.WriteLine("[AccountPage] User confirmed sign out");
 
-            // Sign out (clears both SecureStorage and MSAL cache)
+            // Sign out completely
             await _authService.SignOutAsync();
 
             System.Diagnostics.Debug.WriteLine("[AccountPage] Sign out complete, navigating to login");
 
             // Navigate to login page
-            Application.Current!.MainPage = new NavigationPage(new LoginPage());
+            Application.Current!.MainPage = new LoginPage();
         }
         catch (Exception ex)
         {
@@ -127,8 +127,8 @@ public partial class AccountPage : ContentPage
                 "OK"
             );
 
-            // Navigate to login page
-            Application.Current!.MainPage = new NavigationPage(new LoginPage());
+            // Navigate to first-time login (since cache is cleared, fresh start)
+            Application.Current!.MainPage = new LoginPage();
         }
         catch (Exception ex)
         {
@@ -224,8 +224,8 @@ public partial class AccountPage : ContentPage
                 "OK"
             );
 
-            // Navigate to login page
-            Application.Current!.MainPage = new NavigationPage(new LoginPage());
+            // Navigate to login page (complete reset)
+            Application.Current!.MainPage = new LoginPage();
         }
         catch (Exception ex)
         {

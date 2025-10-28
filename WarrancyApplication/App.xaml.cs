@@ -97,7 +97,7 @@ namespace WarrancyApplication
 
                 if (isAuthenticated)
                 {
-                    // Load user data
+                    // User is authenticated, load data and go to main app
                     var userId = await authService.GetUserIdAsync();
                     if (userId.HasValue)
                     {
@@ -110,7 +110,8 @@ namespace WarrancyApplication
                 }
                 else
                 {
-                    // Navigate to login page
+                    // User is not authenticated, show login page
+                    Debug.WriteLine("[App] Showing login page");
                     Application.Current!.MainPage = new Views.Auth.LoginPage();
                 }
             }

@@ -4,9 +4,9 @@
              x:Class="WarrancyApplication.Views.Auth.LoginPage"
              Shell.NavBarIsVisible="False">
 
-    <!-- Animated Gradient Background -->
+    <!-- Clean Gradient Background -->
     <Grid>
-        <!-- Background with gradient effect -->
+        <!-- Background gradient -->
         <BoxView>
             <BoxView.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -21,7 +21,7 @@
         <BoxView Opacity="0.05">
             <BoxView.Background>
                 <RadialGradientBrush Center="0.5,0.3" Radius="0.8">
-                    <GradientStop Color="{StaticResource AccentLight}" Offset="0.0" />
+                    <GradientStop Color="#3b82f6" Offset="0.0" />
                     <GradientStop Color="Transparent" Offset="1.0" />
                 </RadialGradientBrush>
             </BoxView.Background>
@@ -29,366 +29,211 @@
 
         <!-- Main Content -->
         <ScrollView>
-            <VerticalStackLayout Padding="30" Spacing="30" VerticalOptions="Center">
+            <VerticalStackLayout Padding="40,80,40,40" 
+                                 Spacing="40" 
+                                 VerticalOptions="Center">
 
-                <!-- Logo and Branding Section -->
-                <VerticalStackLayout Spacing="20" Margin="0,60,0,0">
+                <!-- Logo and Branding -->
+                <VerticalStackLayout Spacing="25">
                     
-                    <!-- Logo with glassmorphism effect -->
+                    <!-- Logo with modern styling -->
                     <Border BackgroundColor="#1A1A2E"
-                            WidthRequest="120"
-                            HeightRequest="120"
-                            StrokeThickness="2"
-                            Stroke="#4A9EDB"
+                            WidthRequest="140"
+                            HeightRequest="140"
+                            StrokeThickness="3"
+                            Stroke="#3b82f6"
                             HorizontalOptions="Center"
-                            StrokeShape="RoundRectangle 30"
+                            StrokeShape="RoundRectangle 35"
                             Opacity="0.95">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource AccentLight}"
-                                    Opacity="0.4"
-                                    Radius="30"
-                                    Offset="0,8"/>
+                            <Shadow Brush="#3b82f6"
+                                    Opacity="0.5"
+                                    Radius="35"
+                                    Offset="0,10"/>
                         </Border.Shadow>
                         <Grid>
-                            <Label Text="📄"
-                                   FontSize="60"
+                            <Label Text="??"
+                                   FontSize="70"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center"/>
                         </Grid>
                     </Border>
 
-                    <!-- App Title with gradient effect -->
-                    <VerticalStackLayout Spacing="8">
+                    <!-- App Title -->
+                    <VerticalStackLayout Spacing="12">
                         <Label Text="Warrancy"
-                               FontSize="48"
+                               FontSize="52"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource AccentLight}"
+                               TextColor="#3b82f6"
                                HorizontalOptions="Center"/>
 
                         <Label Text="Your Digital Document Vault"
-                               FontSize="16"
-                               TextColor="{StaticResource Gray400}"
+                               FontSize="18"
+                               TextColor="#9ca3af"
                                HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
                                Opacity="0.9"/>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
 
-                <!-- Welcome Message Card -->
+                <!-- Features Highlight -->
                 <Border BackgroundColor="#1F1F2E"
                         StrokeThickness="1"
                         Stroke="#2C2C3E"
-                        Padding="25,20"
-                        StrokeShape="RoundRectangle 20"
+                        Padding="30,25"
+                        StrokeShape="RoundRectangle 24"
                         Opacity="0.95">
                     <Border.Shadow>
                         <Shadow Brush="Black"
                                 Opacity="0.3"
-                                Radius="25"
-                                Offset="0,8"/>
+                                Radius="30"
+                                Offset="0,10"/>
                     </Border.Shadow>
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="Welcome Back! 👋"
-                               FontSize="28"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
-                               HorizontalOptions="Center"/>
+                    <VerticalStackLayout Spacing="20">
+                        
+                        <!-- Feature 1 -->
+                        <HorizontalStackLayout Spacing="15">
+                            <Label Text="?"
+                                   FontSize="24"
+                                   TextColor="#10b981"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"/>
+                            <Label Text="Store all your warranties securely"
+                                   FontSize="15"
+                                   TextColor="#d1d5db"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
 
-                        <Label Text="Choose your preferred sign-in method"
-                               FontSize="15"
-                               TextColor="{StaticResource Gray400}"
-                               HorizontalOptions="Center"
-                               HorizontalTextAlignment="Center"/>
+                        <!-- Feature 2 -->
+                        <HorizontalStackLayout Spacing="15">
+                            <Label Text="?"
+                                   FontSize="24"
+                                   TextColor="#10b981"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"/>
+                            <Label Text="Get notified before they expire"
+                                   FontSize="15"
+                                   TextColor="#d1d5db"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+
+                        <!-- Feature 3 -->
+                        <HorizontalStackLayout Spacing="15">
+                            <Label Text="?"
+                                   FontSize="24"
+                                   TextColor="#10b981"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"/>
+                            <Label Text="Access from anywhere, anytime"
+                                   FontSize="15"
+                                   TextColor="#d1d5db"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Social Login Buttons -->
-                <VerticalStackLayout Spacing="15" Margin="0,10,0,0">
-
-                    <!-- Google Sign In Button - Enhanced Design -->
-                    <Border BackgroundColor="#FFFFFF"
-                            StrokeThickness="0"
-                            Padding="0"
-                            HeightRequest="64"
-                            StrokeShape="RoundRectangle 20">
-                        <Border.Shadow>
-                            <Shadow Brush="#4285F4"
-                                    Opacity="0.25"
-                                    Radius="25"
-                                    Offset="0,6"/>
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnGoogleSignInClicked"/>
-                        </Border.GestureRecognizers>
-
-                        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,0">
-                            <!-- Google Icon with better styling -->
-                            <Border Grid.Column="0"
-                                    BackgroundColor="#F8F9FA"
-                                    WidthRequest="40"
-                                    HeightRequest="40"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 12"
-                                    VerticalOptions="Center">
-                                <Label Text="G"
-                                       FontSize="24"
-                                       FontAttributes="Bold"
-                                       TextColor="#4285F4"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"/>
-                            </Border>
-
-                            <!-- Button Text -->
-                            <Label Grid.Column="1"
-                                   Text="Continue with Google"
-                                   FontSize="17"
-                                   FontAttributes="Bold"
-                                   TextColor="#1F1F1F"
-                                   VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   Margin="15,0,0,0"/>
-
-                            <!-- Arrow Icon -->
-                            <Label Grid.Column="2"
-                                   Text="→"
-                                   FontSize="20"
-                                   TextColor="#666666"
-                                   VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Facebook Sign In Button - Enhanced Design -->
-                    <Border BackgroundColor="#1877F2"
-                            StrokeThickness="0"
-                            Padding="0"
-                            HeightRequest="64"
-                            StrokeShape="RoundRectangle 20">
-                        <Border.Shadow>
-                            <Shadow Brush="#1877F2"
-                                    Opacity="0.35"
-                                    Radius="25"
-                                    Offset="0,6"/>
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnFacebookSignInClicked"/>
-                        </Border.GestureRecognizers>
-
-                        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,0">
-                            <!-- Facebook Icon -->
-                            <Border Grid.Column="0"
-                                    BackgroundColor="#1565D8"
-                                    WidthRequest="40"
-                                    HeightRequest="40"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 12"
-                                    VerticalOptions="Center">
-                                <Label Text="f"
-                                       FontSize="28"
-                                       FontAttributes="Bold"
-                                       TextColor="White"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"
-                                       Margin="0,0,0,2"/>
-                            </Border>
-
-                            <!-- Button Text -->
-                            <Label Grid.Column="1"
-                                   Text="Continue with Facebook"
-                                   FontSize="17"
-                                   FontAttributes="Bold"
-                                   TextColor="White"
-                                   VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   Margin="15,0,0,0"/>
-
-                            <!-- Arrow Icon -->
-                            <Label Grid.Column="2"
-                                   Text="→"
-                                   FontSize="20"
-                                   TextColor="#B3D7FF"
-                                   VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- OR Divider with modern styling -->
-                    <Grid ColumnDefinitions="*,Auto,*" 
-                          ColumnSpacing="20"
-                          Margin="0,20,0,10">
-                        <BoxView Grid.Column="0"
-                                 HeightRequest="2"
-                                 VerticalOptions="Center">
-                            <BoxView.Background>
-                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                    <GradientStop Color="Transparent" Offset="0.0" />
-                                    <GradientStop Color="{StaticResource Gray600}" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </BoxView.Background>
-                        </BoxView>
-                        
-                        <Border Grid.Column="1"
-                                BackgroundColor="#1F1F2E"
-                                Padding="12,6"
-                                StrokeThickness="1"
-                                Stroke="{StaticResource Gray600}"
-                                StrokeShape="RoundRectangle 12">
-                            <Label Text="OR"
-                                   FontSize="13"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource Gray400}"
-                                   VerticalOptions="Center"/>
-                        </Border>
-                        
-                        <BoxView Grid.Column="2"
-                                 HeightRequest="2"
-                                 VerticalOptions="Center">
-                            <BoxView.Background>
-                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                    <GradientStop Color="{StaticResource Gray600}" Offset="0.0" />
-                                    <GradientStop Color="Transparent" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </BoxView.Background>
-                        </BoxView>
-                    </Grid>
-
-                    <!-- Email Sign In Button - Glassmorphism Style -->
-                    <Border BackgroundColor="#1F1F2E"
-                            Stroke="{StaticResource AccentLight}"
-                            StrokeThickness="2"
-                            Padding="0"
-                            HeightRequest="64"
-                            StrokeShape="RoundRectangle 20"
-                            Opacity="0.95">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource AccentLight}"
-                                    Opacity="0.2"
-                                    Radius="20"
-                                    Offset="0,4"/>
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnEmailSignInClicked"/>
-                        </Border.GestureRecognizers>
-
-                        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,0">
-                            <!-- Email Icon -->
-                            <Border Grid.Column="0"
-                                    BackgroundColor="{StaticResource AccentLight}"
-                                    WidthRequest="40"
-                                    HeightRequest="40"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 12"
-                                    VerticalOptions="Center">
-                                <Label Text="📧"
-                                       FontSize="20"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"/>
-                            </Border>
-
-                            <!-- Button Text -->
-                            <Label Grid.Column="1"
-                                   Text="Continue with Email"
-                                   FontSize="17"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource Gray100}"
-                                   VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   Margin="15,0,0,0"/>
-
-                            <!-- Arrow Icon -->
-                            <Label Grid.Column="2"
-                                   Text="→"
-                                   FontSize="20"
-                                   TextColor="{StaticResource AccentLight}"
-                                   VerticalOptions="Center"/>
-                        </Grid>
-                    </Border>
-
-                </VerticalStackLayout>
-
-                <!-- Switch Account Button (appears when user has existing session) -->
-                <Border BackgroundColor="Transparent"
-                        Stroke="{StaticResource Gray600}"
-                        StrokeThickness="1"
+                <!-- Sign In Button - Prominent Design -->
+                <Border BackgroundColor="#3b82f6"
+                        StrokeThickness="0"
                         Padding="0"
-                        HeightRequest="56"
-                        StrokeShape="RoundRectangle 16"
-                        Margin="0,5,0,0">
+                        HeightRequest="70"
+                        StrokeShape="RoundRectangle 24">
+                    <Border.Shadow>
+                        <Shadow Brush="#3b82f6"
+                                Opacity="0.5"
+                                Radius="30"
+                                Offset="0,8"/>
+                    </Border.Shadow>
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSwitchAccountClicked"/>
+                        <TapGestureRecognizer Tapped="OnSignInClicked"/>
                     </Border.GestureRecognizers>
 
-                    <Grid ColumnDefinitions="Auto,*" Padding="18,0" ColumnSpacing="12">
-                        <!-- Switch Icon -->
-                        <Label Grid.Column="0"
-                               Text="🔄"
-                               FontSize="20"
-                               VerticalOptions="Center"/>
-
+                    <Grid ColumnDefinitions="*,Auto" Padding="28,0">
                         <!-- Button Text -->
+                        <Label Grid.Column="0"
+                               Text="Sign In / Sign Up"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalOptions="Center"
+                               HorizontalOptions="Center"/>
+
+                        <!-- Arrow Icon -->
                         <Label Grid.Column="1"
-                               Text="Switch Account"
-                               FontSize="15"
-                               TextColor="{StaticResource Gray300}"
-                               VerticalOptions="Center"/>
+                               Text="?"
+                               FontSize="28"
+                               TextColor="White"
+                               VerticalOptions="Center"
+                               Opacity="0.9"/>
                     </Grid>
                 </Border>
 
-                <!-- Loading Indicator with modern styling -->
+                <!-- Loading Indicator -->
                 <Border x:Name="LoadingContainer"
                         BackgroundColor="#1F1F2E"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource AccentLight}"
-                        Padding="20"
-                        HeightRequest="80"
+                        StrokeThickness="2"
+                        Stroke="#3b82f6"
+                        Padding="25"
+                        HeightRequest="85"
                         StrokeShape="RoundRectangle 20"
                         IsVisible="False"
                         Opacity="0.95">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="15">
+                    <Border.Shadow>
+                        <Shadow Brush="#3b82f6"
+                                Opacity="0.3"
+                                Radius="25"
+                                Offset="0,6"/>
+                    </Border.Shadow>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
                         <ActivityIndicator Grid.Column="0"
                                          x:Name="LoadingIndicator"
                                          IsRunning="False"
-                                         Color="{StaticResource AccentLight}"
-                                         WidthRequest="40"
-                                         HeightRequest="40"
+                                         Color="#3b82f6"
+                                         WidthRequest="44"
+                                         HeightRequest="44"
                                          VerticalOptions="Center"/>
                         <Label Grid.Column="1"
                                Text="Signing you in..."
-                               FontSize="16"
+                               FontSize="17"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
+                               TextColor="#d1d5db"
                                VerticalOptions="Center"/>
                     </Grid>
                 </Border>
 
-                <!-- Security Badge -->
-                <Border BackgroundColor="#1F1F2E"
-                        StrokeThickness="1"
-                        Stroke="#2C2C3E"
-                        Padding="20,15"
-                        StrokeShape="RoundRectangle 16"
-                        Margin="0,10,0,0"
-                        Opacity="0.9">
-                    <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
-                        <Label Text="🔒"
-                               FontSize="20"
-                               VerticalOptions="Center"/>
-                        <Label Text="Your data is secure and encrypted"
-                               FontSize="13"
-                               TextColor="{StaticResource Gray400}"
-                               VerticalOptions="Center"/>
-                    </HorizontalStackLayout>
-                </Border>
+                <!-- Security and Privacy Info -->
+                <VerticalStackLayout Spacing="18">
+                    
+                    <!-- Security Badge -->
+                    <Border BackgroundColor="#1F1F2E"
+                            StrokeThickness="1"
+                            Stroke="#2C2C3E"
+                            Padding="20,16"
+                            StrokeShape="RoundRectangle 18"
+                            Opacity="0.9">
+                        <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                            <Label Text="??"
+                                   FontSize="22"
+                                   VerticalOptions="Center"/>
+                            <Label Text="Secured with Microsoft Entra ID"
+                                   FontSize="14"
+                                   TextColor="#9ca3af"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+                    </Border>
 
-                <!-- Terms and Privacy - Improved Layout -->
-                <VerticalStackLayout Spacing="12" Margin="0,20,0,30">
+                    <!-- Terms and Privacy -->
                     <Label HorizontalOptions="Center"
                            HorizontalTextAlignment="Center"
-                           LineHeight="1.4">
+                           LineHeight="1.5"
+                           Margin="10,0">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="By continuing, you agree to our "
-                                      TextColor="{StaticResource Gray500}"
+                                      TextColor="#6b7280"
                                       FontSize="13"/>
                                 <Span Text="Terms of Service"
-                                      TextColor="{StaticResource AccentLight}"
+                                      TextColor="#3b82f6"
                                       FontSize="13"
                                       FontAttributes="Bold"
                                       TextDecorations="Underline">
@@ -397,10 +242,10 @@
                                     </Span.GestureRecognizers>
                                 </Span>
                                 <Span Text=" and "
-                                      TextColor="{StaticResource Gray500}"
+                                      TextColor="#6b7280"
                                       FontSize="13"/>
                                 <Span Text="Privacy Policy"
-                                      TextColor="{StaticResource AccentLight}"
+                                      TextColor="#3b82f6"
                                       FontSize="13"
                                       FontAttributes="Bold"
                                       TextDecorations="Underline">
