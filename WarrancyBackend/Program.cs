@@ -1,7 +1,10 @@
 ﻿using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
+using WarrancyBackend.Data;
+using WarrancyBackend.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +13,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Configure Entity Framework Core with SQL Server
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<WarrancyDbContext>(options =>
+    options.UseSqlServer(connectionString,
+        sqlServerOptionsAction: sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorNumbersToAdd: null);
+        }));
 
 // Configure JSON serialization options for polymorphic types
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -28,8 +43,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
 });
 
 // Register repository and service implementations for DI
-builder.Services.AddSingleton<IUserRepository, UserRepository>();
-builder.Services.AddSingleton<IDocumentRepository, DocumentRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 
@@ -246,6 +261,29 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Optional: Auto-apply migrations on startup in production
+// ⚠️ Uncomment this ONLY for initial deployment or if you want automatic migrations
+// ⚠️ Can cause deployment delays if migrations are slow
+/*
+if (app.Environment.IsProduction())
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
+        
+        Console.WriteLine("[Database] Applying pending migrations...");
+        dbContext.Database.Migrate();
+        Console.WriteLine("[Database] ✅ Migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[Database] ❌ Error applying migrations: {ex.Message}");
+        // Don't crash the app if migrations fail
+    }
+}
+*/
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -255,11 +293,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
+app.UseUserSync(); // Auto-sync authenticated users to database
 app.UseAuthorization();
 app.MapControllers();
 
 Console.WriteLine("[App] Application started successfully");
 Console.WriteLine("[Auth] 🔒 Running with FULL SECURITY - Signature validation enabled");
 Console.WriteLine("[Auth] Ready to validate API tokens from Azure AD");
+Console.WriteLine("[Database] Using connection: " + (builder.Environment.IsDevelopment() ? "LocalDB" : "Azure SQL"));
 
 app.Run();
