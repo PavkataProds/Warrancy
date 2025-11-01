@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using WarrancyBackend.Document;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Services;
@@ -9,6 +10,7 @@ using System.Linq;
 
 namespace WarrancyBackend.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CertificatesController : ControllerBase

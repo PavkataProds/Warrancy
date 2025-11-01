@@ -7,39 +7,10 @@ using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication.Services;
 
-public class ContractApiClient
+public class ContractApiClient : BaseApiClient
 {
-    private readonly HttpClient _client;
-#if DEBUG
-    private readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
-#else
-    private readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Azure production URL
-#endif
-    private readonly JsonSerializerOptions _jsonOptions = new()
+    public ContractApiClient() : base()
     {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = false
-    };
-
-    public ContractApiClient()
-    {
-        var handler = new HttpClientHandler();
-        
-#if DEBUG
-        // For development - ignore SSL certificate errors for local testing
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#else
-        // For production - use default validation (Azure certificates should be valid)
-        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
-#endif
-        
-        _client = new HttpClient(handler);
-        _client.BaseAddress = new Uri(_baseUrl);
-        _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        _client.Timeout = TimeSpan.FromSeconds(30);
-        
-        Debug.WriteLine($"[Frontend] ContractApiClient initialized with base URL: {_baseUrl}");
     }
 
     public async Task<bool> TestConnectionAsync()
@@ -47,6 +18,7 @@ public class ContractApiClient
         try
         {
             Debug.WriteLine("[Frontend] Testing connection to backend...");
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync("api/contracts/user/00000000-0000-0000-0000-000000000000");
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != HttpStatusCode.NotFound;
@@ -69,6 +41,8 @@ public class ContractApiClient
             Debug.WriteLine($"[Frontend] OwnerId: {contract.OwnerId}");
             Debug.WriteLine($"[Frontend] StartDate: {contract.StartDate}");
             Debug.WriteLine($"[Frontend] EndDate: {contract.EndDate}");
+
+            await EnsureAuthenticatedAsync();
 
             var connectionTest = await TestConnectionAsync();
             if (!connectionTest)
@@ -125,6 +99,7 @@ public class ContractApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting contract with ID: {id}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/documents/{id}");
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -161,6 +136,7 @@ public class ContractApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting contracts for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/contracts/user/{userId}");
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -197,6 +173,7 @@ public class ContractApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting expiring contracts for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/contracts/user/{userId}/expiring");
             var responseContent = await response.Content.ReadAsStringAsync();

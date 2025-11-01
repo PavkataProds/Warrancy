@@ -2,18 +2,21 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Add;
 
 public partial class AddContractPage : ContentPage
 {
     private readonly Func<Contract, Task<bool>> onAdd;
+    private readonly AuthenticationService _authService;
     private string? selectedImagePath;
 
     public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
+        _authService = AuthenticationService.Instance;
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -112,6 +115,15 @@ public partial class AddContractPage : ContentPage
 
         try
         {
+            // Get authenticated user ID
+            var userId = await _authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                await DisplayAlert("Error", "You must be logged in to add a contract.", "OK");
+                System.Diagnostics.Debug.WriteLine("[AddContractPage] No authenticated user found");
+                return;
+            }
+
             var contract = new Contract
             {
                 Title = TitleEntry.Text,
@@ -124,7 +136,7 @@ public partial class AddContractPage : ContentPage
                 Status = StatusPicker.SelectedItem?.ToString() ?? "Active",
                 Currency = CurrencyPicker.SelectedItem?.ToString() ?? "USD",
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
-                OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
+                OwnerId = userId.Value // Use authenticated user ID
             };
 
             // Parse contract value if provided
@@ -147,7 +159,7 @@ public partial class AddContractPage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to add contract: {contract.Title}");
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to add contract: {contract.Title} for user: {userId}");
                 bool success = await onAdd(contract);
                 if (!success)
                 {
@@ -163,7 +175,8 @@ public partial class AddContractPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Exception: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving the contract. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Stack trace: {ex.StackTrace}");
+            await DisplayAlert("Error", $"An error occurred while saving the contract: {ex.Message}", "OK");
         }
     }
 }

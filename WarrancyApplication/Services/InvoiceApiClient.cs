@@ -7,39 +7,10 @@ using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication.Services;
 
-public class InvoiceApiClient
+public class InvoiceApiClient : BaseApiClient
 {
-    private readonly HttpClient _client;
-#if DEBUG
-    private readonly string _baseUrl = "https://10.0.2.2:7292";
-#else
-    private readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net";
-#endif
-    private readonly JsonSerializerOptions _jsonOptions = new()
+    public InvoiceApiClient() : base()
     {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = false
-    };
-
-    public InvoiceApiClient()
-    {
-        var handler = new HttpClientHandler();
-        
-#if DEBUG
-        // For development - ignore SSL certificate errors for local testing
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#else
-        // For production - use default validation (Azure certificates should be valid)
-        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
-#endif
-        
-        _client = new HttpClient(handler);
-        _client.BaseAddress = new Uri(_baseUrl);
-        _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        _client.Timeout = TimeSpan.FromSeconds(30);
-        
-        Debug.WriteLine($"[Frontend] InvoiceApiClient initialized with base URL: {_baseUrl}");
     }
 
     public async Task<bool> TestConnectionAsync()
@@ -47,6 +18,7 @@ public class InvoiceApiClient
         try
         {
             Debug.WriteLine("[Frontend] Testing connection to backend...");
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync("api/invoices/user/00000000-0000-0000-0000-000000000000");
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != HttpStatusCode.NotFound;
@@ -68,6 +40,8 @@ public class InvoiceApiClient
             Debug.WriteLine($"[Frontend] SupplierName: {invoice.SupplierName}");
             Debug.WriteLine($"[Frontend] CustomerName: {invoice.CustomerName}");
             Debug.WriteLine($"[Frontend] TotalAmount: {invoice.TotalAmount}");
+
+            await EnsureAuthenticatedAsync();
 
             var connectionTest = await TestConnectionAsync();
             if (!connectionTest)
@@ -110,6 +84,7 @@ public class InvoiceApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting invoices for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/invoices/user/{userId}");
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -138,6 +113,7 @@ public class InvoiceApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting overdue invoices for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/invoices/user/{userId}/overdue");
             var responseContent = await response.Content.ReadAsStringAsync();

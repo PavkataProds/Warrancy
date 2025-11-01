@@ -7,45 +7,17 @@ using WarrancyApplication.Models.Element;
 
 namespace WarrancyApplication.Services;
 
-public class CertificateApiClient
+public class CertificateApiClient : BaseApiClient
 {
-    private readonly HttpClient _client;
-#if DEBUG
-    private readonly string _baseUrl = "https://10.0.2.2:7292";
-#else
-    private readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net";
-#endif
-    private readonly JsonSerializerOptions _jsonOptions = new()
+    public CertificateApiClient() : base()
     {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = false
-    };
-
-    public CertificateApiClient()
-    {
-        var handler = new HttpClientHandler();
-        
-#if DEBUG
-        // For development - ignore SSL certificate errors for local testing
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#else
-        // For production - use default validation (Azure certificates should be valid)
-        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
-#endif
-        
-        _client = new HttpClient(handler);
-        _client.BaseAddress = new Uri(_baseUrl);
-        _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        _client.Timeout = TimeSpan.FromSeconds(30);
-        
-        Debug.WriteLine($"[Frontend] CertificateApiClient initialized with base URL: {_baseUrl}");
     }
 
     public async Task<bool> TestConnectionAsync()
     {
         try
         {
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync("api/certificates/user/00000000-0000-0000-0000-000000000000");
             return response.StatusCode != HttpStatusCode.NotFound;
         }
@@ -65,6 +37,8 @@ public class CertificateApiClient
             Debug.WriteLine($"[Frontend] CertificateNumber: {certificate.CertificateNumber}");
             Debug.WriteLine($"[Frontend] CertificateType: {certificate.CertificateType}");
             Debug.WriteLine($"[Frontend] IssuingAuthority: {certificate.IssuingAuthority}");
+
+            await EnsureAuthenticatedAsync();
 
             var connectionTest = await TestConnectionAsync();
             if (!connectionTest)
@@ -101,6 +75,7 @@ public class CertificateApiClient
     {
         try
         {
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync($"api/certificates/user/{userId}");
             var responseContent = await response.Content.ReadAsStringAsync();
 
@@ -126,6 +101,7 @@ public class CertificateApiClient
     {
         try
         {
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync($"api/certificates/user/{userId}/expiring");
             var responseContent = await response.Content.ReadAsStringAsync();
 
