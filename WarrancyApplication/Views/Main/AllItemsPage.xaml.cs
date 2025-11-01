@@ -7,12 +7,14 @@ using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models;
 using WarrancyApplication.Views.Add;
 using WarrancyApplication.Views.Shared;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication;
 
 public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 {
-    private readonly Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
+    private readonly AuthenticationService _authService;
+    private Guid? _userId;
     
     public ObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
     public ObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
@@ -84,6 +86,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     public AllItemsPage()
     {
         InitializeComponent();
+        _authService = AuthenticationService.Instance;
         RefreshCommand = new Command(async () => await RefreshDataAsync());
         BindingContext = this;
         LoadFilterUsageStats();
@@ -105,6 +108,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        
+        // Get authenticated user ID
+        _userId = await _authService.GetUserIdAsync();
+        
+        if (!_userId.HasValue)
+        {
+            await DisplayAlert("Error", "You must be logged in to view documents.", "OK");
+            return;
+        }
+        
         await LoadAllDocumentData();
         ReorderFiltersByUsage();
     }
@@ -519,12 +532,26 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] Loading all documents data...");
             
+            // Ensure we have a user ID
+            if (!_userId.HasValue)
+            {
+                _userId = await _authService.GetUserIdAsync();
+                
+                if (!_userId.HasValue)
+                {
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] No authenticated user found");
+                    return;
+                }
+            }
+            
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loading documents for user: {_userId.Value}");
+            
             // Load all document types in parallel
             await Task.WhenAll(
-                WarrantyRepository.LoadUserWarrantiesAsync(_userId),
-                ContractRepository.LoadUserContractsAsync(_userId),
-                InvoiceRepository.LoadUserInvoicesAsync(_userId),
-                CertificateRepository.LoadUserCertificatesAsync(_userId)
+                WarrantyRepository.LoadUserWarrantiesAsync(_userId.Value),
+                ContractRepository.LoadUserContractsAsync(_userId.Value),
+                InvoiceRepository.LoadUserInvoicesAsync(_userId.Value),
+                CertificateRepository.LoadUserCertificatesAsync(_userId.Value)
             );
 
             // Clear and populate documents

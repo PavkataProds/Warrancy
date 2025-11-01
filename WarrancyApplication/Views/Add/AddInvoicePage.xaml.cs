@@ -2,18 +2,21 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Add;
 
 public partial class AddInvoicePage : ContentPage
 {
     private readonly Func<Invoice, Task<bool>> onAdd;
+    private readonly AuthenticationService _authService;
     private string? selectedImagePath;
 
     public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
+        _authService = AuthenticationService.Instance;
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -113,6 +116,15 @@ public partial class AddInvoicePage : ContentPage
 
         try
         {
+            // Get authenticated user ID
+            var userId = await _authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                await DisplayAlert("Error", "You must be logged in to add an invoice.", "OK");
+                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] No authenticated user found");
+                return;
+            }
+
             var invoice = new Invoice
             {
                 Title = TitleEntry.Text,
@@ -126,7 +138,7 @@ public partial class AddInvoicePage : ContentPage
                 Status = StatusPicker.SelectedItem?.ToString() ?? "Pending",
                 PaymentMethod = PaymentMethodPicker.SelectedItem?.ToString(),
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
-                OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
+                OwnerId = userId.Value // Use authenticated user ID
             };
 
             // Parse tax amount if provided
@@ -162,7 +174,7 @@ public partial class AddInvoicePage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title}");
+                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title} for user: {userId}");
                 bool success = await onAdd(invoice);
                 if (!success)
                 {
@@ -178,7 +190,8 @@ public partial class AddInvoicePage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Exception: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving the invoice. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Stack trace: {ex.StackTrace}");
+            await DisplayAlert("Error", $"An error occurred while saving the invoice: {ex.Message}", "OK");
         }
     }
 }

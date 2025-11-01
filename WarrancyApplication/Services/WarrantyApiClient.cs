@@ -1,45 +1,17 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Net.Http.Json;
-using System.Net; // Add this for HttpStatusCode
+using System.Net;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication;
 
-public class WarrantyApiClient
+public class WarrantyApiClient : BaseApiClient
 {
-    private readonly HttpClient _client;
-#if DEBUG
-    private readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
-#else
-    private readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Azure production URL
-#endif
-    private readonly JsonSerializerOptions _jsonOptions = new()
+    public WarrantyApiClient() : base()
     {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = false
-    };
-
-    public WarrantyApiClient()
-    {
-        var handler = new HttpClientHandler();
-        
-#if DEBUG
-        // For development - ignore SSL certificate errors for local testing
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-#else
-        // For production - use default validation (Azure certificates should be valid)
-        // handler.ServerCertificateCustomValidationCallback is not set, so it uses default validation
-#endif
-        
-        _client = new HttpClient(handler);
-        _client.BaseAddress = new Uri(_baseUrl);
-        _client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        _client.Timeout = TimeSpan.FromSeconds(30); // Add timeout
-        
-        Debug.WriteLine($"[Frontend] WarrantyApiClient initialized with base URL: {_baseUrl}");
     }
 
     // Test connection method
@@ -48,9 +20,10 @@ public class WarrantyApiClient
         try
         {
             Debug.WriteLine("[Frontend] Testing connection to backend...");
+            await EnsureAuthenticatedAsync();
             var response = await _client.GetAsync("api/warranties/user/00000000-0000-0000-0000-000000000000");
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
-            return response.StatusCode != HttpStatusCode.NotFound; // Any response means connection works
+            return response.StatusCode != System.Net.HttpStatusCode.NotFound; // Any response means connection works
         }
         catch (Exception ex)
         {
@@ -69,6 +42,9 @@ public class WarrantyApiClient
             Debug.WriteLine($"[Frontend] SerialNumber: {warranty.SerialNumber}");
             Debug.WriteLine($"[Frontend] OwnerId: {warranty.OwnerId}");
             Debug.WriteLine($"[Frontend] ExpirationDate: {warranty.ExpirationDate}");
+
+            // Ensure authentication
+            await EnsureAuthenticatedAsync();
 
             // Test connection first
             var connectionTest = await TestConnectionAsync();
@@ -126,6 +102,7 @@ public class WarrantyApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting warranty with ID: {id}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/documents/{id}");
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -162,6 +139,7 @@ public class WarrantyApiClient
         try
         {
             Debug.WriteLine($"[Frontend] Getting warranties for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/warranties/user/{userId}");
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -177,28 +155,28 @@ public class WarrantyApiClient
             else if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
-                return new List<Warranty>(); // Return empty list instead of null
+                return new List<Warranty>();
             }
             else
             {
                 Debug.WriteLine($"[Frontend] Error getting warranties: {response.StatusCode}");
-                return new List<Warranty>(); // Return empty list instead of null
+                return new List<Warranty>();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserWarrantiesAsync: {ex.Message}");
             Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
-            return new List<Warranty>(); // Return empty list instead of null
+            return new List<Warranty>();
         }
     }
 
-    // Add method to get expiring warranties from the new controller
     public async Task<List<Warranty>?> GetExpiringWarrantiesAsync(Guid userId)
     {
         try
         {
             Debug.WriteLine($"[Frontend] Getting expiring warranties for user: {userId}");
+            await EnsureAuthenticatedAsync();
 
             var response = await _client.GetAsync($"api/warranties/user/{userId}/expiring");
             var responseContent = await response.Content.ReadAsStringAsync();

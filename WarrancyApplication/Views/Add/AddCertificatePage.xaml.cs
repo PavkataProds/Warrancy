@@ -2,18 +2,21 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Add;
 
 public partial class AddCertificatePage : ContentPage
 {
     private readonly Func<Certificate, Task<bool>> onAdd;
+    private readonly AuthenticationService _authService;
     private string? selectedImagePath;
 
     public AddCertificatePage(Func<Certificate, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
+        _authService = AuthenticationService.Instance;
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -112,6 +115,15 @@ public partial class AddCertificatePage : ContentPage
 
         try
         {
+            // Get authenticated user ID
+            var userId = await _authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                await DisplayAlert("Error", "You must be logged in to add a certificate.", "OK");
+                System.Diagnostics.Debug.WriteLine("[AddCertificatePage] No authenticated user found");
+                return;
+            }
+
             var certificate = new Certificate
             {
                 Title = TitleEntry.Text,
@@ -125,7 +137,7 @@ public partial class AddCertificatePage : ContentPage
                 Scope = string.IsNullOrWhiteSpace(ScopeEntry.Text) ? null : ScopeEntry.Text,
                 StandardReference = string.IsNullOrWhiteSpace(StandardReferenceEntry.Text) ? null : StandardReferenceEntry.Text,
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
-                OwnerId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000") // Temporary default owner ID
+                OwnerId = userId.Value // Use authenticated user ID
             };
 
             // Add image element if an image was selected
@@ -141,7 +153,7 @@ public partial class AddCertificatePage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Attempting to add certificate: {certificate.Title}");
+                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Attempting to add certificate: {certificate.Title} for user: {userId}");
                 bool success = await onAdd(certificate);
                 if (!success)
                 {
@@ -157,7 +169,8 @@ public partial class AddCertificatePage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Exception: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving the certificate. Please try again.", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Stack trace: {ex.StackTrace}");
+            await DisplayAlert("Error", $"An error occurred while saving the certificate: {ex.Message}", "OK");
         }
     }
 }
