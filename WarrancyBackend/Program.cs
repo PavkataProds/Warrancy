@@ -16,6 +16,11 @@ builder.Services.AddSwaggerGen();
 
 // Configure Entity Framework Core with SQL Server
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Temporary debug logging
+Console.WriteLine($"[Database] Connection string length: {connectionString?.Length ?? 0}");
+Console.WriteLine($"[Database] Connection string preview: {connectionString?.Substring(0, Math.Min(50, connectionString?.Length ?? 0))}...");
+
 builder.Services.AddDbContext<WarrancyDbContext>(options =>
     options.UseSqlServer(connectionString,
         sqlServerOptionsAction: sqlOptions =>
@@ -290,6 +295,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.UseCors();
 }
+
+// Temporarily enable Swagger in production for debugging
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
