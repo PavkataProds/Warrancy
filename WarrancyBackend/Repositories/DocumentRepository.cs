@@ -1,42 +1,58 @@
 using DocumentModel = WarrancyBackend.Document.Document;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using WarrancyBackend.Repositories;
+using Microsoft.EntityFrameworkCore;
+using WarrancyBackend.Data;
 
 namespace WarrancyBackend.Repositories
 {
     public class DocumentRepository : IDocumentRepository
     {
-        private readonly ConcurrentDictionary<Guid, DocumentModel> _documents = new();
+        private readonly WarrancyDbContext _context;
 
-        public Task<DocumentModel?> GetByIdAsync(Guid id) =>
-            Task.FromResult(_documents.TryGetValue(id, out var doc) ? doc : null);
-
-        public Task<IEnumerable<DocumentModel>> GetByOwnerIdAsync(Guid ownerId) =>
-            Task.FromResult(_documents.Values.Where(d => d.OwnerId == ownerId));
-
-        public Task<IEnumerable<DocumentModel>> GetAllAsync() =>
-            Task.FromResult(_documents.Values.AsEnumerable());
-
-        public Task AddAsync(DocumentModel document)
+        public DocumentRepository(WarrancyDbContext context)
         {
-            _documents[document.Id] = document;
-            return Task.CompletedTask;
+            _context = context;
         }
 
-        public Task UpdateAsync(DocumentModel document)
+        public async Task<DocumentModel?> GetByIdAsync(Guid id) =>
+            await _context.Documents
+                .Include(d => d.Elements)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+        public async Task<IEnumerable<DocumentModel>> GetByOwnerIdAsync(Guid ownerId) =>
+            await _context.Documents
+                .Include(d => d.Elements)
+                .Where(d => d.OwnerId == ownerId)
+                .ToListAsync();
+
+        public async Task<IEnumerable<DocumentModel>> GetAllAsync() =>
+            await _context.Documents
+                .Include(d => d.Elements)
+                .ToListAsync();
+
+        public async Task AddAsync(DocumentModel document)
         {
-            _documents[document.Id] = document;
-            return Task.CompletedTask;
+            await _context.Documents.AddAsync(document);
+            await _context.SaveChangesAsync();
         }
 
-        public Task DeleteAsync(Guid id)
+        public async Task UpdateAsync(DocumentModel document)
         {
-            _documents.TryRemove(id, out _);
-            return Task.CompletedTask;
+            _context.Documents.Update(document);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var document = await _context.Documents.FindAsync(id);
+            if (document != null)
+            {
+                _context.Documents.Remove(document);
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

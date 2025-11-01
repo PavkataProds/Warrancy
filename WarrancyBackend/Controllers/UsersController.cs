@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using UserModel = WarrancyBackend.User.User;
@@ -32,6 +34,43 @@ namespace WarrancyBackend.Controllers
         {
             var users = await _userService.GetAllUsersAsync();
             return Ok(users);
+        }
+
+        [HttpGet("me")]
+        public async Task<IActionResult> GetCurrentUser()
+        {
+            try
+            {
+                var userId = User.FindFirst("oid")?.Value ?? User.FindFirst("sub")?.Value;
+                
+                if (string.IsNullOrEmpty(userId))
+                {
+                    Debug.WriteLine("[Backend] No user ID found in claims");
+                    return Unauthorized("User ID not found in token");
+                }
+
+                if (!Guid.TryParse(userId, out var userGuid))
+                {
+                    Debug.WriteLine($"[Backend] Invalid user ID format: {userId}");
+                    return BadRequest("Invalid user ID format");
+                }
+
+                var user = await _userService.GetUserAsync(userGuid);
+                
+                if (user == null)
+                {
+                    Debug.WriteLine($"[Backend] User not found in database: {userGuid}");
+                    return NotFound($"User {userGuid} not found in database");
+                }
+
+                Debug.WriteLine($"[Backend] Current user: {user.Name} ({user.Email})");
+                return Ok(user);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error getting current user: {ex.Message}");
+                return StatusCode(500, "Error retrieving user information");
+            }
         }
 
         [HttpPost]

@@ -1,44 +1,57 @@
 using UserModel = WarrancyBackend.User.User;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using WarrancyBackend.Repositories;
-using Microsoft.AspNetCore.Mvc;
-using WarrancyBackend.Document.Type;
+using Microsoft.EntityFrameworkCore;
+using WarrancyBackend.Data;
 
 namespace WarrancyBackend.Repositories
 {
     public class UserRepository : IUserRepository
     {
-        private readonly ConcurrentDictionary<Guid, UserModel> _users = new();
+        private readonly WarrancyDbContext _context;
 
-        public Task<UserModel?> GetByIdAsync(Guid id) =>
-            Task.FromResult(_users.TryGetValue(id, out var user) ? user : null);
-
-        public Task<UserModel?> GetByEmailAsync(string email) =>
-            Task.FromResult(_users.Values.FirstOrDefault(u => u.Email == email));
-
-        public Task<IEnumerable<UserModel>> GetAllAsync() =>
-            Task.FromResult(_users.Values.AsEnumerable());
-
-        public Task AddAsync(UserModel user)
+        public UserRepository(WarrancyDbContext context)
         {
-            _users[user.Id] = user;
-            return Task.CompletedTask;
+            _context = context;
         }
 
-        public Task UpdateAsync(UserModel user)
+        public async Task<UserModel?> GetByIdAsync(Guid id) =>
+            await _context.Users
+                .Include(u => u.Documents)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+        public async Task<UserModel?> GetByEmailAsync(string email) =>
+            await _context.Users
+                .Include(u => u.Documents)
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+        public async Task<IEnumerable<UserModel>> GetAllAsync() =>
+            await _context.Users
+                .Include(u => u.Documents)
+                .ToListAsync();
+
+        public async Task AddAsync(UserModel user)
         {
-            _users[user.Id] = user;
-            return Task.CompletedTask;
+            await _context.Users.AddAsync(user);
+            await _context.SaveChangesAsync();
         }
 
-        public Task DeleteAsync(Guid id)
+        public async Task UpdateAsync(UserModel user)
         {
-            _users.TryRemove(id, out _);
-            return Task.CompletedTask;
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user != null)
+            {
+                _context.Users.Remove(user);
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }
