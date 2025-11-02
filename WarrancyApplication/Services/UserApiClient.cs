@@ -55,21 +55,22 @@ public class UserApiClient : BaseApiClient
             Debug.WriteLine("[Frontend] Preparing to update user:");
             Debug.WriteLine($"[Frontend] ID: {user.Id}");
             Debug.WriteLine($"[Frontend] Name: {user.Name}");
-            Debug.WriteLine($"[Frontend] Email: {user.Email}");
+            Debug.WriteLine($"[Frontend] Email: {user.Email} (will not be sent to backend)");
 
             await EnsureAuthenticatedAsync();
 
-            // Create a clean DTO for the update
+            // Create a clean DTO for the update - EXCLUDE EMAIL since it's immutable
+            // The backend will preserve the existing email automatically
             var updateDto = new
             {
                 id = user.Id,
-                email = user.Email,
+                // email is NOT included - backend will preserve it from database
                 name = user.Name,
                 profilePictureUrl = user.ProfilePictureUrl
             };
 
             var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
-            Debug.WriteLine($"[Frontend] Request JSON: {json}");
+            Debug.WriteLine($"[Frontend] Request JSON (without email): {json}");
 
             var response = await _client.PutAsJsonAsync($"api/users/{user.Id}", updateDto, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
@@ -79,6 +80,28 @@ public class UserApiClient : BaseApiClient
             if (response.IsSuccessStatusCode)
             {
                 Debug.WriteLine($"[Frontend] User updated successfully");
+                
+                // Update the stored name in SecureStorage so HomePage greeting reflects the change
+                var authService = AuthenticationService.Instance;
+                var currentEmail = await authService.GetUserEmailAsync();
+                var currentUserId = await authService.GetUserIdAsync();
+                var currentProvider = await authService.GetAuthProviderAsync();
+                var currentToken = await authService.GetAuthTokenAsync();
+                
+                if (!string.IsNullOrEmpty(currentEmail) && currentUserId.HasValue && 
+                    !string.IsNullOrEmpty(currentProvider) && !string.IsNullOrEmpty(currentToken))
+                {
+                    // Re-save authentication with updated name
+                    await authService.SaveAuthenticationAsync(
+                        currentToken,
+                        currentUserId.Value,
+                        user.Name, // Updated name
+                        currentEmail,
+                        currentProvider
+                    );
+                    Debug.WriteLine($"[Frontend] Updated stored user name to: {user.Name}");
+                }
+                
                 return true;
             }
             else if (response.StatusCode == HttpStatusCode.Unauthorized)

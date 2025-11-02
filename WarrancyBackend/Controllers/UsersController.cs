@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using UserModel = WarrancyBackend.User.User;
 using WarrancyBackend.Services;
+using WarrancyBackend.DTOs;
 
 namespace WarrancyBackend.Controllers
 {
@@ -103,14 +104,14 @@ namespace WarrancyBackend.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserModel user)
+        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDto updateDto)
         {
             try
             {
                 Debug.WriteLine($"[Backend] PUT /api/users/{id}");
-                Debug.WriteLine($"[Backend] Received user update: Name={user.Name}, Email={user.Email}");
+                Debug.WriteLine($"[Backend] Received user update request for Name: {updateDto.Name}");
                 
-                if (id != user.Id)
+                if (id != updateDto.Id)
                 {
                     Debug.WriteLine("[Backend] Error: ID mismatch");
                     return BadRequest("ID in URL doesn't match user ID");
@@ -123,31 +124,30 @@ namespace WarrancyBackend.Controllers
                     return NotFound();
                 }
 
-                // Email is managed by Microsoft Entra - cannot be changed
-                if (existingUser.Email != user.Email)
+                // Update only modifiable fields
+                if (!string.IsNullOrWhiteSpace(updateDto.Name))
                 {
-                    Debug.WriteLine($"[Backend] Rejected email change attempt: {existingUser.Email} -> {user.Email}");
-                    return BadRequest(new
-                    {
-                        error = "Email cannot be modified",
-                        message = "Email is managed by your identity provider (Microsoft Entra)"
-                    });
+                    Debug.WriteLine($"[Backend] Updating name: {existingUser.Name} -> {updateDto.Name}");
+                    existingUser.Name = updateDto.Name.Trim();
                 }
 
-                // Preserve immutable fields
-                user.CreatedAt = existingUser.CreatedAt;
-                user.Email = existingUser.Email; // Ensure email doesn't change
-                user.ExternalProvider = existingUser.ExternalProvider;
-                user.ExternalProviderId = existingUser.ExternalProviderId;
-                
-                // Update modifiable fields
-                user.Name = user.Name?.Trim() ?? existingUser.Name;
-                user.ProfilePictureUrl = user.ProfilePictureUrl ?? existingUser.ProfilePictureUrl;
-                user.UpdatedAt = DateTime.UtcNow;
+                if (updateDto.ProfilePictureUrl != null)
+                {
+                    Debug.WriteLine($"[Backend] Updating profile picture URL");
+                    existingUser.ProfilePictureUrl = updateDto.ProfilePictureUrl;
+                }
 
-                await _userService.UpdateUserAsync(user);
+                // Preserve immutable fields (these are never changed)
+                // - existingUser.Email (managed by identity provider)
+                // - existingUser.CreatedAt
+                // - existingUser.ExternalProvider
+                // - existingUser.ExternalProviderId
                 
-                Debug.WriteLine($"[Backend] User updated successfully: {user.Name} ({user.Id})");
+                existingUser.UpdatedAt = DateTime.UtcNow;
+
+                await _userService.UpdateUserAsync(existingUser);
+                
+                Debug.WriteLine($"[Backend] User updated successfully: {existingUser.Name} ({existingUser.Id})");
                 return NoContent();
             }
             catch (Exception ex)

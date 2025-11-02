@@ -58,39 +58,59 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Loading user profile...");
             
-            // Try to get user info from API first
+            // Get email from SecureStorage first (this is the authoritative source from login)
+            var storedEmail = await _authService.GetUserEmailAsync();
+            var storedName = await _authService.GetUserNameAsync();
+            var userId = await _authService.GetUserIdAsync();
+            
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Stored credentials: {storedName} ({storedEmail})");
+            
+            // Try to get user info from API
             _currentUser = await _userApiClient.GetCurrentUserAsync();
 
             if (_currentUser != null)
             {
+                System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] API returned: {_currentUser.Name} ({_currentUser.Email})");
+                
+                // IMPORTANT: If stored email is different from API email, prefer stored email
+                // This handles the case where Google login gives us the real email, but backend has the Entra internal email
+                if (!string.IsNullOrEmpty(storedEmail) && 
+                    storedEmail != _currentUser.Email &&
+                    !storedEmail.EndsWith("@warrancy.onmicrosoft.com"))
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Email mismatch detected!");
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Stored (from login): {storedEmail}");
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] API (from backend): {_currentUser.Email}");
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Using stored email as it's from the identity provider");
+                    
+                    // Update the current user object with the correct email
+                    _currentUser.Email = storedEmail;
+                }
+                
                 UserName = _currentUser.Name;
                 UserEmail = _currentUser.Email;
-                System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Loaded from API: {UserName} ({UserEmail})");
+                System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Final display: {UserName} ({UserEmail})");
             }
             else
             {
                 // Fallback to MSAL token claims
-                var userName = await _authService.GetUserNameAsync();
-                var userEmail = await _authService.GetUserEmailAsync();
-                var userId = await _authService.GetUserIdAsync();
-                
-                UserName = userName ?? "User";
-                UserEmail = userEmail ?? "Not available";
+                UserName = storedName ?? "User";
+                UserEmail = storedEmail ?? "Not available";
                 
                 // Create a temporary user object from MSAL claims
-                if (userId.HasValue && !string.IsNullOrEmpty(userName) && !string.IsNullOrEmpty(userEmail))
+                if (userId.HasValue && !string.IsNullOrEmpty(storedName) && !string.IsNullOrEmpty(storedEmail))
                 {
                     _currentUser = new UserInfo
                     {
                         Id = userId.Value,
-                        Name = userName,
-                        Email = userEmail
+                        Name = storedName,
+                        Email = storedEmail
                     };
-                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Created user from MSAL: {UserName} ({UserEmail})");
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Created user from stored credentials: {UserName} ({UserEmail})");
                 }
                 else
                 {
-                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Warning: Could not create user object from MSAL claims");
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Warning: Could not create user object from stored credentials");
                 }
             }
             
