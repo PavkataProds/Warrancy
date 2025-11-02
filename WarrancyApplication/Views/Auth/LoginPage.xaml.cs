@@ -8,11 +8,13 @@ namespace WarrancyApplication.Views.Auth;
 public partial class LoginPage : ContentPage
 {
     private readonly AuthenticationService _authService;
+    private readonly UserApiClient _userApiClient;
 
     public LoginPage()
     {
         InitializeComponent();
         _authService = AuthenticationService.Instance;
+        _userApiClient = new UserApiClient();
     }
 
     private async void OnSignInClicked(object sender, EventArgs e)
@@ -96,9 +98,15 @@ public partial class LoginPage : ContentPage
                 
                 // Extract email - try multiple claim types for external providers
                 string userEmail = 
-                    // Try standard email claims first
+                    // Try standard email claims first (most common for external providers)
                     authResult.ClaimsPrincipal?.FindFirst("email")?.Value 
                     ?? authResult.ClaimsPrincipal?.FindFirst("emails")?.Value
+                    // Try account username if it's a real email (not Entra internal)
+                    ?? (authResult.Account?.Username?.Contains("@") == true && 
+                        !authResult.Account.Username.Contains("@warrancy.onmicrosoft.com") 
+                        ? authResult.Account.Username 
+                        : null)
+                    // Try preferred_username
                     ?? authResult.ClaimsPrincipal?.FindFirst("preferred_username")?.Value
                     // Try standard claim types
                     ?? authResult.ClaimsPrincipal?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value
@@ -106,39 +114,51 @@ public partial class LoginPage : ContentPage
                     // Try Entra-specific claims
                     ?? authResult.ClaimsPrincipal?.FindFirst("signInNames.emailAddress")?.Value
                     ?? authResult.ClaimsPrincipal?.FindFirst("extension_SignInName")?.Value
-                    // Last resort: use account username only if it looks like an email
-                    ?? (authResult.Account?.Username?.Contains("@") == true && 
-                        !authResult.Account.Username.Contains("@warrancy.onmicrosoft.com") 
-                        ? authResult.Account.Username 
-                        : "");
+                    ?? "";
 
-                // If we still don't have an email, try to get it from alternative locations
+                // If we still don't have a valid email or it's the Entra internal one, search all claims
                 if (string.IsNullOrEmpty(userEmail) || userEmail.EndsWith("@warrancy.onmicrosoft.com"))
                 {
-                    // Try to find any claim that looks like an email
+                    Debug.WriteLine("[LoginPage] Primary email not found or is Entra internal, searching all claims...");
+                    
+                    // Try to find any claim that looks like a real email
                     var emailClaim = authResult.ClaimsPrincipal?.Claims
-                        .FirstOrDefault(c => c.Value.Contains("@") && 
+                        .FirstOrDefault(c => !string.IsNullOrEmpty(c.Value) &&
+                                            c.Value.Contains("@") && 
                                             !c.Value.Contains("@warrancy.onmicrosoft.com") &&
-                                            c.Value.Contains("."));
+                                            c.Value.Contains(".") &&
+                                            // Must be a reasonable email format
+                                            System.Text.RegularExpressions.Regex.IsMatch(c.Value, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"));
                     
                     if (emailClaim != null)
                     {
                         userEmail = emailClaim.Value;
-                        Debug.WriteLine($"[LoginPage] Found email in claim: {emailClaim.Type}");
+                        Debug.WriteLine($"[LoginPage] Found real email in claim '{emailClaim.Type}': {userEmail}");
+                    }
+                    else if (userEmail.EndsWith("@warrancy.onmicrosoft.com"))
+                    {
+                        Debug.WriteLine($"[LoginPage] WARNING: Only found Entra internal email: {userEmail}");
+                        Debug.WriteLine("[LoginPage] This may not be the user's real email address");
                     }
                 }
 
                 // Determine provider from email or claims
                 string provider = DetermineProvider(userEmail, authResult);
 
-                Debug.WriteLine($"[LoginPage] Display Name: {userName}, Email: {userEmail}, Provider: {provider}");
+                Debug.WriteLine($"[LoginPage] ===== Authentication Result =====");
+                Debug.WriteLine($"[LoginPage] User ID: {userId}");
+                Debug.WriteLine($"[LoginPage] Display Name from token: {userName}");
+                Debug.WriteLine($"[LoginPage] Email: {userEmail}");
+                Debug.WriteLine($"[LoginPage] Provider: {provider}");
+                Debug.WriteLine($"[LoginPage] ================================");
                 
                 // Debug: Print all claims to see what we're getting
-                Debug.WriteLine("[LoginPage] All claims:");
+                Debug.WriteLine("[LoginPage] All claims received:");
                 foreach (var claim in authResult.ClaimsPrincipal?.Claims ?? Enumerable.Empty<System.Security.Claims.Claim>())
                 {
-                    Debug.WriteLine($"  {claim.Type}: {claim.Value}");
+                    Debug.WriteLine($"  [{claim.Type}] = {claim.Value}");
                 }
+                Debug.WriteLine("[LoginPage] ================================");
 
                 // Ensure we have a valid GUID for userId
                 Guid userGuid;
@@ -148,16 +168,63 @@ public partial class LoginPage : ContentPage
                     Debug.WriteLine($"[LoginPage] Generated GUID from user ID: {userGuid}");
                 }
 
-                // Save authentication to secure storage
+                // IMPORTANT FIX: First save authentication with token for API calls to work
                 await _authService.SaveAuthenticationAsync(
                     authResult.AccessToken,
                     userGuid,
-                    userName,
+                    userName, // Temporary - will be updated below if user exists in DB
                     userEmail,
                     provider
                 );
 
-                Debug.WriteLine("[LoginPage] Authentication saved successfully");
+                Debug.WriteLine("[LoginPage] Initial authentication saved");
+
+                // Now check if user exists in database and get their current name
+                try
+                {
+                    Debug.WriteLine("[LoginPage] Checking for existing user in database...");
+                    var existingUser = await _userApiClient.GetCurrentUserAsync();
+                    
+                    if (existingUser != null)
+                    {
+                        Debug.WriteLine($"[LoginPage] Found existing user in database: {existingUser.Name}");
+                        Debug.WriteLine($"[LoginPage] Database name: '{existingUser.Name}' vs Token name: '{userName}'");
+                        
+                        // Use the name from database instead of token (this preserves user's updates)
+                        if (!string.IsNullOrEmpty(existingUser.Name) && existingUser.Name != userName)
+                        {
+                            Debug.WriteLine($"[LoginPage] ? Using updated name from database: {existingUser.Name}");
+                            userName = existingUser.Name;
+                            
+                            // Update SecureStorage with the database name
+                            await _authService.SaveAuthenticationAsync(
+                                authResult.AccessToken,
+                                userGuid,
+                                userName, // Use database name
+                                userEmail,
+                                provider
+                            );
+                            
+                            Debug.WriteLine("[LoginPage] Authentication updated with database name");
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[LoginPage] Database name matches token name, no update needed");
+                        }
+                    }
+                    else
+                    {
+                        Debug.WriteLine("[LoginPage] User not found in database (new user or sync pending)");
+                        Debug.WriteLine("[LoginPage] Using name from token");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[LoginPage] Warning: Could not fetch user from database: {ex.Message}");
+                    Debug.WriteLine("[LoginPage] Continuing with token name (user may be new or backend unavailable)");
+                }
+
+                Debug.WriteLine($"[LoginPage] Final name being used: {userName}");
 
                 // Navigate to main app
                 Application.Current!.MainPage = new AppShell();

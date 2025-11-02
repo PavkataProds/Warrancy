@@ -246,6 +246,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         base.OnAppearing();
         System.Diagnostics.Debug.WriteLine("[HomePage] OnAppearing called - Loading dashboard data");
+        
+        // Refresh greeting message with latest user name from SecureStorage
+        await UpdateGreetingMessage();
+        
         await LoadDashboardData();
     }
     
