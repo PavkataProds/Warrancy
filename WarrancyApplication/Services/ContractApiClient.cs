@@ -204,4 +204,111 @@ public class ContractApiClient : BaseApiClient
             return new List<Contract>();
         }
     }
+
+    public async Task<bool> UpdateContractAsync(Contract contract)
+    {
+        try
+        {
+            Debug.WriteLine("[Frontend] Preparing to update contract:");
+            Debug.WriteLine($"[Frontend] ID: {contract.Id}");
+            Debug.WriteLine($"[Frontend] Title: {contract.Title}");
+            Debug.WriteLine($"[Frontend] OwnerId: {contract.OwnerId}");
+
+            await EnsureAuthenticatedAsync();
+
+            // Create a clean DTO for the update
+            var updateDto = new
+            {
+                id = contract.Id,
+                ownerId = contract.OwnerId,
+                title = contract.Title,
+                contractNumber = contract.ContractNumber,
+                startDate = contract.StartDate,
+                endDate = contract.EndDate,
+                contractType = contract.ContractType,
+                partyA = contract.PartyA,
+                partyB = contract.PartyB,
+                contractValue = contract.ContractValue,
+                currency = contract.Currency,
+                status = contract.Status,
+                description = contract.Description
+            };
+
+            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            Debug.WriteLine($"[Frontend] Request JSON: {json}");
+
+            var response = await _client.PutAsJsonAsync($"api/contracts/{contract.Id}", updateDto, _jsonOptions);
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] Contract updated successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error updating contract: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in UpdateContractAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
+
+    public async Task<bool> DeleteContractAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Deleting contract with ID: {id}");
+            await EnsureAuthenticatedAsync();
+
+            var response = await _client.DeleteAsync($"api/contracts/{id}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] Contract deleted successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error deleting contract: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in DeleteContractAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
 }

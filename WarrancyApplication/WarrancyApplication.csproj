@@ -117,9 +117,6 @@
 	  <MauiXaml Update="Views\Settings\AboutUsPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\Settings\AccountPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	  <MauiXaml Update="Views\Settings\AppearancePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

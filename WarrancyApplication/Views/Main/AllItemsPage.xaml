@@ -351,7 +351,7 @@
                                                        Margin="0,2,0,0" />
                                             </StackLayout>
                                             
-                                            <StackLayout HorizontalOptions="End" VerticalOptions="Center">
+                                            <StackLayout Orientation="Horizontal" HorizontalOptions="End" VerticalOptions="Center" Spacing="10">
                                                 <Border BackgroundColor="{Binding StatusColor}" 
                                                         StrokeShape="RoundRectangle 10"
                                                         Padding="10,5">
@@ -359,6 +359,23 @@
                                                            FontSize="11" 
                                                            FontAttributes="Bold"
                                                            TextColor="{StaticResource Gray100}" />
+                                                </Border>
+                                                
+                                                <!-- Three Dots Menu Button -->
+                                                <Border WidthRequest="36" HeightRequest="36"
+                                                        BackgroundColor="{StaticResource Gray800}"
+                                                        StrokeShape="RoundRectangle 8"
+                                                        Padding="0">
+                                                    <Border.GestureRecognizers>
+                                                        <TapGestureRecognizer Tapped="OnContextMenuTapped" CommandParameter="{Binding .}" />
+                                                    </Border.GestureRecognizers>
+                                                    <Label Text="⋮" 
+                                                           FontSize="20"
+                                                           FontAttributes="Bold"
+                                                           TextColor="{StaticResource Gray300}"
+                                                           HorizontalOptions="Center" 
+                                                           VerticalOptions="Center"
+                                                           Margin="0,-4,0,0" />
                                                 </Border>
                                             </StackLayout>
                                         </StackLayout>

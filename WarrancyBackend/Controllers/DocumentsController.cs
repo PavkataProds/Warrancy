@@ -205,5 +205,46 @@ namespace WarrancyBackend.Controllers
             Debug.WriteLine($"[Backend] Found {documents.Count()} total documents");
             return Ok(documents);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] Document.Document document)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/documents/{id}");
+                
+                if (id != document.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match document ID");
+                }
+
+                var existingDocument = await _documentService.GetDocumentAsync(id);
+                if (existingDocument == null)
+                {
+                    Debug.WriteLine($"[Backend] Document not found: {id}");
+                    return NotFound();
+                }
+
+                // Preserve original timestamps
+                document.CreatedAt = existingDocument.CreatedAt;
+                document.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.UpdateDocumentAsync(document);
+                
+                Debug.WriteLine($"[Backend] Document updated successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating document: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
     }
 }

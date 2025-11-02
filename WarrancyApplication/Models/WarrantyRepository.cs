@@ -36,6 +36,73 @@ public static class WarrantyRepository
         }
     }
 
+    public static async Task<bool> UpdateWarrantyAsync(Warranty warranty)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to update warranty: {warranty.Title}");
+            var success = await _apiClient.UpdateWarrantyAsync(warranty);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully updated warranty with ID: {warranty.Id}");
+                
+                // Update the warranty in the collection
+                var existingWarranty = Warranties.FirstOrDefault(w => w.Id == warranty.Id);
+                if (existingWarranty != null)
+                {
+                    var index = Warranties.IndexOf(existingWarranty);
+                    Warranties[index] = warranty;
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to update warranty");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception updating warranty: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static async Task<bool> DeleteWarrantyAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to delete warranty with ID: {id}");
+            var success = await _apiClient.DeleteWarrantyAsync(id);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully deleted warranty with ID: {id}");
+                
+                // Remove the warranty from the collection
+                var warranty = Warranties.FirstOrDefault(w => w.Id == id);
+                if (warranty != null)
+                {
+                    Warranties.Remove(warranty);
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to delete warranty");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception deleting warranty: {ex.Message}");
+            return false;
+        }
+    }
+
     public static async Task<Warranty?> GetWarrantyAsync(Guid id)
     {
         return await _apiClient.GetWarrantyAsync(id);

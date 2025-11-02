@@ -37,6 +37,73 @@ public static class ContractRepository
         }
     }
 
+    public static async Task<bool> UpdateContractAsync(Contract contract)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to update contract: {contract.Title}");
+            var success = await _apiClient.UpdateContractAsync(contract);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully updated contract with ID: {contract.Id}");
+                
+                // Update the contract in the collection
+                var existingContract = Contracts.FirstOrDefault(c => c.Id == contract.Id);
+                if (existingContract != null)
+                {
+                    var index = Contracts.IndexOf(existingContract);
+                    Contracts[index] = contract;
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to update contract");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception updating contract: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static async Task<bool> DeleteContractAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to delete contract with ID: {id}");
+            var success = await _apiClient.DeleteContractAsync(id);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully deleted contract with ID: {id}");
+                
+                // Remove the contract from the collection
+                var contract = Contracts.FirstOrDefault(c => c.Id == id);
+                if (contract != null)
+                {
+                    Contracts.Remove(contract);
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to delete contract");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception deleting contract: {ex.Message}");
+            return false;
+        }
+    }
+
     public static async Task<Contract?> GetContractAsync(Guid id)
     {
         return await _apiClient.GetContractAsync(id);

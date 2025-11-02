@@ -129,5 +129,77 @@ namespace WarrancyBackend.Controllers
             Debug.WriteLine($"[Backend] Found {certificates.Count} certificates from authority containing '{authority}' for user: {userId}");
             return Ok(certificates);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateCertificate(Guid id, [FromBody] Certificate certificate)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/certificates/{id}");
+                
+                if (id != certificate.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match certificate ID");
+                }
+
+                var existingDoc = await _documentService.GetDocumentAsync(id);
+                if (existingDoc == null || existingDoc is not Certificate existingCertificate)
+                {
+                    Debug.WriteLine($"[Backend] Certificate not found: {id}");
+                    return NotFound();
+                }
+
+                if (certificate.ExpirationDate <= certificate.IssueDate)
+                {
+                    Debug.WriteLine("[Backend] Error: Expiration date must be after issue date");
+                    return BadRequest("Expiration date must be after issue date");
+                }
+
+                // Preserve original timestamps
+                certificate.CreatedAt = existingCertificate.CreatedAt;
+                certificate.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.UpdateDocumentAsync(certificate);
+                
+                Debug.WriteLine($"[Backend] Certificate updated successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating certificate: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCertificate(Guid id)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] DELETE /api/certificates/{id}");
+                var doc = await _documentService.GetDocumentAsync(id);
+                if (doc == null || doc is not Certificate)
+                {
+                    Debug.WriteLine($"[Backend] Certificate not found: {id}");
+                    return NotFound();
+                }
+
+                await _documentService.DeleteDocumentAsync(id);
+                Debug.WriteLine($"[Backend] Certificate deleted successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error deleting certificate: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, "An error occurred while deleting the certificate");
+            }
+        }
     }
 }

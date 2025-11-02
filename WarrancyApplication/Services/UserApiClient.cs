@@ -1,0 +1,161 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Net.Http.Json;
+using System.Net;
+
+namespace WarrancyApplication.Services;
+
+public class UserApiClient : BaseApiClient
+{
+    public UserApiClient() : base()
+    {
+    }
+
+    public async Task<UserInfo?> GetCurrentUserAsync()
+    {
+        try
+        {
+            Debug.WriteLine("[Frontend] Getting current user from API");
+            await EnsureAuthenticatedAsync();
+
+            var response = await _client.GetAsync("api/users/me");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var user = JsonSerializer.Deserialize<UserInfo>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[Frontend] Successfully retrieved user: {user?.Name}");
+                return user;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                return null;
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error getting user: {response.StatusCode}");
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetCurrentUserAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            return null;
+        }
+    }
+
+    public async Task<bool> UpdateUserAsync(UserInfo user)
+    {
+        try
+        {
+            Debug.WriteLine("[Frontend] Preparing to update user:");
+            Debug.WriteLine($"[Frontend] ID: {user.Id}");
+            Debug.WriteLine($"[Frontend] Name: {user.Name}");
+            Debug.WriteLine($"[Frontend] Email: {user.Email}");
+
+            await EnsureAuthenticatedAsync();
+
+            // Create a clean DTO for the update
+            var updateDto = new
+            {
+                id = user.Id,
+                email = user.Email,
+                name = user.Name,
+                profilePictureUrl = user.ProfilePictureUrl
+            };
+
+            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            Debug.WriteLine($"[Frontend] Request JSON: {json}");
+
+            var response = await _client.PutAsJsonAsync($"api/users/{user.Id}", updateDto, _jsonOptions);
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] User updated successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error updating user: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in UpdateUserAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
+
+    public async Task<bool> DeleteUserAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Deleting user with ID: {id}");
+            await EnsureAuthenticatedAsync();
+
+            var response = await _client.DeleteAsync($"api/users/{id}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] User deleted successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error deleting user: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in DeleteUserAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
+}
+
+/// <summary>
+/// DTO for user information
+/// </summary>
+public class UserInfo
+{
+    public Guid Id { get; set; }
+    public required string Email { get; set; }
+    public required string Name { get; set; }
+    public string? ProfilePictureUrl { get; set; }
+    public string? ExternalProvider { get; set; }
+    public string? ExternalProviderId { get; set; }
+}

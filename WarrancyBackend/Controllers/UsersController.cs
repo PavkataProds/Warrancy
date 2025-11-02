@@ -24,15 +24,23 @@ namespace WarrancyBackend.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUser(Guid id)
         {
+            Debug.WriteLine($"[Backend] GET /api/users/{id}");
             var user = await _userService.GetUserAsync(id);
-            if (user == null) return NotFound();
+            if (user == null)
+            {
+                Debug.WriteLine($"[Backend] User not found: {id}");
+                return NotFound();
+            }
+            Debug.WriteLine($"[Backend] User found: {user.Name} ({user.Email})");
             return Ok(user);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
+            Debug.WriteLine($"[Backend] GET /api/users");
             var users = await _userService.GetAllUsersAsync();
+            Debug.WriteLine($"[Backend] Found {users.Count()} users");
             return Ok(users);
         }
 
@@ -41,7 +49,9 @@ namespace WarrancyBackend.Controllers
         {
             try
             {
-                var userId = User.FindFirst("oid")?.Value ?? User.FindFirst("sub")?.Value;
+                var userId = User.FindFirst("oid")?.Value ?? 
+                            User.FindFirst("sub")?.Value ??
+                            User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
                 
                 if (string.IsNullOrEmpty(userId))
                 {
@@ -76,23 +86,126 @@ namespace WarrancyBackend.Controllers
         [HttpPost]
         public async Task<IActionResult> AddUser([FromBody] UserModel user)
         {
-            await _userService.AddUserAsync(user);
-            return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+            try
+            {
+                Debug.WriteLine($"[Backend] POST /api/users - {user.Email}");
+                user.CreatedAt = DateTime.UtcNow;
+                user.UpdatedAt = DateTime.UtcNow;
+                await _userService.AddUserAsync(user);
+                Debug.WriteLine($"[Backend] User created: {user.Name} ({user.Id})");
+                return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error creating user: {ex.Message}");
+                return StatusCode(500, new { error = "Creation failed", message = ex.Message });
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserModel user)
         {
-            if (id != user.Id) return BadRequest();
-            await _userService.UpdateUserAsync(user);
-            return NoContent();
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/users/{id}");
+                Debug.WriteLine($"[Backend] Received user update: Name={user.Name}, Email={user.Email}");
+                
+                if (id != user.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match user ID");
+                }
+
+                var existingUser = await _userService.GetUserAsync(id);
+                if (existingUser == null)
+                {
+                    Debug.WriteLine($"[Backend] User not found: {id}");
+                    return NotFound();
+                }
+
+                // Email is managed by Microsoft Entra - cannot be changed
+                if (existingUser.Email != user.Email)
+                {
+                    Debug.WriteLine($"[Backend] Rejected email change attempt: {existingUser.Email} -> {user.Email}");
+                    return BadRequest(new
+                    {
+                        error = "Email cannot be modified",
+                        message = "Email is managed by your identity provider (Microsoft Entra)"
+                    });
+                }
+
+                // Preserve immutable fields
+                user.CreatedAt = existingUser.CreatedAt;
+                user.Email = existingUser.Email; // Ensure email doesn't change
+                user.ExternalProvider = existingUser.ExternalProvider;
+                user.ExternalProviderId = existingUser.ExternalProviderId;
+                
+                // Update modifiable fields
+                user.Name = user.Name?.Trim() ?? existingUser.Name;
+                user.ProfilePictureUrl = user.ProfilePictureUrl ?? existingUser.ProfilePictureUrl;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                await _userService.UpdateUserAsync(user);
+                
+                Debug.WriteLine($"[Backend] User updated successfully: {user.Name} ({user.Id})");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating user: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                
+                return StatusCode(500, new
+                {
+                    error = "Update failed",
+                    message = ex.Message,
+                    innerError = ex.InnerException?.Message
+                });
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(Guid id)
         {
-            await _userService.DeleteUserAsync(id);
-            return NoContent();
+            try
+            {
+                Debug.WriteLine($"[Backend] DELETE /api/users/{id}");
+                
+                var user = await _userService.GetUserAsync(id);
+                if (user == null)
+                {
+                    Debug.WriteLine($"[Backend] User not found: {id}");
+                    return NotFound(new { error = "User not found" });
+                }
+
+                Debug.WriteLine($"[Backend] Deleting user: {user.Name} ({user.Email})");
+                
+                // This will cascade delete all documents if configured properly
+                await _userService.DeleteUserAsync(id);
+                
+                Debug.WriteLine($"[Backend] User {id} deleted successfully (including all documents via cascade)");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error deleting user: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                
+                return StatusCode(500, new
+                {
+                    error = "Deletion failed",
+                    message = ex.Message,
+                    innerError = ex.InnerException?.Message
+                });
+            }
         }
     }
 }

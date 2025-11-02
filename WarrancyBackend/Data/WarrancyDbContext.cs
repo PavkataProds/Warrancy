@@ -43,8 +43,10 @@ namespace WarrancyBackend.Data
                 entity.Property(u => u.ExternalProvider).HasMaxLength(50);
                 entity.Property(u => u.ExternalProviderId).HasMaxLength(255);
                 entity.Property(u => u.ProfilePictureUrl).HasMaxLength(500);
+                entity.Property(u => u.CreatedAt).IsRequired();
+                entity.Property(u => u.UpdatedAt).IsRequired();
                 
-                // User owns many Documents
+                // User owns many Documents (cascade delete)
                 entity.HasMany(u => u.Documents)
                     .WithOne()
                     .HasForeignKey(d => d.OwnerId)
