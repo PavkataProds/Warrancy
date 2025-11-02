@@ -153,5 +153,95 @@ namespace WarrancyBackend.Controllers
             Debug.WriteLine($"[Backend] Invoice summary for user {userId}: {summary.TotalInvoices} total invoices");
             return Ok(summary);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateInvoice(Guid id, [FromBody] Invoice invoice)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/invoices/{id}");
+                
+                if (id != invoice.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match invoice ID");
+                }
+
+                var existingDoc = await _documentService.GetDocumentAsync(id);
+                if (existingDoc == null || existingDoc is not Invoice existingInvoice)
+                {
+                    Debug.WriteLine($"[Backend] Invoice not found: {id}");
+                    return NotFound();
+                }
+
+                if (invoice.DueDate < invoice.IssueDate)
+                {
+                    Debug.WriteLine("[Backend] Error: Due date cannot be before issue date");
+                    return BadRequest("Due date cannot be before issue date");
+                }
+
+                if (invoice.TotalAmount <= 0)
+                {
+                    Debug.WriteLine("[Backend] Error: Total amount must be greater than zero");
+                    return BadRequest("Total amount must be greater than zero");
+                }
+
+                if (invoice.TaxAmount.HasValue && invoice.TaxAmount < 0)
+                {
+                    Debug.WriteLine("[Backend] Error: Tax amount cannot be negative");
+                    return BadRequest("Tax amount cannot be negative");
+                }
+
+                if (invoice.NetAmount.HasValue && invoice.NetAmount < 0)
+                {
+                    Debug.WriteLine("[Backend] Error: Net amount cannot be negative");
+                    return BadRequest("Net amount cannot be negative");
+                }
+
+                // Preserve original timestamps
+                invoice.CreatedAt = existingInvoice.CreatedAt;
+                invoice.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.UpdateDocumentAsync(invoice);
+                
+                Debug.WriteLine($"[Backend] Invoice updated successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating invoice: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteInvoice(Guid id)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] DELETE /api/invoices/{id}");
+                var doc = await _documentService.GetDocumentAsync(id);
+                if (doc == null || doc is not Invoice)
+                {
+                    Debug.WriteLine($"[Backend] Invoice not found: {id}");
+                    return NotFound();
+                }
+
+                await _documentService.DeleteDocumentAsync(id);
+                Debug.WriteLine($"[Backend] Invoice deleted successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error deleting invoice: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, "An error occurred while deleting the invoice");
+            }
+        }
     }
 }

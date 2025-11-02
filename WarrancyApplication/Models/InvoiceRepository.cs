@@ -37,6 +37,73 @@ public static class InvoiceRepository
         }
     }
 
+    public static async Task<bool> UpdateInvoiceAsync(Invoice invoice)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to update invoice: {invoice.Title}");
+            var success = await _apiClient.UpdateInvoiceAsync(invoice);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully updated invoice with ID: {invoice.Id}");
+                
+                // Update the invoice in the collection
+                var existingInvoice = Invoices.FirstOrDefault(i => i.Id == invoice.Id);
+                if (existingInvoice != null)
+                {
+                    var index = Invoices.IndexOf(existingInvoice);
+                    Invoices[index] = invoice;
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to update invoice");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception updating invoice: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static async Task<bool> DeleteInvoiceAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Repository] Attempting to delete invoice with ID: {id}");
+            var success = await _apiClient.DeleteInvoiceAsync(id);
+            
+            if (success)
+            {
+                Debug.WriteLine($"[Repository] Successfully deleted invoice with ID: {id}");
+                
+                // Remove the invoice from the collection
+                var invoice = Invoices.FirstOrDefault(i => i.Id == id);
+                if (invoice != null)
+                {
+                    Invoices.Remove(invoice);
+                }
+                
+                return true;
+            }
+            else
+            {
+                Debug.WriteLine("[Repository] Failed to delete invoice");
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Repository] Exception deleting invoice: {ex.Message}");
+            return false;
+        }
+    }
+
     public static async Task LoadUserInvoicesAsync(Guid userId)
     {
         try

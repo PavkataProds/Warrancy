@@ -207,4 +207,108 @@ public class WarrantyApiClient : BaseApiClient
             return new List<Warranty>();
         }
     }
+
+    public async Task<bool> UpdateWarrantyAsync(Warranty warranty)
+    {
+        try
+        {
+            Debug.WriteLine("[Frontend] Preparing to update warranty:");
+            Debug.WriteLine($"[Frontend] ID: {warranty.Id}");
+            Debug.WriteLine($"[Frontend] Title: {warranty.Title}");
+            Debug.WriteLine($"[Frontend] ProductName: {warranty.ProductName}");
+            Debug.WriteLine($"[Frontend] OwnerId: {warranty.OwnerId}");
+
+            await EnsureAuthenticatedAsync();
+
+            // Create a clean DTO for the update
+            // Note: CreatedAt is preserved by the backend, no need to send it
+            var updateDto = new
+            {
+                id = warranty.Id,
+                ownerId = warranty.OwnerId,
+                title = warranty.Title,
+                warrantyStart = warranty.WarrantyStart,
+                expirationDate = warranty.ExpirationDate,
+                productName = warranty.ProductName,
+                serialNumber = warranty.SerialNumber,
+                category = warranty.Category
+            };
+
+            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            Debug.WriteLine($"[Frontend] Request JSON: {json}");
+
+            var response = await _client.PutAsJsonAsync($"api/warranties/{warranty.Id}", updateDto, _jsonOptions);
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] Warranty updated successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error updating warranty: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in UpdateWarrantyAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
+
+    public async Task<bool> DeleteWarrantyAsync(Guid id)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Deleting warranty with ID: {id}");
+            await EnsureAuthenticatedAsync();
+
+            var response = await _client.DeleteAsync($"api/warranties/{id}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"[Frontend] Warranty deleted successfully");
+                return true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                throw new UnauthorizedAccessException("Authentication required. Please log in.");
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error deleting warranty: {response.StatusCode}");
+                Debug.WriteLine($"[Frontend] Error details: {responseContent}");
+                throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
+            }
+        }
+        catch (HttpRequestException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in DeleteWarrantyAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
+        }
+    }
 }

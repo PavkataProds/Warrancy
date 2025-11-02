@@ -41,6 +41,16 @@ namespace WarrancyBackend.Repositories
 
         public async Task UpdateAsync(DocumentModel document)
         {
+            // Detach any existing tracked entity with the same ID
+            var existingEntry = _context.ChangeTracker.Entries<DocumentModel>()
+                .FirstOrDefault(e => e.Entity.Id == document.Id);
+            
+            if (existingEntry != null)
+            {
+                existingEntry.State = EntityState.Detached;
+            }
+
+            // Now attach and mark as modified
             _context.Documents.Update(document);
             await _context.SaveChangesAsync();
         }

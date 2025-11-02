@@ -70,6 +70,78 @@ namespace WarrancyBackend.Controllers
             }
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateWarranty(Guid id, [FromBody] Warranty warranty)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/warranties/{id}");
+                
+                if (id != warranty.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match warranty ID");
+                }
+
+                var existingDoc = await _documentService.GetDocumentAsync(id);
+                if (existingDoc == null || existingDoc is not Warranty existingWarranty)
+                {
+                    Debug.WriteLine($"[Backend] Warranty not found: {id}");
+                    return NotFound();
+                }
+
+                if (warranty.ExpirationDate <= warranty.WarrantyStart)
+                {
+                    Debug.WriteLine("[Backend] Error: Expiration date must be after warranty start date");
+                    return BadRequest("Expiration date must be after warranty start date");
+                }
+
+                // Preserve original timestamps
+                warranty.CreatedAt = existingWarranty.CreatedAt;
+                warranty.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.UpdateDocumentAsync(warranty);
+                
+                Debug.WriteLine($"[Backend] Warranty updated successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating warranty: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteWarranty(Guid id)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] DELETE /api/warranties/{id}");
+                var doc = await _documentService.GetDocumentAsync(id);
+                if (doc == null || doc is not Warranty)
+                {
+                    Debug.WriteLine($"[Backend] Warranty not found: {id}");
+                    return NotFound();
+                }
+
+                await _documentService.DeleteDocumentAsync(id);
+                Debug.WriteLine($"[Backend] Warranty deleted successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error deleting warranty: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, "An error occurred while deleting the warranty");
+            }
+        }
+
         [HttpGet("user/{userId}")]
         public async Task<IActionResult> GetUserWarranties(Guid userId)
         {

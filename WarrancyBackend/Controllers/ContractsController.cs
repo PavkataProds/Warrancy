@@ -111,5 +111,83 @@ namespace WarrancyBackend.Controllers
             Debug.WriteLine($"[Backend] Found {contracts.Count} contracts with status '{status}' for user: {userId}");
             return Ok(contracts);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateContract(Guid id, [FromBody] Contract contract)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] PUT /api/contracts/{id}");
+                
+                if (id != contract.Id)
+                {
+                    Debug.WriteLine("[Backend] Error: ID mismatch");
+                    return BadRequest("ID in URL doesn't match contract ID");
+                }
+
+                var existingDoc = await _documentService.GetDocumentAsync(id);
+                if (existingDoc == null || existingDoc is not Contract existingContract)
+                {
+                    Debug.WriteLine($"[Backend] Contract not found: {id}");
+                    return NotFound();
+                }
+
+                if (contract.EndDate <= contract.StartDate)
+                {
+                    Debug.WriteLine("[Backend] Error: End date must be after start date");
+                    return BadRequest("End date must be after start date");
+                }
+
+                if (contract.ContractValue.HasValue && contract.ContractValue < 0)
+                {
+                    Debug.WriteLine("[Backend] Error: Contract value cannot be negative");
+                    return BadRequest("Contract value cannot be negative");
+                }
+
+                // Preserve original timestamps
+                contract.CreatedAt = existingContract.CreatedAt;
+                contract.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.UpdateDocumentAsync(contract);
+                
+                Debug.WriteLine($"[Backend] Contract updated successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error updating contract: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteContract(Guid id)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] DELETE /api/contracts/{id}");
+                var doc = await _documentService.GetDocumentAsync(id);
+                if (doc == null || doc is not Contract)
+                {
+                    Debug.WriteLine($"[Backend] Contract not found: {id}");
+                    return NotFound();
+                }
+
+                await _documentService.DeleteDocumentAsync(id);
+                Debug.WriteLine($"[Backend] Contract deleted successfully: {id}");
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error deleting contract: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, "An error occurred while deleting the contract");
+            }
+        }
     }
 }

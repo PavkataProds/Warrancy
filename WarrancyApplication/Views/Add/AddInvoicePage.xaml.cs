@@ -11,12 +11,113 @@ public partial class AddInvoicePage : ContentPage
     private readonly Func<Invoice, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
     private string? selectedImagePath;
+    private readonly Invoice? _existingInvoice;
+    private readonly bool _isEditMode;
 
-    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
+    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback, Invoice? existingInvoice = null)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
+        _existingInvoice = existingInvoice;
+        _isEditMode = existingInvoice != null;
+
+        if (_isEditMode)
+        {
+            Title = "Edit Invoice";
+            LoadExistingInvoiceData();
+        }
+    }
+
+    private void LoadExistingInvoiceData()
+    {
+        if (_existingInvoice == null) return;
+
+        TitleEntry.Text = _existingInvoice.Title;
+        InvoiceNumberEntry.Text = _existingInvoice.InvoiceNumber;
+        SupplierNameEntry.Text = _existingInvoice.SupplierName;
+        CustomerNameEntry.Text = _existingInvoice.CustomerName;
+        IssueDatePicker.Date = _existingInvoice.IssueDate;
+        DueDatePicker.Date = _existingInvoice.DueDate;
+        TotalAmountEntry.Text = _existingInvoice.TotalAmount.ToString();
+        
+        if (_existingInvoice.TaxAmount.HasValue)
+        {
+            TaxAmountEntry.Text = _existingInvoice.TaxAmount.Value.ToString();
+        }
+        
+        if (_existingInvoice.NetAmount.HasValue)
+        {
+            NetAmountEntry.Text = _existingInvoice.NetAmount.Value.ToString();
+        }
+        
+        DescriptionEditor.Text = _existingInvoice.Description;
+
+        // Set currency
+        var currencyIndex = -1;
+        for (int i = 0; i < CurrencyPicker.Items.Count; i++)
+        {
+            if (CurrencyPicker.Items[i] == _existingInvoice.Currency)
+            {
+                currencyIndex = i;
+                break;
+            }
+        }
+        if (currencyIndex >= 0)
+        {
+            CurrencyPicker.SelectedIndex = currencyIndex;
+        }
+
+        // Set status
+        var statusIndex = -1;
+        for (int i = 0; i < StatusPicker.Items.Count; i++)
+        {
+            if (StatusPicker.Items[i] == _existingInvoice.Status)
+            {
+                statusIndex = i;
+                break;
+            }
+        }
+        if (statusIndex >= 0)
+        {
+            StatusPicker.SelectedIndex = statusIndex;
+        }
+
+        // Set payment method if available
+        if (!string.IsNullOrEmpty(_existingInvoice.PaymentMethod))
+        {
+            var methodIndex = -1;
+            for (int i = 0; i < PaymentMethodPicker.Items.Count; i++)
+            {
+                if (PaymentMethodPicker.Items[i] == _existingInvoice.PaymentMethod)
+                {
+                    methodIndex = i;
+                    break;
+                }
+            }
+            if (methodIndex >= 0)
+            {
+                PaymentMethodPicker.SelectedIndex = methodIndex;
+            }
+        }
+
+        // Set payment date if status is paid and payment date exists
+        if (_existingInvoice.Status == "Paid" && _existingInvoice.PaymentDate.HasValue)
+        {
+            PaymentDatePicker.Date = _existingInvoice.PaymentDate.Value;
+        }
+
+        // Load image if available
+        var imageElement = _existingInvoice.Elements?.OfType<ImageElement>().FirstOrDefault();
+        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
+        {
+            selectedImagePath = imageElement.ImageUrl;
+            PreviewImage.Source = ImageSource.FromFile(imageElement.ImageUrl);
+            ImagePreviewFrame.IsVisible = true;
+            RemoveImageButton.IsVisible = true;
+            TakePhotoButton.Text = "Retake Photo";
+            PickPhotoButton.Text = "Change Image";
+        }
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -127,6 +228,7 @@ public partial class AddInvoicePage : ContentPage
 
             var invoice = new Invoice
             {
+                Id = _isEditMode ? _existingInvoice!.Id : Guid.Empty,
                 Title = TitleEntry.Text,
                 InvoiceNumber = InvoiceNumberEntry.Text,
                 SupplierName = SupplierNameEntry.Text,
@@ -174,15 +276,15 @@ public partial class AddInvoicePage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to {(_isEditMode ? "update" : "add")} invoice: {invoice.Title} for user: {userId}");
                 bool success = await onAdd(invoice);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Failed to add invoice");
-                    await DisplayAlert("Error", "Failed to save invoice. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to {(_isEditMode ? "update" : "add")} invoice");
+                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} invoice. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Successfully added invoice");
+                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Successfully {(_isEditMode ? "updated" : "added")} invoice");
             }
             
             await Navigation.PopAsync();

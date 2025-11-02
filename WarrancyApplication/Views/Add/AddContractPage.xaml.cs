@@ -11,12 +11,102 @@ public partial class AddContractPage : ContentPage
     private readonly Func<Contract, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
     private string? selectedImagePath;
+    private readonly Contract? _existingContract;
+    private readonly bool _isEditMode;
 
-    public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
+    public AddContractPage(Func<Contract, Task<bool>> onAddCallback, Contract? existingContract = null)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
+        _existingContract = existingContract;
+        _isEditMode = existingContract != null;
+
+        if (_isEditMode)
+        {
+            Title = "Edit Contract";
+            LoadExistingContractData();
+        }
+    }
+
+    private void LoadExistingContractData()
+    {
+        if (_existingContract == null) return;
+
+        TitleEntry.Text = _existingContract.Title;
+        ContractNumberEntry.Text = _existingContract.ContractNumber;
+        PartyAEntry.Text = _existingContract.PartyA;
+        PartyBEntry.Text = _existingContract.PartyB;
+        StartDatePicker.Date = _existingContract.StartDate;
+        EndDatePicker.Date = _existingContract.EndDate;
+        
+        // Set contract type
+        var typeIndex = -1;
+        for (int i = 0; i < ContractTypePicker.Items.Count; i++)
+        {
+            if (ContractTypePicker.Items[i] == _existingContract.ContractType)
+            {
+                typeIndex = i;
+                break;
+            }
+        }
+        if (typeIndex >= 0)
+        {
+            ContractTypePicker.SelectedIndex = typeIndex;
+        }
+
+        // Set status
+        var statusIndex = -1;
+        for (int i = 0; i < StatusPicker.Items.Count; i++)
+        {
+            if (StatusPicker.Items[i] == _existingContract.Status)
+            {
+                statusIndex = i;
+                break;
+            }
+        }
+        if (statusIndex >= 0)
+        {
+            StatusPicker.SelectedIndex = statusIndex;
+        }
+
+        // Set optional fields
+        if (_existingContract.ContractValue.HasValue)
+        {
+            ContractValueEntry.Text = _existingContract.ContractValue.Value.ToString();
+        }
+        
+        // Set currency
+        if (!string.IsNullOrEmpty(_existingContract.Currency))
+        {
+            var currencyIndex = -1;
+            for (int i = 0; i < CurrencyPicker.Items.Count; i++)
+            {
+                if (CurrencyPicker.Items[i] == _existingContract.Currency)
+                {
+                    currencyIndex = i;
+                    break;
+                }
+            }
+            if (currencyIndex >= 0)
+            {
+                CurrencyPicker.SelectedIndex = currencyIndex;
+            }
+        }
+
+        DescriptionEditor.Text = _existingContract.Description;
+
+        // Load image if available
+        var imageElement = _existingContract.Elements?.OfType<ImageElement>().FirstOrDefault();
+        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
+        {
+            selectedImagePath = imageElement.ImageUrl;
+            PreviewImage.Source = ImageSource.FromFile(imageElement.ImageUrl);
+            ImagePreviewFrame.IsVisible = true;
+            RemoveImageButton.IsVisible = true;
+            TakePhotoButton.Text = "Retake Photo";
+            PickPhotoButton.Text = "Change Image";
+        }
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -126,6 +216,7 @@ public partial class AddContractPage : ContentPage
 
             var contract = new Contract
             {
+                Id = _isEditMode ? _existingContract!.Id : Guid.Empty,
                 Title = TitleEntry.Text,
                 ContractNumber = ContractNumberEntry.Text,
                 ContractType = ContractTypePicker.SelectedItem?.ToString() ?? "Other",
@@ -159,15 +250,15 @@ public partial class AddContractPage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to add contract: {contract.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to {(_isEditMode ? "update" : "add")} contract: {contract.Title} for user: {userId}");
                 bool success = await onAdd(contract);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine("[AddContractPage] Failed to add contract");
-                    await DisplayAlert("Error", "Failed to save contract. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to {(_isEditMode ? "update" : "add")} contract");
+                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} contract. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully added contract");
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Successfully {(_isEditMode ? "updated" : "added")} contract");
             }
             
             await Navigation.PopAsync();

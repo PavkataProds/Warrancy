@@ -898,6 +898,177 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async void OnContextMenuTapped(object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            if (e.Parameter is not DocumentViewModel document)
+                return;
+
+            var action = await DisplayActionSheet(
+                $"{document.Title}",
+                "Cancel",
+                null,
+                "?? Edit",
+                "??? Delete");
+
+            switch (action)
+            {
+                case "?? Edit":
+                    await EditDocument(document);
+                    break;
+                case "??? Delete":
+                    await DeleteDocument(document);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in context menu: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+        }
+    }
+
+    private async Task EditDocument(DocumentViewModel document)
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Editing document: {document.Title} ({document.DocumentType})");
+
+            switch (document.DocumentType)
+            {
+                case "Warranty":
+                    var warranty = document.OriginalDocument as Warranty;
+                    if (warranty != null)
+                    {
+                        var editWarrantyPage = new AddWarrantyPage(async (updatedWarranty) =>
+                        {
+                            updatedWarranty.Id = warranty.Id; // Keep the same ID
+                            var success = await WarrantyRepository.UpdateWarrantyAsync(updatedWarranty);
+                            if (success)
+                            {
+                                await LoadAllDocumentData(); // Refresh the list
+                            }
+                            return success;
+                        }, warranty); // Pass existing warranty for editing
+                        await Navigation.PushAsync(editWarrantyPage);
+                    }
+                    break;
+
+                case "Contract":
+                    var contract = document.OriginalDocument as Contract;
+                    if (contract != null)
+                    {
+                        var editContractPage = new AddContractPage(async (updatedContract) =>
+                        {
+                            updatedContract.Id = contract.Id;
+                            var success = await ContractRepository.UpdateContractAsync(updatedContract);
+                            if (success)
+                            {
+                                await LoadAllDocumentData();
+                            }
+                            return success;
+                        }, contract);
+                        await Navigation.PushAsync(editContractPage);
+                    }
+                    break;
+
+                case "Invoice":
+                    var invoice = document.OriginalDocument as Invoice;
+                    if (invoice != null)
+                    {
+                        var editInvoicePage = new AddInvoicePage(async (updatedInvoice) =>
+                        {
+                            updatedInvoice.Id = invoice.Id;
+                            var success = await InvoiceRepository.UpdateInvoiceAsync(updatedInvoice);
+                            if (success)
+                            {
+                                await LoadAllDocumentData();
+                            }
+                            return success;
+                        }, invoice);
+                        await Navigation.PushAsync(editInvoicePage);
+                    }
+                    break;
+
+                case "Certificate":
+                    var certificate = document.OriginalDocument as Certificate;
+                    if (certificate != null)
+                    {
+                        var editCertificatePage = new AddCertificatePage(async (updatedCertificate) =>
+                        {
+                            updatedCertificate.Id = certificate.Id;
+                            var success = await CertificateRepository.UpdateCertificateAsync(updatedCertificate);
+                            if (success)
+                            {
+                                await LoadAllDocumentData();
+                            }
+                            return success;
+                        }, certificate);
+                        await Navigation.PushAsync(editCertificatePage);
+                    }
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error editing document: {ex.Message}");
+            await DisplayAlert("Error", "Failed to open edit page. Please try again.", "OK");
+        }
+    }
+
+    private async Task DeleteDocument(DocumentViewModel document)
+    {
+        try
+        {
+            var confirm = await DisplayAlert(
+                "Delete Document",
+                $"Are you sure you want to delete '{document.Title}'? This action cannot be undone.",
+                "Delete",
+                "Cancel");
+
+            if (!confirm)
+                return;
+
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Deleting document: {document.Title} ({document.DocumentType})");
+
+            bool success = false;
+
+            switch (document.DocumentType)
+            {
+                case "Warranty":
+                    success = await WarrantyRepository.DeleteWarrantyAsync(document.Id);
+                    break;
+                case "Contract":
+                    success = await ContractRepository.DeleteContractAsync(document.Id);
+                    break;
+                case "Invoice":
+                    success = await InvoiceRepository.DeleteInvoiceAsync(document.Id);
+                    break;
+                case "Certificate":
+                    success = await CertificateRepository.DeleteCertificateAsync(document.Id);
+                    break;
+            }
+
+            if (success)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Successfully deleted document");
+                await LoadAllDocumentData(); // Refresh the list
+                await DisplayAlert("Success", "Document deleted successfully.", "OK");
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Failed to delete document");
+                await DisplayAlert("Error", "Failed to delete document. Please try again.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error deleting document: {ex.Message}");
+            await DisplayAlert("Error", $"An error occurred: {ex.Message}", "OK");
+        }
+    }
+
     private async void OnAddButtonClicked(object? sender, TappedEventArgs e)
     {
         try
