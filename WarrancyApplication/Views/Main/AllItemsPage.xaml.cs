@@ -560,6 +560,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add warranties with modern icons
             foreach (var warranty in WarrantyRepository.Warranties)
             {
+                // Get image URL from Elements if available
+                var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                var imageUrl = imageElement?.ImageUrl;
+                
                 AllDocuments.Add(new DocumentViewModel
                 {
                     Id = warranty.Id,
@@ -571,6 +575,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     StatusColor = GetStatusColor(warranty.ExpirationDate),
                     Icon = GetCategoryIcon(warranty.Category),
                     IconBackgroundColor = GetIconBackgroundColor("Warranty"),
+                    ImageUrl = imageUrl, // Add image URL
                     OriginalDocument = warranty
                 });
             }
@@ -578,6 +583,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add contracts with modern icon
             foreach (var contract in ContractRepository.Contracts)
             {
+                // Get image URL from Elements if available
+                var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                var imageUrl = imageElement?.ImageUrl;
+                
                 AllDocuments.Add(new DocumentViewModel
                 {
                     Id = contract.Id,
@@ -589,6 +598,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     StatusColor = GetStatusColor(contract.EndDate),
                     Icon = "??",
                     IconBackgroundColor = GetIconBackgroundColor("Contract"),
+                    ImageUrl = imageUrl, // Add image URL
                     OriginalDocument = contract
                 });
             }
@@ -596,6 +606,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add invoices with modern icon
             foreach (var invoice in InvoiceRepository.Invoices)
             {
+                // Get image URL from Elements if available
+                var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                var imageUrl = imageElement?.ImageUrl;
+                
                 AllDocuments.Add(new DocumentViewModel
                 {
                     Id = invoice.Id,
@@ -607,6 +621,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     StatusColor = GetStatusColor(invoice.DueDate),
                     Icon = "??",
                     IconBackgroundColor = GetIconBackgroundColor("Invoice"),
+                    ImageUrl = imageUrl, // Add image URL
                     OriginalDocument = invoice
                 });
             }
@@ -614,6 +629,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add certificates with modern icon
             foreach (var certificate in CertificateRepository.Certificates)
             {
+                // Get image URL from Elements if available
+                var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                var imageUrl = imageElement?.ImageUrl;
+                
                 AllDocuments.Add(new DocumentViewModel
                 {
                     Id = certificate.Id,
@@ -625,6 +644,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     StatusColor = GetStatusColor(certificate.ExpirationDate),
                     Icon = "??",
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
+                    ImageUrl = imageUrl, // Add image URL
                     OriginalDocument = certificate
                 });
             }
@@ -1259,6 +1279,12 @@ public class DocumentViewModel
     public string Icon { get; set; } = "";
     public required Color IconBackgroundColor { get; set; }
     public required object OriginalDocument { get; set; }
+    
+    // Image URL from blob storage (null if no image uploaded)
+    public string? ImageUrl { get; set; }
+    
+    // Determine if we should show image or icon
+    public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 
     public string ExpirationText => $"Expires: {ExpirationDate:MMM dd, yyyy}";
     public string DaysLeftText

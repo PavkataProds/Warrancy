@@ -9,7 +9,9 @@ public partial class AddWarrantyPage : ContentPage
 {
     private readonly Func<Warranty, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
+    private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
+    private string? uploadedImageUrl; // Blob storage URL
     private readonly Warranty? _existingWarranty;
     private readonly bool _isEditMode;
 
@@ -18,6 +20,7 @@ public partial class AddWarrantyPage : ContentPage
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
+        _blobStorageService = new BlobStorageService();
         _existingWarranty = existingWarranty;
         _isEditMode = existingWarranty != null;
 
@@ -57,12 +60,12 @@ public partial class AddWarrantyPage : ContentPage
             CategoryPicker.SelectedIndex = categoryIndex;
         }
 
-        // Load image if available
+        // Load image if available (from blob storage)
         var imageElement = _existingWarranty.Elements?.OfType<ImageElement>().FirstOrDefault();
         if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
         {
-            selectedImagePath = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromFile(imageElement.ImageUrl);
+            uploadedImageUrl = imageElement.ImageUrl;
+            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
             TakePhotoButton.Text = "Retake Photo";
@@ -112,43 +115,98 @@ public partial class AddWarrantyPage : ContentPage
     {
         try
         {
-            // Save the image to local app data
-            var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
-            
-            using (var stream = await photo.OpenReadAsync())
-            using (var newStream = File.OpenWrite(newFile))
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Processing selected image: {photo.FileName}");
+
+            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                await stream.CopyToAsync(newStream);
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Deleting old image before upload: {uploadedImageUrl}");
+                try
+                {
+                    var deleted = await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    if (deleted)
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Old image deleted successfully");
+                    }
+                }
+                catch (Exception deleteEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to delete old image: {deleteEx.Message}");
+                    // Continue anyway - new upload is more important
+                }
+                
+                // Clear the old URL
+                uploadedImageUrl = null;
             }
 
-            selectedImagePath = newFile;
+            // STEP 2: Show loading indicator
+            LoadingIndicator.IsVisible = true;
+            UploadStatusLabel.Text = "Uploading image...";
+            UploadStatusLabel.IsVisible = true;
 
-            // Update UI
-            PreviewImage.Source = ImageSource.FromFile(newFile);
+            // STEP 3: Upload new image to blob storage
+            using var stream = await photo.OpenReadAsync();
+            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
+
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Image uploaded successfully: {uploadedImageUrl}");
+
+            // STEP 4: Update UI
+            selectedImagePath = photo.FullPath;
+            UploadStatusLabel.Text = "Upload complete!";
+            await Task.Delay(1000); // Show success message briefly
+
+            // STEP 5: Hide loading and update preview
+            LoadingIndicator.IsVisible = false;
+            UploadStatusLabel.IsVisible = false;
+
+            // STEP 6: Show image preview
+            PreviewImage.Source = ImageSource.FromFile(selectedImagePath);
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-
-            // Update button text to indicate image is selected
+            
+            // STEP 7: Update button text to indicate image is loaded
             TakePhotoButton.Text = "Retake Photo";
             PickPhotoButton.Text = "Change Image";
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error processing image: {ex.Message}");
+            LoadingIndicator.IsVisible = false;
+            UploadStatusLabel.IsVisible = false;
+
+            await DisplayAlert("Upload Error",
+                $"Unable to process image: {ex.Message}",
+                "OK");
         }
     }
 
-    private void OnRemoveImageClicked(object sender, EventArgs e)
+    private async void OnRemoveImageClicked(object sender, EventArgs e)
     {
-        // Clear the selected image
-        selectedImagePath = null;
-        PreviewImage.Source = null;
-        ImagePreviewFrame.IsVisible = false;
-        RemoveImageButton.IsVisible = false;
+        try
+        {
+            // Delete from blob storage if it was uploaded
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Deleting image from blob storage: {uploadedImageUrl}");
+                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+            }
+            
+            // Clear local state
+            selectedImagePath = null;
+            uploadedImageUrl = null;
+            PreviewImage.Source = null;
+            ImagePreviewFrame.IsVisible = false;
+            RemoveImageButton.IsVisible = false;
 
-        // Reset button text
-        TakePhotoButton.Text = "Take Photo";
-        PickPhotoButton.Text = "Gallery";
+            // Reset button text
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error removing image: {ex.Message}");
+            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+        }
     }
 
     private async void OnAddClicked(object sender, EventArgs e)
@@ -189,12 +247,13 @@ public partial class AddWarrantyPage : ContentPage
                 OwnerId = userId.Value // Use authenticated user ID
             };
 
-            // Add image element if an image was selected
-            if (!string.IsNullOrEmpty(selectedImagePath))
+            // Add image element if an image was uploaded to blob storage
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding image element with blob URL: {uploadedImageUrl}");
                 var imageElement = new ImageElement
                 {
-                    ImageUrl = selectedImagePath,
+                    ImageUrl = uploadedImageUrl, // Store blob storage URL
                     Order = 0
                 };
                 warranty.AddElement(imageElement);

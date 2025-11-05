@@ -1,0 +1,131 @@
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using Azure.Storage.Sas;
+using System;
+using System.IO;
+using System.Threading.Tasks;
+
+namespace WarrancyBackend.Services
+{
+    public class BlobStorageService : IBlobStorageService
+    {
+        private readonly BlobServiceClient _blobServiceClient;
+        private readonly string _defaultContainerName;
+        private readonly string _imagesContainerName;
+
+        public BlobStorageService(IConfiguration configuration)
+        {
+            // Try both config paths for flexibility
+            var connectionString = configuration["BlobStorage:ConnectionString"] 
+                ?? configuration["AzureBlobStorage:ConnectionString"]
+                ?? throw new InvalidOperationException("Azure Blob Storage connection string is not configured");
+
+            _blobServiceClient = new BlobServiceClient(connectionString);
+            _defaultContainerName = configuration["BlobStorage:DefaultContainerName"] 
+                ?? configuration["AzureBlobStorage:DefaultContainerName"] 
+                ?? "warrancy-files";
+            _imagesContainerName = configuration["BlobStorage:ImagesContainerName"] 
+                ?? configuration["AzureBlobStorage:ImagesContainerName"] 
+                ?? "warrancy-images";
+        }
+
+        public async Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, string? containerName = null)
+        {
+            var container = containerName ?? _defaultContainerName;
+            
+            // Ensure container exists
+            var containerClient = _blobServiceClient.GetBlobContainerClient(container);
+            await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob);
+
+            // Generate unique file name to avoid collisions
+            var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
+            var blobClient = containerClient.GetBlobClient(uniqueFileName);
+
+            // Upload the file
+            var blobHttpHeaders = new BlobHttpHeaders { ContentType = contentType };
+            await blobClient.UploadAsync(fileStream, new BlobUploadOptions { HttpHeaders = blobHttpHeaders });
+
+            return blobClient.Uri.ToString();
+        }
+
+        public async Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream)
+        {
+            return await UploadFileAsync(fileName, contentType, fileStream, _imagesContainerName);
+        }
+
+        public async Task<bool> DeleteFileAsync(string blobUrl)
+        {
+            try
+            {
+                var uri = new Uri(blobUrl);
+                
+                // Extract container name and blob name from URL
+                // URL format: https://accountname.blob.core.windows.net/container-name/blob-name
+                var pathSegments = uri.AbsolutePath.TrimStart('/').Split('/', 2);
+                
+                if (pathSegments.Length < 2)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[BlobStorage] Invalid blob URL format: {blobUrl}");
+                    return false;
+                }
+                
+                var containerName = pathSegments[0];
+                var blobName = pathSegments[1];
+                
+                System.Diagnostics.Debug.WriteLine($"[BlobStorage] Attempting to delete blob: Container={containerName}, Blob={blobName}");
+                
+                // Get container client with authentication
+                var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+                var blobClient = containerClient.GetBlobClient(blobName);
+                
+                // Delete the blob
+                var response = await blobClient.DeleteIfExistsAsync();
+                
+                if (response.Value)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[BlobStorage] ? Blob deleted successfully: {blobName}");
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"[BlobStorage] ?? Blob not found (may already be deleted): {blobName}");
+                }
+                
+                return response.Value;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BlobStorage] ? Error deleting blob: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[BlobStorage] Exception type: {ex.GetType().Name}");
+                System.Diagnostics.Debug.WriteLine($"[BlobStorage] Stack trace: {ex.StackTrace}");
+                return false;
+            }
+        }
+
+        public async Task<string> GetSasUrlAsync(string blobUrl, int expiryMinutes = 60)
+        {
+            var uri = new Uri(blobUrl);
+            var blobClient = new BlobClient(uri);
+
+            // Check if blob exists
+            if (!await blobClient.ExistsAsync())
+            {
+                throw new FileNotFoundException("Blob not found", blobUrl);
+            }
+
+            // Generate SAS token
+            var sasBuilder = new BlobSasBuilder
+            {
+                BlobContainerName = blobClient.BlobContainerName,
+                BlobName = blobClient.Name,
+                Resource = "b",
+                StartsOn = DateTimeOffset.UtcNow.AddMinutes(-5), // Start 5 minutes ago to account for clock skew
+                ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(expiryMinutes)
+            };
+
+            sasBuilder.SetPermissions(BlobSasPermissions.Read);
+
+            var sasToken = blobClient.GenerateSasUri(sasBuilder);
+            return sasToken.ToString();
+        }
+    }
+}

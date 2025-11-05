@@ -16,10 +16,12 @@ namespace WarrancyBackend.Controllers
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly IDocumentService _documentService; // Add document service
 
-        public UsersController(IUserService userService)
+        public UsersController(IUserService userService, IDocumentService documentService)
         {
             _userService = userService;
+            _documentService = documentService;
         }
 
         [HttpGet("{id}")]
@@ -184,10 +186,15 @@ namespace WarrancyBackend.Controllers
 
                 Debug.WriteLine($"[Backend] Deleting user: {user.Name} ({user.Email})");
                 
-                // This will cascade delete all documents if configured properly
+                // Step 1: Delete all document blobs FIRST (before cascade delete)
+                Debug.WriteLine($"[Backend] Step 1: Cleaning up all user document blobs...");
+                await _documentService.DeleteUserDocumentBlobsAsync(id);
+                
+                // Step 2: Delete user (cascade deletes documents from database)
+                Debug.WriteLine($"[Backend] Step 2: Deleting user (cascade deletes documents)...");
                 await _userService.DeleteUserAsync(id);
                 
-                Debug.WriteLine($"[Backend] User {id} deleted successfully (including all documents via cascade)");
+                Debug.WriteLine($"[Backend] ? User {id} deleted successfully (including all blobs)");
                 return NoContent();
             }
             catch (Exception ex)

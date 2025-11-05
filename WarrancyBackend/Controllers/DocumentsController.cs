@@ -185,8 +185,15 @@ namespace WarrancyBackend.Controllers
                     return NotFound();
                 }
 
+                // Delete blob storage files FIRST (before database record)
+                Debug.WriteLine($"[Backend] Step 1: Cleaning up blob storage files...");
+                await _documentService.DeleteDocumentBlobsAsync(id);
+                
+                // Then delete database record
+                Debug.WriteLine($"[Backend] Step 2: Deleting database record...");
                 await _documentService.DeleteDocumentAsync(id);
-                Debug.WriteLine($"[Backend] Document deleted successfully: {id}");
+                
+                Debug.WriteLine($"[Backend] ? Document deleted successfully (including blobs): {id}");
                 return NoContent();
             }
             catch (Exception ex)

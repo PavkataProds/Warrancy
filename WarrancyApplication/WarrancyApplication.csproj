@@ -144,6 +144,7 @@
 	  <Folder Include="Controls\" />
 	  <Folder Include="Platforms\Android\Handlers\" />
 	  <Folder Include="Platforms\iOS\Handlers\" />
+	  <Folder Include="Views\Debug\" />
 	</ItemGroup>
 
 </Project>

@@ -178,6 +178,22 @@
                               Aspect="AspectFit" />
                    </Border>
                    
+                   <!-- Loading Indicator -->
+                   <VerticalStackLayout x:Name="LoadingIndicator" 
+                                        IsVisible="False" 
+                                        Spacing="10"
+                                        HorizontalOptions="Center">
+                       <ActivityIndicator IsRunning="True"
+                                          Color="{StaticResource AccentLight}"
+                                          HeightRequest="40"
+                                          WidthRequest="40" />
+                       <Label x:Name="UploadStatusLabel"
+                              Text="Uploading image..."
+                              Style="{StaticResource Caption}"
+                              TextColor="{StaticResource Gray400}"
+                              HorizontalOptions="Center" />
+                   </VerticalStackLayout>
+                   
                    <!-- Image Action Buttons -->
                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                        <Button x:Name="TakePhotoButton"
