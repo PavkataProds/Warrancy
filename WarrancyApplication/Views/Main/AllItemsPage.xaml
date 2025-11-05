@@ -333,11 +333,26 @@
                                                             Radius="6" 
                                                             Opacity="0.3" />
                                                 </Border.Shadow>
-                                                <Label Text="{Binding Icon}" 
-                                                       FontSize="26" 
-                                                       TextColor="{StaticResource Gray100}"
-                                                       HorizontalOptions="Center" 
-                                                       VerticalOptions="Center" />
+                                                
+                                                <!-- Show uploaded image if available, otherwise show icon -->
+                                                <Grid>
+                                                    <!-- Image from blob storage (if uploaded) -->
+                                                    <Image Source="{Binding ImageUrl}"
+                                                           Aspect="AspectFill"
+                                                           IsVisible="{Binding HasImage}">
+                                                        <Image.Clip>
+                                                            <RoundRectangleGeometry Rect="0,0,52,52" CornerRadius="11" />
+                                                        </Image.Clip>
+                                                    </Image>
+                                                    
+                                                    <!-- Fallback icon (if no image) -->
+                                                    <Label Text="{Binding Icon}" 
+                                                           FontSize="26" 
+                                                           TextColor="{StaticResource Gray100}"
+                                                           HorizontalOptions="Center" 
+                                                           VerticalOptions="Center"
+                                                           IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}" />
+                                                </Grid>
                                             </Border>
                                             
                                             <StackLayout HorizontalOptions="FillAndExpand" VerticalOptions="Center">

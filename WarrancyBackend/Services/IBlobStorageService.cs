@@ -1,0 +1,43 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+
+namespace WarrancyBackend.Services
+{
+    public interface IBlobStorageService
+    {
+        /// <summary>
+        /// Uploads a file to blob storage
+        /// </summary>
+        /// <param name="fileName">The name of the file</param>
+        /// <param name="contentType">The MIME type of the file</param>
+        /// <param name="fileStream">The file stream to upload</param>
+        /// <param name="containerName">Optional container name (defaults to 'warrancy-files')</param>
+        /// <returns>The URL of the uploaded blob</returns>
+        Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, string? containerName = null);
+
+        /// <summary>
+        /// Uploads an image to blob storage in the images container
+        /// </summary>
+        /// <param name="fileName">The name of the image file</param>
+        /// <param name="contentType">The MIME type of the image</param>
+        /// <param name="fileStream">The image stream to upload</param>
+        /// <returns>The URL of the uploaded image</returns>
+        Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream);
+
+        /// <summary>
+        /// Deletes a file from blob storage
+        /// </summary>
+        /// <param name="blobUrl">The full URL of the blob to delete</param>
+        /// <returns>True if deleted successfully, false otherwise</returns>
+        Task<bool> DeleteFileAsync(string blobUrl);
+
+        /// <summary>
+        /// Gets a temporary SAS URL for a blob (for secure download)
+        /// </summary>
+        /// <param name="blobUrl">The full URL of the blob</param>
+        /// <param name="expiryMinutes">How long the SAS URL should be valid (default: 60 minutes)</param>
+        /// <returns>A temporary SAS URL</returns>
+        Task<string> GetSasUrlAsync(string blobUrl, int expiryMinutes = 60);
+    }
+}

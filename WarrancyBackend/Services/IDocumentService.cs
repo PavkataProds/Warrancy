@@ -13,5 +13,15 @@ namespace WarrancyBackend.Services
         Task AddDocumentAsync(DocumentModel document);
         Task UpdateDocumentAsync(DocumentModel document);
         Task DeleteDocumentAsync(Guid id);
+        
+        /// <summary>
+        /// Delete all blob storage files associated with a document
+        /// </summary>
+        Task DeleteDocumentBlobsAsync(Guid documentId);
+        
+        /// <summary>
+        /// Delete all blob storage files for all user documents
+        /// </summary>
+        Task DeleteUserDocumentBlobsAsync(Guid userId);
     }
 }

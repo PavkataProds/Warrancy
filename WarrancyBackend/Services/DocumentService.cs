@@ -1,26 +1,160 @@
 using DocumentModel = WarrancyBackend.Document.Document;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Diagnostics;
 using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
+using WarrancyBackend.Document.Element;
 
 namespace WarrancyBackend.Services
 {
     public class DocumentService : IDocumentService
     {
         private readonly IDocumentRepository _documentRepository;
+        private readonly IBlobStorageService _blobStorageService;
 
-        public DocumentService(IDocumentRepository documentRepository)
+        public DocumentService(
+            IDocumentRepository documentRepository,
+            IBlobStorageService blobStorageService)
         {
             _documentRepository = documentRepository;
+            _blobStorageService = blobStorageService;
         }
 
+        // Existing methods
         public Task<DocumentModel?> GetDocumentAsync(Guid id) => _documentRepository.GetByIdAsync(id);
         public Task<IEnumerable<DocumentModel>> GetDocumentsByOwnerAsync(Guid ownerId) => _documentRepository.GetByOwnerIdAsync(ownerId);
         public Task<IEnumerable<DocumentModel>> GetAllDocumentsAsync() => _documentRepository.GetAllAsync();
         public Task AddDocumentAsync(DocumentModel document) => _documentRepository.AddAsync(document);
         public Task UpdateDocumentAsync(DocumentModel document) => _documentRepository.UpdateAsync(document);
         public Task DeleteDocumentAsync(Guid id) => _documentRepository.DeleteAsync(id);
+
+        // Blob cleanup methods
+        public async Task DeleteDocumentBlobsAsync(Guid documentId)
+        {
+            try
+            {
+                var document = await _documentRepository.GetByIdAsync(documentId);
+                if (document == null)
+                {
+                    Debug.WriteLine($"[Backend] DeleteDocumentBlobsAsync: Document not found: {documentId}");
+                    return;
+                }
+
+                Debug.WriteLine($"[Backend] ??? Cleaning up blobs for document: {documentId} ({document.Title})");
+
+                // Extract all ImageElement URLs
+                var imageElements = document.Elements?
+                    .OfType<ImageElement>()
+                    .Where(e => !string.IsNullOrEmpty(e.ImageUrl))
+                    .ToList() ?? new List<ImageElement>();
+
+                // Extract all FileElement URLs
+                var fileElements = document.Elements?
+                    .OfType<FileElement>()
+                    .Where(e => !string.IsNullOrEmpty(e.FileUrl))
+                    .ToList() ?? new List<FileElement>();
+
+                var totalFiles = imageElements.Count + fileElements.Count;
+
+                if (totalFiles == 0)
+                {
+                    Debug.WriteLine($"[Backend] No files to delete for document: {documentId}");
+                    return;
+                }
+
+                Debug.WriteLine($"[Backend] Found {imageElements.Count} image(s) and {fileElements.Count} file(s) to delete");
+
+                // Delete each image blob
+                foreach (var imageElement in imageElements)
+                {
+                    try
+                    {
+                        Debug.WriteLine($"[Backend] Deleting image blob: {imageElement.ImageUrl}");
+                        var deleted = await _blobStorageService.DeleteFileAsync(imageElement.ImageUrl);
+
+                        if (deleted)
+                        {
+                            Debug.WriteLine($"[Backend] ? Image blob deleted successfully");
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[Backend] ?? Image blob deletion returned false (may not exist)");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[Backend] ?? Failed to delete image blob: {ex.Message}");
+                        // Continue with other files even if one fails
+                    }
+                }
+
+                // Delete each file blob
+                foreach (var fileElement in fileElements)
+                {
+                    try
+                    {
+                        Debug.WriteLine($"[Backend] Deleting file blob: {fileElement.FileUrl}");
+                        var deleted = await _blobStorageService.DeleteFileAsync(fileElement.FileUrl);
+
+                        if (deleted)
+                        {
+                            Debug.WriteLine($"[Backend] ? File blob deleted successfully");
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[Backend] ?? File blob deletion returned false (may not exist)");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[Backend] ?? Failed to delete file blob: {ex.Message}");
+                        // Continue with other files even if one fails
+                    }
+                }
+
+                Debug.WriteLine($"[Backend] ? Blob cleanup completed for document: {documentId}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] ? Error in DeleteDocumentBlobsAsync: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                // Don't throw - we don't want blob cleanup errors to prevent document deletion
+            }
+        }
+
+        public async Task DeleteUserDocumentBlobsAsync(Guid userId)
+        {
+            try
+            {
+                var documents = await _documentRepository.GetByOwnerIdAsync(userId);
+                var documentList = documents.ToList();
+
+                Debug.WriteLine($"[Backend] ??? Cleaning up blobs for user: {userId}");
+                Debug.WriteLine($"[Backend] Found {documentList.Count} document(s)");
+
+                if (documentList.Count == 0)
+                {
+                    Debug.WriteLine($"[Backend] No documents to cleanup for user: {userId}");
+                    return;
+                }
+
+                // Delete blobs for each document
+                foreach (var document in documentList)
+                {
+                    await DeleteDocumentBlobsAsync(document.Id);
+                }
+
+                Debug.WriteLine($"[Backend] ? All blobs cleaned up for user: {userId}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] ? Error in DeleteUserDocumentBlobsAsync: {ex.Message}");
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                // Don't throw - we don't want blob cleanup errors to prevent user deletion
+            }
+        }
     }
 }

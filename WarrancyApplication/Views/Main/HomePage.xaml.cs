@@ -442,48 +442,56 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         // Recent warranties
         foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
         {
+            var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             recentItems.Add(new DocumentItem
             {
                 Icon = "???",
                 Title = warranty.ProductName,
                 Subtitle = "Warranty",
-                Date = GetTimeAgo(warranty.CreatedAt)
+                Date = GetTimeAgo(warranty.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl
             });
         }
 
         // Recent contracts
         foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
         {
+            var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = contract.ContractNumber,
                 Subtitle = "Contract",
-                Date = GetTimeAgo(contract.CreatedAt)
+                Date = GetTimeAgo(contract.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl
             });
         }
 
         // Recent invoices
         foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
         {
+            var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = invoice.InvoiceNumber,
                 Subtitle = "Invoice",
-                Date = GetTimeAgo(invoice.CreatedAt)
+                Date = GetTimeAgo(invoice.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl
             });
         }
 
         // Recent certificates
         foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
         {
+            var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = certificate.CertificateNumber,
                 Subtitle = "Certificate",
-                Date = GetTimeAgo(certificate.CreatedAt)
+                Date = GetTimeAgo(certificate.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl
             });
         }
 
@@ -509,7 +517,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Icon = "???",
                 Title = w.ProductName,
                 Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
-                DaysLeft = $"{(w.ExpirationDate - now).Days}d"
+                DaysLeft = $"{(w.ExpirationDate - now).Days}d",
+                ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl
             });
 
         // Expiring contracts
@@ -521,7 +530,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Icon = "??",
                 Title = c.ContractNumber,
                 Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
-                DaysLeft = $"{(c.EndDate - now).Days}d"
+                DaysLeft = $"{(c.EndDate - now).Days}d",
+                ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl
             });
 
         foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
@@ -977,6 +987,8 @@ public class DocumentItem
     public string Title { get; set; } = "";
     public string Subtitle { get; set; } = "";
     public string Date { get; set; } = "";
+    public string? ImageUrl { get; set; }
+    public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 }
 
 public class ExpiringDocumentItem
@@ -985,4 +997,6 @@ public class ExpiringDocumentItem
     public string Title { get; set; } = "";
     public string Subtitle { get; set; } = "";
     public string DaysLeft { get; set; } = "";
+    public string? ImageUrl { get; set; }
+    public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 }

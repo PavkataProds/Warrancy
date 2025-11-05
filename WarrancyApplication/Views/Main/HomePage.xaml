@@ -580,10 +580,24 @@
                                                            StrokeThickness="1"
                                                            Stroke="#35ffffff"
                                                            StrokeShape="RoundRectangle 10">
-                                                        <Label Text="{Binding Icon}" 
-                                                               FontSize="20"
-                                                               HorizontalOptions="Center" 
-                                                               VerticalOptions="Center" />
+                                                        <!-- Show uploaded image if available, otherwise show icon -->
+                                                        <Grid>
+                                                            <!-- Image from blob storage (if uploaded) -->
+                                                            <Image Source="{Binding ImageUrl}"
+                                                                   Aspect="AspectFill"
+                                                                   IsVisible="{Binding HasImage}">
+                                                                <Image.Clip>
+                                                                    <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
+                                                                </Image.Clip>
+                                                            </Image>
+                                                            
+                                                            <!-- Fallback icon (if no image) -->
+                                                            <Label Text="{Binding Icon}" 
+                                                                   FontSize="20"
+                                                                   HorizontalOptions="Center" 
+                                                                   VerticalOptions="Center"
+                                                                   IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}" />
+                                                        </Grid>
                                                     </Border>
                                                     
                                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
@@ -650,10 +664,24 @@
                                                            StrokeThickness="1"
                                                            Stroke="#35ffffff"
                                                            StrokeShape="RoundRectangle 10">
-                                                        <Label Text="{Binding Icon}" 
-                                                               FontSize="20"
-                                                               HorizontalOptions="Center" 
-                                                               VerticalOptions="Center" />
+                                                        <!-- Show uploaded image if available, otherwise show icon -->
+                                                        <Grid>
+                                                            <!-- Image from blob storage (if uploaded) -->
+                                                            <Image Source="{Binding ImageUrl}"
+                                                                   Aspect="AspectFill"
+                                                                   IsVisible="{Binding HasImage}">
+                                                                <Image.Clip>
+                                                                    <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
+                                                                </Image.Clip>
+                                                            </Image>
+                                                            
+                                                            <!-- Fallback icon (if no image) -->
+                                                            <Label Text="{Binding Icon}" 
+                                                                   FontSize="20"
+                                                                   HorizontalOptions="Center" 
+                                                                   VerticalOptions="Center"
+                                                                   IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}" />
+                                                        </Grid>
                                                     </Border>
                                                     
                                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">

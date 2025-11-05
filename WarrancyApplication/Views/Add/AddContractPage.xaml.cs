@@ -10,7 +10,9 @@ public partial class AddContractPage : ContentPage
 {
     private readonly Func<Contract, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
+    private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
+    private string? uploadedImageUrl; // Blob storage URL
     private readonly Contract? _existingContract;
     private readonly bool _isEditMode;
 
@@ -19,6 +21,7 @@ public partial class AddContractPage : ContentPage
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
+        _blobStorageService = new BlobStorageService();
         _existingContract = existingContract;
         _isEditMode = existingContract != null;
 
@@ -96,12 +99,12 @@ public partial class AddContractPage : ContentPage
 
         DescriptionEditor.Text = _existingContract.Description;
 
-        // Load image if available
+        // Load image if available (from blob storage)
         var imageElement = _existingContract.Elements?.OfType<ImageElement>().FirstOrDefault();
         if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
         {
-            selectedImagePath = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromFile(imageElement.ImageUrl);
+            uploadedImageUrl = imageElement.ImageUrl;
+            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
             TakePhotoButton.Text = "Retake Photo";
@@ -151,6 +154,39 @@ public partial class AddContractPage : ContentPage
     {
         try
         {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Processing selected image: {photo.FileName}");
+            
+            // Check if user is authenticated first
+            var token = await _authService.GetAuthTokenAsync();
+            if (string.IsNullOrEmpty(token))
+            {
+                await DisplayAlert("Authentication Required", "Please sign in to upload images.", "OK");
+                return;
+            }
+            
+            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Deleting old image before upload: {uploadedImageUrl}");
+                try
+                {
+                    var deleted = await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    if (deleted)
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddContractPage] Old image deleted successfully");
+                    }
+                }
+                catch (Exception deleteEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to delete old image: {deleteEx.Message}");
+                    // Continue anyway - new upload is more important
+                }
+                
+                // Clear the old URL
+                uploadedImageUrl = null;
+            }
+            
+            // STEP 2: Save to local cache for temporary storage
             var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
             
             using (var stream = await photo.OpenReadAsync())
@@ -161,28 +197,59 @@ public partial class AddContractPage : ContentPage
 
             selectedImagePath = newFile;
 
-            PreviewImage.Source = ImageSource.FromFile(newFile);
+            // STEP 3: Upload to Azure Blob Storage
+            System.Diagnostics.Debug.WriteLine("[AddContractPage] Uploading to blob storage...");
+            using (var uploadStream = File.OpenRead(newFile))
+            {
+                uploadedImageUrl = await _blobStorageService.UploadImageAsync(uploadStream, photo.FileName);
+            }
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Image uploaded to: {uploadedImageUrl}");
+
+            // STEP 4: Update UI with uploaded image
+            PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
             TakePhotoButton.Text = "Retake Photo";
             PickPhotoButton.Text = "Change Image";
         }
+        catch (UnauthorizedAccessException authEx)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Authentication error: {authEx.Message}");
+            await DisplayAlert("Authentication Required", authEx.Message, "OK");
+        }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Error processing image: {ex.Message}");
             await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
         }
     }
 
-    private void OnRemoveImageClicked(object sender, EventArgs e)
+    private async void OnRemoveImageClicked(object sender, EventArgs e)
     {
-        selectedImagePath = null;
-        PreviewImage.Source = null;
-        ImagePreviewFrame.IsVisible = false;
-        RemoveImageButton.IsVisible = false;
+        try
+        {
+            // Delete from blob storage if it was uploaded
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Deleting image from blob storage: {uploadedImageUrl}");
+                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+            }
+            
+            selectedImagePath = null;
+            uploadedImageUrl = null;
+            PreviewImage.Source = null;
+            ImagePreviewFrame.IsVisible = false;
+            RemoveImageButton.IsVisible = false;
 
-        TakePhotoButton.Text = "Take Photo";
-        PickPhotoButton.Text = "Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Error removing image: {ex.Message}");
+            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+        }
     }
 
     private async void OnAddClicked(object sender, EventArgs e)
@@ -237,12 +304,13 @@ public partial class AddContractPage : ContentPage
                 contract.ContractValue = contractValue;
             }
 
-            // Add image element if an image was selected
-            if (!string.IsNullOrEmpty(selectedImagePath))
+            // Add image element if an image was uploaded to blob storage
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Adding image element with blob URL: {uploadedImageUrl}");
                 var imageElement = new ImageElement
                 {
-                    ImageUrl = selectedImagePath,
+                    ImageUrl = uploadedImageUrl, // Store blob storage URL
                     Order = 0
                 };
                 contract.AddElement(imageElement);

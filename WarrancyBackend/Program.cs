@@ -48,6 +48,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<IBlobStorageService, BlobStorageService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
 var clientId = builder.Configuration["AzureAdB2C:ClientId"];
