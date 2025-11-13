@@ -43,10 +43,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     // Tab state
     private bool _isHistoryTabSelected = true;
     private bool _isExpiringTabSelected = false;
-    private Color _historyTabBackground = Color.FromArgb("#25ffffff");
+    private Color _historyTabBackground = Color.FromArgb("#3730a3"); // Indigo background
     private Color _expiringTabBackground = Colors.Transparent;
-    private Color _historyTabTextColor = Colors.White;
-    private Color _expiringTabTextColor = Color.FromArgb("#9ca3af");
+    private Color _historyTabTextColor = Color.FromArgb("#e0e7ff");
+    private Color _expiringTabTextColor = Color.FromArgb("#64748b");
+    private Color _historyIconBackground = Color.FromArgb("#4c51bf"); // Icon highlight
+    private Color _expiringIconBackground = Colors.Transparent;
 
     // Refresh state
     private bool _isRefreshing;
@@ -154,6 +156,18 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         get => _expiringTabTextColor;
         set => SetProperty(ref _expiringTabTextColor, value);
+    }
+
+    public Color HistoryIconBackground
+    {
+        get => _historyIconBackground;
+        set => SetProperty(ref _historyIconBackground, value);
+    }
+
+    public Color ExpiringIconBackground
+    {
+        get => _expiringIconBackground;
+        set => SetProperty(ref _expiringIconBackground, value);
     }
 
     public ObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
@@ -559,10 +573,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         IsHistoryTabSelected = true;
         IsExpiringTabSelected = false;
-        HistoryTabBackground = Color.FromArgb("#25ffffff");
+        HistoryTabBackground = Color.FromArgb("#3730a3"); // Indigo
         ExpiringTabBackground = Colors.Transparent;
-        HistoryTabTextColor = Colors.White;
-        ExpiringTabTextColor = Color.FromArgb("#9ca3af");
+        HistoryTabTextColor = Color.FromArgb("#e0e7ff");
+        ExpiringTabTextColor = Color.FromArgb("#64748b");
+        HistoryIconBackground = Color.FromArgb("#4c51bf"); // Icon highlight
+        ExpiringIconBackground = Colors.Transparent;
     }
 
     private void OnExpiringTabClicked(object sender, EventArgs e)
@@ -570,9 +586,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         IsHistoryTabSelected = false;
         IsExpiringTabSelected = true;
         HistoryTabBackground = Colors.Transparent;
-        ExpiringTabBackground = Color.FromArgb("#25ffffff");
-        HistoryTabTextColor = Color.FromArgb("#9ca3af");
-        ExpiringTabTextColor = Colors.White;
+        ExpiringTabBackground = Color.FromArgb("#6b21a8"); // Purple
+        HistoryTabTextColor = Color.FromArgb("#64748b");
+        ExpiringTabTextColor = Color.FromArgb("#e9d5ff");
+        HistoryIconBackground = Colors.Transparent;
+        ExpiringIconBackground = Color.FromArgb("#4c51bf"); // Icon highlight
     }
 
     // Quick action handlers
@@ -692,20 +710,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     }
 
     // Statistics card handlers
-    private async void OnThisMonthClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            await Shell.Current.GoToAsync("//AllItems");
-            var filterPage = new Views.Shared.FilterOptionsPage("Recent");
-            await Navigation.PushAsync(filterPage);
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
-        }
-    }
-
     private async void OnActiveClicked(object sender, EventArgs e)
     {
         try
@@ -828,7 +832,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     }
 }
 
-// Donut Chart Drawable - SIMPLIFIED FOR RELIABILITY
+// Donut Chart Drawable with 3D Effects
 public class DonutChartDrawable : IDrawable
 {
     private int _warrantiesCount;
@@ -867,116 +871,265 @@ public class DonutChartDrawable : IDrawable
         
         if (_total == 0)
         {
-            // Draw empty donut
-            canvas.FillColor = Color.FromArgb("#50ffffff");
-            canvas.FillCircle(centerX, centerY, outerRadius);
-            canvas.FillColor = Color.FromArgb("#1a1f2e");
-            canvas.FillCircle(centerX, centerY, innerRadius);
-            System.Diagnostics.Debug.WriteLine($"[DonutChart] Drew empty donut");
+            // Draw empty donut with 3D effect
+            DrawEmptyDonut3D(canvas, centerX, centerY, outerRadius, innerRadius);
             return;
         }
 
-        // Draw segments using simple approach
+        // Draw shadow first (bottom layer)
+        DrawShadow(canvas, centerX, centerY, outerRadius);
+
+        // Draw segments with 3D effects
         float startAngle = -90f; // Start at top
         
-        // Warranties - Blue (#6366f1)
+        // Warranties - Indigo Blue
         if (_warrantiesCount > 0)
         {
             float sweepAngle = (_warrantiesCount / (float)_total) * 360f;
-            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#6366f1"), "Warranties");
+            Draw3DSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
+                Color.FromArgb("#6366f1"), Color.FromArgb("#818cf8"), Color.FromArgb("#4c51bf"), "Warranties");
             startAngle += sweepAngle;
         }
 
-        // Contracts - Purple (#8b5cf6)
+        // Contracts - Deep Purple
         if (_contractsCount > 0)
         {
             float sweepAngle = (_contractsCount / (float)_total) * 360f;
-            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#8b5cf6"), "Contracts");
+            Draw3DSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
+                Color.FromArgb("#9333ea"), Color.FromArgb("#a855f7"), Color.FromArgb("#7c3aed"), "Contracts");
             startAngle += sweepAngle;
         }
 
-        // Invoices - Teal (#14b8a6)
+        // Invoices - Indigo-Purple
         if (_invoicesCount > 0)
         {
             float sweepAngle = (_invoicesCount / (float)_total) * 360f;
-            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#14b8a6"), "Invoices");
+            Draw3DSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
+                Color.FromArgb("#7c70ee"), Color.FromArgb("#9b8ff7"), Color.FromArgb("#6366f1"), "Invoices");
             startAngle += sweepAngle;
         }
 
-        // Certificates - Orange (#f59e0b)
+        // Certificates - Light Lavender
         if (_certificatesCount > 0)
         {
             float sweepAngle = (_certificatesCount / (float)_total) * 360f;
-            DrawSegmentSimple(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, Color.FromArgb("#f59e0b"), "Certificates");
+            Draw3DSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
+                Color.FromArgb("#c4b5fd"), Color.FromArgb("#ddd6fe"), Color.FromArgb("#a78bfa"), "Certificates");
         }
         
-        System.Diagnostics.Debug.WriteLine($"[DonutChart] Finished drawing all segments");
+        // Draw inner shadow for depth
+        DrawInnerShadow(canvas, centerX, centerY, innerRadius);
+        
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Finished drawing all 3D segments");
     }
 
-    private void DrawSegmentSimple(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius, float startAngle, float sweepAngle, Color color, string label)
+    private void DrawEmptyDonut3D(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius)
+    {
+        // Shadow
+        canvas.FillColor = Color.FromArgb("#15000000");
+        canvas.FillCircle(centerX + 3, centerY + 3, outerRadius);
+        
+        // Outer gradient
+        canvas.FillColor = Color.FromArgb("#404f77");
+        canvas.FillCircle(centerX, centerY, outerRadius);
+        
+        // Inner hole with shadow
+        canvas.FillColor = Color.FromArgb("#1a1f2e");
+        canvas.FillCircle(centerX, centerY, innerRadius);
+        
+        // Inner highlight
+        canvas.FillColor = Color.FromArgb("#15ffffff");
+        canvas.FillCircle(centerX - 2, centerY - 2, innerRadius * 0.8f);
+    }
+
+    private void DrawShadow(ICanvas canvas, float centerX, float centerY, float outerRadius)
+    {
+        // Soft shadow behind the donut
+        canvas.FillColor = Color.FromArgb("#20000000");
+        canvas.FillCircle(centerX + 4, centerY + 4, outerRadius);
+    }
+
+    private void DrawInnerShadow(ICanvas canvas, float centerX, float centerY, float innerRadius)
+    {
+        // Inner glow/shadow effect
+        // (RadialGradient is not available here; use simple layered circles for the effect)
+        
+        // Create inner shadow effect
+        canvas.FillColor = Color.FromArgb("#30000000");
+        canvas.FillCircle(centerX, centerY, innerRadius + 2);
+        
+        canvas.FillColor = Color.FromArgb("#1a1f2e");
+        canvas.FillCircle(centerX, centerY, innerRadius);
+    }
+
+    private void Draw3DSegment(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius, 
+        float startAngle, float sweepAngle, Color baseColor, Color highlightColor, Color shadowColor, string label)
     {
         try
         {
             if (sweepAngle < 0.5f) return;
             
-            // Use many points to create smooth arcs
-            int segments = Math.Max(10, (int)(sweepAngle / 2)); // More segments for smoother curves
+            int segments = Math.Max(15, (int)(sweepAngle / 2));
             float angleStep = sweepAngle / segments;
             
-            var path = new PathF();
+            // Draw shadow layer (slightly offset)
+            DrawSegmentPath(canvas, centerX + 2, centerY + 2, outerRadius, innerRadius, 
+                startAngle, sweepAngle, segments, angleStep, Color.FromArgb("#40000000"));
             
-            // Start at inner radius
-            float currentAngle = startAngle;
-            float rad = currentAngle * (float)Math.PI / 180f;
-            float x = centerX + innerRadius * (float)Math.Cos(rad);
-            float y = centerY + innerRadius * (float)Math.Sin(rad);
-            path.MoveTo(x, y);
+            // Draw base layer
+            DrawSegmentPath(canvas, centerX, centerY, outerRadius, innerRadius, 
+                startAngle, sweepAngle, segments, angleStep, baseColor);
             
-            // Draw line to outer radius at start angle
+            // Draw highlight on top portion (light source from top-left)
+            float midAngle = startAngle + (sweepAngle / 2);
+            float normalizedAngle = (midAngle + 360) % 360;
+            
+            // Segments facing top-left (315 degrees) get highlight
+            if (normalizedAngle is > 270 or < 90)
+            {
+                DrawHighlight(canvas, centerX, centerY, outerRadius, innerRadius, 
+                    startAngle, sweepAngle, segments, angleStep, highlightColor);
+            }
+            
+            // Draw bevel/edge effect
+            DrawBevel(canvas, centerX, centerY, outerRadius, innerRadius, 
+                startAngle, sweepAngle, shadowColor, highlightColor);
+            
+            float percentage = (sweepAngle / 360f) * 100f;
+            System.Diagnostics.Debug.WriteLine($"[DonutChart 3D] {label}: {sweepAngle:F1}° = {percentage:F1}%");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DonutChart] Error drawing 3D {label}: {ex.Message}");
+        }
+    }
+
+    private void DrawSegmentPath(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius,
+        float startAngle, float sweepAngle, int segments, float angleStep, Color color)
+    {
+        var path = new PathF();
+        
+        // Start at inner radius
+        float currentAngle = startAngle;
+        float rad = currentAngle * (float)Math.PI / 180f;
+        float x = centerX + innerRadius * (float)Math.Cos(rad);
+        float y = centerY + innerRadius * (float)Math.Sin(rad);
+        path.MoveTo(x, y);
+        
+        // Line to outer radius
+        x = centerX + outerRadius * (float)Math.Cos(rad);
+        y = centerY + outerRadius * (float)Math.Sin(rad);
+        path.LineTo(x, y);
+        
+        // Outer arc
+        for (int i = 1; i <= segments; i++)
+        {
+            currentAngle = startAngle + (i * angleStep);
+            rad = currentAngle * (float)Math.PI / 180f;
             x = centerX + outerRadius * (float)Math.Cos(rad);
             y = centerY + outerRadius * (float)Math.Sin(rad);
             path.LineTo(x, y);
-            
-            // Draw outer arc using line segments
-            for (int i = 1; i <= segments; i++)
-            {
-                currentAngle = startAngle + (i * angleStep);
-                rad = currentAngle * (float)Math.PI / 180f;
-                x = centerX + outerRadius * (float)Math.Cos(rad);
-                y = centerY + outerRadius * (float)Math.Sin(rad);
-                path.LineTo(x, y);
-            }
-            
-            // Draw line to inner radius at end angle
-            currentAngle = startAngle + sweepAngle;
+        }
+        
+        // Line to inner radius
+        currentAngle = startAngle + sweepAngle;
+        rad = currentAngle * (float)Math.PI / 180f;
+        x = centerX + innerRadius * (float)Math.Cos(rad);
+        y = centerY + innerRadius * (float)Math.Sin(rad);
+        path.LineTo(x, y);
+        
+        // Inner arc (backwards)
+        for (int i = segments - 1; i >= 0; i--)
+        {
+            currentAngle = startAngle + (i * angleStep);
             rad = currentAngle * (float)Math.PI / 180f;
             x = centerX + innerRadius * (float)Math.Cos(rad);
             y = centerY + innerRadius * (float)Math.Sin(rad);
             path.LineTo(x, y);
-            
-            // Draw inner arc backwards using line segments
-            for (int i = segments - 1; i >= 0; i--)
-            {
-                currentAngle = startAngle + (i * angleStep);
-                rad = currentAngle * (float)Math.PI / 180f;
-                x = centerX + innerRadius * (float)Math.Cos(rad);
-                y = centerY + innerRadius * (float)Math.Sin(rad);
-                path.LineTo(x, y);
-            }
-            
-            path.Close();
-            
-            // Fill the segment
-            canvas.FillColor = color;
-            canvas.FillPath(path);
-            
-            float percentage = (sweepAngle / 360f) * 100f;
-            System.Diagnostics.Debug.WriteLine($"[DonutChart] {label}: {sweepAngle:F1}° = {percentage:F1}%");
         }
-        catch (Exception ex)
+        
+        path.Close();
+        
+        canvas.FillColor = color;
+        canvas.FillPath(path);
+    }
+
+    private void DrawHighlight(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius,
+        float startAngle, float sweepAngle, int segments, float angleStep, Color highlightColor)
+    {
+        // Draw a semi-transparent highlight on the outer edge
+        float highlightRadius = outerRadius - (outerRadius - innerRadius) * 0.2f;
+        
+        var path = new PathF();
+        
+        float currentAngle = startAngle;
+        float rad = currentAngle * (float)Math.PI / 180f;
+        float x = centerX + highlightRadius * (float)Math.Cos(rad);
+        float y = centerY + highlightRadius * (float)Math.Sin(rad);
+        path.MoveTo(x, y);
+        
+        x = centerX + outerRadius * (float)Math.Cos(rad);
+        y = centerY + outerRadius * (float)Math.Sin(rad);
+        path.LineTo(x, y);
+        
+        for (int i = 1; i <= segments; i++)
         {
-            System.Diagnostics.Debug.WriteLine($"[DonutChart] Error drawing {label}: {ex.Message}");
+            currentAngle = startAngle + (i * angleStep);
+            rad = currentAngle * (float)Math.PI / 180f;
+            x = centerX + outerRadius * (float)Math.Cos(rad);
+            y = centerY + outerRadius * (float)Math.Sin(rad);
+            path.LineTo(x, y);
         }
+        
+        currentAngle = startAngle + sweepAngle;
+        rad = currentAngle * (float)Math.PI / 180f;
+        x = centerX + highlightRadius * (float)Math.Cos(rad);
+        y = centerY + highlightRadius * (float)Math.Sin(rad);
+        path.LineTo(x, y);
+        
+        for (int i = segments - 1; i >= 0; i--)
+        {
+            currentAngle = startAngle + (i * angleStep);
+            rad = currentAngle * (float)Math.PI / 180f;
+            x = centerX + highlightRadius * (float)Math.Cos(rad);
+            y = centerY + highlightRadius * (float)Math.Sin(rad);
+            path.LineTo(x, y);
+        }
+        
+        path.Close();
+        
+        var transparentHighlight = Color.FromArgb($"#{(int)(255 * 0.3):X2}{highlightColor.ToHex().Substring(3)}");
+        canvas.FillColor = transparentHighlight;
+        canvas.FillPath(path);
+    }
+
+    private void DrawBevel(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius,
+        float startAngle, float sweepAngle, Color shadowColor, Color highlightColor)
+    {
+        // Draw subtle bevel lines at segment edges
+        float rad = startAngle * (float)Math.PI / 180f;
+        
+        // Left edge - shadow
+        canvas.StrokeColor = Color.FromArgb("#30000000");
+        canvas.StrokeSize = 1.5f;
+        
+        float x1 = centerX + innerRadius * (float)Math.Cos(rad);
+        float y1 = centerY + innerRadius * (float)Math.Sin(rad);
+        float x2 = centerX + outerRadius * (float)Math.Cos(rad);
+        float y2 = centerY + outerRadius * (float)Math.Sin(rad);
+        
+        canvas.DrawLine(x1, y1, x2, y2);
+        
+        // Right edge - highlight
+        rad = (startAngle + sweepAngle) * (float)Math.PI / 180f;
+        canvas.StrokeColor = Color.FromArgb("#20ffffff");
+        
+        x1 = centerX + innerRadius * (float)Math.Cos(rad);
+        y1 = centerY + innerRadius * (float)Math.Sin(rad);
+        x2 = centerX + outerRadius * (float)Math.Cos(rad);
+        y2 = centerY + outerRadius * (float)Math.Sin(rad);
+        
+        canvas.DrawLine(x1, y1, x2, y2);
     }
 }
 

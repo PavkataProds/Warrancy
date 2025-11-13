@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Main.HomePage"
-             Title="Home"
              BackgroundColor="{StaticResource GradientStart}">
     
     <RefreshView IsRefreshing="{Binding IsRefreshing}"
@@ -11,59 +10,72 @@
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="24">
                 
-                <!-- Greeting Section with Liquid Glass Effect -->
+                <!-- Greeting Section with Enhanced Design -->
                 <Border StrokeThickness="1"
-                        Stroke="{StaticResource GlassBorder}"
+                        Stroke="{StaticResource AddButtonStart}"
                         BackgroundColor="#20ffffff"
                         StrokeShape="RoundRectangle 24"
                         Padding="24,28">
                     <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
-                                Offset="0,8" 
-                                Radius="24" 
-                                Opacity="0.3" />
+                        <Shadow Brush="{StaticResource Accent}" 
+                                Offset="0,10" 
+                                Radius="28" 
+                                Opacity="0.5" />
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1a1f2e" Offset="0.0" />
-                            <GradientStop Color="#242938" Offset="1.0" />
+                            <GradientStop Color="#1e2a47" Offset="0.0" />
+                            <GradientStop Color="#253050" Offset="0.3" />
+                            <GradientStop Color="#2a3658" Offset="0.7" />
+                            <GradientStop Color="#1e2a47" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     
-                    <VerticalStackLayout Spacing="12">
-                        <!-- Greeting Text -->
-                        <Label Text="{Binding GreetingMessage}" 
-                               FontSize="32" 
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource White}" />
-                        
-                        <!-- Tagline -->
-                        <Label Text="Manage your documents with style" 
-                               FontSize="16" 
-                               TextColor="{StaticResource Gray300}"
-                               Opacity="0.8" />
-                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*">
+                        <VerticalStackLayout Spacing="10" VerticalOptions="Center">
+                            <!-- Enhanced Greeting Text with Extra Bold -->
+                            <Label Text="{Binding GreetingMessage}"
+                                   FontSize="34" 
+                                   FontAttributes="Bold"
+                                   TextColor="#a78bfa"
+                                   LineHeight="1.2">
+                                <Label.Shadow>
+                                    <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                            Offset="0,2" 
+                                            Radius="24" 
+                                            Opacity="0.7" />
+                                </Label.Shadow>
+                            </Label>
+                            
+                            <!-- Enhanced Tagline -->
+                            <Label Text="Manage your documents with style" 
+                                   FontSize="14" 
+                                   FontAttributes="Italic"
+                                   TextColor="#94a3b8"
+                                   Opacity="0.85" />
+                        </VerticalStackLayout>
+                    </Grid>
                 </Border>
 
-                <!-- Quick Action Buttons with Liquid Glass -->
+                <!-- Quick Action Buttons with Gradient Color Scheme -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                    <!-- Add Document Button -->
+                    <!-- Add Document Button - Deep Blue to Indigo -->
                     <Border Grid.Column="0"
-                            StrokeThickness="1"
-                            Stroke="{StaticResource GlassBorder}"
+                            StrokeThickness="2"
+                            Stroke="{StaticResource AddButtonStart}"
                             BackgroundColor="#25ffffff"
                             StrokeShape="RoundRectangle 20"
                             Padding="16,20">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource AccentLight}" 
-                                    Offset="0,4" 
-                                    Radius="16" 
-                                    Opacity="0.25" />
+                            <Shadow Brush="{StaticResource AddButtonEnd}" 
+                                    Offset="0,6" 
+                                    Radius="18" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="{StaticResource Accent}" Offset="0.0" />
-                                <GradientStop Color="{StaticResource AccentDark}" Offset="1.0" />
+                                <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -72,16 +84,27 @@
                         
                         <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                             <Border WidthRequest="48" HeightRequest="48"
-                                    BackgroundColor="#30ffffff"
-                                    StrokeThickness="1"
-                                    Stroke="#40ffffff"
+                                    BackgroundColor="#40ffffff"
+                                    StrokeThickness="0"
                                     StrokeShape="RoundRectangle 14"
                                     HorizontalOptions="Center">
-                                <Label Text="➕" 
-                                       FontSize="24"
-                                       TextColor="{StaticResource White}"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
+                                <!-- Plus icon using Grid with two rectangles -->
+                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                    <!-- Vertical bar -->
+                                    <BoxView Color="{StaticResource White}"
+                                             WidthRequest="3"
+                                             HeightRequest="18"
+                                             CornerRadius="1.5"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center" />
+                                    <!-- Horizontal bar -->
+                                    <BoxView Color="{StaticResource White}"
+                                             WidthRequest="18"
+                                             HeightRequest="3"
+                                             CornerRadius="1.5"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center" />
+                                </Grid>
                             </Border>
                             <Label Text="Add" 
                                    FontSize="13" 
@@ -91,23 +114,23 @@
                         </VerticalStackLayout>
                     </Border>
                     
-                    <!-- Scan Document Button -->
+                    <!-- Scan Document Button - Purple Gradient -->
                     <Border Grid.Column="1"
-                            StrokeThickness="1"
-                            Stroke="{StaticResource GlassBorder}"
+                            StrokeThickness="2"
+                            Stroke="{StaticResource ScanButtonEnd}"
                             BackgroundColor="#25ffffff"
                             StrokeShape="RoundRectangle 20"
                             Padding="16,20">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource Purple}" 
-                                    Offset="0,4" 
-                                    Radius="16" 
-                                    Opacity="0.25" />
+                            <Shadow Brush="{StaticResource ScanButtonEnd}" 
+                                    Offset="0,6" 
+                                    Radius="18" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="{StaticResource Purple}" Offset="0.0" />
-                                <GradientStop Color="{StaticResource PurpleDark}" Offset="1.0" />
+                                <GradientStop Color="{StaticResource ScanButtonStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource ScanButtonEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -116,15 +139,36 @@
                         
                         <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                             <Border WidthRequest="48" HeightRequest="48"
-                                    BackgroundColor="#30ffffff"
-                                    StrokeThickness="1"
-                                    Stroke="#40ffffff"
+                                    BackgroundColor="#40ffffff"
+                                    StrokeThickness="0"
                                     StrokeShape="RoundRectangle 14"
                                     HorizontalOptions="Center">
-                                <Label Text="📸" 
-                                       FontSize="24"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
+                                <!-- Camera/Scan icon using rectangles -->
+                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                    <!-- Camera body -->
+                                    <Border WidthRequest="20" HeightRequest="14"
+                                            StrokeThickness="2.5"
+                                            Stroke="{StaticResource White}"
+                                            StrokeShape="RoundRectangle 3"
+                                            BackgroundColor="Transparent"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            Margin="0,2,0,0" />
+                                    <!-- Camera lens -->
+                                    <Ellipse WidthRequest="8" HeightRequest="8"
+                                             Fill="{StaticResource White}"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Margin="0,2,0,0" />
+                                    <!-- Camera top -->
+                                    <BoxView Color="{StaticResource White}"
+                                             WidthRequest="8"
+                                             HeightRequest="2.5"
+                                             CornerRadius="1"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Start"
+                                             Margin="0,-2,0,0" />
+                                </Grid>
                             </Border>
                             <Label Text="Scan" 
                                    FontSize="13" 
@@ -134,23 +178,23 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Template Button -->
+                    <!-- Template Button - Bright Purple Gradient -->
                     <Border Grid.Column="2"
-                            StrokeThickness="1"
-                            Stroke="{StaticResource GlassBorder}"
+                            StrokeThickness="2"
+                            Stroke="{StaticResource TemplateButtonStart}"
                             BackgroundColor="#25ffffff"
                             StrokeShape="RoundRectangle 20"
                             Padding="16,20">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource Teal}" 
-                                    Offset="0,4" 
-                                    Radius="16" 
-                                    Opacity="0.25" />
+                            <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                    Offset="0,6" 
+                                    Radius="18" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="{StaticResource Teal}" Offset="0.0" />
-                                <GradientStop Color="{StaticResource TealDark}" Offset="1.0" />
+                                <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -159,15 +203,38 @@
                         
                         <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                             <Border WidthRequest="48" HeightRequest="48"
-                                    BackgroundColor="#30ffffff"
-                                    StrokeThickness="1"
-                                    Stroke="#40ffffff"
+                                    BackgroundColor="#40ffffff"
+                                    StrokeThickness="0"
                                     StrokeShape="RoundRectangle 14"
                                     HorizontalOptions="Center">
-                                <Label Text="📋" 
-                                       FontSize="24"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
+                                <!-- Document/Template icon using rectangles -->
+                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                    <!-- Document outline -->
+                                    <Border WidthRequest="18" HeightRequest="22"
+                                            StrokeThickness="2.5"
+                                            Stroke="{StaticResource White}"
+                                            StrokeShape="RoundRectangle 2"
+                                            BackgroundColor="Transparent"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    <!-- Document lines -->
+                                    <VerticalStackLayout Spacing="3" 
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center">
+                                        <BoxView Color="{StaticResource White}"
+                                                 WidthRequest="10"
+                                                 HeightRequest="1.5"
+                                                 CornerRadius="0.75" />
+                                        <BoxView Color="{StaticResource White}"
+                                                 WidthRequest="10"
+                                                 HeightRequest="1.5"
+                                                 CornerRadius="0.75" />
+                                        <BoxView Color="{StaticResource White}"
+                                                 WidthRequest="10"
+                                                 HeightRequest="1.5"
+                                                 CornerRadius="0.75" />
+                                    </VerticalStackLayout>
+                                </Grid>
                             </Border>
                             <Label Text="Template" 
                                    FontSize="13" 
@@ -178,142 +245,112 @@
                     </Border>
                 </Grid>
 
-                <!-- Overview Statistics Row (4 cards: This Month, Expired, Active, Storage) -->
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                    <!-- This Month -->
+                <!-- Overview Statistics Row (3 cards: Expired, Active, Storage) -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <!-- Expired Documents - Dark Grey -->
                     <Border Grid.Column="0"
                             StrokeThickness="1"
-                            Stroke="#30ffffff"
+                            Stroke="#3f4451"
                             BackgroundColor="#18ffffff"
                             StrokeShape="RoundRectangle 16"
-                            Padding="12,14">
+                            Padding="14,16">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource Success}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.2" />
+                            <Shadow Brush="#1a1a1a" 
+                                    Offset="0,5" 
+                                    Radius="14" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#20{StaticResource Success}" Offset="0.0" />
-                                <GradientStop Color="#15{StaticResource SuccessLight}" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnThisMonthClicked" />
-                        </Border.GestureRecognizers>
-                        
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding ThisMonthCount}" 
-                                   FontSize="28" 
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource SuccessLight}"
-                                   HorizontalOptions="Center" />
-                            <Label Text="This Month" 
-                                   FontSize="10" 
-                                   TextColor="{StaticResource Gray300}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Expired Documents -->
-                    <Border Grid.Column="1"
-                            StrokeThickness="1"
-                            Stroke="#30ffffff"
-                            BackgroundColor="#18ffffff"
-                            StrokeShape="RoundRectangle 16"
-                            Padding="12,14">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource Error}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.2" />
-                        </Border.Shadow>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#20{StaticResource Error}" Offset="0.0" />
-                                <GradientStop Color="#15{StaticResource ErrorLight}" Offset="1.0" />
+                                <GradientStop Color="#2d3139" Offset="0.0" />
+                                <GradientStop Color="#23262e" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnExpiredClicked" />
                         </Border.GestureRecognizers>
                         
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding ExpiredCount}" 
-                                   FontSize="28" 
+                                   FontSize="32" 
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource ErrorLight}"
+                                   TextColor="#94a3b8"
                                    HorizontalOptions="Center" />
                             <Label Text="Expired" 
-                                   FontSize="10" 
-                                   TextColor="{StaticResource Gray300}"
+                                   FontSize="11" 
+                                   TextColor="#64748b"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Active Documents -->
-                    <Border Grid.Column="2"
+                    <!-- Active Documents - Medium Grey -->
+                    <Border Grid.Column="1"
                             StrokeThickness="1"
-                            Stroke="#30ffffff"
+                            Stroke="#475569"
                             BackgroundColor="#18ffffff"
                             StrokeShape="RoundRectangle 16"
-                            Padding="12,14">
+                            Padding="14,16">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource Accent}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.2" />
+                            <Shadow Brush="#0f172a" 
+                                    Offset="0,5" 
+                                    Radius="14" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#20{StaticResource Accent}" Offset="0.0" />
-                                <GradientStop Color="#15{StaticResource AccentLight}" Offset="1.0" />
+                                <GradientStop Color="#374151" Offset="0.0" />
+                                <GradientStop Color="#2d3542" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnActiveClicked" />
                         </Border.GestureRecognizers>
                         
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding ActiveCount}" 
-                                   FontSize="28" 
+                                   FontSize="32" 
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource AccentLight}"
+                                   TextColor="#cbd5e1"
                                    HorizontalOptions="Center" />
                             <Label Text="Active" 
-                                   FontSize="10" 
-                                   TextColor="{StaticResource Gray300}"
+                                   FontSize="11" 
+                                   TextColor="#94a3b8"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Total Storage -->
-                    <Border Grid.Column="3"
+                    <!-- Total Storage - Light Grey -->
+                    <Border Grid.Column="2"
                             StrokeThickness="1"
-                            Stroke="{StaticResource GlassBorder}"
+                            Stroke="#52616b"
                             BackgroundColor="#18ffffff"
                             StrokeShape="RoundRectangle 16"
-                            Padding="12,14">
+                            Padding="14,16">
                         <Border.Shadow>
                             <Shadow Brush="{StaticResource Black}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.2" />
+                                    Offset="0,5" 
+                                    Radius="14" 
+                                    Opacity="0.4" />
                         </Border.Shadow>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#424b54" Offset="0.0" />
+                                <GradientStop Color="#363d45" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnStorageClicked" />
                         </Border.GestureRecognizers>
                         
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding StorageSize}" 
-                                   FontSize="28" 
+                                   FontSize="32" 
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource White}"
+                                   TextColor="#e2e8f0"
                                    HorizontalOptions="Center" />
                             <Label Text="Storage" 
-                                   FontSize="10" 
-                                   TextColor="{StaticResource Gray300}"
+                                   FontSize="11" 
+                                   TextColor="#cbd5e1"
                                    HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
@@ -321,7 +358,7 @@
 
                 <!-- Document Type Distribution with Circular Chart -->
                 <Border StrokeThickness="1"
-                        Stroke="{StaticResource GlassBorder}"
+                        Stroke="#3b4a6b"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 20"
                         Padding="20">
@@ -329,15 +366,21 @@
                         <Shadow Brush="{StaticResource Black}" 
                                 Offset="0,6" 
                                 Radius="18" 
-                                Opacity="0.25" />
+                                Opacity="0.3" />
                     </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
                     
                     <VerticalStackLayout Spacing="20">
                         <!-- Section Header -->
                         <Label Text="Document Types" 
                                FontSize="20" 
                                FontAttributes="Bold"
-                               TextColor="{StaticResource White}" />
+                               TextColor="#e0e7ff" />
 
                         <!-- Circular Chart and Legend -->
                         <Grid ColumnDefinitions="200,*" ColumnSpacing="20">
@@ -355,7 +398,7 @@
                                         StrokeThickness="0"
                                         HorizontalOptions="Center"
                                         VerticalOptions="Center">
-                                
+                                  
                                     <!-- Donut segments will be drawn using GraphicsView -->
                                     <GraphicsView x:Name="DonutChart"
                                                  WidthRequest="200"
@@ -363,6 +406,7 @@
                                                  Drawable="{Binding ChartDrawable}" />
                                 </Border>
                             
+
                                 <!-- Center content -->
                                 <VerticalStackLayout HorizontalOptions="Center"
                                                    VerticalOptions="Center"
@@ -370,11 +414,11 @@
                                     <Label Text="{Binding TotalDocumentsCount}" 
                                            FontSize="32" 
                                            FontAttributes="Bold"
-                                           TextColor="{StaticResource White}"
+                                           TextColor="#e0e7ff"
                                            HorizontalOptions="Center" />
                                     <Label Text="Documents" 
                                            FontSize="12" 
-                                           TextColor="{StaticResource Gray400}"
+                                           TextColor="#94a3b8"
                                            HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </Grid>
@@ -384,7 +428,7 @@
                                                Spacing="12"
                                                VerticalOptions="Center">
                             
-                                <!-- Warranties Legend -->
+                                <!-- Warranties Legend - Indigo Blue Gradient -->
                                 <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                            WidthRequest="16" HeightRequest="16"
@@ -392,27 +436,27 @@
                                            StrokeShape="RoundRectangle 4"
                                            VerticalOptions="Center">
                                         <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource Accent}" Offset="0.0" />
-                                                <GradientStop Color="{StaticResource AccentLight}" Offset="1.0" />
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{StaticResource WarrantyChartStart}" Offset="0.0" />
+                                                <GradientStop Color="{StaticResource WarrantyChartEnd}" Offset="1.0" />
                                             </LinearGradientBrush>
                                         </Border.Background>
                                     </Border>
                                     <Label Grid.Column="1"
-                                           Text="Warranties" 
+                                           Text="Warranty" 
                                            FontSize="13" 
-                                           TextColor="{StaticResource Gray300}"
+                                           TextColor="#cbd5e1"
                                            VerticalOptions="Center"
                                            LineBreakMode="NoWrap" />
                                     <Label Grid.Column="2"
                                            Text="{Binding WarrantiesCount}" 
                                            FontSize="13" 
                                            FontAttributes="Bold"
-                                           TextColor="{StaticResource White}"
+                                           TextColor="#e0e7ff"
                                            VerticalOptions="Center" />
                                 </Grid>
 
-                                <!-- Contracts Legend -->
+                                <!-- Contracts Legend - Deep Purple Gradient -->
                                 <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                            WidthRequest="16" HeightRequest="16"
@@ -420,27 +464,27 @@
                                            StrokeShape="RoundRectangle 4"
                                            VerticalOptions="Center">
                                         <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource Purple}" Offset="0.0" />
-                                                <GradientStop Color="{StaticResource PurpleLight}" Offset="1.0" />
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{StaticResource ContractChartStart}" Offset="0.0" />
+                                                <GradientStop Color="{StaticResource ContractChartEnd}" Offset="1.0" />
                                             </LinearGradientBrush>
                                         </Border.Background>
                                     </Border>
                                     <Label Grid.Column="1"
-                                           Text="Contracts" 
+                                           Text="Contract" 
                                            FontSize="13" 
-                                           TextColor="{StaticResource Gray300}"
+                                           TextColor="#cbd5e1"
                                            VerticalOptions="Center"
                                            LineBreakMode="NoWrap" />
                                     <Label Grid.Column="2"
                                            Text="{Binding ContractsCount}" 
                                            FontSize="13" 
                                            FontAttributes="Bold"
-                                           TextColor="{StaticResource White}"
+                                           TextColor="#e0e7ff"
                                            VerticalOptions="Center" />
                                 </Grid>
 
-                                <!-- Invoices Legend -->
+                                <!-- Invoices Legend - Indigo-Purple Gradient -->
                                 <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                            WidthRequest="16" HeightRequest="16"
@@ -448,27 +492,27 @@
                                            StrokeShape="RoundRectangle 4"
                                            VerticalOptions="Center">
                                         <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource Teal}" Offset="0.0" />
-                                                <GradientStop Color="{StaticResource TealLight}" Offset="1.0" />
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.0" />
+                                                <GradientStop Color="{StaticResource InvoiceChartEnd}" Offset="1.0" />
                                             </LinearGradientBrush>
                                         </Border.Background>
                                     </Border>
                                     <Label Grid.Column="1"
-                                           Text="Invoices" 
+                                           Text="Invoice" 
                                            FontSize="13" 
-                                           TextColor="{StaticResource Gray300}"
+                                           TextColor="#cbd5e1"
                                            VerticalOptions="Center"
                                            LineBreakMode="NoWrap" />
                                     <Label Grid.Column="2"
                                            Text="{Binding InvoicesCount}" 
                                            FontSize="13" 
                                            FontAttributes="Bold"
-                                           TextColor="{StaticResource White}"
+                                           TextColor="#e0e7ff"
                                            VerticalOptions="Center" />
                                 </Grid>
 
-                                <!-- Certificates Legend -->
+                                <!-- Certificates Legend - Light Lavender Gradient -->
                                 <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                            WidthRequest="16" HeightRequest="16"
@@ -476,23 +520,23 @@
                                            StrokeShape="RoundRectangle 4"
                                            VerticalOptions="Center">
                                         <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource Warning}" Offset="0.0" />
-                                                <GradientStop Color="{StaticResource WarningLight}" Offset="1.0" />
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{StaticResource CertificateChartStart}" Offset="0.0" />
+                                                <GradientStop Color="{StaticResource CertificateChartEnd}" Offset="1.0" />
                                             </LinearGradientBrush>
                                         </Border.Background>
                                     </Border>
                                     <Label Grid.Column="1"
-                                           Text="Certificates" 
+                                           Text="Certificate" 
                                            FontSize="13" 
-                                           TextColor="{StaticResource Gray300}"
+                                           TextColor="#cbd5e1"
                                            VerticalOptions="Center"
                                            LineBreakMode="NoWrap" />
                                     <Label Grid.Column="2"
                                            Text="{Binding CertificatesCount}" 
                                            FontSize="13" 
                                            FontAttributes="Bold"
-                                           TextColor="{StaticResource White}"
+                                           TextColor="#e0e7ff"
                                            VerticalOptions="Center" />
                                 </Grid>
                             </VerticalStackLayout>
@@ -502,7 +546,7 @@
 
                 <!-- Tabbed Section: Recent History & Expiring Soon -->
                 <Border StrokeThickness="1"
-                        Stroke="{StaticResource GlassBorder}"
+                        Stroke="#3b4a6b"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 20"
                         Padding="0">
@@ -510,40 +554,127 @@
                         <Shadow Brush="{StaticResource Black}" 
                                 Offset="0,6" 
                                 Radius="18" 
-                                Opacity="0.25" />
+                                Opacity="0.3" />
                     </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
                     
                     <VerticalStackLayout Spacing="0">
-                        <!-- Tab Headers -->
+                        <!-- Tab Headers with Modern Design -->
                         <Grid ColumnDefinitions="*,*" 
-                              Padding="6"
-                              BackgroundColor="#1a1f2e">
+                              Padding="8"
+                              ColumnSpacing="8"
+                              BackgroundColor="#0f1419">
+                            <!-- Recent History Tab -->
                             <Border Grid.Column="0"
                                     BackgroundColor="{Binding HistoryTabBackground}"
-                                    StrokeShape="RoundRectangle 14"
-                                    Padding="16,12">
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="16,14">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnHistoryTabClicked" />
                                 </Border.GestureRecognizers>
-                                <Label Text="🕒 Recent History" 
-                                       FontSize="14" 
-                                       FontAttributes="Bold"
-                                       TextColor="{Binding HistoryTabTextColor}"
-                                       HorizontalOptions="Center" />
+                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                    <!-- Clock Icon -->
+                                    <Border WidthRequest="24" HeightRequest="24"
+                                            BackgroundColor="{Binding HistoryIconBackground}"
+                                            StrokeShape="RoundRectangle 8"
+                                            StrokeThickness="0">
+                                        <Grid>
+                                            <!-- Clock circle -->
+                                            <Ellipse WidthRequest="16" HeightRequest="16"
+                                                     Stroke="{Binding HistoryTabTextColor}"
+                                                     StrokeThickness="2"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center" />
+                                            <!-- Clock hour hand (pointing to 10) -->
+                                            <BoxView Color="{Binding HistoryTabTextColor}"
+                                                     WidthRequest="1.5"
+                                                     HeightRequest="5"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,0,0,0"
+                                                     Rotation="-30" />
+                                            <!-- Clock minute hand (pointing to 2) -->
+                                            <BoxView Color="{Binding HistoryTabTextColor}"
+                                                     WidthRequest="1"
+                                                     HeightRequest="6"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,0,0,0"
+                                                     Rotation="60" />
+                                        </Grid>
+                                    </Border>
+                                    <Label Text="Recent History" 
+                                           FontSize="14" 
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding HistoryTabTextColor}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
                             </Border>
                             
+                            <!-- Expiring Soon Tab -->
                             <Border Grid.Column="1"
                                     BackgroundColor="{Binding ExpiringTabBackground}"
-                                    StrokeShape="RoundRectangle 14"
-                                    Padding="16,12">
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="16,14">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnExpiringTabClicked" />
                                 </Border.GestureRecognizers>
-                                <Label Text="⏰ Expiring Soon" 
-                                       FontSize="14" 
-                                       FontAttributes="Bold"
-                                       TextColor="{Binding ExpiringTabTextColor}"
-                                       HorizontalOptions="Center" />
+                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                    <!-- Enhanced Hourglass Icon -->
+                                    <Border WidthRequest="24" HeightRequest="24"
+                                            BackgroundColor="{Binding ExpiringIconBackground}"
+                                            StrokeShape="RoundRectangle 8"
+                                            StrokeThickness="0">
+                                        <Grid>
+                                            <!-- Top bulb -->
+                                            <Path Data="M6,2 L18,2 L18,4 L12,10 L6,4 Z"
+                                                  Fill="{Binding ExpiringTabTextColor}"
+                                                  Opacity="0.3"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                                            
+                                            <!-- Bottom bulb -->
+                                            <Path Data="M6,20 L18,20 L18,22 L12,22 L6,22 Z"
+                                                  Fill="{Binding ExpiringTabTextColor}"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                                            
+                                            <!-- Hourglass outline -->
+                                            <Path Data="M6,2 L18,2 L18,4 L12,10 L6,4 Z M6,20 L18,20 L18,22 L6,22 Z M12,10 L18,16 L18,20 L6,20 L6,16 Z"
+                                                  Stroke="{Binding ExpiringTabTextColor}"
+                                                  StrokeThickness="1.5"
+                                                  Fill="Transparent"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                                            
+                                            <!-- Falling sand particles (middle) -->
+                                            <Path Data="M11.5,11 L12.5,11 L12.5,12 L11.5,12 Z"
+                                                  Fill="{Binding ExpiringTabTextColor}"
+                                                  Opacity="0.6"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                                            
+                                            <!-- Sand at bottom -->
+                                            <Path Data="M8,19 L16,19 L15,20 L9,20 Z"
+                                                  Fill="{Binding ExpiringTabTextColor}"
+                                                  Opacity="0.8"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <Label Text="Expiring Soon" 
+                                           FontSize="14" 
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding ExpiringTabTextColor}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
                             </Border>
                         </Grid>
 
@@ -557,32 +688,30 @@
                                     <CollectionView.ItemTemplate>
                                         <DataTemplate>
                                             <Border StrokeThickness="1"
-                                                    Stroke="#30ffffff"
+                                                    Stroke="#374b6d"
                                                     StrokeShape="RoundRectangle 12"
                                                     Padding="14"
                                                     Margin="0,4">
                                                 <Border.Background>
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#20ffffff" Offset="0.0" />
-                                                        <GradientStop Color="#15ffffff" Offset="1.0" />
+                                                        <GradientStop Color="#243347" Offset="0.0" />
+                                                        <GradientStop Color="#1a2634" Offset="1.0" />
                                                     </LinearGradientBrush>
                                                 </Border.Background>
                                                 <Border.Shadow>
                                                     <Shadow Brush="{StaticResource Black}" 
                                                             Offset="0,2" 
-                                                            Radius="6" 
-                                                            Opacity="0.2" />
+                                                            Radius="8" 
+                                                            Opacity="0.3" />
                                                 </Border.Shadow>
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                                     <Border Grid.Column="0" 
                                                            WidthRequest="40" HeightRequest="40"
-                                                           BackgroundColor="#28ffffff"
+                                                           BackgroundColor="#35ffffff"
                                                            StrokeThickness="1"
-                                                           Stroke="#35ffffff"
+                                                           Stroke="#45ffffff"
                                                            StrokeShape="RoundRectangle 10">
-                                                        <!-- Show uploaded image if available, otherwise show icon -->
                                                         <Grid>
-                                                            <!-- Image from blob storage (if uploaded) -->
                                                             <Image Source="{Binding ImageUrl}"
                                                                    Aspect="AspectFill"
                                                                    IsVisible="{Binding HasImage}">
@@ -590,8 +719,6 @@
                                                                     <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
                                                                 </Image.Clip>
                                                             </Image>
-                                                            
-                                                            <!-- Fallback icon (if no image) -->
                                                             <Label Text="{Binding Icon}" 
                                                                    FontSize="20"
                                                                    HorizontalOptions="Center" 
@@ -604,30 +731,92 @@
                                                         <Label Text="{Binding Title}" 
                                                                FontSize="14" 
                                                                FontAttributes="Bold"
-                                                               TextColor="{StaticResource White}"
+                                                               TextColor="#e0e7ff"
                                                                LineBreakMode="TailTruncation"
                                                                MaxLines="1" />
                                                         <Label Text="{Binding Subtitle}" 
                                                                FontSize="12" 
-                                                               TextColor="{StaticResource Gray300}" />
+                                                               TextColor="#94a3b8" />
                                                     </VerticalStackLayout>
-                                                    
+                                   
                                                     <Label Grid.Column="2"
                                                            Text="{Binding Date}"
                                                            FontSize="11"
-                                                           TextColor="{StaticResource Gray400}"
+                                                           TextColor="#64748b"
                                                            VerticalOptions="Center" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </CollectionView.ItemTemplate>
                                     <CollectionView.EmptyView>
-                                        <VerticalStackLayout Padding="40" Spacing="12" HorizontalOptions="Center">
-                                            <Label Text="📭" FontSize="48" HorizontalOptions="Center" Opacity="0.4" />
-                                            <Label Text="No recent documents" 
-                                                   FontSize="14" 
-                                                   TextColor="{StaticResource Gray400}"
-                                                   HorizontalOptions="Center" />
+                                        <VerticalStackLayout Padding="40,80" Spacing="20" HorizontalOptions="Center">
+                                            <!-- Decorative icon with indigo theme -->
+                                            <Border WidthRequest="80" HeightRequest="80"
+                                                    StrokeThickness="2"
+                                                    Stroke="{StaticResource Accent}"
+                                                    BackgroundColor="#1e2a47"
+                                                    StrokeShape="RoundRectangle 40"
+                                                    HorizontalOptions="Center">
+                                                <Border.Shadow>
+                                                    <Shadow Brush="{StaticResource Accent}" 
+                                                            Offset="0,8" 
+                                                            Radius="20" 
+                                                            Opacity="0.5" />
+                                                </Border.Shadow>
+                                                <Grid>
+                                                    <!-- Document icon using shapes -->
+                                                    <Border WidthRequest="32" HeightRequest="40"
+                                                            StrokeThickness="3"
+                                                            Stroke="{StaticResource AccentLight}"
+                                                            StrokeShape="RoundRectangle 4"
+                                                            BackgroundColor="Transparent"
+                                                            HorizontalOptions="Center"
+                                                            VerticalOptions="Center">
+                                                    </Border>
+                                                    <!-- Document lines -->
+                                                    <VerticalStackLayout Spacing="4"
+                                                                       HorizontalOptions="Center"
+                                                                       VerticalOptions="Center"
+                                                                       Margin="0,2,0,0">
+                                                        <BoxView Color="#a78bfa"
+                                                                 WidthRequest="18"
+                                                                 HeightRequest="2"
+                                                                 CornerRadius="1"
+                                                                 Opacity="0.7" />
+                                                        <BoxView Color="#a78bfa"
+                                                                 WidthRequest="18"
+                                                                 HeightRequest="2"
+                                                                 CornerRadius="1"
+                                                                 Opacity="0.7" />
+                                                        <BoxView Color="#a78bfa"
+                                                                 WidthRequest="18"
+                                                                 HeightRequest="2"
+                                                                 CornerRadius="1"
+                                                                 Opacity="0.7" />
+                                                    </VerticalStackLayout>
+                                                </Grid>
+                                            </Border>
+                                            
+                                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                                <Label Text="Nothing to show yet" 
+                                                       FontSize="22"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#e0e7ff"
+                                                       HorizontalOptions="Center">
+                                                    <Label.Shadow>
+                                                        <Shadow Brush="{StaticResource Accent}" 
+                                                                Offset="0,2" 
+                                                                Radius="8" 
+                                                                Opacity="0.5" />
+                                                    </Label.Shadow>
+                                                </Label>
+                                                <Label Text="Your recent documents will appear here" 
+                                                       FontSize="14" 
+                                                       TextColor="#94a3b8"
+                                                       HorizontalOptions="Center"
+                                                       HorizontalTextAlignment="Center"
+                                                       Opacity="0.8" />
+                                            </VerticalStackLayout>
                                         </VerticalStackLayout>
                                     </CollectionView.EmptyView>
                                 </CollectionView>
@@ -641,32 +830,30 @@
                                     <CollectionView.ItemTemplate>
                                         <DataTemplate>
                                             <Border StrokeThickness="1"
-                                                    Stroke="#30ffffff"
+                                                    Stroke="#374b6d"
                                                     StrokeShape="RoundRectangle 12"
                                                     Padding="14"
                                                     Margin="0,4">
                                                 <Border.Background>
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#20ffffff" Offset="0.0" />
-                                                        <GradientStop Color="#15ffffff" Offset="1.0" />
+                                                        <GradientStop Color="#243347" Offset="0.0" />
+                                                        <GradientStop Color="#1a2634" Offset="1.0" />
                                                     </LinearGradientBrush>
                                                 </Border.Background>
                                                 <Border.Shadow>
                                                     <Shadow Brush="{StaticResource Black}" 
                                                             Offset="0,2" 
-                                                            Radius="6" 
-                                                            Opacity="0.2" />
+                                                            Radius="8" 
+                                                            Opacity="0.3" />
                                                 </Border.Shadow>
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                                     <Border Grid.Column="0" 
                                                            WidthRequest="40" HeightRequest="40"
-                                                           BackgroundColor="#28ffffff"
+                                                           BackgroundColor="#35ffffff"
                                                            StrokeThickness="1"
-                                                           Stroke="#35ffffff"
+                                                           Stroke="#45ffffff"
                                                            StrokeShape="RoundRectangle 10">
-                                                        <!-- Show uploaded image if available, otherwise show icon -->
                                                         <Grid>
-                                                            <!-- Image from blob storage (if uploaded) -->
                                                             <Image Source="{Binding ImageUrl}"
                                                                    Aspect="AspectFill"
                                                                    IsVisible="{Binding HasImage}">
@@ -674,8 +861,6 @@
                                                                     <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
                                                                 </Image.Clip>
                                                             </Image>
-                                                            
-                                                            <!-- Fallback icon (if no image) -->
                                                             <Label Text="{Binding Icon}" 
                                                                    FontSize="20"
                                                                    HorizontalOptions="Center" 
@@ -688,26 +873,31 @@
                                                         <Label Text="{Binding Title}" 
                                                                FontSize="14" 
                                                                FontAttributes="Bold"
-                                                               TextColor="{StaticResource White}"
+                                                               TextColor="#e0e7ff"
                                                                LineBreakMode="TailTruncation"
                                                                MaxLines="1" />
                                                         <Label Text="{Binding Subtitle}" 
                                                                FontSize="12" 
-                                                               TextColor="{StaticResource Gray300}" />
+                                                               TextColor="#94a3b8" />
                                                     </VerticalStackLayout>
                                                     
                                                     <VerticalStackLayout Grid.Column="2" 
                                                                         VerticalOptions="Center" 
                                                                         HorizontalOptions="End">
-                                                        <Border BackgroundColor="#30ffffff"
-                                                               Padding="8,4"
-                                                               StrokeShape="RoundRectangle 6"
+                                                        <Border StrokeShape="RoundRectangle 8"
+                                                               Padding="10,6"
                                                                StrokeThickness="1"
-                                                               Stroke="#40ffffff">
+                                                               Stroke="#9333ea">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                    <GradientStop Color="#6b21a8" Offset="0.0" />
+                                                                    <GradientStop Color="#581c87" Offset="1.0" />
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
                                                             <Label Text="{Binding DaysLeft}"
-                                                                   FontSize="11"
+                                                                   FontSize="12"
                                                                    FontAttributes="Bold"
-                                                                   TextColor="{StaticResource White}"
+                                                                   TextColor="#e9d5ff"
                                                                    HorizontalOptions="Center" />
                                                         </Border>
                                                     </VerticalStackLayout>
@@ -716,12 +906,61 @@
                                         </DataTemplate>
                                     </CollectionView.ItemTemplate>
                                     <CollectionView.EmptyView>
-                                        <VerticalStackLayout Padding="40" Spacing="12" HorizontalOptions="Center">
-                                            <Label Text="✅" FontSize="48" HorizontalOptions="Center" Opacity="0.4" />
-                                            <Label Text="No documents expiring soon" 
-                                                   FontSize="14" 
-                                                   TextColor="{StaticResource Gray400}"
-                                                   HorizontalOptions="Center" />
+                                        <VerticalStackLayout Padding="40,80" Spacing="20" HorizontalOptions="Center">
+                                            <!-- Decorative icon with purple theme - single circle design -->
+                                            <Border WidthRequest="80" HeightRequest="80"
+                                                    StrokeThickness="3"
+                                                    Stroke="{StaticResource TemplateButtonEnd}"
+                                                    BackgroundColor="#1e2a47"
+                                                    StrokeShape="RoundRectangle 40"
+                                                    HorizontalOptions="Center">
+                                                <Border.Shadow>
+                                                    <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                                            Offset="0,8" 
+                                                            Radius="20" 
+                                                            Opacity="0.5" />
+                                                </Border.Shadow>
+                                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                                    <!-- Centered checkmark with glow effect -->
+                                                    <Path Data="M 8,16 L 16,24 L 32,8"
+                                                          Stroke="#c4b5fd"
+                                                          StrokeThickness="4"
+                                                          StrokeLineCap="Round"
+                                                          StrokeLineJoin="Round"
+                                                          WidthRequest="40"
+                                                          HeightRequest="32"
+                                                          HorizontalOptions="Center"
+                                                          VerticalOptions="Center">
+                                                        <Path.Shadow>
+                                                            <Shadow Brush="{StaticResource TemplateButtonStart}" 
+                                                                    Offset="0,0" 
+                                                                    Radius="12" 
+                                                                    Opacity="0.8" />
+                                                        </Path.Shadow>
+                                                    </Path>
+                                                </Grid>
+                                            </Border>
+                                            
+                                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                                <Label Text="You're all set!" 
+                                                       FontSize="22"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#c4b5fd"
+                                                       HorizontalOptions="Center">
+                                                    <Label.Shadow>
+                                                        <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                                                Offset="0,2" 
+                                                                Radius="8" 
+                                                                Opacity="0.5" />
+                                                    </Label.Shadow>
+                                                </Label>
+                                                <Label Text="No documents expiring in the next 30 days" 
+                                                       FontSize="14" 
+                                                       TextColor="#94a3b8"
+                                                       HorizontalOptions="Center"
+                                                       HorizontalTextAlignment="Center"
+                                                       Opacity="0.8" />
+                                            </VerticalStackLayout>
                                         </VerticalStackLayout>
                                     </CollectionView.EmptyView>
                                 </CollectionView>
