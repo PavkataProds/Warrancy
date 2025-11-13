@@ -11,13 +11,13 @@
             <!-- Compact Profile Header Section -->
             <Border StrokeThickness="0" Padding="0">
                 <Grid>
-                    <!-- Sophisticated Gradient Background -->
+                    <!-- Sophisticated Gradient Background - Using Brand Colors -->
                     <Border>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1e3a8a" Offset="0.0" />
-                                <GradientStop Color="#3730a3" Offset="0.4" />
-                                <GradientStop Color="#1e1b4b" Offset="1.0" />
+                                <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource ScanButtonStart}" Offset="0.5" />
+                                <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
@@ -36,7 +36,7 @@
                                     StrokeThickness="3"
                                     Stroke="{StaticResource Gray100}">
                                 <Border.Shadow>
-                                    <Shadow Brush="{StaticResource Primary}" 
+                                    <Shadow Brush="{StaticResource ScanButtonStart}" 
                                             Offset="0,4" 
                                             Radius="16" 
                                             Opacity="0.4" />
@@ -49,7 +49,7 @@
                             
                             <!-- Edit Button (Small Balloon in Top Right) -->
                             <Border WidthRequest="36" HeightRequest="36" 
-                                    BackgroundColor="{StaticResource AccentLight}"
+                                    BackgroundColor="{StaticResource ScanButtonStart}"
                                     StrokeShape="RoundRectangle 18"
                                     StrokeThickness="2"
                                     Stroke="{StaticResource Gray100}"
@@ -57,7 +57,7 @@
                                     VerticalOptions="Start"
                                     Margin="0,-4,-4,0">
                                 <Border.Shadow>
-                                    <Shadow Brush="{StaticResource AccentLight}" 
+                                    <Shadow Brush="{StaticResource ScanButtonStart}" 
                                             Offset="0,2" 
                                             Radius="6" 
                                             Opacity="0.4" />
@@ -100,7 +100,7 @@
                                    FontSize="13" 
                                    TextColor="{StaticResource Gray300}"
                                    HorizontalOptions="Center" />
-                            <Border BackgroundColor="{StaticResource AccentLight}" 
+                            <Border BackgroundColor="{StaticResource TemplateButtonStart}" 
                                     StrokeShape="RoundRectangle 10"
                                     Padding="10,4"
                                     HorizontalOptions="Center"
@@ -121,7 +121,7 @@
                 <StackLayout Spacing="16">
                     <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
                         <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource AccentLight}"
+                                BackgroundColor="{StaticResource AddButtonStart}"
                                 StrokeShape="RoundRectangle 8">
                             <Label Text="👤" 
                                    FontSize="16" 
@@ -152,7 +152,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AccentLight}"
+                                            BackgroundColor="{StaticResource AddButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="⚙" 
                                                FontSize="22" 
@@ -185,7 +185,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Success}"
+                                            BackgroundColor="{StaticResource AddButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="🔒" 
                                                FontSize="22" 
@@ -218,7 +218,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Warning}"
+                                            BackgroundColor="{StaticResource AddButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="🔔" 
                                                FontSize="22" 
@@ -248,7 +248,7 @@
                 <StackLayout Spacing="16">
                     <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
                         <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource Info}"
+                                BackgroundColor="{StaticResource ScanButtonStart}"
                                 StrokeShape="RoundRectangle 8">
                             <Label Text="🔧" 
                                    FontSize="16" 
@@ -279,7 +279,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Info}"
+                                            BackgroundColor="{StaticResource ScanButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="🎨" 
                                                FontSize="22" 
@@ -312,7 +312,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AccentLight}"
+                                            BackgroundColor="{StaticResource ScanButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="🌐" 
                                                FontSize="22" 
@@ -345,7 +345,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Success}"
+                                            BackgroundColor="{StaticResource ScanButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="💾" 
                                                FontSize="22" 
@@ -375,7 +375,7 @@
                 <StackLayout Spacing="16">
                     <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
                         <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource Secondary}"
+                                BackgroundColor="{StaticResource TemplateButtonStart}"
                                 StrokeShape="RoundRectangle 8">
                             <Label Text="❓" 
                                    FontSize="16" 
@@ -406,7 +406,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Info}"
+                                            BackgroundColor="{StaticResource TemplateButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="💡" 
                                                FontSize="22" 
@@ -439,7 +439,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AccentLight}"
+                                            BackgroundColor="{StaticResource TemplateButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="📧" 
                                                FontSize="22" 
@@ -472,7 +472,7 @@
                                 </Border.GestureRecognizers>
                                 <StackLayout Orientation="Horizontal" Spacing="16">
                                     <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource Warning}"
+                                            BackgroundColor="{StaticResource TemplateButtonStart}"
                                             StrokeShape="RoundRectangle 12">
                                         <Label Text="ℹ" 
                                                FontSize="22" 
