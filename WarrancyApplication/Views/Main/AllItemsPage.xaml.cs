@@ -6,6 +6,7 @@ using Microsoft.Maui.Controls.Shapes;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models;
 using WarrancyApplication.Views.Add;
+using WarrancyApplication.Views.Edit;
 using WarrancyApplication.Views.Shared;
 using WarrancyApplication.Services;
 
@@ -961,16 +962,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     var warranty = document.OriginalDocument as Warranty;
                     if (warranty != null)
                     {
-                        var editWarrantyPage = new AddWarrantyPage(async (updatedWarranty) =>
+                        // Use dedicated EditWarrantyPage instead of AddWarrantyPage
+                        var editWarrantyPage = new EditWarrantyPage(warranty, async (updatedWarranty) =>
                         {
-                            updatedWarranty.Id = warranty.Id; // Keep the same ID
                             var success = await WarrantyRepository.UpdateWarrantyAsync(updatedWarranty);
                             if (success)
                             {
                                 await LoadAllDocumentData(); // Refresh the list
                             }
                             return success;
-                        }, warranty); // Pass existing warranty for editing
+                        });
                         await Navigation.PushAsync(editWarrantyPage);
                     }
                     break;
@@ -979,16 +980,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     var contract = document.OriginalDocument as Contract;
                     if (contract != null)
                     {
-                        var editContractPage = new AddContractPage(async (updatedContract) =>
+                        // Use dedicated EditContractPage instead of AddContractPage
+                        var editContractPage = new EditContractPage(contract, async (updatedContract) =>
                         {
-                            updatedContract.Id = contract.Id;
                             var success = await ContractRepository.UpdateContractAsync(updatedContract);
                             if (success)
                             {
                                 await LoadAllDocumentData();
                             }
                             return success;
-                        }, contract);
+                        });
                         await Navigation.PushAsync(editContractPage);
                     }
                     break;
@@ -997,16 +998,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     var invoice = document.OriginalDocument as Invoice;
                     if (invoice != null)
                     {
-                        var editInvoicePage = new AddInvoicePage(async (updatedInvoice) =>
+                        // Use dedicated EditInvoicePage instead of AddInvoicePage
+                        var editInvoicePage = new EditInvoicePage(invoice, async (updatedInvoice) =>
                         {
-                            updatedInvoice.Id = invoice.Id;
                             var success = await InvoiceRepository.UpdateInvoiceAsync(updatedInvoice);
                             if (success)
                             {
                                 await LoadAllDocumentData();
                             }
                             return success;
-                        }, invoice);
+                        });
                         await Navigation.PushAsync(editInvoicePage);
                     }
                     break;
@@ -1015,16 +1016,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     var certificate = document.OriginalDocument as Certificate;
                     if (certificate != null)
                     {
-                        var editCertificatePage = new AddCertificatePage(async (updatedCertificate) =>
+                        // Use dedicated EditCertificatePage instead of AddCertificatePage
+                        var editCertificatePage = new EditCertificatePage(certificate, async (updatedCertificate) =>
                         {
-                            updatedCertificate.Id = certificate.Id;
                             var success = await CertificateRepository.UpdateCertificateAsync(updatedCertificate);
                             if (success)
                             {
                                 await LoadAllDocumentData();
                             }
                             return success;
-                        }, certificate);
+                        });
                         await Navigation.PushAsync(editCertificatePage);
                     }
                     break;
@@ -1261,7 +1262,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     public new event PropertyChangedEventHandler? PropertyChanged;
     
-    protected new virtual void OnPropertyChanged(string propertyName)
+    protected new virtual void OnPropertyChanged(String propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }

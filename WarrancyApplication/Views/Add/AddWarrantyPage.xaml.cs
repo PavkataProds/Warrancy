@@ -12,64 +12,56 @@ public partial class AddWarrantyPage : ContentPage
     private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
-    private readonly Warranty? _existingWarranty;
-    private readonly bool _isEditMode;
+    private bool _isSaving = false; // Track if we're in the save process
 
-    public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback, Warranty? existingWarranty = null)
+    public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
-        _existingWarranty = existingWarranty;
-        _isEditMode = existingWarranty != null;
-
-        if (_isEditMode)
-        {
-            Title = "Edit Warranty";
-            LoadExistingWarrantyData();
-        }
     }
 
-    private void LoadExistingWarrantyData()
+    protected override void OnDisappearing()
     {
-        if (_existingWarranty == null) return;
-
-        TitleEntry.Text = _existingWarranty.Title;
-        ProductNameEntry.Text = _existingWarranty.ProductName;
-        SerialNumberEntry.Text = _existingWarranty.SerialNumber;
-        PurchaseDatePicker.Date = _existingWarranty.WarrantyStart;
+        base.OnDisappearing();
         
-        // Calculate warranty length in months
-        var warrantyMonths = (_existingWarranty.ExpirationDate.Year - _existingWarranty.WarrantyStart.Year) * 12 +
-                             (_existingWarranty.ExpirationDate.Month - _existingWarranty.WarrantyStart.Month);
-        WarrantyLengthEntry.Text = warrantyMonths.ToString();
-
-        // Set category
-        var categoryIndex = -1;
-        for (int i = 0; i < CategoryPicker.Items.Count; i++)
+        // If we're not in the save process and we have an uploaded image, clean it up
+        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
         {
-            if (CategoryPicker.Items[i] == _existingWarranty.Category)
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
+            
+            // Fire and forget cleanup - we don't want to block navigation
+            _ = Task.Run(async () =>
             {
-                categoryIndex = i;
-                break;
-            }
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully cleaned up orphaned image");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup orphaned image: {ex.Message}");
+                }
+            });
         }
-        if (categoryIndex >= 0)
+        
+        // If we're not saving and the page is still in the navigation stack, remove it
+        // This prevents the page from reappearing when navigating back
+        if (!_isSaving && Navigation.NavigationStack.Contains(this))
         {
-            CategoryPicker.SelectedIndex = categoryIndex;
-        }
-
-        // Load image if available (from blob storage)
-        var imageElement = _existingWarranty.Elements?.OfType<ImageElement>().FirstOrDefault();
-        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
-        {
-            uploadedImageUrl = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Removing page from navigation stack");
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                try
+                {
+                    Navigation.RemovePage(this);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to remove page: {ex.Message}");
+                }
+            });
         }
     }
 
@@ -117,7 +109,7 @@ public partial class AddWarrantyPage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Processing selected image: {photo.FileName}");
 
-            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            // Delete old image if one exists (replacing previous selection)
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
                 System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Deleting old image before upload: {uploadedImageUrl}");
@@ -132,41 +124,39 @@ public partial class AddWarrantyPage : ContentPage
                 catch (Exception deleteEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to delete old image: {deleteEx.Message}");
-                    // Continue anyway - new upload is more important
                 }
                 
-                // Clear the old URL
                 uploadedImageUrl = null;
             }
 
-            // STEP 2: Show loading indicator
+            // Show loading indicator
             LoadingIndicator.IsVisible = true;
             UploadStatusLabel.Text = "Uploading image...";
             UploadStatusLabel.IsVisible = true;
 
-            // STEP 3: Upload new image to blob storage
+            // Upload new image to blob storage
             using var stream = await photo.OpenReadAsync();
             uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
 
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Image uploaded successfully: {uploadedImageUrl}");
 
-            // STEP 4: Update UI
+            // Update UI
             selectedImagePath = photo.FullPath;
             UploadStatusLabel.Text = "Upload complete!";
             await Task.Delay(1000); // Show success message briefly
 
-            // STEP 5: Hide loading and update preview
+            // Hide loading and update preview
             LoadingIndicator.IsVisible = false;
             UploadStatusLabel.IsVisible = false;
 
-            // STEP 6: Show image preview
+            // Show image preview
             PreviewImage.Source = ImageSource.FromFile(selectedImagePath);
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
             
-            // STEP 7: Update button text to indicate image is loaded
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            // Update button text to indicate image is loaded
+            TakePhotoButton.Text = "&#x1F4F8; Retake Photo";
+            PickPhotoButton.Text = "&#x1F5BC; Change Image";
         }
         catch (Exception ex)
         {
@@ -199,8 +189,8 @@ public partial class AddWarrantyPage : ContentPage
             RemoveImageButton.IsVisible = false;
 
             // Reset button text
-            TakePhotoButton.Text = "Take Photo";
-            PickPhotoButton.Text = "Gallery";
+            TakePhotoButton.Text = "&#x1F4F8; Take Photo";
+            PickPhotoButton.Text = "&#x1F5BC; Gallery";
         }
         catch (Exception ex)
         {
@@ -224,12 +214,15 @@ public partial class AddWarrantyPage : ContentPage
 
         try
         {
+            _isSaving = true; // Mark that we're saving
+            
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await DisplayAlert("Error", "You must be logged in to add a warranty.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] No authenticated user found");
+                _isSaving = false;
                 return;
             }
 
@@ -237,7 +230,7 @@ public partial class AddWarrantyPage : ContentPage
             var expirationDate = warrantyStart.AddMonths(warrantyMonths);
             var warranty = new Warranty
             {
-                Id = _isEditMode ? _existingWarranty!.Id : Guid.Empty,
+                Id = Guid.Empty,
                 Title = TitleEntry.Text,
                 ProductName = ProductNameEntry.Text,
                 SerialNumber = string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ? null : SerialNumberEntry.Text,
@@ -261,23 +254,55 @@ public partial class AddWarrantyPage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Attempting to {(_isEditMode ? "update" : "add")} warranty: {warranty.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Attempting to add warranty: {warranty.Title} for user: {userId}");
                 bool success = await onAdd(warranty);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to {(_isEditMode ? "update" : "add")} warranty");
-                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} warranty. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Failed to add warranty");
+                    _isSaving = false;
+                    
+                    // If save failed and we uploaded an image, delete it
+                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Save failed, cleaning up uploaded image");
+                        try
+                        {
+                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup image after failed save: {cleanupEx.Message}");
+                        }
+                    }
+                    
+                    await DisplayAlert("Error", "Failed to save warranty. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Successfully {(_isEditMode ? "updated" : "added")} warranty");
+                System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully added warranty");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
+            _isSaving = false;
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Stack trace: {ex.StackTrace}");
+            
+            // If there was an exception and we uploaded an image, delete it
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Exception occurred, cleaning up uploaded image");
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch (Exception cleanupEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup image after exception: {cleanupEx.Message}");
+                }
+            }
+            
             await DisplayAlert("Error", $"An error occurred while saving the warranty: {ex.Message}", "OK");
         }
     }

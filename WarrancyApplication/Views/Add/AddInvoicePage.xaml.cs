@@ -1,7 +1,6 @@
 using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
-using WarrancyApplication.Models;
 using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Add;
@@ -13,113 +12,56 @@ public partial class AddInvoicePage : ContentPage
     private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
-    private readonly Invoice? _existingInvoice;
-    private readonly bool _isEditMode;
+    private bool _isSaving = false; // Track if we're in the save process
 
-    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback, Invoice? existingInvoice = null)
+    public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
-        _existingInvoice = existingInvoice;
-        _isEditMode = existingInvoice != null;
-
-        if (_isEditMode)
-        {
-            Title = "Edit Invoice";
-            LoadExistingInvoiceData();
-        }
     }
 
-    private void LoadExistingInvoiceData()
+    protected override void OnDisappearing()
     {
-        if (_existingInvoice == null) return;
-
-        TitleEntry.Text = _existingInvoice.Title;
-        InvoiceNumberEntry.Text = _existingInvoice.InvoiceNumber;
-        SupplierNameEntry.Text = _existingInvoice.SupplierName;
-        CustomerNameEntry.Text = _existingInvoice.CustomerName;
-        IssueDatePicker.Date = _existingInvoice.IssueDate;
-        DueDatePicker.Date = _existingInvoice.DueDate;
-        TotalAmountEntry.Text = _existingInvoice.TotalAmount.ToString();
+        base.OnDisappearing();
         
-        if (_existingInvoice.TaxAmount.HasValue)
+        // If we're not in the save process and we have an uploaded image, clean it up
+        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
         {
-            TaxAmountEntry.Text = _existingInvoice.TaxAmount.Value.ToString();
-        }
-        
-        if (_existingInvoice.NetAmount.HasValue)
-        {
-            NetAmountEntry.Text = _existingInvoice.NetAmount.Value.ToString();
-        }
-        
-        DescriptionEditor.Text = _existingInvoice.Description;
-
-        // Set currency
-        var currencyIndex = -1;
-        for (int i = 0; i < CurrencyPicker.Items.Count; i++)
-        {
-            if (CurrencyPicker.Items[i] == _existingInvoice.Currency)
+            System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
+            
+            // Fire and forget cleanup - we don't want to block navigation
+            _ = Task.Run(async () =>
             {
-                currencyIndex = i;
-                break;
-            }
-        }
-        if (currencyIndex >= 0)
-        {
-            CurrencyPicker.SelectedIndex = currencyIndex;
-        }
-
-        // Set status
-        var statusIndex = -1;
-        for (int i = 0; i < StatusPicker.Items.Count; i++)
-        {
-            if (StatusPicker.Items[i] == _existingInvoice.Status)
-            {
-                statusIndex = i;
-                break;
-            }
-        }
-        if (statusIndex >= 0)
-        {
-            StatusPicker.SelectedIndex = statusIndex;
-        }
-
-        // Set payment method if available
-        if (!string.IsNullOrEmpty(_existingInvoice.PaymentMethod))
-        {
-            var methodIndex = -1;
-            for (int i = 0; i < PaymentMethodPicker.Items.Count; i++)
-            {
-                if (PaymentMethodPicker.Items[i] == _existingInvoice.PaymentMethod)
+                try
                 {
-                    methodIndex = i;
-                    break;
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Successfully cleaned up orphaned image");
                 }
-            }
-            if (methodIndex >= 0)
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to cleanup orphaned image: {ex.Message}");
+                }
+            });
+        }
+        
+        // If we're not saving and the page is still in the navigation stack, remove it
+        // This prevents the page from reappearing when navigating back
+        if (!_isSaving && Navigation.NavigationStack.Contains(this))
+        {
+            System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Removing page from navigation stack");
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                PaymentMethodPicker.SelectedIndex = methodIndex;
-            }
-        }
-
-        // Set payment date if status is paid and payment date exists
-        if (_existingInvoice.Status == "Paid" && _existingInvoice.PaymentDate.HasValue)
-        {
-            PaymentDatePicker.Date = _existingInvoice.PaymentDate.Value;
-        }
-
-        // Load image if available (from blob storage)
-        var imageElement = _existingInvoice.Elements?.OfType<ImageElement>().FirstOrDefault();
-        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
-        {
-            uploadedImageUrl = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+                try
+                {
+                    Navigation.RemovePage(this);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to remove page: {ex.Message}");
+                }
+            });
         }
     }
 
@@ -175,7 +117,7 @@ public partial class AddInvoicePage : ContentPage
                 return;
             }
             
-            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            // Delete old image if one exists (replacing previous selection)
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
                 System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Deleting old image before upload: {uploadedImageUrl}");
@@ -190,14 +132,12 @@ public partial class AddInvoicePage : ContentPage
                 catch (Exception deleteEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to delete old image: {deleteEx.Message}");
-                    // Continue anyway - new upload is more important
                 }
                 
-                // Clear the old URL
                 uploadedImageUrl = null;
             }
             
-            // STEP 2: Save to local cache for temporary storage
+            // Save to local cache
             var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
             
             using (var stream = await photo.OpenReadAsync())
@@ -208,7 +148,7 @@ public partial class AddInvoicePage : ContentPage
 
             selectedImagePath = newFile;
 
-            // STEP 3: Upload to Azure Blob Storage
+            // Upload to Azure Blob Storage
             System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Uploading to blob storage...");
             using (var uploadStream = File.OpenRead(newFile))
             {
@@ -216,13 +156,13 @@ public partial class AddInvoicePage : ContentPage
             }
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Image uploaded to: {uploadedImageUrl}");
 
-            // STEP 4: Update UI with uploaded image
+            // Update UI
             PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            TakePhotoButton.Text = "?? Retake Photo";
+            PickPhotoButton.Text = "??? Change Image";
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -253,8 +193,8 @@ public partial class AddInvoicePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Take Photo";
-            PickPhotoButton.Text = "Gallery";
+            TakePhotoButton.Text = "?? Take Photo";
+            PickPhotoButton.Text = "??? Gallery";
         }
         catch (Exception ex)
         {
@@ -284,18 +224,21 @@ public partial class AddInvoicePage : ContentPage
 
         try
         {
+            _isSaving = true; // Mark that we're saving
+            
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await DisplayAlert("Error", "You must be logged in to add an invoice.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddInvoicePage] No authenticated user found");
+                _isSaving = false;
                 return;
             }
 
             var invoice = new Invoice
             {
-                Id = _isEditMode ? _existingInvoice!.Id : Guid.Empty,
+                Id = Guid.Empty,
                 Title = TitleEntry.Text,
                 InvoiceNumber = InvoiceNumberEntry.Text,
                 SupplierName = SupplierNameEntry.Text,
@@ -344,23 +287,55 @@ public partial class AddInvoicePage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to {(_isEditMode ? "update" : "add")} invoice: {invoice.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Attempting to add invoice: {invoice.Title} for user: {userId}");
                 bool success = await onAdd(invoice);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to {(_isEditMode ? "update" : "add")} invoice");
-                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} invoice. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Failed to add invoice");
+                    _isSaving = false;
+                    
+                    // If save failed and we uploaded an image, delete it
+                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Save failed, cleaning up uploaded image");
+                        try
+                        {
+                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to cleanup image after failed save: {cleanupEx.Message}");
+                        }
+                    }
+                    
+                    await DisplayAlert("Error", "Failed to save invoice. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Successfully {(_isEditMode ? "updated" : "added")} invoice");
+                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Successfully added invoice");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
+            _isSaving = false;
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Stack trace: {ex.StackTrace}");
+            
+            // If there was an exception and we uploaded an image, delete it
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Exception occurred, cleaning up uploaded image");
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch (Exception cleanupEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Failed to cleanup image after exception: {cleanupEx.Message}");
+                }
+            }
+            
             await DisplayAlert("Error", $"An error occurred while saving the invoice: {ex.Message}", "OK");
         }
     }

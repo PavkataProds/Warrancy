@@ -13,79 +13,52 @@ public partial class AddCertificatePage : ContentPage
     private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
-    private readonly Certificate? _existingCertificate;
-    private readonly bool _isEditMode;
+    private bool _isSaving = false; // Track if we're in the save process
 
-    public AddCertificatePage(Func<Certificate, Task<bool>> onAddCallback, Certificate? existingCertificate = null)
+    public AddCertificatePage(Func<Certificate, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
-        _existingCertificate = existingCertificate;
-        _isEditMode = existingCertificate != null;
-
-        if (_isEditMode)
-        {
-            Title = "Edit Certificate";
-            LoadExistingCertificateData();
-        }
     }
 
-    private void LoadExistingCertificateData()
+    protected override void OnDisappearing()
     {
-        if (_existingCertificate == null) return;
-
-        TitleEntry.Text = _existingCertificate.Title;
-        CertificateNumberEntry.Text = _existingCertificate.CertificateNumber;
-        HolderNameEntry.Text = _existingCertificate.HolderName;
-        IssuingAuthorityEntry.Text = _existingCertificate.IssuingAuthority;
-        IssueDatePicker.Date = _existingCertificate.IssueDate;
-        ExpirationDatePicker.Date = _existingCertificate.ExpirationDate;
-        ScopeEntry.Text = _existingCertificate.Scope;
-        StandardReferenceEntry.Text = _existingCertificate.StandardReference;
-        DescriptionEditor.Text = _existingCertificate.Description;
-
-        // Set certificate type
-        var typeIndex = -1;
-        for (int i = 0; i < CertificateTypePicker.Items.Count; i++)
+        base.OnDisappearing();
+        
+        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
         {
-            if (CertificateTypePicker.Items[i] == _existingCertificate.CertificateType)
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
+            
+            _ = Task.Run(async () =>
             {
-                typeIndex = i;
-                break;
-            }
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Successfully cleaned up orphaned image");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to cleanup orphaned image: {ex.Message}");
+                }
+            });
         }
-        if (typeIndex >= 0)
+        
+        if (!_isSaving && Navigation.NavigationStack.Contains(this))
         {
-            CertificateTypePicker.SelectedIndex = typeIndex;
-        }
-
-        // Set status
-        var statusIndex = -1;
-        for (int i = 0; i < StatusPicker.Items.Count; i++)
-        {
-            if (StatusPicker.Items[i] == _existingCertificate.Status)
+            System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Removing page from navigation stack");
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                statusIndex = i;
-                break;
-            }
-        }
-        if (statusIndex >= 0)
-        {
-            StatusPicker.SelectedIndex = statusIndex;
-        }
-
-        // Load image if available (from blob storage)
-        var imageElement = _existingCertificate.Elements?.OfType<ImageElement>().FirstOrDefault();
-        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
-        {
-            uploadedImageUrl = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+                try
+                {
+                    Navigation.RemovePage(this);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to remove page: {ex.Message}");
+                }
+            });
         }
     }
 
@@ -141,7 +114,7 @@ public partial class AddCertificatePage : ContentPage
                 return;
             }
             
-            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            // Delete old image if one exists (replacing previous selection)
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
                 System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Deleting old image before upload: {uploadedImageUrl}");
@@ -156,14 +129,12 @@ public partial class AddCertificatePage : ContentPage
                 catch (Exception deleteEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to delete old image: {deleteEx.Message}");
-                    // Continue anyway - new upload is more important
                 }
                 
-                // Clear the old URL
                 uploadedImageUrl = null;
             }
             
-            // STEP 2: Save to local cache
+            // Save to local cache
             var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
             
             using (var stream = await photo.OpenReadAsync())
@@ -174,7 +145,7 @@ public partial class AddCertificatePage : ContentPage
 
             selectedImagePath = newFile;
 
-            // STEP 3: Upload to Azure Blob Storage
+            // Upload to Azure Blob Storage
             System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Uploading to blob storage...");
             using (var uploadStream = File.OpenRead(newFile))
             {
@@ -182,7 +153,7 @@ public partial class AddCertificatePage : ContentPage
             }
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Image uploaded to: {uploadedImageUrl}");
 
-            // STEP 4: Update UI
+            // Update UI
             PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
@@ -249,18 +220,21 @@ public partial class AddCertificatePage : ContentPage
 
         try
         {
+            _isSaving = true; // Mark that we're saving
+            
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await DisplayAlert("Error", "You must be logged in to add a certificate.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddCertificatePage] No authenticated user found");
+                _isSaving = false;
                 return;
             }
 
             var certificate = new Certificate
             {
-                Id = _isEditMode ? _existingCertificate!.Id : Guid.Empty,
+                Id = Guid.Empty,
                 Title = TitleEntry.Text,
                 CertificateNumber = CertificateNumberEntry.Text,
                 CertificateType = CertificateTypePicker.SelectedItem?.ToString() ?? "Other",
@@ -289,23 +263,55 @@ public partial class AddCertificatePage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Attempting to {(_isEditMode ? "update" : "add")} certificate: {certificate.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Attempting to add certificate: {certificate.Title} for user: {userId}");
                 bool success = await onAdd(certificate);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to {(_isEditMode ? "update" : "add")} certificate");
-                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} certificate. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Failed to add certificate");
+                    _isSaving = false;
+                    
+                    // If save failed and we uploaded an image, delete it
+                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Save failed, cleaning up uploaded image");
+                        try
+                        {
+                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to cleanup image after failed save: {cleanupEx.Message}");
+                        }
+                    }
+                    
+                    await DisplayAlert("Error", "Failed to save certificate. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Successfully {(_isEditMode ? "updated" : "added")} certificate");
+                System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Successfully added certificate");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
+            _isSaving = false;
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Stack trace: {ex.StackTrace}");
+            
+            // If there was an exception and we uploaded an image, delete it
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Exception occurred, cleaning up uploaded image");
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch (Exception cleanupEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to cleanup image after exception: {cleanupEx.Message}");
+                }
+            }
+            
             await DisplayAlert("Error", $"An error occurred while saving the certificate: {ex.Message}", "OK");
         }
     }
