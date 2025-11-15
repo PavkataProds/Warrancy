@@ -144,34 +144,15 @@ public class InvoiceApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] ID: {invoice.Id}");
             Debug.WriteLine($"[Frontend] Title: {invoice.Title}");
             Debug.WriteLine($"[Frontend] OwnerId: {invoice.OwnerId}");
+            Debug.WriteLine($"[Frontend] Elements count: {invoice.Elements?.Count ?? 0}");
 
             await EnsureAuthenticatedAsync();
 
-            // Create a clean DTO for the update
-            var updateDto = new
-            {
-                id = invoice.Id,
-                ownerId = invoice.OwnerId,
-                title = invoice.Title,
-                invoiceNumber = invoice.InvoiceNumber,
-                issueDate = invoice.IssueDate,
-                dueDate = invoice.DueDate,
-                supplierName = invoice.SupplierName,
-                customerName = invoice.CustomerName,
-                totalAmount = invoice.TotalAmount,
-                currency = invoice.Currency,
-                taxAmount = invoice.TaxAmount,
-                netAmount = invoice.NetAmount,
-                status = invoice.Status,
-                paymentMethod = invoice.PaymentMethod,
-                paymentDate = invoice.PaymentDate,
-                description = invoice.Description
-            };
-
-            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            // Send the full invoice object including Elements (image data)
+            var json = JsonSerializer.Serialize(invoice, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PutAsJsonAsync($"api/invoices/{invoice.Id}", updateDto, _jsonOptions);
+            var response = await _client.PutAsJsonAsync($"api/invoices/{invoice.Id}", invoice, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");

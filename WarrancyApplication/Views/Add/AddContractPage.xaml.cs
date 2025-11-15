@@ -1,7 +1,6 @@
 using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
-using WarrancyApplication.Models;
 using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Add;
@@ -13,102 +12,56 @@ public partial class AddContractPage : ContentPage
     private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
-    private readonly Contract? _existingContract;
-    private readonly bool _isEditMode;
+    private bool _isSaving = false; // Track if we're in the save process
 
-    public AddContractPage(Func<Contract, Task<bool>> onAddCallback, Contract? existingContract = null)
+    public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
-        _existingContract = existingContract;
-        _isEditMode = existingContract != null;
-
-        if (_isEditMode)
-        {
-            Title = "Edit Contract";
-            LoadExistingContractData();
-        }
     }
 
-    private void LoadExistingContractData()
+    protected override void OnDisappearing()
     {
-        if (_existingContract == null) return;
-
-        TitleEntry.Text = _existingContract.Title;
-        ContractNumberEntry.Text = _existingContract.ContractNumber;
-        PartyAEntry.Text = _existingContract.PartyA;
-        PartyBEntry.Text = _existingContract.PartyB;
-        StartDatePicker.Date = _existingContract.StartDate;
-        EndDatePicker.Date = _existingContract.EndDate;
+        base.OnDisappearing();
         
-        // Set contract type
-        var typeIndex = -1;
-        for (int i = 0; i < ContractTypePicker.Items.Count; i++)
+        // If we're not in the save process and we have an uploaded image, clean it up
+        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
         {
-            if (ContractTypePicker.Items[i] == _existingContract.ContractType)
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
+            
+            // Fire and forget cleanup - we don't want to block navigation
+            _ = Task.Run(async () =>
             {
-                typeIndex = i;
-                break;
-            }
-        }
-        if (typeIndex >= 0)
-        {
-            ContractTypePicker.SelectedIndex = typeIndex;
-        }
-
-        // Set status
-        var statusIndex = -1;
-        for (int i = 0; i < StatusPicker.Items.Count; i++)
-        {
-            if (StatusPicker.Items[i] == _existingContract.Status)
-            {
-                statusIndex = i;
-                break;
-            }
-        }
-        if (statusIndex >= 0)
-        {
-            StatusPicker.SelectedIndex = statusIndex;
-        }
-
-        // Set optional fields
-        if (_existingContract.ContractValue.HasValue)
-        {
-            ContractValueEntry.Text = _existingContract.ContractValue.Value.ToString();
-        }
-        
-        // Set currency
-        if (!string.IsNullOrEmpty(_existingContract.Currency))
-        {
-            var currencyIndex = -1;
-            for (int i = 0; i < CurrencyPicker.Items.Count; i++)
-            {
-                if (CurrencyPicker.Items[i] == _existingContract.Currency)
+                try
                 {
-                    currencyIndex = i;
-                    break;
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                    System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully cleaned up orphaned image");
                 }
-            }
-            if (currencyIndex >= 0)
-            {
-                CurrencyPicker.SelectedIndex = currencyIndex;
-            }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup orphaned image: {ex.Message}");
+                }
+            });
         }
-
-        DescriptionEditor.Text = _existingContract.Description;
-
-        // Load image if available (from blob storage)
-        var imageElement = _existingContract.Elements?.OfType<ImageElement>().FirstOrDefault();
-        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
+        
+        // If we're not saving and the page is still in the navigation stack, remove it
+        // This prevents the page from reappearing when navigating back
+        if (!_isSaving && Navigation.NavigationStack.Contains(this))
         {
-            uploadedImageUrl = imageElement.ImageUrl;
-            PreviewImage.Source = ImageSource.FromUri(new Uri(imageElement.ImageUrl));
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            System.Diagnostics.Debug.WriteLine("[AddContractPage] Removing page from navigation stack");
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                try
+                {
+                    Navigation.RemovePage(this);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to remove page: {ex.Message}");
+                }
+            });
         }
     }
 
@@ -164,7 +117,7 @@ public partial class AddContractPage : ContentPage
                 return;
             }
             
-            // STEP 1: Delete old image if one exists (whether in edit mode or just replacing a previously selected image)
+            // Delete old image if one exists (replacing previous selection)
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
                 System.Diagnostics.Debug.WriteLine($"[AddContractPage] Deleting old image before upload: {uploadedImageUrl}");
@@ -179,14 +132,12 @@ public partial class AddContractPage : ContentPage
                 catch (Exception deleteEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to delete old image: {deleteEx.Message}");
-                    // Continue anyway - new upload is more important
                 }
                 
-                // Clear the old URL
                 uploadedImageUrl = null;
             }
             
-            // STEP 2: Save to local cache for temporary storage
+            // Save to local cache
             var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
             
             using (var stream = await photo.OpenReadAsync())
@@ -197,7 +148,7 @@ public partial class AddContractPage : ContentPage
 
             selectedImagePath = newFile;
 
-            // STEP 3: Upload to Azure Blob Storage
+            // Upload to Azure Blob Storage
             System.Diagnostics.Debug.WriteLine("[AddContractPage] Uploading to blob storage...");
             using (var uploadStream = File.OpenRead(newFile))
             {
@@ -205,13 +156,13 @@ public partial class AddContractPage : ContentPage
             }
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Image uploaded to: {uploadedImageUrl}");
 
-            // STEP 4: Update UI with uploaded image
+            // Update UI
             PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
-            TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            TakePhotoButton.Text = "?? Retake Photo";
+            PickPhotoButton.Text = "??? Change Image";
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -242,8 +193,8 @@ public partial class AddContractPage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Take Photo";
-            PickPhotoButton.Text = "Gallery";
+            TakePhotoButton.Text = "?? Take Photo";
+            PickPhotoButton.Text = "??? Gallery";
         }
         catch (Exception ex)
         {
@@ -272,18 +223,21 @@ public partial class AddContractPage : ContentPage
 
         try
         {
+            _isSaving = true; // Mark that we're saving
+            
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await DisplayAlert("Error", "You must be logged in to add a contract.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddContractPage] No authenticated user found");
+                _isSaving = false;
                 return;
             }
 
             var contract = new Contract
             {
-                Id = _isEditMode ? _existingContract!.Id : Guid.Empty,
+                Id = Guid.Empty,
                 Title = TitleEntry.Text,
                 ContractNumber = ContractNumberEntry.Text,
                 ContractType = ContractTypePicker.SelectedItem?.ToString() ?? "Other",
@@ -318,23 +272,55 @@ public partial class AddContractPage : ContentPage
 
             if (onAdd != null)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to {(_isEditMode ? "update" : "add")} contract: {contract.Title} for user: {userId}");
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Attempting to add contract: {contract.Title} for user: {userId}");
                 bool success = await onAdd(contract);
                 if (!success)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to {(_isEditMode ? "update" : "add")} contract");
-                    await DisplayAlert("Error", $"Failed to {(_isEditMode ? "update" : "save")} contract. Please try again.", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AddContractPage] Failed to add contract");
+                    _isSaving = false;
+                    
+                    // If save failed and we uploaded an image, delete it
+                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    {
+                        System.Diagnostics.Debug.WriteLine("[AddContractPage] Save failed, cleaning up uploaded image");
+                        try
+                        {
+                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup image after failed save: {cleanupEx.Message}");
+                        }
+                    }
+                    
+                    await DisplayAlert("Error", "Failed to save contract. Please try again.", "OK");
                     return;
                 }
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Successfully {(_isEditMode ? "updated" : "added")} contract");
+                System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully added contract");
             }
             
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
+            _isSaving = false;
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Stack trace: {ex.StackTrace}");
+            
+            // If there was an exception and we uploaded an image, delete it
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                System.Diagnostics.Debug.WriteLine("[AddContractPage] Exception occurred, cleaning up uploaded image");
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch (Exception cleanupEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup image after exception: {cleanupEx.Message}");
+                }
+            }
+            
             await DisplayAlert("Error", $"An error occurred while saving the contract: {ex.Message}", "OK");
         }
     }

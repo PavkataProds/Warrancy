@@ -213,31 +213,15 @@ public class ContractApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] ID: {contract.Id}");
             Debug.WriteLine($"[Frontend] Title: {contract.Title}");
             Debug.WriteLine($"[Frontend] OwnerId: {contract.OwnerId}");
+            Debug.WriteLine($"[Frontend] Elements count: {contract.Elements?.Count ?? 0}");
 
             await EnsureAuthenticatedAsync();
 
-            // Create a clean DTO for the update
-            var updateDto = new
-            {
-                id = contract.Id,
-                ownerId = contract.OwnerId,
-                title = contract.Title,
-                contractNumber = contract.ContractNumber,
-                startDate = contract.StartDate,
-                endDate = contract.EndDate,
-                contractType = contract.ContractType,
-                partyA = contract.PartyA,
-                partyB = contract.PartyB,
-                contractValue = contract.ContractValue,
-                currency = contract.Currency,
-                status = contract.Status,
-                description = contract.Description
-            };
-
-            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            // Send the full contract object including Elements (image data)
+            var json = JsonSerializer.Serialize(contract, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PutAsJsonAsync($"api/contracts/{contract.Id}", updateDto, _jsonOptions);
+            var response = await _client.PutAsJsonAsync($"api/contracts/{contract.Id}", contract, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");

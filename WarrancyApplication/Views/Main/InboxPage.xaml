@@ -651,7 +651,7 @@
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                 <Border Grid.Column="0" 
                                         WidthRequest="52" HeightRequest="52" 
-                                        BackgroundColor="{StaticResource Magenta}"
+                                        BackgroundColor="{StaticResource Purple}"
                                         StrokeShape="RoundRectangle 14"
                                         VerticalOptions="Start">
                                     <Label Text="💬" 

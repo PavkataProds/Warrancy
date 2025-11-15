@@ -130,31 +130,15 @@ public class CertificateApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] ID: {certificate.Id}");
             Debug.WriteLine($"[Frontend] Title: {certificate.Title}");
             Debug.WriteLine($"[Frontend] OwnerId: {certificate.OwnerId}");
+            Debug.WriteLine($"[Frontend] Elements count: {certificate.Elements?.Count ?? 0}");
 
             await EnsureAuthenticatedAsync();
 
-            // Create a clean DTO for the update
-            var updateDto = new
-            {
-                id = certificate.Id,
-                ownerId = certificate.OwnerId,
-                title = certificate.Title,
-                certificateNumber = certificate.CertificateNumber,
-                issueDate = certificate.IssueDate,
-                expirationDate = certificate.ExpirationDate,
-                issuingAuthority = certificate.IssuingAuthority,
-                certificateType = certificate.CertificateType,
-                holderName = certificate.HolderName,
-                status = certificate.Status,
-                scope = certificate.Scope,
-                standardReference = certificate.StandardReference,
-                description = certificate.Description
-            };
-
-            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            // Send the full certificate object including Elements (image data)
+            var json = JsonSerializer.Serialize(certificate, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PutAsJsonAsync($"api/certificates/{certificate.Id}", updateDto, _jsonOptions);
+            var response = await _client.PutAsJsonAsync($"api/certificates/{certificate.Id}", certificate, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");

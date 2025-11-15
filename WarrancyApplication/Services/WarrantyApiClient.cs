@@ -217,27 +217,15 @@ public class WarrantyApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] Title: {warranty.Title}");
             Debug.WriteLine($"[Frontend] ProductName: {warranty.ProductName}");
             Debug.WriteLine($"[Frontend] OwnerId: {warranty.OwnerId}");
+            Debug.WriteLine($"[Frontend] Elements count: {warranty.Elements?.Count ?? 0}");
 
             await EnsureAuthenticatedAsync();
 
-            // Create a clean DTO for the update
-            // Note: CreatedAt is preserved by the backend, no need to send it
-            var updateDto = new
-            {
-                id = warranty.Id,
-                ownerId = warranty.OwnerId,
-                title = warranty.Title,
-                warrantyStart = warranty.WarrantyStart,
-                expirationDate = warranty.ExpirationDate,
-                productName = warranty.ProductName,
-                serialNumber = warranty.SerialNumber,
-                category = warranty.Category
-            };
-
-            var json = JsonSerializer.Serialize(updateDto, _jsonOptions);
+            // Send the full warranty object including Elements (image data)
+            var json = JsonSerializer.Serialize(warranty, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 
-            var response = await _client.PutAsJsonAsync($"api/warranties/{warranty.Id}", updateDto, _jsonOptions);
+            var response = await _client.PutAsJsonAsync($"api/warranties/{warranty.Id}", warranty, _jsonOptions);
             var responseContent = await response.Content.ReadAsStringAsync();
             Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
             Debug.WriteLine($"[Frontend] Response Content: {responseContent}");

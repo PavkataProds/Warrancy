@@ -124,7 +124,7 @@ namespace WarrancyBackend.Controllers
         /// </summary>
         [HttpDelete("delete")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> DeleteFile([FromQuery] string fileUrl)
         {
             try
@@ -136,13 +136,18 @@ namespace WarrancyBackend.Controllers
 
                 var deleted = await _blobStorageService.DeleteFileAsync(fileUrl);
 
+                // ? "Not found" means "successfully deleted state" - return 200 OK
+                // We don't care if the blob doesn't exist - that's the desired end state
                 if (!deleted)
                 {
-                    return NotFound(new { error = "File not found" });
+                    _logger.LogInformation("File was already deleted or does not exist: {Url}", fileUrl);
+                }
+                else
+                {
+                    _logger.LogInformation("File deleted successfully: {Url}", fileUrl);
                 }
 
-                _logger.LogInformation("File deleted successfully: {Url}", fileUrl);
-                return Ok(new { message = "File deleted successfully" });
+                return Ok(new { message = "File deleted successfully", alreadyDeleted = !deleted });
             }
             catch (Exception ex)
             {
