@@ -22,6 +22,53 @@ public partial class LoginPage : ContentPage
         await SignInWithEntra();
     }
 
+    /// <summary>
+    /// Clear MSAL cache to resolve keychain access group issues
+    /// </summary>
+    private async Task ClearMsalCacheAsync()
+    {
+        try
+        {
+            Debug.WriteLine("[LoginPage] Clearing MSAL cache to resolve keychain issues...");
+            var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
+            
+            foreach (var account in accounts)
+            {
+                await EntraConfig.PublicClientApp.RemoveAsync(account);
+                Debug.WriteLine($"[LoginPage] Removed cached account: {account.Username}");
+            }
+            
+            Debug.WriteLine("[LoginPage] MSAL cache cleared successfully");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LoginPage] Error clearing MSAL cache: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Force recreate MSAL client to ensure correct keychain configuration
+    /// </summary>
+    private async Task RecreateClientAsync()
+    {
+        try
+        {
+            Debug.WriteLine("[LoginPage] Recreating MSAL client with fresh keychain configuration...");
+            
+            // Clear existing cache first
+            await ClearMsalCacheAsync();
+            
+            // Reset and force recreation of the MSAL client
+            EntraConfig.ResetClientApp();
+            
+            Debug.WriteLine("[LoginPage] MSAL client reset - will be recreated on next access");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LoginPage] Error recreating MSAL client: {ex.Message}");
+        }
+    }
+
     private async Task SignInWithEntra()
     {
         try
@@ -69,9 +116,11 @@ public partial class LoginPage : ContentPage
                     .WithPrompt(Prompt.SelectAccount) // Let user choose account
                     .ExecuteAsync();
 #elif IOS || MACCATALYST
+                // For iOS, use system browser (Safari View Controller) instead of embedded web view
+                // This complies with Google's "Use secure browsers" policy
                 authResult = await publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
-                    .WithUseEmbeddedWebView(true)
+                    .WithUseEmbeddedWebView(false) // Use system browser, not embedded web view
                     .WithPrompt(Prompt.SelectAccount)
                     .ExecuteAsync();
 #else
@@ -242,7 +291,24 @@ public partial class LoginPage : ContentPage
         catch (MsalException ex)
         {
             Debug.WriteLine($"[LoginPage] MSAL error: {ex.ErrorCode} - {ex.Message}");
-            await DisplayAlert("Authentication Error", $"Failed to sign in.\n\nError: {ex.ErrorCode}\n{ex.Message}", "OK");
+            
+            // Check if this is a keychain access error
+            if (ex.Message.Contains("keychain", StringComparison.OrdinalIgnoreCase) || 
+                ex.Message.Contains("entitlements", StringComparison.OrdinalIgnoreCase) ||
+                ex.ErrorCode.Contains("missing_entitlements", StringComparison.OrdinalIgnoreCase) ||
+                ex.Message.Contains("com.com", StringComparison.OrdinalIgnoreCase)) // Catch the typo case
+            {
+                Debug.WriteLine("[LoginPage] Detected keychain access error - recreating MSAL client");
+                await RecreateClientAsync();
+                
+                await DisplayAlert("Keychain Error Fixed", 
+                    $"Keychain configuration has been reset. Please try signing in again.\n\nThe issue: {ex.ErrorCode}\n{ex.Message}", 
+                    "Try Again");
+            }
+            else
+            {
+                await DisplayAlert("Authentication Error", $"Failed to sign in.\n\nError: {ex.ErrorCode}\n{ex.Message}", "OK");
+            }
         }
         catch (Exception ex)
         {

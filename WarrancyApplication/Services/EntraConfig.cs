@@ -21,14 +21,22 @@ public static class EntraConfig
         "offline_access"    // Required for refresh tokens (silent authentication)
     };
     
-    // iOS Keychain Security Group (must match your bundle identifier prefix)
-    public const string IOSKeychainSecurityGroup = "com.warrancy.app";
+    // iOS Keychain Security Group (using bundle identifier - let system resolve team ID)
+    public const string IOSKeychainSecurityGroup = "com.companyname.warrancyapplication";
     
     // Parent window/activity for Android and Windows
     public static object? ParentWindow { get; set; }
     
     // MSAL Public Client Application (singleton)
     private static IPublicClientApplication? _publicClientApp;
+    
+    /// <summary>
+    /// Force recreate the MSAL client (useful for keychain issues)
+    /// </summary>
+    public static void ResetClientApp()
+    {
+        _publicClientApp = null;
+    }
     
     /// <summary>
     /// Gets or creates the MSAL Public Client Application
@@ -39,18 +47,33 @@ public static class EntraConfig
         {
             if (_publicClientApp == null)
             {
-                var builder = PublicClientApplicationBuilder
-                    .Create(ClientId)
-                    .WithAuthority(Authority)
-                    .WithRedirectUri(RedirectUri);
+                try
+                {
+                    var builder = PublicClientApplicationBuilder
+                        .Create(ClientId)
+                        .WithAuthority(Authority)
+                        .WithRedirectUri(RedirectUri);
 
 #if ANDROID
-                builder = builder.WithParentActivityOrWindow(() => ParentWindow);
+                    builder = builder.WithParentActivityOrWindow(() => ParentWindow);
 #elif IOS
-                builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
+                    // Re-enable keychain security group with certificate
+                    System.Diagnostics.Debug.WriteLine($"[EntraConfig] Setting iOS keychain security group: {IOSKeychainSecurityGroup}");
+                    builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
 #endif
 
-                _publicClientApp = builder.Build();
+                    var app = builder.Build();
+                    
+                    // For iOS Simulator, try to use alternative token storage
+                    System.Diagnostics.Debug.WriteLine("[EntraConfig] MSAL Public Client Application created successfully");
+                    
+                    _publicClientApp = app;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[EntraConfig] Error creating MSAL client: {ex.Message}");
+                    throw;
+                }
             }
 
             return _publicClientApp;

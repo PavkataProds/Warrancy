@@ -113,6 +113,8 @@ public class AuthenticationService
     {
         try
         {
+            Debug.WriteLine($"[AuthService] Attempting to save authentication for user: {userName} ({provider})");
+            
             await SecureStorage.SetAsync(AuthTokenKey, token);
             await SecureStorage.SetAsync(UserIdKey, userId.ToString());
             await SecureStorage.SetAsync(UserNameKey, userName);
@@ -120,11 +122,20 @@ public class AuthenticationService
             await SecureStorage.SetAsync(AuthProviderKey, provider);
             await SecureStorage.SetAsync(IsAuthenticatedKey, "true");
             
-            Debug.WriteLine($"[AuthService] Authentication saved for user: {userName} ({provider})");
+            Debug.WriteLine($"[AuthService] Authentication saved successfully for user: {userName} ({provider})");
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[AuthService] Error saving authentication: {ex.Message}");
+            Debug.WriteLine($"[AuthService] Full exception: {ex}");
+            
+            // Check if this is a keychain-related error
+            if (ex.Message.Contains("keychain", StringComparison.OrdinalIgnoreCase) || 
+                ex.Message.Contains("entitlements", StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.WriteLine("[AuthService] Detected keychain error in SecureStorage - this may be an entitlements issue");
+            }
+            
             throw;
         }
     }
