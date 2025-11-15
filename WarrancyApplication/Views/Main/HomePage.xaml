@@ -247,7 +247,7 @@
 
                 <!-- Overview Statistics Row (3 cards: Expired, Active, Storage) -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                    <!-- Expired Documents - Dark Grey -->
+                    <!-- Expired Documents - Dark Grey Gradient -->
                     <Border Grid.Column="0"
                             StrokeThickness="1"
                             Stroke="#3f4451"
@@ -262,8 +262,8 @@
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2d3139" Offset="0.0" />
-                                <GradientStop Color="#23262e" Offset="1.0" />
+                                <GradientStop Color="{StaticResource ExpiredCardStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource ExpiredCardEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -283,7 +283,7 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Active Documents - Medium Grey -->
+                    <!-- Active Documents - Medium Grey Gradient -->
                     <Border Grid.Column="1"
                             StrokeThickness="1"
                             Stroke="#475569"
@@ -298,8 +298,8 @@
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#374151" Offset="0.0" />
-                                <GradientStop Color="#2d3542" Offset="1.0" />
+                                <GradientStop Color="{StaticResource ActiveCardStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource ActiveCardEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -319,7 +319,7 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Total Storage - Light Grey -->
+                    <!-- Total Storage - Light Grey Gradient -->
                     <Border Grid.Column="2"
                             StrokeThickness="1"
                             Stroke="#52616b"
@@ -334,8 +334,8 @@
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#424b54" Offset="0.0" />
-                                <GradientStop Color="#363d45" Offset="1.0" />
+                                <GradientStop Color="{StaticResource StorageCardStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource StorageCardEnd}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.GestureRecognizers>
@@ -578,35 +578,56 @@
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnHistoryTabClicked" />
                                 </Border.GestureRecognizers>
-                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                                    <!-- Clock Icon -->
-                                    <Border WidthRequest="24" HeightRequest="24"
+                                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                    <!-- Modern Document Stack Icon -->
+                                    <Border WidthRequest="28" HeightRequest="28"
                                             BackgroundColor="{Binding HistoryIconBackground}"
-                                            StrokeShape="RoundRectangle 8"
+                                            StrokeShape="RoundRectangle 10"
                                             StrokeThickness="0">
                                         <Grid>
-                                            <!-- Clock circle -->
-                                            <Ellipse WidthRequest="16" HeightRequest="16"
-                                                     Stroke="{Binding HistoryTabTextColor}"
-                                                     StrokeThickness="2"
-                                                     HorizontalOptions="Center"
-                                                     VerticalOptions="Center" />
-                                            <!-- Clock hour hand (pointing to 10) -->
-                                            <BoxView Color="{Binding HistoryTabTextColor}"
-                                                     WidthRequest="1.5"
-                                                     HeightRequest="5"
-                                                     VerticalOptions="Center"
-                                                     HorizontalOptions="Center"
-                                                     Margin="0,0,0,0"
-                                                     Rotation="-30" />
-                                            <!-- Clock minute hand (pointing to 2) -->
-                                            <BoxView Color="{Binding HistoryTabTextColor}"
-                                                     WidthRequest="1"
-                                                     HeightRequest="6"
-                                                     VerticalOptions="Center"
-                                                     HorizontalOptions="Center"
-                                                     Margin="0,0,0,0"
-                                                     Rotation="60" />
+                                            <!-- Back document (shadow) -->
+                                            <Border WidthRequest="14" HeightRequest="16"
+                                                    StrokeThickness="2"
+                                                    Stroke="{Binding HistoryTabTextColor}"
+                                                    StrokeShape="RoundRectangle 2"
+                                                    BackgroundColor="Transparent"
+                                                    HorizontalOptions="End"
+                                                    VerticalOptions="Start"
+                                                    Margin="0,2,2,0"
+                                                    Opacity="0.4" />
+                                            
+                                            <!-- Middle document -->
+                                            <Border WidthRequest="14" HeightRequest="16"
+                                                    StrokeThickness="2"
+                                                    Stroke="{Binding HistoryTabTextColor}"
+                                                    StrokeShape="RoundRectangle 2"
+                                                    BackgroundColor="Transparent"
+                                                    HorizontalOptions="Center"
+                                                    VerticalOptions="Center"
+                                                    Opacity="0.6" />
+                                            
+                                            <!-- Front document with lines -->
+                                            <Border WidthRequest="14" HeightRequest="16"
+                                                    StrokeThickness="2"
+                                                    Stroke="{Binding HistoryTabTextColor}"
+                                                    StrokeShape="RoundRectangle 2"
+                                                    BackgroundColor="Transparent"
+                                                    HorizontalOptions="Start"
+                                                    VerticalOptions="End"
+                                                    Margin="2,0,0,2">
+                                                <VerticalStackLayout Spacing="2" 
+                                                                   HorizontalOptions="Center"
+                                                                   VerticalOptions="Center">
+                                                    <BoxView Color="{Binding HistoryTabTextColor}"
+                                                             WidthRequest="8"
+                                                             HeightRequest="1"
+                                                             CornerRadius="0.5" />
+                                                    <BoxView Color="{Binding HistoryTabTextColor}"
+                                                             WidthRequest="8"
+                                                             HeightRequest="1"
+                                                             CornerRadius="0.5" />
+                                                </VerticalStackLayout>
+                                            </Border>
                                         </Grid>
                                     </Border>
                                     <Label Text="Recent History" 
@@ -626,47 +647,43 @@
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnExpiringTabClicked" />
                                 </Border.GestureRecognizers>
-                                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-                                    <!-- Enhanced Hourglass Icon -->
-                                    <Border WidthRequest="24" HeightRequest="24"
+                                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                    <!-- Clean Clock Icon -->
+                                    <Border WidthRequest="28" HeightRequest="28"
                                             BackgroundColor="{Binding ExpiringIconBackground}"
-                                            StrokeShape="RoundRectangle 8"
+                                            StrokeShape="RoundRectangle 10"
                                             StrokeThickness="0">
                                         <Grid>
-                                            <!-- Top bulb -->
-                                            <Path Data="M6,2 L18,2 L18,4 L12,10 L6,4 Z"
-                                                  Fill="{Binding ExpiringTabTextColor}"
-                                                  Opacity="0.3"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center" />
+                                            <!-- Clock circle outline -->
+                                            <Ellipse WidthRequest="20" HeightRequest="20"
+                                                     Stroke="{Binding ExpiringTabTextColor}"
+                                                     StrokeThickness="2.5"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center" />
                                             
-                                            <!-- Bottom bulb -->
-                                            <Path Data="M6,20 L18,20 L18,22 L12,22 L6,22 Z"
-                                                  Fill="{Binding ExpiringTabTextColor}"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center" />
+                                            <!-- Clock hour hand (pointing to 11 - almost midnight/deadline) -->
+                                            <BoxView Color="{Binding ExpiringTabTextColor}"
+                                                     WidthRequest="2"
+                                                     HeightRequest="7"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,0,0,3"
+                                                     Rotation="-30" />
                                             
-                                            <!-- Hourglass outline -->
-                                            <Path Data="M6,2 L18,2 L18,4 L12,10 L6,4 Z M6,20 L18,20 L18,22 L6,22 Z M12,10 L18,16 L18,20 L6,20 L6,16 Z"
-                                                  Stroke="{Binding ExpiringTabTextColor}"
-                                                  StrokeThickness="1.5"
-                                                  Fill="Transparent"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center" />
+                                            <!-- Clock minute hand (pointing to 12 - deadline approaching) -->
+                                            <BoxView Color="{Binding ExpiringTabTextColor}"
+                                                     WidthRequest="1.5"
+                                                     HeightRequest="8"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,0,0,4"
+                                                     Rotation="0" />
                                             
-                                            <!-- Falling sand particles (middle) -->
-                                            <Path Data="M11.5,11 L12.5,11 L12.5,12 L11.5,12 Z"
-                                                  Fill="{Binding ExpiringTabTextColor}"
-                                                  Opacity="0.6"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center" />
-                                            
-                                            <!-- Sand at bottom -->
-                                            <Path Data="M8,19 L16,19 L15,20 L9,20 Z"
-                                                  Fill="{Binding ExpiringTabTextColor}"
-                                                  Opacity="0.8"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center" />
+                                            <!-- Center dot -->
+                                            <Ellipse WidthRequest="3" HeightRequest="3"
+                                                     Fill="{Binding ExpiringTabTextColor}"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center" />
                                         </Grid>
                                     </Border>
                                     <Label Text="Expiring Soon" 

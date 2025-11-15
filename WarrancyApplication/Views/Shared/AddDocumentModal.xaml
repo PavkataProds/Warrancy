@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.AddDocumentModal"
+             BackgroundColor="Transparent">
+    
+    <!-- Semi-transparent overlay with darker shade -->
+    <Grid BackgroundColor="#DD000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+        
+        <!-- Modal Content with entrance animation -->
+        <Border VerticalOptions="End"
+                StrokeShape="RoundRectangle 32,32,0,0"
+                StrokeThickness="0"
+                Padding="0"
+                x:Name="ModalBorder">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1e2a47" Offset="0.0" />
+                    <GradientStop Color="#1a2138" Offset="0.5" />
+                    <GradientStop Color="#151b2e" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}" 
+                        Offset="0,-6" 
+                        Radius="40" 
+                        Opacity="0.7" />
+            </Border.Shadow>
+            
+            <StackLayout Spacing="0" Padding="28,36,28,44">
+                <!-- Drag Handle -->
+                <BoxView Color="#4c5d7a"
+                         WidthRequest="42"
+                         HeightRequest="4"
+                         CornerRadius="2"
+                         HorizontalOptions="Center"
+                         Margin="0,0,0,24" />
+                
+                <!-- Header with icon -->
+                <StackLayout Spacing="12" Margin="0,0,0,32">
+                    <!-- Icon circle -->
+                    <Border WidthRequest="60" HeightRequest="60"
+                            StrokeShape="RoundRectangle 30"
+                            StrokeThickness="0"
+                            HorizontalOptions="Center">
+                        <Border.Background>
+                            <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                <GradientStop Color="#a855f7" Offset="0.0" />
+                                <GradientStop Color="#6366f1" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#a855f7" Offset="0,0" Radius="20" Opacity="0.6" />
+                        </Border.Shadow>
+                        <Label Text="+" 
+                               FontSize="36" 
+                               FontAttributes="Bold"
+                               TextColor="#ffffff"
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center"
+                               Margin="0,-2,0,0" />
+                    </Border>
+                    
+                    <Label Text="Add New Document" 
+                           FontSize="28" 
+                           FontAttributes="Bold"
+                           TextColor="#f0f4ff"
+                           HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#000000" Offset="0,2" Radius="6" Opacity="0.4" />
+                        </Label.Shadow>
+                    </Label>
+                    <Label Text="Choose a document type to add" 
+                           FontSize="14"
+                           TextColor="#94a3b8"
+                           HorizontalOptions="Center" />
+                </StackLayout>
+                
+                <!-- Document Type Options Grid -->
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="14" ColumnSpacing="14">
+                    <!-- Warranty -->
+                    <Border Grid.Row="0" Grid.Column="0"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="#4c5d7a">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnWarrantyTapped" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                            <!-- Icon -->
+                            <Border WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    HorizontalOptions="Center">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                        <GradientStop Color="#4338ca" Offset="0.0" />
+                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="#4338ca" Offset="0,0" Radius="12" Opacity="0.5" />
+                                </Border.Shadow>
+                                <Label Text="W" 
+                                       FontSize="26" 
+                                       FontAttributes="Bold"
+                                       TextColor="#ffffff"
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <!-- Text -->
+                            <StackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="Warranty" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f0f4ff"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Product guarantees" 
+                                       FontSize="11"
+                                       TextColor="#7c8ba8"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       LineBreakMode="WordWrap" />
+                            </StackLayout>
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Contract -->
+                    <Border Grid.Row="0" Grid.Column="1"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="#4c5d7a">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnContractTapped" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                            <!-- Icon -->
+                            <Border WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    HorizontalOptions="Center">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                        <GradientStop Color="#5b21b6" Offset="0.0" />
+                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="#5b21b6" Offset="0,0" Radius="12" Opacity="0.5" />
+                                </Border.Shadow>
+                                <Label Text="CT" 
+                                       FontSize="22" 
+                                       FontAttributes="Bold"
+                                       TextColor="#ffffff"
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <!-- Text -->
+                            <StackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="Contract" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f0f4ff"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Legal agreements" 
+                                       FontSize="11"
+                                       TextColor="#7c8ba8"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       LineBreakMode="WordWrap" />
+                            </StackLayout>
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Invoice -->
+                    <Border Grid.Row="1" Grid.Column="0"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="#4c5d7a">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnInvoiceTapped" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                            <!-- Icon -->
+                            <Border WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    HorizontalOptions="Center">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                        <GradientStop Color="#7c3aed" Offset="0.0" />
+                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.5" />
+                                </Border.Shadow>
+                                <Label Text="IN" 
+                                       FontSize="22" 
+                                       FontAttributes="Bold"
+                                       TextColor="#ffffff"
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <!-- Text -->
+                            <StackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="Invoice" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f0f4ff"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Payment records" 
+                                       FontSize="11"
+                                       TextColor="#7c8ba8"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       LineBreakMode="WordWrap" />
+                            </StackLayout>
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Certificate -->
+                    <Border Grid.Row="1" Grid.Column="1"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="#4c5d7a">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCertificateTapped" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                            <!-- Icon -->
+                            <Border WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    HorizontalOptions="Center">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                        <GradientStop Color="#8b5cf6" Offset="0.0" />
+                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="#8b5cf6" Offset="0,0" Radius="12" Opacity="0.5" />
+                                </Border.Shadow>
+                                <Label Text="CR" 
+                                       FontSize="22" 
+                                       FontAttributes="Bold"
+                                       TextColor="#ffffff"
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <!-- Text -->
+                            <StackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="Certificate" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f0f4ff"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Certifications" 
+                                       FontSize="11"
+                                       TextColor="#7c8ba8"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       LineBreakMode="WordWrap" />
+                            </StackLayout>
+                        </StackLayout>
+                    </Border>
+                </Grid>
+                
+                <!-- Cancel Button with hover effect -->
+                <Border StrokeShape="RoundRectangle 18"
+                        StrokeThickness="2"
+                        Stroke="#4c5d7a"
+                        BackgroundColor="Transparent"
+                        Margin="0,28,0,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCancelTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Cancel" 
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="#a0aec0"
+                           HorizontalOptions="Center"
+                           Padding="0,16" />
+                </Border>
+            </StackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -9,14 +9,25 @@
     <!-- ========================================= -->
     
     <!-- Action Button Colors - Main Brand Identity -->
-    <Color x:Key="AddButtonStart">#4c51bf</Color>
-    <Color x:Key="AddButtonEnd">#4338ca</Color>
+    <!-- Smooth Blue Gradient - Balanced contrast -->
+    <Color x:Key="AddButtonStart">#3730a3</Color>      <!-- Deep Indigo Blue (Dark) -->
+    <Color x:Key="AddButtonEnd">#312e81</Color>        <!-- Very Dark Indigo -->
     
-    <Color x:Key="ScanButtonStart">#8b5cf6</Color>
-    <Color x:Key="ScanButtonEnd">#7c3aed</Color>
+    <Color x:Key="ScanButtonStart">#4338ca</Color>     <!-- Medium-Dark Indigo Blue (Better balance) -->
+    <Color x:Key="ScanButtonEnd">#3730a3</Color>       <!-- Deep Indigo (connects to Add) -->
     
-    <Color x:Key="TemplateButtonStart">#a855f7</Color>
-    <Color x:Key="TemplateButtonEnd">#9333ea</Color>
+    <Color x:Key="TemplateButtonStart">#6366f1</Color> <!-- Light Indigo Blue (lighter) -->
+    <Color x:Key="TemplateButtonEnd">#4f46e5</Color>   <!-- Medium Indigo (lighter) -->
+    
+    <!-- Stat Cards (Expired, Active, Storage) - Smooth Black/Grey Gradient -->
+    <Color x:Key="ExpiredCardStart">#1f2937</Color>    <!-- Grey 800 - Darkest -->
+    <Color x:Key="ExpiredCardEnd">#111827</Color>      <!-- Grey 900 -->
+    
+    <Color x:Key="ActiveCardStart">#2d3748</Color>     <!-- Darker grey - Medium-Dark -->
+    <Color x:Key="ActiveCardEnd">#1f2937</Color>       <!-- Dark grey -->
+    
+    <Color x:Key="StorageCardStart">#4b5563</Color>    <!-- Grey 600 - Lightest -->
+    <Color x:Key="StorageCardEnd">#374151</Color>      <!-- Grey 700 -->
     
     <!-- Professional Accent Colors (Used throughout UI) -->
     <Color x:Key="Accent">#6366f1</Color>
@@ -28,17 +39,18 @@
     <!--     DOCUMENT TYPE CHART COLORS           -->
     <!-- ========================================= -->
     
-    <Color x:Key="WarrantyChartStart">#6366f1</Color>
-    <Color x:Key="WarrantyChartEnd">#818cf8</Color>
+    <!-- Blue-Purple gradient staying closer to blue, no pink shades -->
+    <Color x:Key="WarrantyChartStart">#4338ca</Color>   <!-- Deep Indigo (darkest blue-purple) -->
+    <Color x:Key="WarrantyChartEnd">#5b21b6</Color>     <!-- Dark Purple -->
     
-    <Color x:Key="ContractChartStart">#9333ea</Color>
-    <Color x:Key="ContractChartEnd">#a855f7</Color>
+    <Color x:Key="ContractChartStart">#5b21b6</Color>   <!-- Dark Purple -->
+    <Color x:Key="ContractChartEnd">#6d28d9</Color>     <!-- Medium Purple -->
     
-    <Color x:Key="InvoiceChartStart">#7c70ee</Color>
-    <Color x:Key="InvoiceChartEnd">#9b8ff7</Color>
+    <Color x:Key="InvoiceChartStart">#7c3aed</Color>    <!-- Vibrant Purple (not pink) -->
+    <Color x:Key="InvoiceChartEnd">#8b5cf6</Color>      <!-- Bright Purple -->
     
-    <Color x:Key="CertificateChartStart">#c4b5fd</Color>
-    <Color x:Key="CertificateChartEnd">#ddd6fe</Color>
+    <Color x:Key="CertificateChartStart">#8b5cf6</Color> <!-- Bright Purple (more blue-toned) -->
+    <Color x:Key="CertificateChartEnd">#9333ea</Color>   <!-- Purple (blue-based, not pink) -->
     
     
     <!-- ========================================= -->
