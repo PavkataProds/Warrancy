@@ -569,14 +569,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{warranty.Category} · {warranty.SerialNumber ?? "No S/N"}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
                     StatusColor = GetStatusColor(warranty.ExpirationDate),
                     Icon = GetCategoryIcon(warranty.Category),
                     IconBackgroundColor = GetIconBackgroundColor("Warranty"),
-                    ImageUrl = imageUrl, // Add image URL
+                    ImageUrl = imageUrl,
                     OriginalDocument = warranty
                 });
             }
@@ -592,14 +592,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = contract.Id,
                     Title = contract.Title,
-                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
+                    Subtitle = $"{contract.ContractType} · {contract.ContractNumber}",
                     DocumentType = "Contract",
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
                     StatusColor = GetStatusColor(contract.EndDate),
-                    Icon = "??",
+                    Icon = "CT",
                     IconBackgroundColor = GetIconBackgroundColor("Contract"),
-                    ImageUrl = imageUrl, // Add image URL
+                    ImageUrl = imageUrl,
                     OriginalDocument = contract
                 });
             }
@@ -615,14 +615,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"Invoice · {invoice.InvoiceNumber ?? "No Number"}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
                     StatusColor = GetStatusColor(invoice.DueDate),
-                    Icon = "??",
+                    Icon = "IN",
                     IconBackgroundColor = GetIconBackgroundColor("Invoice"),
-                    ImageUrl = imageUrl, // Add image URL
+                    ImageUrl = imageUrl,
                     OriginalDocument = invoice
                 });
             }
@@ -638,14 +638,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = certificate.Id,
                     Title = certificate.Title,
-                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
+                    Subtitle = $"{certificate.CertificateType} · {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
                     StatusColor = GetStatusColor(certificate.ExpirationDate),
-                    Icon = "??",
+                    Icon = "CR",
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
-                    ImageUrl = imageUrl, // Add image URL
+                    ImageUrl = imageUrl,
                     OriginalDocument = certificate
                 });
             }
@@ -842,22 +842,24 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         if (border != null)
         {
-            border.BackgroundColor = Color.FromArgb("#111827"); // Gray900
-            border.Stroke = Color.FromArgb("#4b5563"); // Gray600
+            // Transparent background with subtle white border
+            border.BackgroundColor = Color.FromArgb("#20ffffff");
+            border.Stroke = Color.FromArgb("#45ffffff");
+            border.StrokeThickness = 1;
             
             // Handle both single Label and StackLayout with Labels
             if (border.Content is Label label)
             {
-                label.TextColor = Color.FromArgb("#d1d5db"); // Gray300
+                label.TextColor = Color.FromArgb("#cbd5e1"); // Light grey text
                 label.FontAttributes = FontAttributes.None;
             }
             else if (border.Content is StackLayout stackLayout)
             {
                 foreach (var child in stackLayout.Children)
                 {
-                    if (child is Label childLabel && !IsEmoji(childLabel.Text))
+                    if (child is Label childLabel)
                     {
-                        childLabel.TextColor = Color.FromArgb("#d1d5db"); // Gray300
+                        childLabel.TextColor = Color.FromArgb("#cbd5e1"); // Light grey text
                         childLabel.FontAttributes = FontAttributes.None;
                     }
                 }
@@ -869,22 +871,41 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         if (border != null)
         {
-            border.BackgroundColor = Color.FromArgb("#3b82f6"); // AccentLight
+            // Blue-purple gradient background
+            var gradient = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0)
+            };
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3730a3"), Offset = 0.0f }); // AddButtonStart
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 1.0f }); // AddButtonEnd
+            
+            border.Background = gradient;
             border.Stroke = Colors.Transparent;
+            border.StrokeThickness = 0;
+            
+            // Add shadow for active state
+            border.Shadow = new Shadow
+            {
+                Brush = Color.FromArgb("#312e81"),
+                Offset = new Point(0, 3),
+                Radius = 8,
+                Opacity = 0.4f
+            };
             
             // Handle both single Label and StackLayout with Labels
             if (border.Content is Label label)
             {
-                label.TextColor = Color.FromArgb("#f9fafb"); // Gray100
+                label.TextColor = Color.FromArgb("#ffffff"); // White text
                 label.FontAttributes = FontAttributes.Bold;
             }
             else if (border.Content is StackLayout stackLayout)
             {
                 foreach (var child in stackLayout.Children)
                 {
-                    if (child is Label childLabel && !IsEmoji(childLabel.Text))
+                    if (child is Label childLabel)
                     {
-                        childLabel.TextColor = Color.FromArgb("#f9fafb"); // Gray100
+                        childLabel.TextColor = Color.FromArgb("#ffffff"); // White text
                         childLabel.FontAttributes = FontAttributes.Bold;
                     }
                 }
@@ -894,7 +915,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private bool IsEmoji(string text)
     {
-        // Simple check for emoji characters
+        // Simple check for emoji characters - not used anymore but kept for compatibility
         return !string.IsNullOrEmpty(text) && text.Any(c => c > 127);
     }
 
@@ -930,15 +951,15 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 $"{document.Title}",
                 "Cancel",
                 null,
-                "?? Edit",
-                "??? Delete");
+                "Edit",
+                "Delete");
 
             switch (action)
             {
-                case "?? Edit":
+                case "Edit":
                     await EditDocument(document);
                     break;
-                case "??? Delete":
+                case "Delete":
                     await DeleteDocument(document);
                     break;
             }
@@ -1094,18 +1115,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var action = await DisplayActionSheet(
-                "Add New Document", 
-                "Cancel", 
-                null, 
-                "Warranty", 
-                "Contract", 
-                "Invoice", 
-                "Certificate");
+            // Show custom modal instead of action sheet
+            var modal = new Views.Shared.AddDocumentModal();
+            await Navigation.PushModalAsync(modal);
 
-            switch (action)
+            // Wait for modal to close and check selection
+            await Task.Delay(100); // Small delay to ensure modal is closed
+
+            switch (modal.SelectedType)
             {
-                case "Warranty":
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Warranty:
                     var addWarrantyPage = new AddWarrantyPage(async (warranty) =>
                     {
                         var success = await WarrantyRepository.AddWarrantyAsync(warranty);
@@ -1118,7 +1137,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     await Navigation.PushAsync(addWarrantyPage);
                     break;
                     
-                case "Contract":
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Contract:
                     var addContractPage = new AddContractPage(async (contract) =>
                     {
                         var success = await ContractRepository.AddContractAsync(contract);
@@ -1131,7 +1150,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     await Navigation.PushAsync(addContractPage);
                     break;
                     
-                case "Invoice":
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Invoice:
                     var addInvoicePage = new AddInvoicePage(async (invoice) =>
                     {
                         var success = await InvoiceRepository.AddInvoiceAsync(invoice);
@@ -1144,7 +1163,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     await Navigation.PushAsync(addInvoicePage);
                     break;
                     
-                case "Certificate":
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Certificate:
                     var addCertificatePage = new AddCertificatePage(async (certificate) =>
                     {
                         var success = await CertificateRepository.AddCertificateAsync(certificate);
@@ -1155,6 +1174,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                         return success;
                     });
                     await Navigation.PushAsync(addCertificatePage);
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.None:
+                    // User cancelled, do nothing
                     break;
             }
         }
@@ -1228,23 +1251,24 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private string GetCategoryIcon(string category)
     {
+        // Return single letter or abbreviation for cleaner look
         return category?.ToLower() switch
         {
-            "electronics" => "??",
-            "appliances" => "??",
-            "automotive" => "??",
-            "furniture" => "???",
-            "tools" => "??",
-            "clothing" => "??",
-            "jewelry" => "??",
-            "sports" => "?",
-            "books" => "??",
-            "toys" => "??",
-            "home & garden" => "??",
-            "kitchen" => "??",
-            "computer" => "??",
-            "phone" => "??",
-            _ => "??"
+            "electronics" => "E",
+            "appliances" => "A",
+            "automotive" => "C",
+            "furniture" => "F",
+            "tools" => "T",
+            "clothing" => "CL",
+            "jewelry" => "J",
+            "sports" => "S",
+            "books" => "B",
+            "toys" => "TY",
+            "home & garden" => "H",
+            "kitchen" => "K",
+            "computer" => "PC",
+            "phone" => "P",
+            _ => "W"
         };
     }
 
@@ -1252,11 +1276,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         return documentType switch
         {
-            "Warranty" => Color.FromArgb("#4338ca"), // Professional indigo
-            "Contract" => Color.FromArgb("#0891b2"), // Professional cyan  
-            "Invoice" => Color.FromArgb("#dc2626"), // Professional red
-            "Certificate" => Color.FromArgb("#059669"), // Professional emerald
-            _ => Color.FromArgb("#4b5563") // Gray
+            "Warranty" => Color.FromArgb("#4338ca"), // Deep Indigo - matches WarrantyChartStart
+            "Contract" => Color.FromArgb("#5b21b6"), // Dark Purple - matches ContractChartStart
+            "Invoice" => Color.FromArgb("#7c3aed"), // Vibrant Purple - matches InvoiceChartStart
+            "Certificate" => Color.FromArgb("#8b5cf6"), // Light Purple - matches CertificateChartStart
+            _ => Color.FromArgb("#4b5563") // Fallback grey
         };
     }
 
