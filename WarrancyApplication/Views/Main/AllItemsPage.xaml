@@ -7,308 +7,405 @@
              BackgroundColor="{StaticResource GradientStart}">
     
     <Grid>
-        <Grid RowDefinitions="Auto,*"
-              BackgroundColor="{StaticResource GradientStart}">
-            
+        <Grid RowDefinitions="Auto,*" BackgroundColor="{StaticResource GradientStart}">
+
             <!-- Collapsible Header Section with Enhanced Blue-Purple Gradient -->
             <Border x:Name="HeaderBorder"
                     Grid.Row="0" 
                     StrokeThickness="0" 
                     Padding="0"
-                    Margin="0">
+                    Margin="0"
+                    BackgroundColor="Transparent">
+                <Border.GestureRecognizers>
+                    <SwipeGestureRecognizer Direction="Up" Swiped="OnSwipeUp" />
+                    <SwipeGestureRecognizer Direction="Down" Swiped="OnSwipeDown" />
+                </Border.GestureRecognizers>
                 <Grid>
-                    <!-- Sophisticated Blue-Purple Gradient Background matching HomePage -->
-                    <Border>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1e2a47" Offset="0.0" />
-                                <GradientStop Color="#253050" Offset="0.3" />
-                                <GradientStop Color="#2a3658" Offset="0.7" />
-                                <GradientStop Color="#1e2a47" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    
                     <!-- Header Content -->
                     <StackLayout x:Name="HeaderContent" Padding="20,24,20,20" Spacing="20">
-                        <!-- Compact Page Title Section with Gradient -->
-                        <StackLayout x:Name="TitleSection" Spacing="12">
-                            <StackLayout Orientation="Horizontal" Spacing="14">
-                                <Border WidthRequest="48" HeightRequest="48" 
-                                        StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 14">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="{StaticResource ScanButtonStart}" Offset="0.0" />
-                                            <GradientStop Color="{StaticResource ScanButtonEnd}" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.Shadow>
-                                        <Shadow Brush="{StaticResource ScanButtonEnd}" 
-                                                Offset="0,4" 
-                                                Radius="12" 
-                                                Opacity="0.5" />
-                                    </Border.Shadow>
-                                    <!-- Document folder icon -->
-                                    <Grid>
-                                        <Border WidthRequest="24" HeightRequest="20"
-                                                StrokeThickness="2.5"
-                                                Stroke="{StaticResource White}"
-                                                StrokeShape="RoundRectangle 2"
-                                                BackgroundColor="Transparent"
-                                                HorizontalOptions="Center"
-                                                VerticalOptions="Center"
-                                                Margin="0,2,0,0" />
-                                        <VerticalStackLayout Spacing="2" 
-                                                           HorizontalOptions="Center"
-                                                           VerticalOptions="Center">
-                                            <BoxView Color="{StaticResource White}"
-                                                     WidthRequest="14"
-                                                     HeightRequest="1.5"
-                                                     CornerRadius="0.75" />
-                                            <BoxView Color="{StaticResource White}"
-                                                     WidthRequest="14"
-                                                     HeightRequest="1.5"
-                                                     CornerRadius="0.75" />
-                                            <BoxView Color="{StaticResource White}"
-                                                     WidthRequest="14"
-                                                     HeightRequest="1.5"
-                                                     CornerRadius="0.75" />
-                                        </VerticalStackLayout>
-                                    </Grid>
-                                </Border>
-                                
-                                <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                    <Label x:Name="TitleLabel" 
-                                           Text="My Archive" 
-                                           FontSize="28" 
-                                           FontAttributes="Bold"
-                                           TextColor="#a78bfa">
-                                        <Label.Shadow>
-                                            <Shadow Brush="{StaticResource ScanButtonStart}" 
-                                                    Offset="0,2" 
-                                                    Radius="24" 
-                                                    Opacity="0.7" />
-                                        </Label.Shadow>
-                                    </Label>
-                                    <Label x:Name="SubtitleLabel"
-                                           Text="All your documents in one place" 
-                                           FontSize="13" 
-                                           TextColor="#94a3b8"
-                                           Opacity="0.85" />
-                                </StackLayout>
-                            </StackLayout>
-                        </StackLayout>
-                        
-                        <!-- Modern Search Bar with Gradient -->
-                        <Border StrokeShape="RoundRectangle 16"
-                                StrokeThickness="1"
-                                Stroke="{StaticResource AddButtonStart}"
-                                Padding="16,12">
+                        <!-- Modern card with gradient background wrapping entire header content -->
+                        <Border StrokeShape="RoundRectangle 20"
+                                StrokeThickness="0"
+                                Padding="20,20,20,20">
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#1a2332" Offset="0.0" />
-                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2a3658" Offset="0.0" />
+                                    <GradientStop Color="#1e2a47" Offset="0.5" />
+                                    <GradientStop Color="#253050" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource Black}" 
-                                        Offset="0,3" 
-                                        Radius="10" 
+                                <Shadow Brush="#000000" 
+                                        Offset="0,4" 
+                                        Radius="16" 
                                         Opacity="0.4" />
                             </Border.Shadow>
-                            <Entry x:Name="SearchEntry"
-                                   Placeholder="Search your archive..." 
-                                   BackgroundColor="Transparent"
-                                   PlaceholderColor="#64748b"
-                                   TextColor="#e0e7ff"
-                                   HorizontalOptions="FillAndExpand"
-                                   FontSize="15"
-                                   Text="{Binding SearchText}" />
-                        </Border>
-                        
-                        <!-- Status Quick Filters Row - Themed -->
-                        <StackLayout x:Name="QuickFiltersSection" Spacing="10">
-                            <StackLayout Orientation="Horizontal" Spacing="8">
-                                <!-- Lightning bolt icon -->
-                                <Path Data="M13 2L3 14h8l-1 8 10-12h-8l1-8z"
-                                      Fill="{StaticResource TemplateButtonStart}"
-                                      WidthRequest="14"
-                                      HeightRequest="14"
-                                      VerticalOptions="Center" />
-                                <Label Text="Status" 
-                                       FontSize="13" 
-                                       FontAttributes="Bold"
-                                       TextColor="#cbd5e1"
-                                       VerticalOptions="Center" />
-                            </StackLayout>
-                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                                <StackLayout x:Name="StatusFiltersContainer" Orientation="Horizontal" Spacing="10">
-                                    <!-- All Documents -->
-                                    <Border x:Name="AllFilter"
-                                            StrokeShape="RoundRectangle 20"
-                                            StrokeThickness="0"
-                                            Padding="16,10">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                                                <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.Shadow>
-                                            <Shadow Brush="{StaticResource AddButtonEnd}" 
-                                                    Offset="0,3" 
-                                                    Radius="8" 
-                                                    Opacity="0.4" />
-                                        </Border.Shadow>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnAllFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="All" 
-                                               FontSize="13"
+                            
+                            <StackLayout Spacing="20">
+                                <!-- Page Title Section with tap to collapse/expand -->
+                                <StackLayout x:Name="TitleSection" Spacing="8">
+                                    <StackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnTitleTapped" />
+                                    </StackLayout.GestureRecognizers>
+                                    <StackLayout Orientation="Horizontal" Spacing="10">
+                                        <Label x:Name="TitleLabel" 
+                                               Text="My Archive" 
+                                               FontSize="22" 
                                                FontAttributes="Bold"
-                                               TextColor="{StaticResource White}" />
-                                    </Border>
-                                    
-                                    <!-- Active -->
-                                    <Border x:Name="ActiveFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnActiveFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Active" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                    
-                                    <!-- Expiring Soon -->
-                                    <Border x:Name="ExpiringFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnExpiringFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Expiring" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                    
-                                    <!-- Advanced Filters Button -->
-                                    <Border x:Name="MoreFiltersButton"
-                                            BackgroundColor="#18ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="{StaticResource TemplateButtonStart}"
-                                            StrokeThickness="2"
-                                            Padding="16,10"
-                                            Margin="4,0,0,0">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnMoreFiltersClicked" />
-                                        </Border.GestureRecognizers>
-                                        <StackLayout Orientation="Horizontal" Spacing="6">
-                                            <Label Text="More" 
-                                                   FontSize="13"
-                                                   TextColor="{StaticResource TemplateButtonStart}"
-                                                   FontAttributes="Bold" />
-                                            <!-- Active filter indicator -->
-                                            <Ellipse x:Name="FilterIndicator"
-                                                     WidthRequest="7"
-                                                     HeightRequest="7"
-                                                     Fill="#f59e0b"
-                                                     IsVisible="False"
-                                                     VerticalOptions="Start"
-                                                     Margin="0,-2,0,0" />
+                                               TextColor="#a78bfa"
+                                               HorizontalOptions="StartAndExpand">
+                                            <Label.Shadow>
+                                                <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                                        Offset="0,2" 
+                                                        Radius="20" 
+                                                        Opacity="0.6" />
+                                            </Label.Shadow>
+                                        </Label>
+                                        
+                                        <!-- Enhanced Shiny Collapse/Expand Indicator -->
+                                        <Grid x:Name="CollapseIndicatorContainer" 
+                                              WidthRequest="36" 
+                                              HeightRequest="36"
+                                              VerticalOptions="Center">
+                                            <!-- Outer glow ring -->
+                                            <Border StrokeShape="RoundRectangle 18"
+                                                    StrokeThickness="0"
+                                                    WidthRequest="36"
+                                                    HeightRequest="36"
+                                                    x:Name="IndicatorGlowRing">
+                                                <Border.Background>
+                                                    <RadialGradientBrush Center="0.5,0.5" Radius="0.8">
+                                                        <GradientStop Color="#8b5cf6" Offset="0.0" />
+                                                        <GradientStop Color="#6366f1" Offset="0.5" />
+                                                        <GradientStop Color="Transparent" Offset="1.0" />
+                                                    </RadialGradientBrush>
+                                                </Border.Background>
+                                                <Border.Shadow>
+                                                    <Shadow Brush="#8b5cf6" 
+                                                            Offset="0,0" 
+                                                            Radius="16" 
+                                                            Opacity="0.6" />
+                                                </Border.Shadow>
+                                            </Border>
+                                            
+                                            <!-- Main indicator button with glossy effect -->
+                                            <Border StrokeShape="RoundRectangle 14"
+                                                    StrokeThickness="2"
+                                                    Stroke="#a78bfa"
+                                                    WidthRequest="28"
+                                                    HeightRequest="28"
+                                                    HorizontalOptions="Center"
+                                                    VerticalOptions="Center">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#7c3aed" Offset="0.0" />
+                                                        <GradientStop Color="#6366f1" Offset="0.5" />
+                                                        <GradientStop Color="#4f46e5" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Border.Shadow>
+                                                    <Shadow Brush="#000000" 
+                                                            Offset="0,2" 
+                                                            Radius="4" 
+                                                            Opacity="0.3" />
+                                                </Border.Shadow>
+                                                
+                                                <Grid>
+                                                    <!-- Shine/gloss overlay on top half -->
+                                                    <Border StrokeShape="RoundRectangle 14,14,0,0"
+                                                            StrokeThickness="0"
+                                                            VerticalOptions="Start"
+                                                            HeightRequest="12"
+                                                            Margin="0"
+                                                            Opacity="0.4">
+                                                        <Border.Background>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                <GradientStop Color="#ffffff" Offset="0.0" />
+                                                                <GradientStop Color="Transparent" Offset="1.0" />
+                                                            </LinearGradientBrush>
+                                                        </Border.Background>
+                                                    </Border>
+                                                
+                                                    <!-- Chevron/Arrow icon using Path -->
+                                                    <Path x:Name="CollapseIndicator"
+                                                          Data="M 8,11 L 14,17 L 20,11"
+                                                          Stroke="#ffffff"
+                                                          StrokeThickness="2.5"
+                                                          StrokeLineCap="Round"
+                                                          StrokeLineJoin="Round"
+                                                          Fill="Transparent"
+                                                          HorizontalOptions="Center"
+                                                          VerticalOptions="Center"
+                                                          Aspect="Uniform"
+                                                          HeightRequest="14"
+                                                          WidthRequest="14"
+                                                          Rotation="0">
+                                                        <Path.Shadow>
+                                                            <Shadow Brush="#000000" 
+                                                                    Offset="0,1" 
+                                                                    Radius="2" 
+                                                                    Opacity="0.4" />
+                                                        </Path.Shadow>
+                                                    </Path>
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </StackLayout>
+                                    <Label x:Name="SubtitleLabel"
+                                           Text="All your documents · Swipe or tap to toggle filters" 
+                                           FontSize="12" 
+                                           TextColor="#94a3b8"
+                                           Opacity="0.8" />
+                                </StackLayout>
+                                
+                                <!-- Collapsible Filter Section -->
+                                <StackLayout x:Name="CollapsibleFilterSection" Spacing="16">
+                                
+                                <!-- Modern Search Bar with Gradient -->
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="1"
+                                        Stroke="#4c5d7a"
+                                        Padding="14,10">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#1a2332" Offset="0.0" />
+                                            <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Entry x:Name="SearchEntry"
+                                           Placeholder="Search your archive..." 
+                                           BackgroundColor="Transparent"
+                                           PlaceholderColor="#64748b"
+                                           TextColor="#e0e7ff"
+                                           HorizontalOptions="FillAndExpand"
+                                           FontSize="14"
+                                           Text="{Binding SearchText}" />
+                                </Border>
+                                
+                                <!-- Status Quick Filters Row - Themed -->
+                                <StackLayout x:Name="QuickFiltersSection" Spacing="8">
+                                    <StackLayout Orientation="Horizontal" Spacing="6">
+                                        <!-- Status/activity icon - pulse/signal wave -->
+                                        <Path Data="M3 12h4l3-9 4 18 3-9h4"
+                                              Fill="Transparent"
+                                              Stroke="{StaticResource TemplateButtonStart}"
+                                              StrokeThickness="2"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              WidthRequest="14"
+                                              HeightRequest="14"
+                                              VerticalOptions="Center" />
+                                        <Label Text="Status" 
+                                               FontSize="12" 
+                                               FontAttributes="Bold"
+                                               TextColor="#cbd5e1"
+                                               VerticalOptions="Center" />
+                                    </StackLayout>
+                                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                        <StackLayout x:Name="StatusFiltersContainer" Orientation="Horizontal" Spacing="8">
+                                            <!-- All Documents - Will be styled programmatically -->
+                                            <Border x:Name="AllFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnAllFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="All" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Active -->
+                                            <Border x:Name="ActiveFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnActiveFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Active" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Expiring Soon -->
+                                            <Border x:Name="ExpiringFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnExpiringFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Expiring" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Date Range Filter Button -->
+                                            <Border x:Name="DateFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnDateFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Date" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                            
+                                            <!-- Advanced Filters Button -->
+                                            <Border x:Name="MoreFiltersButton"
+                                                    BackgroundColor="#18ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="{StaticResource TemplateButtonStart}"
+                                                    StrokeThickness="2"
+                                                    Padding="14,8"
+                                                    Margin="2,0,0,0">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnMoreFiltersClicked" />
+                                                </Border.GestureRecognizers>
+                                                <StackLayout Orientation="Horizontal" Spacing="5">
+                                                    <Label Text="More" 
+                                                           FontSize="12"
+                                                           TextColor="{StaticResource TemplateButtonStart}"
+                                                           FontAttributes="Bold" />
+                                                    <!-- Active filter indicator -->
+                                                    <Ellipse x:Name="FilterIndicator"
+                                                             WidthRequest="6"
+                                                             HeightRequest="6"
+                                                             Fill="#f59e0b"
+                                                             IsVisible="False"
+                                                             VerticalOptions="Start"
+                                                             Margin="0,-1,0,0" />
+                                                </StackLayout>
+                                            </Border>
                                         </StackLayout>
-                                    </Border>
+                                    </ScrollView>
                                 </StackLayout>
-                            </ScrollView>
-                        </StackLayout>
-                        
-                        <!-- Document Type Quick Filters Row -->
-                        <StackLayout x:Name="DocTypeFiltersSection" Spacing="10">
-                            <StackLayout Orientation="Horizontal" Spacing="8">
-                                <!-- Folder icon -->
-                                <Path Data="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                                      Fill="{StaticResource TemplateButtonStart}"
-                                      WidthRequest="16"
-                                      HeightRequest="16"
-                                      VerticalOptions="Center" />
-                                <Label Text="Document Type" 
-                                       FontSize="13" 
-                                       FontAttributes="Bold"
-                                       TextColor="#cbd5e1"
-                                       VerticalOptions="Center" />
+                                
+                                <!-- Document Type Quick Filters Row -->
+                                <StackLayout x:Name="DocTypeFiltersSection" Spacing="8">
+                                    <StackLayout Orientation="Horizontal" Spacing="6">
+                                        <!-- Folder icon -->
+                                        <Path Data="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+                                              Fill="{StaticResource TemplateButtonStart}"
+                                              WidthRequest="14"
+                                              HeightRequest="14"
+                                              VerticalOptions="Center" />
+                                        <Label Text="Document Type" 
+                                               FontSize="12" 
+                                               FontAttributes="Bold"
+                                               TextColor="#cbd5e1"
+                                               VerticalOptions="Center" />
+                                    </StackLayout>
+                                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                        <StackLayout x:Name="DocTypeFiltersContainer" Orientation="Horizontal" Spacing="8">
+                                            <!-- Warranties -->
+                                            <Border x:Name="WarrantyFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnWarrantyFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Warranties" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Contracts -->
+                                            <Border x:Name="ContractFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnContractFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Contracts" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Invoices -->
+                                            <Border x:Name="InvoiceFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnInvoiceFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Invoices" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Certificates -->
+                                            <Border x:Name="CertificateFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnCertificateFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Certificates" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Templates -->
+                                            <Border x:Name="TemplateFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnTemplateFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Templates" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                            
+                                            <!-- Other (formerly Attachments) -->
+                                            <Border x:Name="AttachmentFilter"
+                                                    BackgroundColor="#20ffffff" 
+                                                    StrokeShape="RoundRectangle 18"
+                                                    Stroke="#45ffffff"
+                                                    StrokeThickness="1"
+                                                    Padding="14,8">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnAttachmentFilterTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Other" 
+                                                       FontSize="12"
+                                                       TextColor="#cbd5e1" />
+                                            </Border>
+                                        </StackLayout>
+                                    </ScrollView>
+                                </StackLayout>
+                                </StackLayout>
                             </StackLayout>
-                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                                <StackLayout x:Name="DocTypeFiltersContainer" Orientation="Horizontal" Spacing="10">
-                                    <!-- Warranties -->
-                                    <Border x:Name="WarrantyFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnWarrantyFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Warranties" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                    
-                                    <!-- Contracts -->
-                                    <Border x:Name="ContractFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnContractFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Contracts" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                    
-                                    <!-- Invoices -->
-                                    <Border x:Name="InvoiceFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnInvoiceFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Invoices" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                    
-                                    <!-- Certificates -->
-                                    <Border x:Name="CertificateFilter"
-                                            BackgroundColor="#20ffffff" 
-                                            StrokeShape="RoundRectangle 20"
-                                            Stroke="#45ffffff"
-                                            StrokeThickness="1"
-                                            Padding="16,10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnCertificateFilterTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="Certificates" 
-                                               FontSize="13"
-                                               TextColor="#cbd5e1" />
-                                    </Border>
-                                </StackLayout>
-                            </ScrollView>
-                        </StackLayout>
+                        </Border>
                     </StackLayout>
                 </Grid>
             </Border>
@@ -381,27 +478,56 @@
                                                         </Image.Clip>
                                                     </Image>
                                                     
-                                                    <!-- Fallback to enhanced gradient with icon -->
-                                                    <Border IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
-                                                            StrokeThickness="0"
-                                                            StrokeShape="RoundRectangle 16">
-                                                        <Border.Background>
-                                                            <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                                                <GradientStop Color="{Binding IconBackgroundColor}" Offset="0.0" />
-                                                                <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                                            </RadialGradientBrush>
-                                                        </Border.Background>
-                                                        <Label Text="{Binding Icon}" 
-                                                               FontSize="30" 
-                                                               FontAttributes="Bold"
-                                                               TextColor="{StaticResource White}"
-                                                               HorizontalOptions="Center" 
-                                                               VerticalOptions="Center">
-                                                            <Label.Shadow>
-                                                                <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.8" />
-                                                            </Label.Shadow>
-                                                        </Label>
-                                                    </Border>
+                                                    <!-- Fallback to document icon template -->
+                                                    <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                                 HorizontalOptions="Center"
+                                                                 VerticalOptions="Center">
+                                                        <ContentView.Resources>
+                                                            <ResourceDictionary>
+                                                                <ContentView x:Key="WarrantyIcon" 
+                                                                           ControlTemplate="{StaticResource WarrantyIconTemplate}" 
+                                                                           WidthRequest="52" 
+                                                                           HeightRequest="52" />
+                                                                <ContentView x:Key="ContractIcon" 
+                                                                           ControlTemplate="{StaticResource ContractIconTemplate}" 
+                                                                           WidthRequest="52" 
+                                                                           HeightRequest="52" />
+                                                                <ContentView x:Key="InvoiceIcon" 
+                                                                           ControlTemplate="{StaticResource InvoiceIconTemplate}" 
+                                                                           WidthRequest="52" 
+                                                                           HeightRequest="52" />
+                                                                <ContentView x:Key="CertificateIcon" 
+                                                                           ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                                                                           WidthRequest="52" 
+                                                                           HeightRequest="52" />
+                                                            </ResourceDictionary>
+                                                        </ContentView.Resources>
+                                                        <!-- Conditionally display the correct icon based on DocumentType -->
+                                                        <ContentView>
+                                                            <ContentView.Triggers>
+                                                                <DataTrigger TargetType="ContentView" 
+                                                                           Binding="{Binding DocumentType}" 
+                                                                           Value="Warranty">
+                                                                    <Setter Property="Content" Value="{StaticResource WarrantyIcon}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="ContentView" 
+                                                                           Binding="{Binding DocumentType}" 
+                                                                           Value="Contract">
+                                                                    <Setter Property="Content" Value="{StaticResource ContractIcon}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="ContentView" 
+                                                                           Binding="{Binding DocumentType}" 
+                                                                           Value="Invoice">
+                                                                    <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="ContentView" 
+                                                                           Binding="{Binding DocumentType}" 
+                                                                           Value="Certificate">
+                                                                    <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
+                                                                </DataTrigger>
+                                                            </ContentView.Triggers>
+                                                        </ContentView>
+                                                    </ContentView>
                                                 </Grid>
                                             </Border>
                                             
@@ -645,7 +771,7 @@
                 StrokeThickness="0"
                 HorizontalOptions="End"
                 VerticalOptions="End"
-                Margin="20,20,20,100">
+                Margin="20,0,20,80">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />

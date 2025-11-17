@@ -1,5 +1,6 @@
 using WarrancyApplication.Services;
 using WarrancyApplication.Views.Shared;
+using WarrancyApplication.Models;
 using System.Diagnostics;
 
 namespace WarrancyApplication.Views;
@@ -8,6 +9,7 @@ public partial class SplashScreenPage : ContentPage
 {
     private const int MINIMUM_SPLASH_DURATION = 1500; // Minimum 1.5 seconds for smooth animations
     private bool _isAnimating = false;
+    private bool _dataLoaded = false;
 
     public SplashScreenPage()
     {
@@ -22,11 +24,21 @@ public partial class SplashScreenPage : ContentPage
         if (_isAnimating) return;
         _isAnimating = true;
 
-        // Start animations and initialization immediately
-        await Task.WhenAll(
-            PlayAnimationsAsync(),
-            InitializeAppAsync()
-        );
+        // Start animations
+        var animationTask = PlayAnimationsAsync();
+        
+        // Initialize app and ensure data is loaded
+        var initTask = InitializeAppAsync();
+        
+        // Wait for both to complete
+        await Task.WhenAll(animationTask, initTask);
+        
+        // Ensure data is fully loaded before navigation
+        if (!_dataLoaded)
+        {
+            Debug.WriteLine("[SplashScreen] Waiting for data to load...");
+            await Task.Delay(500); // Give extra time if needed
+        }
 
         // Navigate to main app
         await NavigateToMainApp();
@@ -163,8 +175,20 @@ public partial class SplashScreenPage : ContentPage
                 if (userId.HasValue)
                 {
                     Debug.WriteLine($"[SplashScreen] Loading data for user: {userId}");
+                    
+                    // Load all data and wait for completion
                     await LoadUserDataAsync(userId.Value);
+                    
+                    // Add extra delay to ensure repositories are populated
+                    await Task.Delay(200);
+                    
+                    _dataLoaded = true;
+                    Debug.WriteLine("[SplashScreen] All data loaded successfully");
                 }
+            }
+            else
+            {
+                _dataLoaded = true; // No data to load for unauthenticated users
             }
 
             // Update status
@@ -178,6 +202,7 @@ public partial class SplashScreenPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[SplashScreen] Initialization error: {ex.Message}");
+            _dataLoaded = true; // Continue anyway
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 StatusLabel.Text = "Starting app...";
@@ -189,12 +214,22 @@ public partial class SplashScreenPage : ContentPage
     {
         try
         {
-            await WarrantyRepository.LoadUserWarrantiesAsync(userId);
-            Debug.WriteLine($"[SplashScreen] Loaded {WarrantyRepository.Warranties.Count} warranties");
+            // Load all document types in parallel
+            await Task.WhenAll(
+                WarrantyRepository.LoadUserWarrantiesAsync(userId),
+                ContractRepository.LoadUserContractsAsync(userId),
+                InvoiceRepository.LoadUserInvoicesAsync(userId),
+                CertificateRepository.LoadUserCertificatesAsync(userId)
+            );
+            
+            Debug.WriteLine($"[SplashScreen] Loaded warranties: {WarrantyRepository.Warranties.Count}");
+            Debug.WriteLine($"[SplashScreen] Loaded contracts: {ContractRepository.Contracts.Count}");
+            Debug.WriteLine($"[SplashScreen] Loaded invoices: {InvoiceRepository.Invoices.Count}");
+            Debug.WriteLine($"[SplashScreen] Loaded certificates: {CertificateRepository.Certificates.Count}");
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[SplashScreen] Error loading warranties: {ex.Message}");
+            Debug.WriteLine($"[SplashScreen] Error loading data: {ex.Message}");
         }
     }
 

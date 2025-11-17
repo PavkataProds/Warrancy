@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Document Icon Templates -->
+    
+    <!-- Warranty Shield Icon -->
+    <ControlTemplate x:Key="WarrantyIconTemplate">
+        <Grid WidthRequest="{TemplateBinding WidthRequest}" 
+              HeightRequest="{TemplateBinding HeightRequest}" 
+              HorizontalOptions="Center">
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                        <GradientStop Color="{StaticResource WarrantyChartStart}" Offset="0.0" />
+                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource WarrantyChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+                <!-- Shield shape using Path -->
+                <Path Data="M 16,8 L 26,8 L 26,18 C 26,24 21,28 16,30 C 11,28 6,24 6,18 L 6,8 Z"
+                      Stroke="#ffffff"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="28"
+                      WidthRequest="28" />
+            </Border>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- Contract Document Icon -->
+    <ControlTemplate x:Key="ContractIconTemplate">
+        <Grid WidthRequest="{TemplateBinding WidthRequest}" 
+              HeightRequest="{TemplateBinding HeightRequest}" 
+              HorizontalOptions="Center">
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                        <GradientStop Color="{StaticResource ContractChartStart}" Offset="0.0" />
+                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource ContractChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+                <!-- Document with lines -->
+                <Path Data="M 10,6 L 24,6 L 28,10 L 28,32 L 10,32 Z 
+                          M 24,6 L 24,10 L 28,10
+                          M 14,14 L 24,14 M 14,18 L 24,18 M 14,22 L 20,22"
+                      Stroke="#ffffff"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="28"
+                      WidthRequest="28" />
+            </Border>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- Invoice Receipt Icon -->
+    <ControlTemplate x:Key="InvoiceIconTemplate">
+        <Grid WidthRequest="{TemplateBinding WidthRequest}" 
+              HeightRequest="{TemplateBinding HeightRequest}" 
+              HorizontalOptions="Center">
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                        <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.0" />
+                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource InvoiceChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+                <!-- Receipt with zigzag bottom -->
+                <Path Data="M 8,6 L 30,6 L 30,28 L 28,26 L 26,28 L 24,26 L 22,28 L 20,26 L 18,28 L 16,26 L 14,28 L 12,26 L 10,28 L 8,26 Z
+                          M 12,12 L 26,12 M 12,16 L 22,16 M 12,20 L 26,20 
+                          M 22,16 L 26,16 M 20,24 L 26,24"
+                      Stroke="#ffffff"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="28"
+                      WidthRequest="28" />
+            </Border>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- Certificate Medal Icon -->
+    <ControlTemplate x:Key="CertificateIconTemplate">
+        <Grid WidthRequest="{TemplateBinding WidthRequest}" 
+              HeightRequest="{TemplateBinding HeightRequest}" 
+              HorizontalOptions="Center">
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                        <GradientStop Color="{StaticResource CertificateChartStart}" Offset="0.0" />
+                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource CertificateChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+                <!-- Medal/Award ribbon -->
+                <Path Data="M 19,8 C 22,8 24,10 24,13 C 24,16 22,18 19,18 C 16,18 14,16 14,13 C 14,10 16,8 19,8 Z
+                          M 15,17 L 12,30 L 16,26 L 19,28 L 22,26 L 26,30 L 23,17
+                          M 19,11 L 19,15 M 17,9 L 21,9
+                          M 9,17 L 9,21 M 7,19 L 11,19
+                          M 27,23 L 27,27 M 25,25 L 29,25"
+                      Stroke="#ffffff"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="28"
+                      WidthRequest="28" />
+            </Border>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- DataTemplate versions for use in CollectionViews -->
+    
+    <!-- Warranty Icon DataTemplate -->
+    <DataTemplate x:Key="WarrantyIconDataTemplate">
+        <ContentView ControlTemplate="{StaticResource WarrantyIconTemplate}" 
+                     WidthRequest="40" 
+                     HeightRequest="40" />
+    </DataTemplate>
+
+    <!-- Contract Icon DataTemplate -->
+    <DataTemplate x:Key="ContractIconDataTemplate">
+        <ContentView ControlTemplate="{StaticResource ContractIconTemplate}" 
+                     WidthRequest="40" 
+                     HeightRequest="40" />
+    </DataTemplate>
+
+    <!-- Invoice Icon DataTemplate -->
+    <DataTemplate x:Key="InvoiceIconDataTemplate">
+        <ContentView ControlTemplate="{StaticResource InvoiceIconTemplate}" 
+                     WidthRequest="40" 
+                     HeightRequest="40" />
+    </DataTemplate>
+
+    <!-- Certificate Icon DataTemplate -->
+    <DataTemplate x:Key="CertificateIconDataTemplate">
+        <ContentView ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                     WidthRequest="40" 
+                     HeightRequest="40" />
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -187,6 +187,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         _chartDrawable = new DonutChartDrawable();
         RefreshCommand = new Command(async () => await ExecuteRefreshCommand());
         BindingContext = this;
+        
+        // Set the chart drawable immediately
+        ChartDrawable = _chartDrawable;
+        
         InitializeUser();
         SetGreetingMessage();
     }
@@ -261,10 +265,36 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         base.OnAppearing();
         System.Diagnostics.Debug.WriteLine("[HomePage] OnAppearing called - Loading dashboard data");
         
-        // Refresh greeting message with latest user name from SecureStorage
-        await UpdateGreetingMessage();
+        // Ensure chart is ready before loading data
+        if (DonutChart != null)
+        {
+            System.Diagnostics.Debug.WriteLine("[HomePage] DonutChart is ready");
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("[HomePage] WARNING: DonutChart is NULL in OnAppearing!");
+        }
         
-        await LoadDashboardData();
+        // Wait for UI to be fully rendered and data to be available
+        await Task.Delay(250);
+        
+        // Load data synchronously to ensure everything is ready
+        try
+        {
+            await LoadDashboardData();
+            
+            // Force chart refresh after data is loaded
+            if (DonutChart != null)
+            {
+                DonutChart.Invalidate();
+                System.Diagnostics.Debug.WriteLine("[HomePage] Chart invalidated for refresh");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Load error: {ex.Message}");
+            await DisplayAlert("Error", "Failed to load dashboard. Please try again.", "OK");
+        }
     }
     
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
@@ -272,10 +302,17 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         base.OnNavigatedTo(args);
         System.Diagnostics.Debug.WriteLine("[HomePage] OnNavigatedTo called - Refreshing dashboard");
         
-        // Reload data whenever we navigate to this page
-        MainThread.BeginInvokeOnMainThread(async () =>
+        // Use fire-and-forget for refresh on navigation
+        _ = Task.Run(async () =>
         {
-            await LoadDashboardData();
+            try
+            {
+                await LoadDashboardData();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[HomePage] Refresh error: {ex.Message}");
+            }
         });
     }
 
@@ -283,6 +320,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+            // Load all data in parallel
             await Task.WhenAll(
                 LoadWarranties(),
                 LoadContracts(),
@@ -290,14 +328,21 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 LoadCertificates()
             );
 
-            UpdateStatistics();
-            LoadRecentDocuments();
-            LoadExpiringDocuments();
+            // Update UI on main thread
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                UpdateStatistics();
+                LoadRecentDocuments();
+                LoadExpiringDocuments();
+            });
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading dashboard data: {ex.Message}");
-            await DisplayAlert("Error", "Failed to load dashboard data. Please check your connection.", "OK");
+            await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                await DisplayAlert("Error", "Failed to load dashboard data. Please check your connection.", "OK");
+            });
         }
     }
 
@@ -364,6 +409,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var invoicesCount = _invoices.Count;
         var certificatesCount = _certificates.Count;
 
+        System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics - W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount}");
+
         // Total documents
         var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount;
         TotalDocumentsCount = totalDocs.ToString();
@@ -395,30 +442,172 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         InvoicesCount = invoicesCount.ToString();
         CertificatesCount = certificatesCount.ToString();
 
-        // Update donut chart - ensure this happens on the UI thread
-        MainThread.BeginInvokeOnMainThread(() =>
+        // Update donut chart
+        try
         {
-            try
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Updating chart drawable");
+            
+            // Update data in existing drawable
+            _chartDrawable.UpdateData(warrantiesCount, contractsCount, invoicesCount, certificatesCount);
+            
+            // Force the GraphicsView to redraw
+            if (DonutChart != null)
             {
-                ChartDrawable.UpdateData(warrantiesCount, contractsCount, invoicesCount, certificatesCount);
-                DonutChart?.Invalidate();
-                System.Diagnostics.Debug.WriteLine($"[HomePage] Chart updated with W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount}");
+                DonutChart.Invalidate();
+                System.Diagnostics.Debug.WriteLine($"[HomePage] Chart invalidated with data: W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount}");
             }
-            catch (Exception ex)
+            else
             {
-                System.Diagnostics.Debug.WriteLine($"[HomePage] Error updating chart: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[HomePage] WARNING: DonutChart is NULL!");
             }
-        });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error updating chart: {ex.Message}");
+        }
+    }
+
+    private void LoadRecentDocuments()
+    {
+        RecentDocuments.Clear();
+        var recentItems = new List<DocumentItem>();
+
+        // Recent warranties
+        foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
+        {
+            var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "???",
+                Title = warranty.ProductName,
+                Subtitle = "Warranty",
+                Date = GetTimeAgo(warranty.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl,
+                DocumentType = "Warranty"
+            });
+        }
+
+        // Recent contracts
+        foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
+        {
+            var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = contract.ContractNumber,
+                Subtitle = "Contract",
+                Date = GetTimeAgo(contract.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl,
+                DocumentType = "Contract"
+            });
+        }
+
+        // Recent invoices
+        foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
+        {
+            var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = invoice.InvoiceNumber,
+                Subtitle = "Invoice",
+                Date = GetTimeAgo(invoice.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl,
+                DocumentType = "Invoice"
+            });
+        }
+
+        // Recent certificates
+        foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
+        {
+            var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = certificate.CertificateNumber,
+                Subtitle = "Certificate",
+                Date = GetTimeAgo(certificate.CreatedAt),
+                ImageUrl = imageElement?.ImageUrl,
+                DocumentType = "Certificate"
+            });
+        }
+
+        // Add sorted by date
+        foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
+        {
+            RecentDocuments.Add(item);
+        }
+    }
+
+    private void LoadExpiringDocuments()
+    {
+        ExpiringDocuments.Clear();
+        var now = DateTime.Now;
+        var thirtyDaysFromNow = now.AddDays(30);
+
+        // Expiring warranties
+        var expiringWarranties = _warranties
+            .Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow)
+            .OrderBy(w => w.ExpirationDate)
+            .Select(w => new ExpiringDocumentItem
+            {
+                Icon = "???",
+                Title = w.ProductName,
+                Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
+                DaysLeft = $"{(w.ExpirationDate - now).Days}d",
+                ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Warranty"
+            });
+
+        // Expiring contracts
+        var expiringContracts = _contracts
+            .Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow)
+            .OrderBy(c => c.EndDate)
+            .Select(c => new ExpiringDocumentItem
+            {
+                Icon = "??",
+                Title = c.ContractNumber,
+                Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
+                DaysLeft = $"{(c.EndDate - now).Days}d",
+                ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Contract"
+            });
+
+        foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
+        {
+            ExpiringDocuments.Add(item);
+        }
+    }
+
+    private async Task ExecuteRefreshCommand()
+    {
+        try
+        {
+            IsRefreshing = true;
+            
+            // Update greeting message based on current time and user
+            await UpdateGreetingMessage();
+            
+            // Reload all dashboard data
+            await LoadDashboardData();
+            
+            // Optional: Show a brief success indicator
+            // await DisplayAlert("Refreshed", "Dashboard updated successfully!", "OK");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error refreshing dashboard: {ex.Message}");
+            await DisplayAlert("Refresh Failed", "Unable to refresh dashboard. Please check your connection.", "OK");
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
     }
 
     private double CalculateStorageSize()
     {
         // Simulated storage calculation
-        // In a real app, you would:
-        // 1. Get actual file sizes from Elements (ImageElement, etc.)
-        // 2. Sum up all attached files/images
-        // For now, we'll estimate: ~2MB per document with attachments, 0.1MB without
-        
         var documentsWithAttachments = _warranties.Count(w => w.Elements.Any()) +
                                       _contracts.Count(c => c.Elements.Any()) +
                                       _invoices.Count(i => i.Elements.Any()) +
@@ -448,112 +637,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void LoadRecentDocuments()
-    {
-        RecentDocuments.Clear();
-        var recentItems = new List<DocumentItem>();
-
-        // Recent warranties
-        foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
-        {
-            var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
-            recentItems.Add(new DocumentItem
-            {
-                Icon = "???",
-                Title = warranty.ProductName,
-                Subtitle = "Warranty",
-                Date = GetTimeAgo(warranty.CreatedAt),
-                ImageUrl = imageElement?.ImageUrl
-            });
-        }
-
-        // Recent contracts
-        foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
-        {
-            var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
-            recentItems.Add(new DocumentItem
-            {
-                Icon = "??",
-                Title = contract.ContractNumber,
-                Subtitle = "Contract",
-                Date = GetTimeAgo(contract.CreatedAt),
-                ImageUrl = imageElement?.ImageUrl
-            });
-        }
-
-        // Recent invoices
-        foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
-        {
-            var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
-            recentItems.Add(new DocumentItem
-            {
-                Icon = "??",
-                Title = invoice.InvoiceNumber,
-                Subtitle = "Invoice",
-                Date = GetTimeAgo(invoice.CreatedAt),
-                ImageUrl = imageElement?.ImageUrl
-            });
-        }
-
-        // Recent certificates
-        foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
-        {
-            var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
-            recentItems.Add(new DocumentItem
-            {
-                Icon = "??",
-                Title = certificate.CertificateNumber,
-                Subtitle = "Certificate",
-                Date = GetTimeAgo(certificate.CreatedAt),
-                ImageUrl = imageElement?.ImageUrl
-            });
-        }
-
-        // Add sorted by date
-        foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
-        {
-            RecentDocuments.Add(item);
-        }
-    }
-
-    private void LoadExpiringDocuments()
-    {
-        ExpiringDocuments.Clear();
-        var now = DateTime.Now;
-        var thirtyDaysFromNow = now.AddDays(30);
-
-        // Expiring warranties
-        var expiringWarranties = _warranties
-            .Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow)
-            .OrderBy(w => w.ExpirationDate)
-            .Select(w => new ExpiringDocumentItem
-            {
-                Icon = "???",
-                Title = w.ProductName,
-                Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
-                DaysLeft = $"{(w.ExpirationDate - now).Days}d",
-                ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl
-            });
-
-        // Expiring contracts
-        var expiringContracts = _contracts
-            .Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow)
-            .OrderBy(c => c.EndDate)
-            .Select(c => new ExpiringDocumentItem
-            {
-                Icon = "??",
-                Title = c.ContractNumber,
-                Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
-                DaysLeft = $"{(c.EndDate - now).Days}d",
-                ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl
-            });
-
-        foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
-        {
-            ExpiringDocuments.Add(item);
-        }
-    }
-
     private string GetTimeAgo(DateTime date)
     {
         var timeSpan = DateTime.Now - date;
@@ -568,16 +651,16 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         return "now";
     }
 
-    // Tab handlers
+    // Tab handlers and other methods...
     private void OnHistoryTabClicked(object sender, EventArgs e)
     {
         IsHistoryTabSelected = true;
         IsExpiringTabSelected = false;
-        HistoryTabBackground = Color.FromArgb("#3730a3"); // Indigo
+        HistoryTabBackground = Color.FromArgb("#3730a3");
         ExpiringTabBackground = Colors.Transparent;
         HistoryTabTextColor = Color.FromArgb("#e0e7ff");
         ExpiringTabTextColor = Color.FromArgb("#64748b");
-        HistoryIconBackground = Color.FromArgb("#4c51bf"); // Icon highlight
+        HistoryIconBackground = Color.FromArgb("#4c51bf");
         ExpiringIconBackground = Colors.Transparent;
     }
 
@@ -586,11 +669,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         IsHistoryTabSelected = false;
         IsExpiringTabSelected = true;
         HistoryTabBackground = Colors.Transparent;
-        ExpiringTabBackground = Color.FromArgb("#6b21a8"); // Purple
+        ExpiringTabBackground = Color.FromArgb("#6b21a8");
         HistoryTabTextColor = Color.FromArgb("#64748b");
         ExpiringTabTextColor = Color.FromArgb("#e9d5ff");
         HistoryIconBackground = Colors.Transparent;
-        ExpiringIconBackground = Color.FromArgb("#4c51bf"); // Icon highlight
+        ExpiringIconBackground = Color.FromArgb("#4c51bf");
     }
 
     // Quick action handlers
@@ -598,15 +681,84 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var page = new Views.Shared.DocumentTypeSelectionPage(async () =>
+            // Show custom modal instead of DocumentTypeSelectionPage
+            var modal = new Views.Shared.AddDocumentModal();
+            await Navigation.PushModalAsync(modal);
+
+            // Wait for modal to close and check selection
+            await Task.Delay(100); // Small delay to ensure modal is closed
+
+            switch (modal.SelectedType)
             {
-                await LoadDashboardData();
-            });
-            await Navigation.PushAsync(page);
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Warranty:
+                    var addWarrantyPage = new Views.Add.AddWarrantyPage(async (warranty) =>
+                    {
+                        var success = await WarrantyRepository.AddWarrantyAsync(warranty);
+                        if (success)
+                        {
+                            await LoadDashboardData(); // Refresh the dashboard
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addWarrantyPage);
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Contract:
+                    var addContractPage = new Views.Add.AddContractPage(async (contract) =>
+                    {
+                        var success = await ContractRepository.AddContractAsync(contract);
+                        if (success)
+                        {
+                            await LoadDashboardData();
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addContractPage);
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Invoice:
+                    var addInvoicePage = new Views.Add.AddInvoicePage(async (invoice) =>
+                    {
+                        var success = await InvoiceRepository.AddInvoiceAsync(invoice);
+                        if (success)
+                        {
+                            await LoadDashboardData();
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addInvoicePage);
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Certificate:
+                    var addCertificatePage = new Views.Add.AddCertificatePage(async (certificate) =>
+                    {
+                        var success = await CertificateRepository.AddCertificateAsync(certificate);
+                        if (success)
+                        {
+                            await LoadDashboardData();
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addCertificatePage);
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.None:
+                    // User cancelled, do nothing
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.File:
+                    await DisplayAlert("File Upload", "File upload feature coming soon!", "OK");
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
+                    await DisplayAlert("Custom Template", "Custom template feature is available for PRO users. Upgrade to unlock!", "OK");
+                    break;
+            }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to open document selection: {ex.Message}", "OK");
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error in OnAddDocumentClicked: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
         }
     }
 
@@ -749,7 +901,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             
             if (totalSizeMB >= FREE_STORAGE_LIMIT_MB)
             {
-                message += "\n\n?? You've reached your storage limit! Consider upgrading to premium for unlimited storage.";
+                message += "\n\n? You've reached your storage limit! Consider upgrading to premium for unlimited storage.";
                 
                 bool upgrade = await DisplayAlert("Storage Full", message, "Upgrade", "Cancel");
                 if (upgrade)
@@ -760,7 +912,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }
             else if (totalSizeMB >= FREE_STORAGE_LIMIT_MB * 0.8)
             {
-                message += "\n\n?? You're approaching your storage limit. Consider upgrading to premium.";
+                message += "\n\n? You're approaching your storage limit. Consider upgrading to premium.";
                 await DisplayAlert("Storage Usage", message, "OK");
             }
             else
@@ -791,55 +943,16 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
-    // Public refresh method for external calls
-    public async Task RefreshStatistics()
-    {
-        try
-        {
-            await LoadDashboardData();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing statistics: {ex.Message}");
-        }
-    }
-
-    private async Task ExecuteRefreshCommand()
-    {
-        try
-        {
-            IsRefreshing = true;
-            
-            // Update greeting message based on current time and user
-            await UpdateGreetingMessage();
-            
-            // Reload all dashboard data
-            await LoadDashboardData();
-            
-            // Optional: Show a brief success indicator
-            // await DisplayAlert("Refreshed", "Dashboard updated successfully!", "OK");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error refreshing dashboard: {ex.Message}");
-            await DisplayAlert("Refresh Failed", "Unable to refresh dashboard. Please check your connection.", "OK");
-        }
-        finally
-        {
-            IsRefreshing = false;
-        }
-    }
 }
 
-// Donut Chart Drawable with Enhanced 3D Convex Effects
+// Donut Chart Drawable
 public class DonutChartDrawable : IDrawable
 {
-    private int _warrantiesCount;
-    private int _contractsCount;
-    private int _invoicesCount;
-    private int _certificatesCount;
-    private int _total;
+    private int _warrantiesCount = 0;
+    private int _contractsCount = 0;
+    private int _invoicesCount = 0;
+    private int _certificatesCount = 0;
+    private int _total = 0;
 
     public void UpdateData(int warranties, int contracts, int invoices, int certificates)
     {
@@ -849,402 +962,203 @@ public class DonutChartDrawable : IDrawable
         _certificatesCount = certificates;
         _total = warranties + contracts + invoices + certificates;
         
-        System.Diagnostics.Debug.WriteLine($"[DonutChart] Data updated - Total: {_total}, W:{warranties}, C:{contracts}, I:{invoices}, Cert:{certificates}");
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Data Updated - W:{warranties}, C:{contracts}, I:{invoices}, Cert:{certificates}, Total:{_total}");
     }
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
-        System.Diagnostics.Debug.WriteLine($"[DonutChart] Draw called - Size: {dirtyRect.Width}x{dirtyRect.Height}, Total: {_total}");
-        
-        if (dirtyRect.Width < 10 || dirtyRect.Height < 10)
-        {
-            System.Diagnostics.Debug.WriteLine("[DonutChart] Rect too small!");
-            return;
-        }
-        
-        float centerX = dirtyRect.Center.X;
-        float centerY = dirtyRect.Center.Y;
-        float outerRadius = Math.Min(dirtyRect.Width, dirtyRect.Height) / 2.3f;
-        float innerRadius = outerRadius * 0.58f; // Slightly thicker for more convex effect
-        
-        canvas.Antialias = true;
+        System.Diagnostics.Debug.WriteLine($"[DonutChart] Draw called - dirtyRect: {dirtyRect.Width}x{dirtyRect.Height}");
         
         if (_total == 0)
         {
-            DrawEmptyDonutConvex(canvas, centerX, centerY, outerRadius, innerRadius);
+            System.Diagnostics.Debug.WriteLine("[DonutChart] No data - drawing empty circle");
+            DrawEmptyCircle(canvas, dirtyRect);
             return;
         }
 
-        // Draw multiple shadow layers for depth
-        DrawMultiLayerShadow(canvas, centerX, centerY, outerRadius);
+        // Calculate chart dimensions
+        float size = Math.Min(dirtyRect.Width, dirtyRect.Height);
+        float centerX = dirtyRect.Width / 2;
+        float centerY = dirtyRect.Height / 2;
+        float radius = (size / 2) - 10;
+        float innerRadius = radius * 0.65f;
 
-        // Draw segments with enhanced 3D convex effects
-        float startAngle = -90f; // Start at top
+        // Define solid colors
+        Color warrantiesColor = Color.FromArgb("#4338ca");
+        Color contractsColor = Color.FromArgb("#6d28d9");
+        Color invoicesColor = Color.FromArgb("#7c3aed");
+        Color certificatesColor = Color.FromArgb("#9333ea");
+
+        // Calculate angles
+        float startAngle = -90;
         
-        // Warranties - Indigo Blue
+        // Draw segments
         if (_warrantiesCount > 0)
         {
-            float sweepAngle = (_warrantiesCount / (float)_total) * 360f;
-            DrawConvexSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
-                Color.FromArgb("#4338ca"), Color.FromArgb("#5b21b6"), Color.FromArgb("#312e81"), 
-                Color.FromArgb("#6366f1"), "Warranties");
+            float sweepAngle = 360f * (_warrantiesCount / (float)_total);
+            DrawSegment(canvas, centerX, centerY, radius, innerRadius, startAngle, sweepAngle, warrantiesColor);
             startAngle += sweepAngle;
         }
 
-        // Contracts - Dark Purple
         if (_contractsCount > 0)
         {
-            float sweepAngle = (_contractsCount / (float)_total) * 360f;
-            DrawConvexSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
-                Color.FromArgb("#5b21b6"), Color.FromArgb("#6d28d9"), Color.FromArgb("#4c1d95"), 
-                Color.FromArgb("#7c3aed"), "Contracts");
+            float sweepAngle = 360f * (_contractsCount / (float)_total);
+            DrawSegment(canvas, centerX, centerY, radius, innerRadius, startAngle, sweepAngle, contractsColor);
             startAngle += sweepAngle;
         }
 
-        // Invoices - Vibrant Purple
         if (_invoicesCount > 0)
         {
-            float sweepAngle = (_invoicesCount / (float)_total) * 360f;
-            DrawConvexSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
-                Color.FromArgb("#7c3aed"), Color.FromArgb("#8b5cf6"), Color.FromArgb("#6d28d9"), 
-                Color.FromArgb("#9333ea"), "Invoices");
+            float sweepAngle = 360f * (_invoicesCount / (float)_total);
+            DrawSegment(canvas, centerX, centerY, radius, innerRadius, startAngle, sweepAngle, invoicesColor);
             startAngle += sweepAngle;
         }
 
-        // Certificates - Light Purple
         if (_certificatesCount > 0)
         {
-            float sweepAngle = (_certificatesCount / (float)_total) * 360f;
-            DrawConvexSegment(canvas, centerX, centerY, outerRadius, innerRadius, startAngle, sweepAngle, 
-                Color.FromArgb("#8b5cf6"), Color.FromArgb("#9333ea"), Color.FromArgb("#7c3aed"), 
-                Color.FromArgb("#a855f7"), "Certificates");
-        }
-        
-        // Draw glossy inner hole with convex appearance
-        DrawConvexInnerHole(canvas, centerX, centerY, innerRadius);
-        
-        // Add glossy overlay on top for premium look
-        DrawGlossyOverlay(canvas, centerX, centerY, outerRadius, innerRadius);
-        
-        System.Diagnostics.Debug.WriteLine($"[DonutChart] Finished drawing all convex segments");
-    }
-
-    private void DrawEmptyDonutConvex(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius)
-    {
-        // Multi-layer shadow
-        canvas.FillColor = Color.FromArgb("#25000000");
-        canvas.FillCircle(centerX + 4, centerY + 4, outerRadius);
-        canvas.FillColor = Color.FromArgb("#15000000");
-        canvas.FillCircle(centerX + 2, centerY + 2, outerRadius);
-        
-        // Outer rim with gradient effect (simulated)
-        canvas.FillColor = Color.FromArgb("#404f77");
-        canvas.FillCircle(centerX, centerY, outerRadius);
-        
-        // Mid-layer for depth
-        canvas.FillColor = Color.FromArgb("#353f66");
-        canvas.FillCircle(centerX, centerY, outerRadius * 0.95f);
-        
-        // Inner hole with convex effect
-        canvas.FillColor = Color.FromArgb("#1a1f2e");
-        canvas.FillCircle(centerX, centerY, innerRadius);
-        
-        // Inner highlight (top-left light source)
-        canvas.FillColor = Color.FromArgb("#25ffffff");
-        canvas.FillCircle(centerX - 3, centerY - 3, innerRadius * 0.9f);
-    }
-
-    private void DrawMultiLayerShadow(ICanvas canvas, float centerX, float centerY, float outerRadius)
-    {
-        // Create depth with multiple shadow layers
-        for (int i = 3; i >= 0; i--)
-        {
-            float opacity = 0.15f - (i * 0.03f);
-            float offset = 5f - (i * 1.2f);
-            canvas.FillColor = Color.FromArgb($"#{(int)(255 * opacity):X2}000000");
-            canvas.FillCircle(centerX + offset, centerY + offset, outerRadius + (i * 0.5f));
+            float sweepAngle = 360f * (_certificatesCount / (float)_total);
+            DrawSegment(canvas, centerX, centerY, radius, innerRadius, startAngle, sweepAngle, certificatesColor);
         }
     }
 
-    private void DrawConvexSegment(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius, 
-        float startAngle, float sweepAngle, Color darkColor, Color baseColor, Color shadowColor, Color highlightColor, string label)
+    private void DrawEmptyCircle(ICanvas canvas, RectF dirtyRect)
     {
-        try
-        {
-            if (sweepAngle < 0.5f) return;
-            
-            int segments = Math.Max(20, (int)(sweepAngle / 2)); // More segments for smoother curves
-            float angleStep = sweepAngle / segments;
-            
-            // Calculate lighting angle (simulate top-left light source at 315 degrees)
-            float midAngle = startAngle + (sweepAngle / 2);
-            float normalizedAngle = (midAngle + 360) % 360;
-            float lightIntensity = CalculateLightIntensity(normalizedAngle);
-            
-            // Shadow layer (deeper offset for more convex look)
-            DrawSegmentPath(canvas, centerX + 3, centerY + 3, outerRadius, innerRadius, 
-                startAngle, sweepAngle, segments, angleStep, Color.FromArgb("#50000000"));
-            
-            // Dark base layer (for depth on bottom side)
-            DrawSegmentPath(canvas, centerX + 1, centerY + 1, outerRadius * 0.99f, innerRadius * 1.01f, 
-                startAngle, sweepAngle, segments, angleStep, shadowColor);
-            
-            // Main segment with gradient effect
-            var segmentColor = InterpolateColor(darkColor, baseColor, lightIntensity);
-            DrawSegmentPath(canvas, centerX, centerY, outerRadius, innerRadius, 
-                startAngle, sweepAngle, segments, angleStep, segmentColor);
-            
-            // Convex highlight band on top edge (simulates curved surface)
-            float highlightWidth = (outerRadius - innerRadius) * 0.35f;
-            DrawConvexHighlight(canvas, centerX, centerY, outerRadius, outerRadius - highlightWidth, innerRadius + highlightWidth, innerRadius,
-                startAngle, sweepAngle, segments, angleStep, highlightColor, lightIntensity);
-            
-            // Edge bevels for depth
-            DrawEnhancedBevel(canvas, centerX, centerY, outerRadius, innerRadius, 
-                startAngle, sweepAngle, shadowColor, highlightColor, lightIntensity);
-            
-            // Rim highlight (outer edge gloss)
-            DrawRimGloss(canvas, centerX, centerY, outerRadius, 
-                startAngle, sweepAngle, segments, angleStep, lightIntensity);
-            
-            float percentage = (sweepAngle / 360f) * 100f;
-            System.Diagnostics.Debug.WriteLine($"[DonutChart Convex] {label}: {sweepAngle:F1}° = {percentage:F1}%, Light: {lightIntensity:F2}");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[DonutChart] Error drawing convex {label}: {ex.Message}");
-        }
-    }
+        float size = Math.Min(dirtyRect.Width, dirtyRect.Height);
+        float centerX = dirtyRect.Width / 2;
+        float centerY = dirtyRect.Height / 2;
+        float radius = (size / 2) - 10;
+        float innerRadius = radius * 0.65f;
 
-    private float CalculateLightIntensity(float angle)
-    {
-        // Light source from top-left (315 degrees)
-        // Maximum intensity at 315°, minimum at 135° (opposite)
-        float lightAngle = 315f;
-        float angleDiff = Math.Abs(angle - lightAngle);
-        if (angleDiff > 180) angleDiff = 360 - angleDiff;
+        // Draw a thicker empty donut to match the appearance when filled
+        Color emptyColor = Color.FromArgb("#3d4f6a");
         
-        // Normalize to 0-1, with 0 being opposite to light, 1 being directly facing light
-        float intensity = 1f - (angleDiff / 180f);
-        return Math.Max(0.3f, Math.Min(1f, intensity)); // Clamp between 0.3 and 1
-    }
-
-    private Color InterpolateColor(Color c1, Color c2, float factor)
-    {
-        // Interpolate between two colors based on factor (0-1)
-        factor = Math.Max(0f, Math.Min(1f, factor));
+        // Draw the donut using the same approach as filled segments
+        PathF path = new PathF();
         
-        byte r = (byte)(c1.Red * 255 * (1 - factor) + c2.Red * 255 * factor);
-        byte g = (byte)(c1.Green * 255 * (1 - factor) + c2.Green * 255 * factor);
-        byte b = (byte)(c1.Blue * 255 * (1 - factor) + c2.Blue * 255 * factor);
-        
-        return Color.FromRgb(r, g, b);
-    }
-
-    private void DrawSegmentPath(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius,
-        float startAngle, float sweepAngle, int segments, float angleStep, Color color)
-    {
-        var path = new PathF();
-        
-        // Start at inner radius
-        float currentAngle = startAngle;
-        float rad = currentAngle * (float)Math.PI / 180f;
-        float x = centerX + innerRadius * (float)Math.Cos(rad);
-        float y = centerY + innerRadius * (float)Math.Sin(rad);
-        path.MoveTo(x, y);
-        
-        // Line to outer radius
-        x = centerX + outerRadius * (float)Math.Cos(rad);
-        y = centerY + outerRadius * (float)Math.Sin(rad);
-        path.LineTo(x, y);
-        
-        // Outer arc
-        for (int i = 1; i <= segments; i++)
+        // Outer circle
+        for (int i = 0; i <= 360; i += 2)
         {
-            currentAngle = startAngle + (i * angleStep);
-            rad = currentAngle * (float)Math.PI / 180f;
-            x = centerX + outerRadius * (float)Math.Cos(rad);
-            y = centerY + outerRadius * (float)Math.Sin(rad);
-            path.LineTo(x, y);
+            float angle = i * (float)Math.PI / 180f;
+            float x = centerX + radius * (float)Math.Cos(angle);
+            float y = centerY + radius * (float)Math.Sin(angle);
+            
+            if (i == 0)
+                path.MoveTo(x, y);
+            else
+                path.LineTo(x, y);
         }
         
-        // Line to inner radius
-        currentAngle = startAngle + sweepAngle;
-        rad = currentAngle * (float)Math.PI / 180f;
-        x = centerX + innerRadius * (float)Math.Cos(rad);
-        y = centerY + innerRadius * (float)Math.Sin(rad);
-        path.LineTo(x, y);
-        
-        // Inner arc (backwards)
-        for (int i = segments - 1; i >= 0; i--)
+        // Inner circle (reverse direction)
+        for (int i = 360; i >= 0; i -= 2)
         {
-            currentAngle = startAngle + (i * angleStep);
-            rad = currentAngle * (float)Math.PI / 180f;
-            x = centerX + innerRadius * (float)Math.Cos(rad);
-            y = centerY + innerRadius * (float)Math.Sin(rad);
+            float angle = i * (float)Math.PI / 180f;
+            float x = centerX + innerRadius * (float)Math.Cos(angle);
+            float y = centerY + innerRadius * (float)Math.Sin(angle);
             path.LineTo(x, y);
         }
         
         path.Close();
-        
+        canvas.FillColor = emptyColor;
+        canvas.FillPath(path);
+    }
+
+    private void DrawSegment(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius, float startAngle, float sweepAngle, Color color)
+    {
+        float startRad = startAngle * (float)Math.PI / 180f;
+        float endRad = (startAngle + sweepAngle) * (float)Math.PI / 180f;
+
+        PathF path = new PathF();
+        float outerStartX = centerX + outerRadius * (float)Math.Cos(startRad);
+        float outerStartY = centerY + outerRadius * (float)Math.Sin(startRad);
+
+        path.MoveTo(outerStartX, outerStartY);
+
+        int segments = Math.Max(10, (int)(sweepAngle / 2));
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = startRad + (endRad - startRad) * i / segments;
+            float x = centerX + outerRadius * (float)Math.Cos(angle);
+            float y = centerY + outerRadius * (float)Math.Sin(angle);
+            path.LineTo(x, y);
+        }
+
+        float innerEndX = centerX + innerRadius * (float)Math.Cos(endRad);
+        float innerEndY = centerY + innerRadius * (float)Math.Sin(endRad);
+        path.LineTo(innerEndX, innerEndY);
+
+        for (int i = segments - 1; i >= 0; i--)
+        {
+            float angle = startRad + (endRad - startRad) * i / segments;
+            float x = centerX + innerRadius * (float)Math.Cos(angle);
+            float y = centerY + innerRadius * (float)Math.Sin(angle);
+            path.LineTo(x, y);
+        }
+
+        path.Close();
         canvas.FillColor = color;
         canvas.FillPath(path);
     }
+}
 
-    private void DrawConvexHighlight(ICanvas canvas, float centerX, float centerY, 
-        float outerRadiusStart, float outerRadiusEnd, float innerRadiusStart, float innerRadiusEnd,
-        float startAngle, float sweepAngle, int segments, float angleStep, Color highlightColor, float lightIntensity)
+// Document item classes
+public class DocumentItem : INotifyPropertyChanged
+{
+    private string _imageUrl;
+    
+    public string Icon { get; set; }
+    public string Title { get; set; }
+    public string Subtitle { get; set; }
+    public string Date { get; set; }
+    public string DocumentType { get; set; }
+    
+    public string ImageUrl
     {
-        if (lightIntensity < 0.5f) return; // Only show highlight on lit portions
-        
-        var path = new PathF();
-        
-        float currentAngle = startAngle;
-        float rad = currentAngle * (float)Math.PI / 180f;
-        float x = centerX + innerRadiusStart * (float)Math.Cos(rad);
-        float y = centerY + innerRadiusStart * (float)Math.Sin(rad);
-        path.MoveTo(x, y);
-        
-        x = centerX + outerRadiusStart * (float)Math.Cos(rad);
-        y = centerY + outerRadiusStart * (float)Math.Sin(rad);
-        path.LineTo(x, y);
-        
-        for (int i = 1; i <= segments; i++)
+        get => _imageUrl;
+        set
         {
-            currentAngle = startAngle + (i * angleStep);
-            rad = currentAngle * (float)Math.PI / 180f;
-            x = centerX + outerRadiusEnd * (float)Math.Cos(rad);
-            y = centerY + outerRadiusEnd * (float)Math.Sin(rad);
-            path.LineTo(x, y);
+            _imageUrl = value;
+            OnPropertyChanged(nameof(ImageUrl));
+            OnPropertyChanged(nameof(HasImage));
         }
-        
-        currentAngle = startAngle + sweepAngle;
-        rad = currentAngle * (float)Math.PI / 180f;
-        x = centerX + innerRadiusEnd * (float)Math.Cos(rad);
-        y = centerY + innerRadiusEnd * (float)Math.Cos(rad);
-        path.LineTo(x, y);
-        
-        for (int i = segments - 1; i >= 0; i--)
-        {
-            currentAngle = startAngle + (i * angleStep);
-            rad = currentAngle * (float)Math.PI / 180f;
-            x = centerX + innerRadiusStart * (float)Math.Cos(rad);
-            y = centerY + innerRadiusStart * (float)Math.Sin(rad);
-            path.LineTo(x, y);
-        }
-        
-        path.Close();
-        
-        float alpha = 0.4f * lightIntensity;
-        var transparentHighlight = Color.FromArgb($"#{(int)(255 * alpha):X2}{highlightColor.ToHex().Substring(3)}");
-        canvas.FillColor = transparentHighlight;
-        canvas.FillPath(path);
     }
+    
+    public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 
-    private void DrawEnhancedBevel(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius,
-        float startAngle, float sweepAngle, Color shadowColor, Color highlightColor, float lightIntensity)
+    public event PropertyChangedEventHandler PropertyChanged;
+    
+    protected void OnPropertyChanged(string propertyName)
     {
-        // Left edge
-        float rad = startAngle * (float)Math.PI / 180f;
-        float x1 = centerX + innerRadius * (float)Math.Cos(rad);
-        float y1 = centerY + innerRadius * (float)Math.Sin(rad);
-        float x2 = centerX + outerRadius * (float)Math.Cos(rad);
-        float y2 = centerY + outerRadius * (float)Math.Sin(rad);
-        
-        canvas.StrokeSize = 2f;
-        canvas.StrokeColor = Color.FromArgb($"#{(int)(255 * 0.4f):X2}000000");
-        canvas.DrawLine(x1, y1, x2, y2);
-        
-        // Right edge
-        rad = (startAngle + sweepAngle) * (float)Math.PI / 180f;
-        x1 = centerX + innerRadius * (float)Math.Cos(rad);
-        y1 = centerY + innerRadius * (float)Math.Cos(rad);
-        x2 = centerX + outerRadius * (float)Math.Cos(rad);
-        y2 = centerY + outerRadius * (float)Math.Sin(rad);
-        
-        canvas.StrokeColor = Color.FromArgb($"#{(int)(255 * 0.3f * lightIntensity):X2}ffffff");
-        canvas.DrawLine(x1, y1, x2, y2);
-    }
-
-    private void DrawRimGloss(ICanvas canvas, float centerX, float centerY, float outerRadius,
-        float startAngle, float sweepAngle, int segments, float angleStep, float lightIntensity)
-    {
-        if (lightIntensity < 0.6f) return;
-        
-        float glossRadius = outerRadius * 0.98f;
-        var path = new PathF();
-        
-        float currentAngle = startAngle;
-        float rad = currentAngle * (float)Math.PI / 180f;
-        path.MoveTo(centerX + glossRadius * (float)Math.Cos(rad), 
-                    centerY + glossRadius * (float)Math.Sin(rad));
-        
-        for (int i = 1; i <= segments; i++)
-        {
-            currentAngle = startAngle + (i * angleStep);
-            rad = currentAngle * (float)Math.PI / 180f;
-            path.LineTo(centerX + outerRadius * (float)Math.Cos(rad), 
-                       centerY + outerRadius * (float)Math.Sin(rad));
-        }
-        
-        canvas.StrokeSize = 3f;
-        canvas.StrokeColor = Color.FromArgb($"#{(int)(255 * 0.25f * lightIntensity):X2}ffffff");
-        canvas.DrawPath(path);
-    }
-
-    private void DrawConvexInnerHole(ICanvas canvas, float centerX, float centerY, float innerRadius)
-    {
-        // Create convex/raised appearance for inner hole
-        
-        // Outer shadow ring
-        canvas.FillColor = Color.FromArgb("#40000000");
-        canvas.FillCircle(centerX, centerY, innerRadius + 3);
-        
-        // Mid ring for depth
-        canvas.FillColor = Color.FromArgb("#1a1f2e");
-        canvas.FillCircle(centerX, centerY, innerRadius);
-        
-        // Inner raised highlight (top-left)
-        canvas.FillColor = Color.FromArgb("#30ffffff");
-        canvas.FillCircle(centerX - 4, centerY - 4, innerRadius * 0.85f);
-        
-        // Subtle rim highlight
-        canvas.StrokeColor = Color.FromArgb("#20ffffff");
-        canvas.StrokeSize = 2f;
-        canvas.DrawCircle(centerX - 1, centerY - 1, innerRadius * 0.97f);
-    }
-
-    private void DrawGlossyOverlay(ICanvas canvas, float centerX, float centerY, float outerRadius, float innerRadius)
-    {
-        // Add glossy shine effect on top-left portion
-        float glossRadius = outerRadius * 0.75f;
-        
-        canvas.FillColor = Color.FromArgb("#18ffffff");
-        canvas.FillCircle(centerX - outerRadius * 0.2f, centerY - outerRadius * 0.2f, glossRadius);
-        
-        // Clip to donut shape would be ideal, but we'll approximate with a gradient effect
-        canvas.FillColor = Color.FromArgb("#0a1f2e");
-        canvas.FillCircle(centerX - outerRadius * 0.2f, centerY - outerRadius * 0.2f, innerRadius * 1.1f);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }
 
-// Model classes for UI
-public class DocumentItem
+public class ExpiringDocumentItem : INotifyPropertyChanged
 {
-    public string Icon { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Subtitle { get; set; } = "";
-    public string Date { get; set; } = "";
-    public string? ImageUrl { get; set; }
+    private string _imageUrl;
+    
+    public string Icon { get; set; }
+    public string Title { get; set; }
+    public string Subtitle { get; set; }
+    public string DaysLeft { get; set; }
+    public string DocumentType { get; set; }
+    
+    public string ImageUrl
+    {
+        get => _imageUrl;
+        set
+        {
+            _imageUrl = value;
+            OnPropertyChanged(nameof(ImageUrl));
+            OnPropertyChanged(nameof(HasImage));
+        }
+    }
+    
     public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
-}
 
-public class ExpiringDocumentItem
-{
-    public string Icon { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Subtitle { get; set; } = "";
-    public string DaysLeft { get; set; } = "";
-    public string? ImageUrl { get; set; }
-    public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
+    public event PropertyChangedEventHandler PropertyChanged;
+    
+    protected void OnPropertyChanged(string propertyName)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
 }

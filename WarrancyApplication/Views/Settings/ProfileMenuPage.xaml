@@ -2,545 +2,798 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Settings.ProfileMenuPage"
-             BackgroundColor="{StaticResource DarkBackground}"
+             BackgroundColor="{StaticResource GradientStart}"
              Title="Profile">
 
     <ScrollView>
-        <StackLayout Spacing="0">
+        <VerticalStackLayout Padding="20" Spacing="24">
             
-            <!-- Compact Profile Header Section -->
-            <Border StrokeThickness="0" Padding="0">
-                <Grid>
-                    <!-- Sophisticated Gradient Background - Using Brand Colors -->
-                    <Border>
+            <!-- Enhanced Profile Header Section with Gradient Background -->
+            <Border StrokeThickness="1"
+                    Stroke="{StaticResource AddButtonStart}"
+                    BackgroundColor="#20ffffff"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="24,28">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Accent}" 
+                            Offset="0,10" 
+                            Radius="28" 
+                            Opacity="0.5" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a47" Offset="0.0" />
+                        <GradientStop Color="#253050" Offset="0.3" />
+                        <GradientStop Color="#2a3658" Offset="0.7" />
+                        <GradientStop Color="#1e2a47" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
+                    <!-- Profile Avatar with Edit Button -->
+                    <Grid Grid.Row="0" HorizontalOptions="Center">
+                        <!-- Large Profile Avatar with gradient -->
+                        <Border WidthRequest="100" HeightRequest="100" 
+                                StrokeShape="RoundRectangle 50"
+                                StrokeThickness="0">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                    <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                        Offset="0,4" 
+                                        Radius="20" 
+                                        Opacity="0.6" />
+                            </Border.Shadow>
+                            <Label Text="👤" 
+                                   FontSize="50" 
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center" />
+                        </Border>
+                        
+                        <!-- Modern Edit Button -->
+                        <Border WidthRequest="32" HeightRequest="32" 
+                                StrokeShape="RoundRectangle 16"
+                                StrokeThickness="0"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start"
+                                Margin="0,0,-2,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                        Offset="0,2" 
+                                        Radius="8" 
+                                        Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnEditProfileClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="✏️" 
+                                   FontSize="14" 
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center" />
+                        </Border>
+                        
+                        <!-- Premium Badge Indicator - Only visible for premium users -->
+                        <Border WidthRequest="28" HeightRequest="28" 
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="0"
+                                HorizontalOptions="End"
+                                VerticalOptions="End"
+                                Margin="0,0,4,4"
+                                IsVisible="{Binding IsPremium}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#f59e0b" Offset="0.0" />
+                                    <GradientStop Color="#d97706" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#f59e0b" Offset="0,2" Radius="8" Opacity="0.6" />
+                            </Border.Shadow>
+                            <Label Text="⭐" 
+                                   FontSize="16" 
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    
+                    <!-- User Information -->
+                    <VerticalStackLayout Grid.Row="1" HorizontalOptions="Center" Spacing="8">
+                        <Label Text="{Binding UserName}" 
+                               FontSize="28" 
+                               FontAttributes="Bold"
+                               TextColor="#a78bfa"
+                               HorizontalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                        Offset="0,2" 
+                                        Radius="20" 
+                                        Opacity="0.7" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label Text="{Binding UserEmail}" 
+                               FontSize="14" 
+                               TextColor="#94a3b8"
+                               HorizontalOptions="Center" />
+                        
+                        <!-- Premium Member Badge - Only visible for premium users -->
+                        <Border StrokeShape="RoundRectangle 12"
+                               Padding="12,6"
+                               HorizontalOptions="Center"
+                               StrokeThickness="0"
+                               Margin="0,4,0,0"
+                               IsVisible="{Binding IsPremium}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#f59e0b" Offset="0.0" />
+                                    <GradientStop Color="#d97706" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#f59e0b" Offset="0,2" Radius="8" Opacity="0.4" />
+                            </Border.Shadow>
+                            <Label Text="⭐ Premium Member" 
+                                   FontSize="12" 
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource White}" />
+                        </Border>
+                        
+                        <!-- Free Plan Badge - Only visible for non-premium users -->
+                        <Border StrokeShape="RoundRectangle 12"
+                               Padding="12,6"
+                               HorizontalOptions="Center"
+                               StrokeThickness="1"
+                               Stroke="#64748b"
+                               Margin="0,4,0,0"
+                               IsVisible="{Binding IsNotPremium}"
+                               BackgroundColor="#801e293b">
+                            <Label Text="Free Plan" 
+                                   FontSize="12" 
+                                   FontAttributes="Bold"
+                                   TextColor="#94a3b8" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Premium Subscription Section - Only visible for NON-premium users -->
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20"
+                    IsVisible="{Binding IsNotPremium}">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSubscriptionClicked" />
+                </Border.GestureRecognizers>
+                
+                <VerticalStackLayout Spacing="16">
+                    <!-- Section Header -->
+                    <HorizontalStackLayout Spacing="12">
+                        <Border WidthRequest="36" HeightRequest="36" 
+                                StrokeShape="RoundRectangle 10"
+                                StrokeThickness="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#f59e0b" Offset="0.0" />
+                                    <GradientStop Color="#d97706" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="⭐" 
+                                   FontSize="20" 
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="Upgrade to Premium" 
+                                   FontSize="18" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Unlock all features" 
+                                   FontSize="12" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <!-- Premium Features -->
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="✓" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#10b981"
+                                   VerticalOptions="Center" />
+                            <Label Text="Document Scanning with OCR" 
+                                   FontSize="14" 
+                                   TextColor="#cbd5e1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="✓" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#10b981"
+                                   VerticalOptions="Center" />
+                            <Label Text="Template Library Access" 
+                                   FontSize="14" 
+                                   TextColor="#cbd5e1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="✓" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#10b981"
+                                   VerticalOptions="Center" />
+                            <Label Text="Unlimited Cloud Storage" 
+                                   FontSize="14" 
+                                   TextColor="#cbd5e1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="✓" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#10b981"
+                                   VerticalOptions="Center" />
+                            <Label Text="Ad-Free Experience" 
+                                   FontSize="14" 
+                                   TextColor="#cbd5e1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="✓" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   TextColor="#10b981"
+                                   VerticalOptions="Center" />
+                            <Label Text="Priority Support" 
+                                   FontSize="14" 
+                                   TextColor="#cbd5e1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Upgrade Button -->
+                    <Border StrokeShape="RoundRectangle 12"
+                            StrokeThickness="0"
+                            Padding="14,10"
+                            Margin="0,8,0,0">
                         <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                                <GradientStop Color="{StaticResource ScanButtonStart}" Offset="0.5" />
-                                <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#f59e0b" Offset="0.0" />
+                                <GradientStop Color="#d97706" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="Upgrade Now" 
+                               FontSize="14" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource White}"
+                               HorizontalOptions="Center" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Settings Section -->
+            <VerticalStackLayout Spacing="16">
+                <Label Text="Settings" 
+                       FontSize="20" 
+                       FontAttributes="Bold"
+                       TextColor="#e0e7ff" />
+                
+                <!-- Membership - Only visible for Premium users -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0"
+                        IsVisible="{Binding IsPremium}">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSubscriptionClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Membership" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Manage your premium subscription" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                
+                <!-- Account Settings -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAccountSettingsClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Account Settings" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Manage your profile and preferences" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                
+                <!-- Security & Privacy -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSecurityClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Security and Privacy" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Password, 2FA, and privacy controls" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Notifications -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNotificationsClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Notifications" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Manage alerts and reminders" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Theme -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnThemeClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Appearance" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Dark mode and visual preferences" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Language -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnLanguageClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Language and Region" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="App language and regional settings" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Storage -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStorageClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Storage and Data" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Manage app data and cache" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Help Section -->
+            <VerticalStackLayout Spacing="16">
+                <Label Text="Help and Support" 
+                       FontSize="20" 
+                       FontAttributes="Bold"
+                       TextColor="#e0e7ff" />
+                
+                <!-- Help Center -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHelpClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Help Center" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="FAQs, guides, and tutorials" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Contact Support -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnContactClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Contact Support" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Get help from our team" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- About -->
+                <Border StrokeThickness="1"
+                        Stroke="#3b4a6b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" 
+                                Offset="0,4" 
+                                Radius="12" 
+                                Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e2a3e" Offset="0.0" />
+                            <GradientStop Color="#1a2332" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAboutClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="About Warrancy" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Version, terms, and information" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Sign Out Button with Sophisticated Purple/Blue Gradient & Shine -->
+            <Border StrokeShape="RoundRectangle 16"
+                    Padding="0"
+                    StrokeThickness="2"
+                    Margin="0,8,0,0">
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#6366f1" Offset="0.0" />
+                        <GradientStop Color="#8b5cf6" Offset="0.5" />
+                        <GradientStop Color="#a78bfa" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#4f46e5" Offset="0.0" />
+                        <GradientStop Color="#6366f1" Offset="0.2" />
+                        <GradientStop Color="#7c3aed" Offset="0.4" />
+                        <GradientStop Color="#8b5cf6" Offset="0.6" />
+                        <GradientStop Color="#a855f7" Offset="0.8" />
+                        <GradientStop Color="#c084fc" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#8b5cf6" 
+                            Offset="0,8" 
+                            Radius="24" 
+                            Opacity="0.7" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSignOutClicked" />
+                </Border.GestureRecognizers>
+                
+                <Grid>
+                    <!-- Shine overlay effect -->
+                    <Border StrokeShape="RoundRectangle 16"
+                            StrokeThickness="0"
+                            Opacity="0.35">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#a78bfa" Offset="0.2" />
+                                <GradientStop Color="#c4b5fd" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="0.8" />
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
                     
-                    <!-- Overlay for better text readability -->
-                    <Border BackgroundColor="{StaticResource Black}" Opacity="0.3" />
-                    
-                    <!-- Profile Content -->
-                    <Grid Padding="20" RowDefinitions="Auto,Auto">
-                        <!-- Profile Avatar with Edit Button -->
-                        <Grid Grid.Row="0" HorizontalOptions="Center" Margin="0,0,0,12">
-                            <!-- Large Profile Avatar -->
-                            <Border WidthRequest="100" HeightRequest="100" 
-                                    BackgroundColor="{StaticResource Primary}"
-                                    StrokeShape="RoundRectangle 50"
-                                    StrokeThickness="3"
-                                    Stroke="{StaticResource Gray100}">
-                                <Border.Shadow>
-                                    <Shadow Brush="{StaticResource ScanButtonStart}" 
-                                            Offset="0,4" 
-                                            Radius="16" 
-                                            Opacity="0.4" />
-                                </Border.Shadow>
-                                <Label Text="👤" 
-                                       FontSize="50" 
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
-                            
-                            <!-- Edit Button (Small Balloon in Top Right) -->
-                            <Border WidthRequest="36" HeightRequest="36" 
-                                    BackgroundColor="{StaticResource ScanButtonStart}"
-                                    StrokeShape="RoundRectangle 18"
-                                    StrokeThickness="2"
-                                    Stroke="{StaticResource Gray100}"
-                                    HorizontalOptions="End"
-                                    VerticalOptions="Start"
-                                    Margin="0,-4,-4,0">
-                                <Border.Shadow>
-                                    <Shadow Brush="{StaticResource ScanButtonStart}" 
-                                            Offset="0,2" 
-                                            Radius="6" 
-                                            Opacity="0.4" />
-                                </Border.Shadow>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnEditProfileClicked" />
-                                </Border.GestureRecognizers>
-                                <Label Text="✏️" 
-                                       FontSize="18" 
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
-                            
-                            <!-- Status Indicator (Bottom Right of Avatar) -->
-                            <Border WidthRequest="24" HeightRequest="24" 
-                                    BackgroundColor="{StaticResource Success}"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="3"
-                                    Stroke="{StaticResource Gray100}"
-                                    HorizontalOptions="End"
-                                    VerticalOptions="End"
-                                    Margin="0,0,4,4">
-                                <Label Text="✓" 
-                                       FontSize="13" 
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource Gray100}"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
-                        </Grid>
-                        
-                        <!-- User Information -->
-                        <StackLayout Grid.Row="1" HorizontalOptions="Center" Spacing="6">
-                            <Label Text="{Binding UserName}" 
-                                   FontSize="24" 
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource Gray100}"
-                                   HorizontalOptions="Center" />
-                            <Label Text="{Binding UserEmail}" 
-                                   FontSize="13" 
-                                   TextColor="{StaticResource Gray300}"
-                                   HorizontalOptions="Center" />
-                            <Border BackgroundColor="{StaticResource TemplateButtonStart}" 
-                                    StrokeShape="RoundRectangle 10"
-                                    Padding="10,4"
-                                    HorizontalOptions="Center"
-                                    Margin="0,4,0,0">
-                                <Label Text="Premium Member" 
-                                       FontSize="11" 
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource Gray100}" />
-                            </Border>
-                        </StackLayout>
-                    </Grid>
+                    <!-- Button content -->
+                    <Label Text="Sign Out" 
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource White}"
+                           Padding="20,18"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#1e1b4b" 
+                                    Offset="0,2" 
+                                    Radius="6" 
+                                    Opacity="0.6" />
+                        </Label.Shadow>
+                    </Label>
                 </Grid>
             </Border>
             
-            <StackLayout Padding="24" Spacing="20">
+            <!-- Version Info -->
+            <VerticalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,16,0,24">
+                <Label Text="Warrancy" 
+                       FontSize="15" 
+                       FontAttributes="Bold"
+                       TextColor="#64748b"
+                       HorizontalOptions="Center" />
+                <Label Text="{Binding AppVersion, StringFormat='Version {0}'}" 
+                       FontSize="13" 
+                       TextColor="#475569"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
 
-                <!-- Account Section -->
-                <StackLayout Spacing="16">
-                    <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
-                        <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource AddButtonStart}"
-                                StrokeShape="RoundRectangle 8">
-                            <Label Text="👤" 
-                                   FontSize="16" 
-                                   HorizontalOptions="Center" 
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <Label Text="Account Management" 
-                               FontSize="20" 
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
-                               VerticalOptions="Center" />
-                    </StackLayout>
-                    
-                    <Border BackgroundColor="{StaticResource DarkCard}" 
-                            StrokeShape="RoundRectangle 16"
-                            Stroke="{StaticResource Gray700}">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource Black}" 
-                                    Offset="0,2" 
-                                    Radius="8" 
-                                    Opacity="0.1" />
-                        </Border.Shadow>
-                        <StackLayout>
-                            <!-- Account Settings -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnAccountSettingsClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AddButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="⚙" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Account Settings" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Manage your account preferences and details" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Elegant Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- Security -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnSecurityClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AddButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="🔒" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Security and Privacy" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Password, 2FA, and privacy settings" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- Notifications -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnNotificationsClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource AddButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="🔔" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Notifications" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Configure alert and notification preferences" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                        </StackLayout>
-                    </Border>
-                </StackLayout>
-
-                <!-- App Settings Section -->
-                <StackLayout Spacing="16">
-                    <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
-                        <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource ScanButtonStart}"
-                                StrokeShape="RoundRectangle 8">
-                            <Label Text="🔧" 
-                                   FontSize="16" 
-                                   HorizontalOptions="Center" 
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <Label Text="App Preferences" 
-                               FontSize="20" 
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
-                               VerticalOptions="Center" />
-                    </StackLayout>
-                    
-                    <Border BackgroundColor="{StaticResource DarkCard}" 
-                            StrokeShape="RoundRectangle 16"
-                            Stroke="{StaticResource Gray700}">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource Black}" 
-                                    Offset="0,2" 
-                                    Radius="8" 
-                                    Opacity="0.1" />
-                        </Border.Shadow>
-                        <StackLayout>
-                            <!-- Theme -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnThemeClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource ScanButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="🎨" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Theme and Appearance" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Dark mode, colors, and visual settings" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- Language -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnLanguageClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource ScanButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="🌐" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Language and Region" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="App language and regional settings" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- Storage -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnStorageClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource ScanButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="💾" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Storage and Data" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Data usage, backup, and storage options" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                        </StackLayout>
-                    </Border>
-                </StackLayout>
-
-                <!-- Support Section -->
-                <StackLayout Spacing="16">
-                    <StackLayout Orientation="Horizontal" Spacing="12" Margin="0,8,0,8">
-                        <Border WidthRequest="28" HeightRequest="28" 
-                                BackgroundColor="{StaticResource TemplateButtonStart}"
-                                StrokeShape="RoundRectangle 8">
-                            <Label Text="❓" 
-                                   FontSize="16" 
-                                   HorizontalOptions="Center" 
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <Label Text="Help and Support" 
-                               FontSize="20" 
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
-                               VerticalOptions="Center" />
-                    </StackLayout>
-                    
-                    <Border BackgroundColor="{StaticResource DarkCard}" 
-                            StrokeShape="RoundRectangle 16"
-                            Stroke="{StaticResource Gray700}">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource Black}" 
-                                    Offset="0,2" 
-                                    Radius="8" 
-                                    Opacity="0.1" />
-                        </Border.Shadow>
-                        <StackLayout>
-                            <!-- Help Center -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnHelpClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource TemplateButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="💡" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Help Center" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="FAQs, tutorials, and support resources" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- Contact Us -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnContactClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource TemplateButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="📧" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="Contact Support" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="Get in touch with our support team" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                            
-                            <!-- Divider -->
-                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Gray700}" Margin="20,0" />
-                            
-                            <!-- About -->
-                            <Border Padding="20" BackgroundColor="Transparent">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnAboutClicked" />
-                                </Border.GestureRecognizers>
-                                <StackLayout Orientation="Horizontal" Spacing="16">
-                                    <Border WidthRequest="48" HeightRequest="48" 
-                                            BackgroundColor="{StaticResource TemplateButtonStart}"
-                                            StrokeShape="RoundRectangle 12">
-                                        <Label Text="ℹ" 
-                                               FontSize="22" 
-                                               HorizontalOptions="Center" 
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                                        <Label Text="About Warrancy" 
-                                               FontSize="17" 
-                                               FontAttributes="Bold"
-                                               TextColor="{StaticResource Gray100}" />
-                                        <Label Text="App version, terms, and information" 
-                                               FontSize="14" 
-                                               TextColor="{StaticResource Gray400}" />
-                                    </StackLayout>
-                                    <Label Text=">" 
-                                           FontSize="24" 
-                                           TextColor="{StaticResource Gray500}"
-                                           VerticalOptions="Center" />
-                                </StackLayout>
-                            </Border>
-                        </StackLayout>
-                    </Border>
-                </StackLayout>
-
-                <!-- Premium Sign Out Button -->
-                <Border BackgroundColor="{StaticResource Error}" 
-                        StrokeShape="RoundRectangle 16"
-                        Padding="0"
-                        Margin="0,24,0,0">
-                    <Border.Shadow>
-                        <Shadow Brush="{StaticResource Error}" 
-                                Offset="0,3" 
-                                Radius="8" 
-                                Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSignOutClicked" />
-                    </Border.GestureRecognizers>
-                    <StackLayout Orientation="Horizontal" 
-                                 Spacing="12" 
-                                 Padding="24,18"
-                                 HorizontalOptions="Center">
-                        <Label Text="🚪" 
-                               FontSize="20" 
-                               VerticalOptions="Center" />
-                        <Label Text="Sign Out" 
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Gray100}"
-                               VerticalOptions="Center" />
-                    </StackLayout>
-                </Border>
-                
-                <!-- Elegant Version Info -->
-                <StackLayout HorizontalOptions="Center" Spacing="8" Margin="0,24,0,0">
-                    <Label Text="Warrancy" 
-                           FontSize="16" 
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource Gray400}"
-                           HorizontalOptions="Center" />
-                    <Label Text="Version 1.0.0" 
-                           FontSize="13" 
-                           TextColor="{StaticResource Gray500}"
-                           HorizontalOptions="Center" />
-                </StackLayout>
-
-            </StackLayout>
-        </StackLayout>
+        </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
