@@ -32,34 +32,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private string _selectedStatusFilter = "All";
-    public string SelectedStatusFilter
-    {
-        get => _selectedStatusFilter;
-        set
-        {
-            _selectedStatusFilter = value;
-            OnPropertyChanged(nameof(SelectedStatusFilter));
-            TrackFilterUsage("Status", value);
-            ApplyFilters();
-            UpdateStatusFilterButtons();
-        }
-    }
-
-    private string _selectedDocumentTypeFilter = "All";
-    public string SelectedDocumentTypeFilter
-    {
-        get => _selectedDocumentTypeFilter;
-        set
-        {
-            _selectedDocumentTypeFilter = value;
-            OnPropertyChanged(nameof(SelectedDocumentTypeFilter));
-            TrackFilterUsage("DocType", value);
-            ApplyFilters();
-            UpdateDocumentTypeFilterButtons();
-        }
-    }
-
+    // Multi-select filter collections
+    private HashSet<string> _selectedStatusFilters = new HashSet<string>();
+    private HashSet<string> _selectedDocumentTypeFilters = new HashSet<string>();
+    
     private bool _isRefreshing = false;
     public bool IsRefreshing
     {
@@ -77,6 +53,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Header animation state
     private double _lastScrollY = 0;
     private bool _isHeaderExpanded = true;
+    private bool _isFilterSectionExpanded = true;
 
     // Filter usage tracking
     private Dictionary<string, int> _filterUsageCount = new Dictionary<string, int>();
@@ -110,7 +87,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         base.OnAppearing();
         
-        // Get authenticated user ID
+        // IMPORTANT: Initialize filter buttons immediately with default state
+        // This prevents visual glitches and ensures UI is responsive
+        UpdateFilterButtons();
+        
+        // Start the indicator pulse animation to catch user's attention
+        StartIndicatorPulseAnimation();
+        
+        // Get authenticated user ID (this is fast, from SecureStorage cache)
         _userId = await _authService.GetUserIdAsync();
         
         if (!_userId.HasValue)
@@ -119,8 +103,56 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             return;
         }
         
-        await LoadAllDocumentData();
-        ReorderFiltersByUsage();
+        // PERFORMANCE FIX: Use fire-and-forget pattern for heavy operations
+        // This prevents blocking the main thread and causing ANR
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                // Load data in background
+                await LoadAllDocumentData();
+                
+                // Update UI on main thread after data is loaded
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    ReorderFiltersByUsage();
+                    UpdateFilterButtons();
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in background load: {ex.Message}");
+                
+                // Show error on main thread
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await DisplayAlert("Error", "Failed to load documents. Please try again.", "OK");
+                });
+            }
+        });
+    }
+    
+    private void StartIndicatorPulseAnimation()
+    {
+        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
+        
+        if (indicatorGlowRing != null)
+        {
+            // Create a subtle pulsing animation that repeats
+            var pulseAnimation = new Animation(v => 
+            {
+                indicatorGlowRing.Scale = v;
+                indicatorGlowRing.Opacity = 0.4 + (v - 1.0) * 0.3; // Vary opacity with scale
+            }, 1.0, 1.15);
+            
+            pulseAnimation.Commit(
+                this, 
+                "IndicatorPulse", 
+                length: 1500, 
+                easing: Easing.SinInOut,
+                repeat: () => true // Repeat forever
+            );
+        }
     }
 
     private void LoadFilterUsageStats()
@@ -156,7 +188,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private void TrackFilterUsage(string filterType, string filterValue)
     {
-        if (string.IsNullOrEmpty(filterValue) || filterValue == "All") return;
+        if (string.IsNullOrEmpty(filterValue)) return;
 
         var key = $"{filterType}_{filterValue}";
         if (_filterUsageCount.ContainsKey(key))
@@ -184,12 +216,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         if (statusContainer != null)
         {
             var allFilter = FindByName("AllFilter") as Border;
+            var activeFilter = FindByName("ActiveFilter") as Border;
+            var expiringFilter = FindByName("ExpiringFilter") as Border;
+            var dateFilter = FindByName("DateFilter") as Border; // IMPORTANT: Get Date filter
             var moreButton = FindByName("MoreFiltersButton") as Border;
             
             var statusFilters = new List<(Border filter, string key, int usage)>();
-            
-            var activeFilter = FindByName("ActiveFilter") as Border;
-            var expiringFilter = FindByName("ExpiringFilter") as Border;
             
             if (activeFilter != null)
             {
@@ -218,6 +250,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 statusContainer.Children.Add(filter);
             }
             
+            // IMPORTANT: Add Date filter before More button
+            if (dateFilter != null) statusContainer.Children.Add(dateFilter);
+            
             // Add "More" button last
             if (moreButton != null) statusContainer.Children.Add(moreButton);
         }
@@ -232,6 +267,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             var contractFilter = FindByName("ContractFilter") as Border;
             var invoiceFilter = FindByName("InvoiceFilter") as Border;
             var certificateFilter = FindByName("CertificateFilter") as Border;
+            var templateFilter = FindByName("TemplateFilter") as Border;
+            var attachmentFilter = FindByName("AttachmentFilter") as Border;
             
             if (warrantyFilter != null)
             {
@@ -255,6 +292,18 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 var usage = _filterUsageCount.TryGetValue("DocType_Certificate", out var count) ? count : 0;
                 docTypeFilters.Add((certificateFilter, "DocType_Certificate", usage));
+            }
+            
+            if (templateFilter != null)
+            {
+                var usage = _filterUsageCount.TryGetValue("DocType_Template", out var count) ? count : 0;
+                docTypeFilters.Add((templateFilter, "DocType_Template", usage));
+            }
+            
+            if (attachmentFilter != null)
+            {
+                var usage = _filterUsageCount.TryGetValue("DocType_Attachment", out var count) ? count : 0;
+                docTypeFilters.Add((attachmentFilter, "DocType_Attachment", usage));
             }
             
             // Sort by usage (descending)
@@ -311,8 +360,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
         if (titleLabel != null)
         {
-            // Shrink title font size using Animation
-            var fontAnimation = new Animation(v => titleLabel.FontSize = v, 28, 22);
+            // Shrink title font size using Animation (from 22 to 18)
+            var fontAnimation = new Animation(v => titleLabel.FontSize = v, 22, 18);
             fontAnimation.Commit(this, "TitleShrink", length: 200, easing: Easing.CubicOut);
         }
 
@@ -328,14 +377,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         if (quickFiltersSection != null)
         {
             // Reduce spacing in filters
-            var spacingAnimation = new Animation(v => quickFiltersSection.Spacing = v, 10, 6);
+            var spacingAnimation = new Animation(v => quickFiltersSection.Spacing = v, 8, 6);
             spacingAnimation.Commit(this, "FilterSpacingShrink", length: 200, easing: Easing.CubicOut);
         }
 
         if (docTypeFiltersSection != null)
         {
             // Reduce spacing in doc type filters
-            var docTypeSpacingAnimation = new Animation(v => docTypeFiltersSection.Spacing = v, 10, 6);
+            var docTypeSpacingAnimation = new Animation(v => docTypeFiltersSection.Spacing = v, 8, 6);
             docTypeSpacingAnimation.Commit(this, "DocTypeFilterSpacingShrink", length: 200, easing: Easing.CubicOut);
         }
     }
@@ -360,8 +409,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
         if (titleLabel != null)
         {
-            // Expand title font size using Animation
-            var fontAnimation = new Animation(v => titleLabel.FontSize = v, 22, 28);
+            // Expand title font size using Animation (from 18 to 22)
+            var fontAnimation = new Animation(v => titleLabel.FontSize = v, 18, 22);
             fontAnimation.Commit(this, "TitleExpand", length: 200, easing: Easing.CubicOut);
         }
 
@@ -369,20 +418,20 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             // Fade in subtitle
             MainThread.BeginInvokeOnMainThread(() => subtitleLabel.IsVisible = true);
-            subtitleLabel.FadeTo(0.9, 200, Easing.CubicOut);
+            subtitleLabel.FadeTo(0.8, 200, Easing.CubicOut);
         }
 
         if (quickFiltersSection != null)
         {
             // Restore spacing in filters
-            var spacingAnimation = new Animation(v => quickFiltersSection.Spacing = v, 6, 10);
+            var spacingAnimation = new Animation(v => quickFiltersSection.Spacing = v, 6, 8);
             spacingAnimation.Commit(this, "FilterSpacingExpand", length: 200, easing: Easing.CubicOut);
         }
 
         if (docTypeFiltersSection != null)
         {
             // Restore spacing in doc type filters
-            var docTypeSpacingAnimation = new Animation(v => docTypeFiltersSection.Spacing = v, 6, 10);
+            var docTypeSpacingAnimation = new Animation(v => docTypeFiltersSection.Spacing = v, 6, 8);
             docTypeSpacingAnimation.Commit(this, "DocTypeFilterSpacingExpand", length: 200, easing: Easing.CubicOut);
         }
     }
@@ -413,57 +462,272 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Status filter tap event handlers
     private void OnAllFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedStatusFilter = "All";
-        SelectedDocumentTypeFilter = "All";
+        // Clear all filters
+        _selectedStatusFilters.Clear();
+        _selectedDocumentTypeFilters.Clear();
+        ApplyFilters();
+        UpdateFilterButtons();
     }
 
     private void OnActiveFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedStatusFilter = "Active";
-        SelectedDocumentTypeFilter = "All";
+        // Toggle Active filter
+        if (_selectedStatusFilters.Contains("Active"))
+        {
+            _selectedStatusFilters.Remove("Active");
+        }
+        else
+        {
+            _selectedStatusFilters.Add("Active");
+            TrackFilterUsage("Status", "Active");
+        }
+        ApplyFilters();
+        UpdateStatusFilterButtons();
     }
 
     private void OnExpiringFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedStatusFilter = "Expiring";
-        SelectedDocumentTypeFilter = "All";
+        // Toggle Expiring filter
+        if (_selectedStatusFilters.Contains("Expiring"))
+        {
+            _selectedStatusFilters.Remove("Expiring");
+        }
+        else
+        {
+            _selectedStatusFilters.Add("Expiring");
+            TrackFilterUsage("Status", "Expiring");
+        }
+        ApplyFilters();
+        UpdateStatusFilterButtons();
     }
 
     private void OnExpiredFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedStatusFilter = "Expired";
-        SelectedDocumentTypeFilter = "All";
+        // Toggle Expired filter
+        if (_selectedStatusFilters.Contains("Expired"))
+        {
+            _selectedStatusFilters.Remove("Expired");
+        }
+        else
+        {
+            _selectedStatusFilters.Add("Expired");
+            TrackFilterUsage("Status", "Expired");
+        }
+        ApplyFilters();
+        UpdateStatusFilterButtons();
+    }
+    
+    private async void OnTitleTapped(object sender, TappedEventArgs e)
+    {
+        // Toggle filter section when title is tapped
+        await ToggleFilterSection();
+    }
+    
+    private async void OnSwipeUp(object sender, SwipedEventArgs e)
+    {
+        // Swipe up = Collapse filters (hide them)
+        if (_isFilterSectionExpanded)
+        {
+            await ToggleFilterSection();
+        }
+    }
+    
+    private async void OnSwipeDown(object sender, SwipedEventArgs e)
+    {
+        // Swipe down = Expand filters (show them)
+        if (!_isFilterSectionExpanded)
+        {
+            await ToggleFilterSection();
+        }
+    }
+    
+    private async Task ToggleFilterSection()
+    {
+        _isFilterSectionExpanded = !_isFilterSectionExpanded;
+        
+        var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
+        var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
+        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
+        var subtitleLabel = FindByName("SubtitleLabel") as Label;
+        
+        if (collapsibleSection != null)
+        {
+            if (_isFilterSectionExpanded)
+            {
+                // Expand - show filters
+                collapsibleSection.IsVisible = true;
+                
+                // Animate both the chevron and glow ring
+                await Task.WhenAll(
+                    collapsibleSection.FadeTo(1, 200, Easing.CubicOut),
+                    collapseIndicator?.RotateTo(0, 250, Easing.SpringOut) ?? Task.CompletedTask,
+                    indicatorGlowRing?.ScaleTo(1.0, 250, Easing.SpringOut) ?? Task.CompletedTask
+                );
+                
+                // Update subtitle text
+                if (subtitleLabel != null)
+                {
+                    subtitleLabel.Text = "All your documents · Swipe or tap to toggle filters";
+                }
+            }
+            else
+            {
+                // Collapse - hide filters
+                // Animate both the chevron and glow ring
+                await Task.WhenAll(
+                    collapsibleSection.FadeTo(0, 150, Easing.CubicIn),
+                    collapseIndicator?.RotateTo(180, 250, Easing.SpringOut) ?? Task.CompletedTask,
+                    indicatorGlowRing?.ScaleTo(1.1, 250, Easing.SpringOut) ?? Task.CompletedTask
+                );
+                collapsibleSection.IsVisible = false;
+                
+                // Update subtitle text
+                if (subtitleLabel != null)
+                {
+                    subtitleLabel.Text = "Filters hidden · Swipe down or tap to show";
+                }
+            }
+        }
+    }
+    
+    private async void OnDateFilterTapped(object sender, TappedEventArgs e)
+    {
+        // Open filter page with date filter pre-configured
+        try
+        {
+            var availableCategories = AllDocuments
+                .Where(d => d.DocumentType == "Warranty")
+                .Select(d => ExtractCategoryFromSubtitle(d.Subtitle))
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
+
+            var commonCategories = new[] { "Electronics", "Appliances", "Automotive", "Furniture", "Tools", "Other" };
+            foreach (var category in commonCategories)
+            {
+                if (!availableCategories.Contains(category))
+                {
+                    availableCategories.Add(category);
+                }
+            }
+
+            var filterPage = new FilterOptionsPage(
+                onFiltersApplied: OnAdvancedFiltersApplied,
+                availableCategories: availableCategories,
+                currentFilters: _advancedFilters
+            );
+
+            await Navigation.PushAsync(filterPage);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error opening date filter: {ex.Message}");
+            await DisplayAlert("Error", "Failed to open filter options. Please try again.", "OK");
+        }
     }
 
     // Document type filter tap event handlers
     private void OnWarrantyFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedDocumentTypeFilter = SelectedDocumentTypeFilter == "Warranty" ? "All" : "Warranty";
-        SelectedStatusFilter = "All";
+        // Toggle Warranty filter
+        if (_selectedDocumentTypeFilters.Contains("Warranty"))
+        {
+            _selectedDocumentTypeFilters.Remove("Warranty");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Warranty");
+            TrackFilterUsage("DocType", "Warranty");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
     }
 
     private void OnContractFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedDocumentTypeFilter = SelectedDocumentTypeFilter == "Contract" ? "All" : "Contract";
-        SelectedStatusFilter = "All";
+        // Toggle Contract filter
+        if (_selectedDocumentTypeFilters.Contains("Contract"))
+        {
+            _selectedDocumentTypeFilters.Remove("Contract");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Contract");
+            TrackFilterUsage("DocType", "Contract");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
     }
 
     private void OnInvoiceFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedDocumentTypeFilter = SelectedDocumentTypeFilter == "Invoice" ? "All" : "Invoice";
-        SelectedStatusFilter = "All";
+        // Toggle Invoice filter
+        if (_selectedDocumentTypeFilters.Contains("Invoice"))
+        {
+            _selectedDocumentTypeFilters.Remove("Invoice");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Invoice");
+            TrackFilterUsage("DocType", "Invoice");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
     }
 
     private void OnCertificateFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedDocumentTypeFilter = SelectedDocumentTypeFilter == "Certificate" ? "All" : "Certificate";
-        SelectedStatusFilter = "All";
+        // Toggle Certificate filter
+        if (_selectedDocumentTypeFilters.Contains("Certificate"))
+        {
+            _selectedDocumentTypeFilters.Remove("Certificate");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Certificate");
+            TrackFilterUsage("DocType", "Certificate");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
     }
 
-    // Legacy method for backward compatibility
+    private void OnTemplateFilterTapped(object sender, TappedEventArgs e)
+    {
+        // Toggle Template filter
+        if (_selectedDocumentTypeFilters.Contains("Template"))
+        {
+            _selectedDocumentTypeFilters.Remove("Template");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Template");
+            TrackFilterUsage("DocType", "Template");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
+    }
+
+    private void OnAttachmentFilterTapped(object sender, TappedEventArgs e)
+    {
+        // Toggle Attachment filter
+        if (_selectedDocumentTypeFilters.Contains("Attachment"))
+        {
+            _selectedDocumentTypeFilters.Remove("Attachment");
+        }
+        else
+        {
+            _selectedDocumentTypeFilters.Add("Attachment");
+            TrackFilterUsage("DocType", "Attachment");
+        }
+        ApplyFilters();
+        UpdateDocumentTypeFilterButtons();
+    }
+
     private void OnElectronicsFilterTapped(object sender, TappedEventArgs e)
     {
-        SelectedStatusFilter = "Electronics";
+        // Electronics is a category, not a status filter
+        // This should navigate to advanced filters with Electronics category pre-selected
     }
 
     private async void OnMoreFiltersClicked(object sender, TappedEventArgs e)
@@ -565,18 +829,20 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
                 var imageUrl = imageElement?.ImageUrl;
                 
+                // If no image, we'll use the icon (set imageUrl to null so HasImage returns false)
+                
                 AllDocuments.Add(new DocumentViewModel
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} · {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
                     StatusColor = GetStatusColor(warranty.ExpirationDate),
                     Icon = GetCategoryIcon(warranty.Category),
                     IconBackgroundColor = GetIconBackgroundColor("Warranty"),
-                    ImageUrl = imageUrl,
+                    ImageUrl = imageUrl, // null if no image
                     OriginalDocument = warranty
                 });
             }
@@ -592,14 +858,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = contract.Id,
                     Title = contract.Title,
-                    Subtitle = $"{contract.ContractType} · {contract.ContractNumber}",
+                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
                     DocumentType = "Contract",
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
                     StatusColor = GetStatusColor(contract.EndDate),
                     Icon = "CT",
                     IconBackgroundColor = GetIconBackgroundColor("Contract"),
-                    ImageUrl = imageUrl,
+                    ImageUrl = imageUrl, // null if no image
                     OriginalDocument = contract
                 });
             }
@@ -615,14 +881,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice · {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
                     StatusColor = GetStatusColor(invoice.DueDate),
                     Icon = "IN",
                     IconBackgroundColor = GetIconBackgroundColor("Invoice"),
-                    ImageUrl = imageUrl,
+                    ImageUrl = imageUrl, // null if no image
                     OriginalDocument = invoice
                 });
             }
@@ -638,14 +904,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = certificate.Id,
                     Title = certificate.Title,
-                    Subtitle = $"{certificate.CertificateType} · {certificate.IssuingAuthority}",
+                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
                     StatusColor = GetStatusColor(certificate.ExpirationDate),
                     Icon = "CR",
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
-                    ImageUrl = imageUrl,
+                    ImageUrl = imageUrl, // null if no image
                     OriginalDocument = certificate
                 });
             }
@@ -681,53 +947,34 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 d.DocumentType.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
         }
 
-        // Apply advanced filter status first (takes priority)
-        if (_advancedFilters?.HasActiveFilters == true && !string.IsNullOrEmpty(_advancedFilters.SelectedStatus))
+        // Apply status filters (if any selected)
+        if (_selectedStatusFilters.Count > 0)
         {
-            switch (_advancedFilters.SelectedStatus)
+            filtered = filtered.Where(d =>
             {
-                case "Active":
-                    filtered = filtered.Where(d => d.Status == "Active");
-                    break;
-                case "Expiring":
-                    filtered = filtered.Where(d => d.Status == "Expiring" || d.Status == "Due Soon");
-                    break;
-                case "Expired":
-                    filtered = filtered.Where(d => d.Status == "Expired" || d.Status == "Overdue");
-                    break;
-            }
-        }
-        // Apply quick status filter if no advanced filter
-        else if (SelectedStatusFilter != "All")
-        {
-            switch (SelectedStatusFilter)
-            {
-                case "Active":
-                    filtered = filtered.Where(d => d.Status == "Active");
-                    break;
-                case "Expiring":
-                    filtered = filtered.Where(d => d.Status == "Expiring" || d.Status == "Due Soon");
-                    break;
-                case "Expired":
-                    filtered = filtered.Where(d => d.Status == "Expired" || d.Status == "Overdue");
-                    break;
-                case "Electronics": // Legacy support
-                    filtered = filtered.Where(d => 
-                        d.DocumentType == "Warranty" && 
-                        d.Subtitle.Contains("Electronics", StringComparison.OrdinalIgnoreCase));
-                    break;
-            }
+                foreach (var statusFilter in _selectedStatusFilters)
+                {
+                    switch (statusFilter)
+                    {
+                        case "Active":
+                            if (d.Status == "Active") return true;
+                            break;
+                        case "Expiring":
+                            if (d.Status == "Expiring" || d.Status == "Due Soon") return true;
+                            break;
+                        case "Expired":
+                            if (d.Status == "Expired" || d.Status == "Overdue") return true;
+                            break;
+                    }
+                }
+                return false; // No matching status filter
+            });
         }
 
-        // Apply advanced filter document type first (takes priority)
-        if (_advancedFilters?.HasActiveFilters == true && !string.IsNullOrEmpty(_advancedFilters.SelectedDocumentType))
+        // Apply document type filters (if any selected)
+        if (_selectedDocumentTypeFilters.Count > 0)
         {
-            filtered = filtered.Where(d => d.DocumentType == _advancedFilters.SelectedDocumentType);
-        }
-        // Apply quick document type filter if no advanced filter
-        else if (SelectedDocumentTypeFilter != "All")
-        {
-            filtered = filtered.Where(d => d.DocumentType == SelectedDocumentTypeFilter);
+            filtered = filtered.Where(d => _selectedDocumentTypeFilters.Contains(d.DocumentType));
         }
 
         // Apply advanced filters if they exist
@@ -772,64 +1019,112 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             FilteredDocuments.Add(doc);
         }
 
-        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Status: {SelectedStatusFilter}, Type: {SelectedDocumentTypeFilter}, Search: '{SearchText}', Advanced: {_advancedFilters?.HasActiveFilters == true})");
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Status: [{string.Join(", ", _selectedStatusFilters)}], Type: [{string.Join(", ", _selectedDocumentTypeFilters)}], Search: '{SearchText}', Advanced: {_advancedFilters?.HasActiveFilters == true})");
     }
 
     private void UpdateStatusFilterButtons()
     {
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] UpdateStatusFilterButtons called - Status filters: [{string.Join(", ", _selectedStatusFilters)}], Doc type filters: [{string.Join(", ", _selectedDocumentTypeFilters)}]");
+        
         // Update status filter button styles based on selection
         var allFilter = FindByName("AllFilter") as Border;
         var activeFilter = FindByName("ActiveFilter") as Border;
         var expiringFilter = FindByName("ExpiringFilter") as Border;
 
-        // Reset all filters to inactive style
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Button references - All: {(allFilter != null ? "found" : "NULL")}, Active: {(activeFilter != null ? "found" : "NULL")}, Expiring: {(expiringFilter != null ? "found" : "NULL")}");
+
+        // Reset all filters to inactive style (grey)
         ResetFilterButton(allFilter);
         ResetFilterButton(activeFilter);
         ResetFilterButton(expiringFilter);
 
-        // Activate the selected filter
-        var activeFilterButton = SelectedStatusFilter switch
-        {
-            "All" when SelectedDocumentTypeFilter == "All" => allFilter,
-            "Active" => activeFilter,
-            "Expiring" => expiringFilter,
-            _ => null
-        };
+        // Check if we should activate "All" button (when NO filters are active)
+        bool hasAnyFilters = _selectedStatusFilters.Count > 0 || _selectedDocumentTypeFilters.Count > 0;
+        bool shouldActivateAllButton = !hasAnyFilters;
 
-        if (activeFilterButton != null)
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] hasAnyFilters: {hasAnyFilters}, shouldActivateAllButton: {shouldActivateAllButton}");
+
+        if (shouldActivateAllButton)
         {
-            SetActiveFilterButton(activeFilterButton);
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating All button");
+            SetActiveFilterButton(allFilter);
+        }
+        else
+        {
+            // Activate the selected status filters
+            if (_selectedStatusFilters.Contains("Active"))
+            {
+                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Active button");
+                SetActiveFilterButton(activeFilter);
+            }
+            
+            if (_selectedStatusFilters.Contains("Expiring"))
+            {
+                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Expiring button");
+                SetActiveFilterButton(expiringFilter);
+            }
         }
     }
 
     private void UpdateDocumentTypeFilterButtons()
     {
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] UpdateDocumentTypeFilterButtons called - Doc type filters: [{string.Join(", ", _selectedDocumentTypeFilters)}]");
+        
         // Update document type filter button styles
         var warrantyFilter = FindByName("WarrantyFilter") as Border;
         var contractFilter = FindByName("ContractFilter") as Border;
         var invoiceFilter = FindByName("InvoiceFilter") as Border;
         var certificateFilter = FindByName("CertificateFilter") as Border;
+        var templateFilter = FindByName("TemplateFilter") as Border;
+        var attachmentFilter = FindByName("AttachmentFilter") as Border;
 
-        // Reset all to inactive style
+        // Reset all to inactive style (grey)
         ResetFilterButton(warrantyFilter);
         ResetFilterButton(contractFilter);
         ResetFilterButton(invoiceFilter);
         ResetFilterButton(certificateFilter);
+        ResetFilterButton(templateFilter);
+        ResetFilterButton(attachmentFilter);
 
-        // Activate the selected filter
-        var activeFilterButton = SelectedDocumentTypeFilter switch
+        // Activate the selected filters
+        if (_selectedDocumentTypeFilters.Contains("Warranty"))
         {
-            "Warranty" => warrantyFilter,
-            "Contract" => contractFilter,
-            "Invoice" => invoiceFilter,
-            "Certificate" => certificateFilter,
-            _ => null
-        };
-
-        if (activeFilterButton != null)
-        {
-            SetActiveFilterButton(activeFilterButton);
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Warranty button");
+            SetActiveFilterButton(warrantyFilter);
         }
+        
+        if (_selectedDocumentTypeFilters.Contains("Contract"))
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Contract button");
+            SetActiveFilterButton(contractFilter);
+        }
+        
+        if (_selectedDocumentTypeFilters.Contains("Invoice"))
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Invoice button");
+            SetActiveFilterButton(invoiceFilter);
+        }
+        
+        if (_selectedDocumentTypeFilters.Contains("Certificate"))
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Certificate button");
+            SetActiveFilterButton(certificateFilter);
+        }
+        
+        if (_selectedDocumentTypeFilters.Contains("Template"))
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Template button");
+            SetActiveFilterButton(templateFilter);
+        }
+        
+        if (_selectedDocumentTypeFilters.Contains("Attachment"))
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Attachment button");
+            SetActiveFilterButton(attachmentFilter);
+        }
+        
+        // Also update the "All" button state when doc type changes
+        UpdateStatusFilterButtons();
     }
 
     private void UpdateFilterButtons()
@@ -842,10 +1137,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         if (border != null)
         {
-            // Transparent background with subtle white border
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ResetFilterButton called on button: {border.StyleId ?? "unnamed"}");
+            
+            // IMPORTANT: Remove the gradient background first
+            border.Background = null;
+            
+            // Then set the simple color background (grey default state)
             border.BackgroundColor = Color.FromArgb("#20ffffff");
             border.Stroke = Color.FromArgb("#45ffffff");
             border.StrokeThickness = 1;
+            border.Shadow = null; // Remove shadow for inactive state
             
             // Handle both single Label and StackLayout with Labels
             if (border.Content is Label label)
@@ -864,6 +1165,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     }
                 }
             }
+            
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ResetFilterButton completed - BG: {border.BackgroundColor}, Stroke: {border.Stroke}");
         }
     }
 
@@ -871,7 +1174,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         if (border != null)
         {
-            // Blue-purple gradient background
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] SetActiveFilterButton called on button: {border.StyleId ?? "unnamed"}");
+            
+            // Blue-purple gradient background (active state - dark blue)
             var gradient = new LinearGradientBrush
             {
                 StartPoint = new Point(0, 0),
@@ -880,6 +1185,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3730a3"), Offset = 0.0f }); // AddButtonStart
             gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 1.0f }); // AddButtonEnd
             
+            // IMPORTANT: Clear background color first, then set gradient
+            border.BackgroundColor = Colors.Transparent;
             border.Background = gradient;
             border.Stroke = Colors.Transparent;
             border.StrokeThickness = 0;
@@ -910,6 +1217,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     }
                 }
             }
+            
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] SetActiveFilterButton completed - has gradient, Stroke: {border.Stroke}");
         }
     }
 

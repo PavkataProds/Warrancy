@@ -34,8 +34,8 @@ namespace WarrancyApplication.Converters
                 }
             }
             
-            // Return default image instead of null
-            return ImageSource.FromFile("electronics.png");
+            // Return null - icons are now handled by DocumentIconTemplates in XAML
+            return null;
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

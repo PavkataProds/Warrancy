@@ -12,6 +12,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     private string _userName = "Loading...";
     private string _userEmail = "Loading...";
     private string _appVersion = "1.0.0";
+    private bool _isPremium = false; // Changed to false - users start as non-premium
     
     public string UserName
     {
@@ -42,6 +43,20 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             OnPropertyChanged(nameof(AppVersion));
         }
     }
+
+    public bool IsPremium
+    {
+        get => _isPremium;
+        set
+        {
+            _isPremium = value;
+            OnPropertyChanged(nameof(IsPremium));
+            OnPropertyChanged(nameof(IsNotPremium)); // Notify inverse property
+        }
+    }
+
+    // Inverse property for binding
+    public bool IsNotPremium => !IsPremium;
 
     public ProfileMenuPage()
     {
@@ -113,6 +128,10 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Warning: Could not create user object from stored credentials");
                 }
             }
+            
+            // TODO: Load premium status from backend/SecureStorage
+            // For now, all users start as non-premium (false)
+            IsPremium = false;
             
             AppVersion = "1.0.0";
         }
@@ -362,6 +381,103 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #endregion
 
+    #region Subscription Management
+
+    private async void OnSubscriptionClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var action = await DisplayActionSheet(
+                "Subscription Management", 
+                "Cancel", 
+                null,
+                "View Plan Details",
+                "Upgrade/Downgrade (Coming Soon)",
+                "Billing History (Coming Soon)",
+                "Cancel Subscription (Coming Soon)"
+            );
+
+            switch (action)
+            {
+                case "View Plan Details":
+                    await ShowPlanDetails();
+                    break;
+                case "Upgrade/Downgrade (Coming Soon)":
+                    await DisplayAlert("Upgrade/Downgrade", 
+                        "Plan management coming soon!\n\n" +
+                        "You'll be able to:\n" +
+                        "• Upgrade to higher tiers\n" +
+                        "• Downgrade to lower tiers\n" +
+                        "• Compare plan features\n" +
+                        "• See pricing options", 
+                        "OK");
+                    break;
+                case "Billing History (Coming Soon)":
+                    await DisplayAlert("Billing History", 
+                        "Billing history coming soon!\n\n" +
+                        "You'll be able to view:\n" +
+                        "• Past invoices\n" +
+                        "• Payment methods\n" +
+                        "• Transaction history\n" +
+                        "• Download receipts", 
+                        "OK");
+                    break;
+                case "Cancel Subscription (Coming Soon)":
+                    await DisplayAlert("Cancel Subscription", 
+                        "Subscription cancellation coming soon!\n\n" +
+                        "We hope you're enjoying Warrancy Premium!\n" +
+                        "If you have feedback, please contact support.", 
+                        "OK");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error: {ex.Message}");
+            await DisplayAlert("Error", "An error occurred.", "OK");
+        }
+    }
+
+    private async Task ShowPlanDetails()
+    {
+        var planInfo = IsPremium 
+            ? "Premium Plan\n\n" +
+              "Active Features:\n\n" +
+              "? Document Scanning with OCR\n" +
+              "  - Smart text recognition\n" +
+              "  - Auto-fill document fields\n\n" +
+              "? Template Library Access\n" +
+              "  - Pre-built templates\n" +
+              "  - Custom template creation\n\n" +
+              "? Unlimited Cloud Storage\n" +
+              "  - Store unlimited documents\n" +
+              "  - High-resolution images\n\n" +
+              "? Ad-Free Experience\n" +
+              "  - No advertisements\n" +
+              "  - Clean, distraction-free UI\n\n" +
+              "? Priority Support\n" +
+              "  - 24/7 customer service\n" +
+              "  - Faster response times\n\n" +
+              "Status: Active\n" +
+              "Renewal: Monthly (Auto-renew)"
+            : "Free Plan\n\n" +
+              "Available Features:\n\n" +
+              "? Basic document management\n" +
+              "? Up to 50 documents\n" +
+              "? 100MB storage\n" +
+              "? Standard support\n\n" +
+              "Upgrade to Premium for:\n\n" +
+              "? Document scanning\n" +
+              "? Template library\n" +
+              "? Unlimited storage\n" +
+              "? Ad-free experience\n" +
+              "? Priority support";
+
+        await DisplayAlert("Plan Details", planInfo, "OK");
+    }
+
+    #endregion
+
     #region Account Management
 
     private async void OnAccountSettingsClicked(object sender, EventArgs e)
@@ -376,7 +492,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 "Remove Cached Account",
                 "Data & Storage", 
                 "Linked Accounts (Coming Soon)",
-                "Subscription (Coming Soon)"
+                "Subscription Management"
             );
 
             switch (action)
@@ -393,8 +509,8 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 case "Linked Accounts (Coming Soon)":
                     await DisplayAlert("Linked Accounts", "Coming soon!", "OK");
                     break;
-                case "Subscription (Coming Soon)":
-                    await DisplayAlert("Subscription", "Coming soon!", "OK");
+                case "Subscription Management":
+                    OnSubscriptionClicked(sender, e);
                     break;
             }
         }
@@ -439,12 +555,28 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnSecurityClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Security", "Security settings coming soon!", "OK");
+        await DisplayAlert("Security & Privacy", 
+            "Security settings coming soon!\n\n" +
+            "Features in development:\n" +
+            "• Two-factor authentication\n" +
+            "• Password management\n" +
+            "• Privacy controls\n" +
+            "• Data encryption settings\n" +
+            "• Login history", 
+            "OK");
     }
 
     private async void OnNotificationsClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Notifications", "Notification settings coming soon!", "OK");
+        await DisplayAlert("Notifications", 
+            "Notification settings coming soon!\n\n" +
+            "Features in development:\n" +
+            "• Expiration reminders\n" +
+            "• Document updates\n" +
+            "• Push notifications\n" +
+            "• Email preferences\n" +
+            "• Alert frequency", 
+            "OK");
     }
 
     #endregion
@@ -453,20 +585,48 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnThemeClicked(object sender, EventArgs e)
     {
-        var action = await DisplayActionSheet("Theme", "Cancel", null, "Light", "Dark", "System");
-        if (action == "Light") Application.Current!.UserAppTheme = AppTheme.Light;
-        if (action == "Dark") Application.Current!.UserAppTheme = AppTheme.Dark;
-        if (action == "System") Application.Current!.UserAppTheme = AppTheme.Unspecified;
+        var action = await DisplayActionSheet("Theme & Appearance", "Cancel", null, "Light", "Dark", "System Default");
+        
+        if (action == "Light") 
+        {
+            Application.Current!.UserAppTheme = AppTheme.Light;
+            await DisplayAlert("Theme Changed", "Light theme applied", "OK");
+        }
+        else if (action == "Dark") 
+        {
+            Application.Current!.UserAppTheme = AppTheme.Dark;
+            await DisplayAlert("Theme Changed", "Dark theme applied", "OK");
+        }
+        else if (action == "System Default") 
+        {
+            Application.Current!.UserAppTheme = AppTheme.Unspecified;
+            await DisplayAlert("Theme Changed", "Following system theme", "OK");
+        }
     }
 
     private async void OnLanguageClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Language", "Language settings coming soon!", "OK");
+        await DisplayAlert("Language & Region", 
+            "Language settings coming soon!\n\n" +
+            "Features in development:\n" +
+            "• Multiple language support\n" +
+            "• Date format preferences\n" +
+            "• Currency settings\n" +
+            "• Time zone configuration", 
+            "OK");
     }
 
     private async void OnStorageClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Storage", "Storage management coming soon!", "OK");
+        await DisplayAlert("Storage & Data", 
+            "Storage management coming soon!\n\n" +
+            "Features in development:\n" +
+            "• Storage usage analytics\n" +
+            "• Cache management\n" +
+            "• Automatic backup\n" +
+            "• Offline data sync\n" +
+            "• Export documents", 
+            "OK");
     }
 
     #endregion
@@ -475,17 +635,42 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnHelpClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Help", "Help center coming soon!", "OK");
+        await DisplayAlert("Help Center", 
+            "Help center coming soon!\n\n" +
+            "Resources in development:\n" +
+            "• Getting started guide\n" +
+            "• Video tutorials\n" +
+            "• FAQs\n" +
+            "• Troubleshooting tips\n" +
+            "• User documentation", 
+            "OK");
     }
 
     private async void OnContactClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Contact", "Contact support coming soon!", "OK");
+        await DisplayAlert("Contact Support", 
+            "Contact support coming soon!\n\n" +
+            "Support channels in development:\n" +
+            "• Email support\n" +
+            "• Live chat\n" +
+            "• Phone support\n" +
+            "• Submit ticket\n" +
+            "• Community forum", 
+            "OK");
     }
 
     private async void OnAboutClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("About", $"Warrancy v{AppVersion}\n\nWarranty Management App", "OK");
+        await DisplayAlert("About Warrancy", 
+            $"Warrancy v{AppVersion}\n\n" +
+            "Modern Document Management\n" +
+            "Built with .NET MAUI\n" +
+            "Powered by Azure Cloud\n\n" +
+            "© 2024 Warrancy Team\n\n" +
+            "Terms of Service\n" +
+            "Privacy Policy\n" +
+            "Open Source Licenses", 
+            "OK");
     }
 
     #endregion
@@ -494,7 +679,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnSignOutClicked(object sender, EventArgs e)
     {
-        bool result = await DisplayAlert("Sign Out", "Are you sure?", "Sign Out", "Cancel");
+        bool result = await DisplayAlert(
+            "Sign Out", 
+            "Are you sure you want to sign out?\n\nYour data will be synced on next login.", 
+            "Sign Out", 
+            "Cancel");
+        
         if (result)
         {
             await _authService.SignOutAsync();

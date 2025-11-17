@@ -391,26 +391,17 @@
                                   HorizontalOptions="Center"
                                   VerticalOptions="Center">
                             
-                                <!-- Center circle for donut effect -->
-                                <Border WidthRequest="200" HeightRequest="200"
-                                        StrokeShape="RoundRectangle 100"
-                                        BackgroundColor="Transparent"
-                                        StrokeThickness="0"
-                                        HorizontalOptions="Center"
-                                        VerticalOptions="Center">
-                                  
-                                    <!-- Donut segments will be drawn using GraphicsView -->
-                                    <GraphicsView x:Name="DonutChart"
-                                                 WidthRequest="200"
-                                                 HeightRequest="200"
-                                                 Drawable="{Binding ChartDrawable}" />
-                                </Border>
-                            
+                                <!-- Donut Chart -->
+                                <GraphicsView x:Name="DonutChart"
+                                             WidthRequest="200"
+                                             HeightRequest="200"
+                                             Drawable="{Binding ChartDrawable}" />
 
-                                <!-- Center content -->
+                                <!-- Center content with transparent background -->
                                 <VerticalStackLayout HorizontalOptions="Center"
                                                    VerticalOptions="Center"
-                                                   Spacing="4">
+                                                   Spacing="4"
+                                                   BackgroundColor="Transparent">
                                     <Label Text="{Binding TotalDocumentsCount}" 
                                            FontSize="32" 
                                            FontAttributes="Bold"
@@ -736,14 +727,58 @@
                                                                     <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
                                                                 </Image.Clip>
                                                             </Image>
-                                                            <Label Text="{Binding Icon}" 
-                                                                   FontSize="20"
-                                                                   HorizontalOptions="Center" 
-                                                                   VerticalOptions="Center"
-                                                                   IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}" />
+                                                            <!-- Use document icon template when no image -->
+                                                            <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                                       HorizontalOptions="Center"
+                                                                       VerticalOptions="Center">
+                                                                <ContentView.Resources>
+                                                                    <ResourceDictionary>
+                                                                        <ContentView x:Key="WarrantyIcon" 
+                                                                                   ControlTemplate="{StaticResource WarrantyIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="ContractIcon" 
+                                                                                   ControlTemplate="{StaticResource ContractIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="InvoiceIcon" 
+                                                                                   ControlTemplate="{StaticResource InvoiceIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="CertificateIcon" 
+                                                                                   ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                    </ResourceDictionary>
+                                                                </ContentView.Resources>
+                                                                <ContentView>
+                                                                    <ContentView.Triggers>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Warranty">
+                                                                            <Setter Property="Content" Value="{StaticResource WarrantyIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Contract">
+                                                                            <Setter Property="Content" Value="{StaticResource ContractIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Invoice">
+                                                                            <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Certificate">
+                                                                            <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
+                                                                        </DataTrigger>
+                                                                    </ContentView.Triggers>
+                                                                </ContentView>
+                                                            </ContentView>
                                                         </Grid>
                                                     </Border>
-                                                    
+                                   
                                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
                                                         <Label Text="{Binding Title}" 
                                                                FontSize="14" 
@@ -878,11 +913,55 @@
                                                                     <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
                                                                 </Image.Clip>
                                                             </Image>
-                                                            <Label Text="{Binding Icon}" 
-                                                                   FontSize="20"
-                                                                   HorizontalOptions="Center" 
-                                                                   VerticalOptions="Center"
-                                                                   IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}" />
+                                                            <!-- Use document icon template when no image -->
+                                                            <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                                       HorizontalOptions="Center"
+                                                                       VerticalOptions="Center">
+                                                                <ContentView.Resources>
+                                                                    <ResourceDictionary>
+                                                                        <ContentView x:Key="WarrantyIcon" 
+                                                                                   ControlTemplate="{StaticResource WarrantyIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="ContractIcon" 
+                                                                                   ControlTemplate="{StaticResource ContractIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="InvoiceIcon" 
+                                                                                   ControlTemplate="{StaticResource InvoiceIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                        <ContentView x:Key="CertificateIcon" 
+                                                                                   ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                                                                                   WidthRequest="40" 
+                                                                                   HeightRequest="40" />
+                                                                    </ResourceDictionary>
+                                                                </ContentView.Resources>
+                                                                <ContentView>
+                                                                    <ContentView.Triggers>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Warranty">
+                                                                            <Setter Property="Content" Value="{StaticResource WarrantyIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Contract">
+                                                                            <Setter Property="Content" Value="{StaticResource ContractIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Invoice">
+                                                                            <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" 
+                                                                                   Binding="{Binding DocumentType}" 
+                                                                                   Value="Certificate">
+                                                                            <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
+                                                                        </DataTrigger>
+                                                                    </ContentView.Triggers>
+                                                                </ContentView>
+                                                            </ContentView>
                                                         </Grid>
                                                     </Border>
                                                     

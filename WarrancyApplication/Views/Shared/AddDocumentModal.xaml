@@ -10,12 +10,15 @@
             <TapGestureRecognizer Tapped="OnBackgroundTapped" />
         </Grid.GestureRecognizers>
         
-        <!-- Modal Content with entrance animation -->
+        <!-- Modal Content with entrance animation and swipe gesture -->
         <Border VerticalOptions="End"
                 StrokeShape="RoundRectangle 32,32,0,0"
                 StrokeThickness="0"
                 Padding="0"
                 x:Name="ModalBorder">
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnPanUpdated" />
+            </Border.GestureRecognizers>
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#1e2a47" Offset="0.0" />
@@ -39,31 +42,8 @@
                          HorizontalOptions="Center"
                          Margin="0,0,0,24" />
                 
-                <!-- Header with icon -->
-                <StackLayout Spacing="12" Margin="0,0,0,32">
-                    <!-- Icon circle -->
-                    <Border WidthRequest="60" HeightRequest="60"
-                            StrokeShape="RoundRectangle 30"
-                            StrokeThickness="0"
-                            HorizontalOptions="Center">
-                        <Border.Background>
-                            <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                <GradientStop Color="#a855f7" Offset="0.0" />
-                                <GradientStop Color="#6366f1" Offset="1.0" />
-                            </RadialGradientBrush>
-                        </Border.Background>
-                        <Border.Shadow>
-                            <Shadow Brush="#a855f7" Offset="0,0" Radius="20" Opacity="0.6" />
-                        </Border.Shadow>
-                        <Label Text="+" 
-                               FontSize="36" 
-                               FontAttributes="Bold"
-                               TextColor="#ffffff"
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center"
-                               Margin="0,-2,0,0" />
-                    </Border>
-                    
+                <!-- Header without icon -->
+                <StackLayout Spacing="8" Margin="0,0,0,32">
                     <Label Text="Add New Document" 
                            FontSize="28" 
                            FontAttributes="Bold"
@@ -79,13 +59,14 @@
                            HorizontalOptions="Center" />
                 </StackLayout>
                 
-                <!-- Document Type Options Grid -->
-                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="14" ColumnSpacing="14">
+                <!-- Document Type Options Grid - 3 rows, 2 columns -->
+                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="14" ColumnSpacing="14">
                     <!-- Warranty -->
                     <Border Grid.Row="0" Grid.Column="0"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a">
+                            Stroke="#4c5d7a"
+                            x:Name="WarrantyBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="#2a3951" Offset="0.0" />
@@ -99,27 +80,32 @@
                             <TapGestureRecognizer Tapped="OnWarrantyTapped" />
                         </Border.GestureRecognizers>
                         <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
-                            <!-- Icon -->
-                            <Border WidthRequest="52" HeightRequest="52"
-                                    StrokeShape="RoundRectangle 14"
-                                    StrokeThickness="0"
-                                    HorizontalOptions="Center">
-                                <Border.Background>
-                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                        <GradientStop Color="#4338ca" Offset="0.0" />
-                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                    </RadialGradientBrush>
-                                </Border.Background>
-                                <Border.Shadow>
-                                    <Shadow Brush="#4338ca" Offset="0,0" Radius="12" Opacity="0.5" />
-                                </Border.Shadow>
-                                <Label Text="W" 
-                                       FontSize="26" 
-                                       FontAttributes="Bold"
-                                       TextColor="#ffffff"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
+                            <!-- Shield Icon -->
+                            <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        x:Name="WarrantyIconBorder">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="{StaticResource WarrantyChartStart}" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource WarrantyChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <!-- Shield shape using Path -->
+                                    <Path Data="M 16,8 L 26,8 L 26,18 C 26,24 21,28 16,30 C 11,28 6,24 6,18 L 6,8 Z"
+                                          Stroke="#ffffff"
+                                          StrokeThickness="1.5"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                            </Grid>
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
@@ -142,7 +128,8 @@
                     <Border Grid.Row="0" Grid.Column="1"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a">
+                            Stroke="#4c5d7a"
+                            x:Name="ContractBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="#2a3951" Offset="0.0" />
@@ -156,27 +143,34 @@
                             <TapGestureRecognizer Tapped="OnContractTapped" />
                         </Border.GestureRecognizers>
                         <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
-                            <!-- Icon -->
-                            <Border WidthRequest="52" HeightRequest="52"
-                                    StrokeShape="RoundRectangle 14"
-                                    StrokeThickness="0"
-                                    HorizontalOptions="Center">
-                                <Border.Background>
-                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                        <GradientStop Color="#5b21b6" Offset="0.0" />
-                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                    </RadialGradientBrush>
-                                </Border.Background>
-                                <Border.Shadow>
-                                    <Shadow Brush="#5b21b6" Offset="0,0" Radius="12" Opacity="0.5" />
-                                </Border.Shadow>
-                                <Label Text="CT" 
-                                       FontSize="22" 
-                                       FontAttributes="Bold"
-                                       TextColor="#ffffff"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
+                            <!-- Document Icon -->
+                            <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        x:Name="ContractIconBorder">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="{StaticResource ContractChartStart}" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource ContractChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <!-- Document with lines -->
+                                    <Path Data="M 10,6 L 24,6 L 28,10 L 28,32 L 10,32 Z 
+                                              M 24,6 L 24,10 L 28,10
+                                              M 14,14 L 24,14 M 14,18 L 24,18 M 14,22 L 20,22"
+                                          Stroke="#ffffff"
+                                          StrokeThickness="1.5"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                            </Grid>
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
@@ -199,7 +193,8 @@
                     <Border Grid.Row="1" Grid.Column="0"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a">
+                            Stroke="#4c5d7a"
+                            x:Name="InvoiceBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="#2a3951" Offset="0.0" />
@@ -213,27 +208,34 @@
                             <TapGestureRecognizer Tapped="OnInvoiceTapped" />
                         </Border.GestureRecognizers>
                         <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
-                            <!-- Icon -->
-                            <Border WidthRequest="52" HeightRequest="52"
-                                    StrokeShape="RoundRectangle 14"
-                                    StrokeThickness="0"
-                                    HorizontalOptions="Center">
-                                <Border.Background>
-                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                        <GradientStop Color="#7c3aed" Offset="0.0" />
-                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                    </RadialGradientBrush>
-                                </Border.Background>
-                                <Border.Shadow>
-                                    <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.5" />
-                                </Border.Shadow>
-                                <Label Text="IN" 
-                                       FontSize="22" 
-                                       FontAttributes="Bold"
-                                       TextColor="#ffffff"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
+                            <!-- Receipt Icon -->
+                            <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        x:Name="InvoiceIconBorder">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource InvoiceChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <!-- Receipt with zigzag bottom -->
+                                    <Path Data="M 8,6 L 30,6 L 30,28 L 28,26 L 26,28 L 24,26 L 22,28 L 20,26 L 18,28 L 16,26 L 14,28 L 12,26 L 10,28 L 8,26 Z
+                                              M 12,12 L 26,12 M 12,16 L 22,16 M 12,20 L 26,20 
+                                              M 22,16 L 26,16 M 20,24 L 26,24"
+                                          Stroke="#ffffff"
+                                          StrokeThickness="1.5"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                            </Grid>
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
@@ -256,7 +258,8 @@
                     <Border Grid.Row="1" Grid.Column="1"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a">
+                            Stroke="#4c5d7a"
+                            x:Name="CertificateBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="#2a3951" Offset="0.0" />
@@ -270,27 +273,36 @@
                             <TapGestureRecognizer Tapped="OnCertificateTapped" />
                         </Border.GestureRecognizers>
                         <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
-                            <!-- Icon -->
-                            <Border WidthRequest="52" HeightRequest="52"
-                                    StrokeShape="RoundRectangle 14"
-                                    StrokeThickness="0"
-                                    HorizontalOptions="Center">
-                                <Border.Background>
-                                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                        <GradientStop Color="#8b5cf6" Offset="0.0" />
-                                        <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                    </RadialGradientBrush>
-                                </Border.Background>
-                                <Border.Shadow>
-                                    <Shadow Brush="#8b5cf6" Offset="0,0" Radius="12" Opacity="0.5" />
-                                </Border.Shadow>
-                                <Label Text="CR" 
-                                       FontSize="22" 
-                                       FontAttributes="Bold"
-                                       TextColor="#ffffff"
-                                       HorizontalOptions="Center" 
-                                       VerticalOptions="Center" />
-                            </Border>
+                            <!-- Award/Medal Icon -->
+                            <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        x:Name="CertificateIconBorder">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="{StaticResource CertificateChartStart}" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource CertificateChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <!-- Medal/Award ribbon -->
+                                    <Path Data="M 19,8 C 22,8 24,10 24,13 C 24,16 22,18 19,18 C 16,18 14,16 14,13 C 14,10 16,8 19,8 Z
+                                              M 15,17 L 12,30 L 16,26 L 19,28 L 22,26 L 26,30 L 23,17
+                                              M 19,11 L 19,15 M 17,9 L 21,9
+                                              M 9,17 L 9,21 M 7,19 L 11,19
+                                              M 27,23 L 27,27 M 25,25 L 29,25"
+                                          Stroke="#ffffff"
+                                          StrokeThickness="1.5"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                            </Grid>
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
@@ -308,24 +320,153 @@
                             </StackLayout>
                         </StackLayout>
                     </Border>
+                    
+                    <!-- Add File -->
+                    <Border Grid.Row="2" Grid.Column="0"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="1.5"
+                            Stroke="#4c5d7a"
+                            x:Name="FileBorder">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnFileTapped" />
+                        </Border.GestureRecognizers>
+                        <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                            <!-- File/Attachment Icon -->
+                            <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                <Border StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        x:Name="FileIconBorder">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="{StaticResource Gray600}" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource Gray600}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <!-- Paperclip -->
+                                    <Path Data="M 22,10 L 22,24 C 22,28 19,30 16,30 C 13,30 10,28 10,24 L 10,12 C 10,9 12,7 14,7 C 16,7 18,9 18,12 L 18,22 C 18,23 17,24 16,24 C 15,24 14,23 14,22 L 14,12"
+                                          Stroke="#ffffff"
+                                          StrokeThickness="2"
+                                          StrokeLineCap="Round"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                            </Grid>
+                            
+                            <!-- Text -->
+                            <StackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="File" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f0f4ff"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Image, PDF, etc." 
+                                       FontSize="11"
+                                       TextColor="#7c8ba8"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       LineBreakMode="WordWrap" />
+                            </StackLayout>
+                        </StackLayout>
+                    </Border>
+                    
+                    <!-- Custom Template (Premium) -->
+                    <Border Grid.Row="2" Grid.Column="1"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="2"
+                            Stroke="#f59e0b"
+                            x:Name="CustomBorder">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2a3951" Offset="0.0" />
+                                <GradientStop Color="#1f2d3f" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#f59e0b" Offset="0,4" Radius="12" Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCustomTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid>
+                            <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
+                                <!-- Sparkle/Custom Icon -->
+                                <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                                    <Border StrokeShape="RoundRectangle 14"
+                                            StrokeThickness="0"
+                                            x:Name="CustomIconBorder">
+                                        <Border.Background>
+                                            <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                                <GradientStop Color="#f59e0b" Offset="0.0" />
+                                                <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                            </RadialGradientBrush>
+                                        </Border.Background>
+                                        <Border.Shadow>
+                                            <Shadow Brush="#f59e0b" Offset="0,0" Radius="12" Opacity="0.6" />
+                                        </Border.Shadow>
+                                        <!-- Magic wand / Sparkle -->
+                                        <Path Data="M 12,26 L 26,12 M 24,10 L 28,10 L 28,14 M 10,24 L 10,28 L 14,28
+                                                  M 19,7 L 19,11 M 17,9 L 21,9
+                                                  M 9,17 L 9,21 M 7,19 L 11,19
+                                                  M 27,23 L 27,27 M 25,25 L 29,25"
+                                              Stroke="#000000"
+                                              StrokeThickness="2"
+                                              StrokeLineCap="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="28"
+                                              WidthRequest="28" />
+                                    </Border>
+                                </Grid>
+                                
+                                <!-- Text -->
+                                <StackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="Custom" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold"
+                                           TextColor="#f0f4ff"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="Your own template" 
+                                           FontSize="11"
+                                           TextColor="#7c8ba8"
+                                           HorizontalOptions="Center"
+                                           HorizontalTextAlignment="Center"
+                                           LineBreakMode="WordWrap" />
+                                </StackLayout>
+                            </StackLayout>
+                            
+                            <!-- Premium Badge -->
+                            <Border HorizontalOptions="End" VerticalOptions="Start"
+                                    StrokeShape="RoundRectangle 8"
+                                    StrokeThickness="0"
+                                    BackgroundColor="#f59e0b"
+                                    Padding="6,2"
+                                    Margin="8,8,8,0">
+                                <Label Text="PRO" 
+                                       FontSize="9"
+                                       FontAttributes="Bold"
+                                       TextColor="#000000" />
+                            </Border>
+                        </Grid>
+                    </Border>
                 </Grid>
-                
-                <!-- Cancel Button with hover effect -->
-                <Border StrokeShape="RoundRectangle 18"
-                        StrokeThickness="2"
-                        Stroke="#4c5d7a"
-                        BackgroundColor="Transparent"
-                        Margin="0,28,0,0">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCancelTapped" />
-                    </Border.GestureRecognizers>
-                    <Label Text="Cancel" 
-                           FontSize="17"
-                           FontAttributes="Bold"
-                           TextColor="#a0aec0"
-                           HorizontalOptions="Center"
-                           Padding="0,16" />
-                </Border>
             </StackLayout>
         </Border>
     </Grid>
