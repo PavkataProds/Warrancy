@@ -2,6 +2,7 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Add;
 
@@ -13,6 +14,7 @@ public partial class AddWarrantyPage : ContentPage
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
     private bool _isSaving = false; // Track if we're in the save process
+    private bool _hasUnsavedChanges = false;
 
     public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback)
     {
@@ -20,6 +22,104 @@ public partial class AddWarrantyPage : ContentPage
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_hasUnsavedChanges && !_isSaving)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                await ShowUnsavedChangesDialog();
+            });
+            return true; // Prevent default back behavior to show our dialog first
+        }
+        return base.OnBackButtonPressed();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        if (!_hasUnsavedChanges || _isSaving)
+        {
+            await NavigateBack();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await AddWarrantyAsync();
+        }
+        else
+        {
+            // Cleanup uploaded image if discarding
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch { }
+            }
+            
+            _hasUnsavedChanges = false;
+            await NavigateBack();
+        }
+    }
+
+    private async Task NavigateBack()
+    {
+        try
+        {
+            // Try Navigation.PopAsync first
+            if (Navigation != null && Navigation.NavigationStack.Count > 1)
+            {
+                await Navigation.PopAsync();
+            }
+            // Fallback to Shell.GoToAsync
+            else
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Navigation error: {ex.Message}");
+            // Last resort: try Shell navigation
+            try
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception shellEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Shell navigation error: {shellEx.Message}");
+            }
+        }
+    }
+
+    private void OnEntryTextChanged(object sender, TextChangedEventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    private void OnPickerSelectedIndexChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    private void OnDateSelected(object sender, DateChangedEventArgs e)
+    {
+        _hasUnsavedChanges = true;
     }
 
     protected override void OnDisappearing()
@@ -140,6 +240,9 @@ public partial class AddWarrantyPage : ContentPage
 
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Image uploaded successfully: {uploadedImageUrl}");
 
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+
             // Update UI
             selectedImagePath = photo.FullPath;
             UploadStatusLabel.Text = "Upload complete!";
@@ -155,8 +258,8 @@ public partial class AddWarrantyPage : ContentPage
             RemoveImageButton.IsVisible = true;
             
             // Update button text to indicate image is loaded
-            TakePhotoButton.Text = "&#x1F4F8; Retake Photo";
-            PickPhotoButton.Text = "&#x1F5BC; Change Image";
+            TakePhotoButton.Text = "Retake Photo";
+            PickPhotoButton.Text = "Change Image";
         }
         catch (Exception ex)
         {
@@ -181,6 +284,9 @@ public partial class AddWarrantyPage : ContentPage
                 await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
             }
             
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+            
             // Clear local state
             selectedImagePath = null;
             uploadedImageUrl = null;
@@ -189,8 +295,8 @@ public partial class AddWarrantyPage : ContentPage
             RemoveImageButton.IsVisible = false;
 
             // Reset button text
-            TakePhotoButton.Text = "&#x1F4F8; Take Photo";
-            PickPhotoButton.Text = "&#x1F5BC; Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
@@ -200,6 +306,12 @@ public partial class AddWarrantyPage : ContentPage
     }
 
     private async void OnAddClicked(object sender, EventArgs e)
+    {
+        // Handle both Button click and TapGestureRecognizer
+        await AddWarrantyAsync();
+    }
+
+    private async Task AddWarrantyAsync()
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
@@ -281,7 +393,7 @@ public partial class AddWarrantyPage : ContentPage
                 System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully added warranty");
             }
             
-            await Navigation.PopAsync();
+            await NavigateBack();
         }
         catch (Exception ex)
         {

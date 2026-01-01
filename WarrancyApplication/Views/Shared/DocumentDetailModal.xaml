@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.DocumentDetailModal"
+             BackgroundColor="Transparent">
+    
+    <!-- Semi-transparent dark background overlay with blur effect -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#90000000" Offset="0.0" />
+                <GradientStop Color="#B0000000" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+        
+        <!-- Document detail card with premium design -->
+        <Border x:Name="DetailBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Fill"
+                Margin="16"
+                StrokeShape="RoundRectangle 24"
+                StrokeThickness="1.5"
+                Stroke="#4c5d7a"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2a3951" Offset="0.0" />
+                    <GradientStop Color="#1f2d3f" Offset="0.5" />
+                    <GradientStop Color="#1a2634" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}" 
+                        Offset="0,16" 
+                        Radius="60" 
+                        Opacity="0.9" />
+            </Border.Shadow>
+            
+            <Grid RowDefinitions="Auto,*,Auto">
+                <!-- Header with dynamic document type gradient and oval/pill shape -->
+                <Border Grid.Row="0"
+                        StrokeShape="RoundRectangle 28"
+                        StrokeThickness="0"
+                        Padding="20,20,20,24"
+                        Margin="16,16,16,-16">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{Binding IconGradientStart}" Offset="0.0" />
+                            <GradientStop Color="{Binding IconGradientEnd}" Offset="0.5" />
+                            <GradientStop Color="#1f2d3f" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="{Binding IconGradientStart}" 
+                                Offset="0,6" 
+                                Radius="24" 
+                                Opacity="0.4" />
+                    </Border.Shadow>
+                    
+                    <Grid RowDefinitions="Auto,Auto">
+                        <!-- Top row: Icon and Close button -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+                            <!-- Document Type Icon with enhanced glow -->
+                            <Border Grid.Column="0"
+                                    x:Name="DocumentIconContainer"
+                                    WidthRequest="56" 
+                                    HeightRequest="56"
+                                    StrokeShape="RoundRectangle 16"
+                                    StrokeThickness="2"
+                                    Stroke="#55ffffff"
+                                    BackgroundColor="#30ffffff"
+                                    VerticalOptions="Start">
+                                <Border.Shadow>
+                                    <Shadow Brush="{Binding IconGradientStart}" 
+                                            Offset="0,6" 
+                                            Radius="20" 
+                                            Opacity="0.6" />
+                                </Border.Shadow>
+                            </Border>
+                            
+                            <!-- Close button with improved styling -->
+                            <Border Grid.Column="2"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    StrokeShape="RoundRectangle 20"
+                                    StrokeThickness="2"
+                                    Stroke="#55ffffff"
+                                    VerticalOptions="Start">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#30ffffff" Offset="0.0" />
+                                        <GradientStop Color="#20ffffff" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,4" 
+                                            Radius="14" 
+                                            Opacity="0.5" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCloseTapped" />
+                                </Border.GestureRecognizers>
+                                
+                                <!-- X icon with enhanced contrast -->
+                                <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="2.5"
+                                      StrokeLineCap="Round"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      Aspect="Uniform"
+                                      HeightRequest="14"
+                                      WidthRequest="14">
+                                    <Path.Shadow>
+                                        <Shadow Brush="{StaticResource Black}" 
+                                                Offset="0,2" 
+                                                Radius="4" 
+                                                Opacity="0.6" />
+                                    </Path.Shadow>
+                                </Path>
+                            </Border>
+                        </Grid>
+                        
+                        <!-- Title and Document Type -->
+                        <VerticalStackLayout Grid.Row="1" Spacing="10">
+                            <!-- Title with enhanced shadow -->
+                            <Label Text="{Binding Title}" 
+                                   FontSize="22" 
+                                   FontAttributes="Bold"
+                                   TextColor="#FFFFFF"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="2">
+                                <Label.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,2" 
+                                            Radius="8" 
+                                            Opacity="0.6" />
+                                </Label.Shadow>
+                            </Label>
+                            
+                            <!-- Document type badge with gradient -->
+                            <Border StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    Padding="12,6"
+                                    HorizontalOptions="Start">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#55ffffff" Offset="0.0" />
+                                        <GradientStop Color="#40ffffff" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,2" 
+                                            Radius="6" 
+                                            Opacity="0.4" />
+                                </Border.Shadow>
+                                <Label Text="{Binding DocumentType}" 
+                                       FontSize="12" 
+                                       FontAttributes="Bold"
+                                       TextColor="#FFFFFF" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                
+                <!-- Scrollable content with improved spacing -->
+                <ScrollView Grid.Row="1" Padding="0">
+                    <StackLayout Spacing="0">
+                        <!-- Details section with better typography -->
+                        <StackLayout Padding="24,24,24,20" Spacing="12">
+                            <Label Text="DETAILS" 
+                                   FontSize="11" 
+                                   FontAttributes="Bold"
+                                   TextColor="#7c8ba8" />
+                            <Label Text="{Binding Subtitle}" 
+                                   FontSize="16" 
+                                   TextColor="#e0e7ff"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.4" />
+                        </StackLayout>
+                        
+                        <!-- Status and Expiration Cards with enhanced design -->
+                        <Grid ColumnDefinitions="*,*" 
+                              ColumnSpacing="12" 
+                              Padding="24,0,24,20">
+                            <!-- Status Card -->
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 18"
+                                    StrokeThickness="1.5"
+                                    Stroke="#3d4f6a"
+                                    Padding="18,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#2a3648" Offset="0.0" />
+                                        <GradientStop Color="#1f2a3a" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,4" 
+                                            Radius="12" 
+                                            Opacity="0.4" />
+                                </Border.Shadow>
+                                
+                                <VerticalStackLayout Spacing="12">
+                                    <Label Text="STATUS" 
+                                           FontSize="10" 
+                                           FontAttributes="Bold"
+                                           TextColor="#7c8ba8" />
+                                    <Border StrokeShape="RoundRectangle 14"
+                                            StrokeThickness="0"
+                                            Padding="14,10"
+                                            HorizontalOptions="Start">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="{Binding StatusGradientStart}" Offset="0.0" />
+                                                <GradientStop Color="{Binding StatusGradientEnd}" Offset="1.0" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.Shadow>
+                                            <Shadow Brush="{Binding StatusGradientStart}" 
+                                                    Offset="0,4" 
+                                                    Radius="12" 
+                                                    Opacity="0.6" />
+                                        </Border.Shadow>
+                                        <Label Text="{Binding Status}" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource White}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Border>
+                            
+                            <!-- Expiration Card -->
+                            <Border Grid.Column="1"
+                                    StrokeShape="RoundRectangle 18"
+                                    StrokeThickness="1.5"
+                                    Stroke="#3d4f6a"
+                                    Padding="18,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#2a3648" Offset="0.0" />
+                                        <GradientStop Color="#1f2d3a" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,4" 
+                                            Radius="12" 
+                                            Opacity="0.4" />
+                                </Border.Shadow>
+                                
+                                <VerticalStackLayout Spacing="12">
+                                    <Label Text="EXPIRATION" 
+                                           FontSize="10" 
+                                           FontAttributes="Bold"
+                                           TextColor="#7c8ba8" />
+                                    <Label Text="{Binding ExpirationText}" 
+                                           FontSize="14" 
+                                           FontAttributes="Bold"
+                                           TextColor="#f0f4ff" 
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{Binding DaysLeftText}" 
+                                           FontSize="13" 
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding StatusColor}">
+                                        <Label.Shadow>
+                                            <Shadow Brush="{Binding StatusColor}" 
+                                                    Offset="0,0" 
+                                                    Radius="8" 
+                                                    Opacity="0.4" />
+                                        </Label.Shadow>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                        
+                        <!-- Document Summary Section -->
+                        <StackLayout Padding="24,20,24,24" Spacing="16">
+                            <Label Text="DOCUMENT SUMMARY" 
+                                   FontSize="11" 
+                                   FontAttributes="Bold"
+                                   TextColor="#7c8ba8" />
+                            
+                            <!-- Summary fields container -->
+                            <StackLayout x:Name="SummaryContainer" Spacing="12">
+                                <!-- Populated in code-behind -->
+                            </StackLayout>
+                            
+                            <!-- Image section with premium styling -->
+                            <StackLayout x:Name="ImageSection" 
+                                        Spacing="14"
+                                        IsVisible="False"
+                                        Margin="0,20,0,0">
+                                <Label Text="ATTACHED IMAGE" 
+                                       FontSize="11" 
+                                       FontAttributes="Bold"
+                                       TextColor="#7c8ba8" />
+                                
+                                <!-- Image card with glow effect -->
+                                <Border x:Name="DocumentImageBorder"
+                                        StrokeShape="RoundRectangle 18"
+                                        StrokeThickness="2.5"
+                                        HeightRequest="220">
+                                    <Border.Stroke>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Stroke>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#2a3648" Offset="0.0" />
+                                            <GradientStop Color="#1f2d3a" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource AddButtonStart}" 
+                                                Offset="0,6" 
+                                                Radius="24" 
+                                                Opacity="0.5" />
+                                    </Border.Shadow>
+                                    
+                                    <Grid>
+                                        <Image x:Name="DocumentImage"
+                                               Aspect="AspectFill">
+                                            <Image.Clip>
+                                                <RoundRectangleGeometry Rect="0,0,500,220" CornerRadius="18" />
+                                            </Image.Clip>
+                                        </Image>
+                                        
+                                        <!-- Tap overlay with subtle gradient -->
+                                        <Grid>
+                                            <Grid.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#00000000" Offset="0.0" />
+                                                    <GradientStop Color="#50000000" Offset="1.0" />
+                                                </LinearGradientBrush>
+                                            </Grid.Background>
+                                            
+                                            <!-- Centered message with premium styling -->
+                                            <Border StrokeShape="RoundRectangle 20"
+                                                    StrokeThickness="1.5"
+                                                    Stroke="#40ffffff"
+                                                    Padding="24,12"
+                                                    HorizontalOptions="Center"
+                                                    VerticalOptions="Center">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#50000000" Offset="0.0" />
+                                                        <GradientStop Color="#70000000" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Border.Shadow>
+                                                    <Shadow Brush="{StaticResource Black}" 
+                                                            Offset="0,4" 
+                                                            Radius="16" 
+                                                            Opacity="0.7" />
+                                                </Border.Shadow>
+                                                
+                                                <Label Text="Tap to view fullscreen"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#FFFFFF"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center">
+                                                    <Label.Shadow>
+                                                        <Shadow Brush="{StaticResource Black}" 
+                                                                Offset="0,2" 
+                                                                Radius="6" 
+                                                                Opacity="0.8" />
+                                                    </Label.Shadow>
+                                                </Label>
+                                            </Border>
+                                            
+                                            <!-- Download button positioned on image -->
+                                            <Border x:Name="DownloadButton"
+                                                    WidthRequest="40"
+                                                    HeightRequest="40"
+                                                    StrokeShape="RoundRectangle 20"
+                                                    StrokeThickness="2"
+                                                    Stroke="#55ffffff"
+                                                    HorizontalOptions="End"
+                                                    VerticalOptions="Start"
+                                                    Margin="16">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#30ffffff" Offset="0.0" />
+                                                        <GradientStop Color="#20ffffff" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Border.Shadow>
+                                                    <Shadow Brush="{StaticResource Black}" 
+                                                            Offset="0,4" 
+                                                            Radius="14" 
+                                                            Opacity="0.5" />
+                                                </Border.Shadow>
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnDownloadImageTapped" />
+                                                </Border.GestureRecognizers>
+                                                
+                                                <!-- Download icon matching close button style -->
+                                                <Path Data="M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"
+                                                      Stroke="#FFFFFF"
+                                                      StrokeThickness="2.5"
+                                                      StrokeLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      HorizontalOptions="Center"
+                                                      VerticalOptions="Center"
+                                                      Aspect="Uniform"
+                                                      HeightRequest="16"
+                                                      WidthRequest="16">
+                                                    <Path.Shadow>
+                                                        <Shadow Brush="{StaticResource Black}" 
+                                                                Offset="0,2" 
+                                                                Radius="4" 
+                                                                Opacity="0.6" />
+                                                    </Path.Shadow>
+                                                </Path>
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </StackLayout>
+                        </StackLayout>
+                    </StackLayout>
+                </ScrollView>
+                
+                <!-- Footer spacing only (no close button) -->
+                <BoxView Grid.Row="2"
+                         HeightRequest="20"
+                         Color="Transparent" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

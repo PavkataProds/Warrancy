@@ -7,6 +7,7 @@
     xmlns:home="clr-namespace:WarrancyApplication.Views.Main"
     xmlns:settings="clr-namespace:WarrancyApplication.Views.Settings"
     Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="True"
     BackgroundColor="{StaticResource DarkBackground}"
     Shell.BackgroundColor="{StaticResource DarkCard}"
     Shell.ForegroundColor="{StaticResource Gray200}"
@@ -41,24 +42,28 @@
             Title="Home" 
             Route="Home" 
             ContentTemplate="{DataTemplate home:HomePage}"
+            Shell.NavBarIsVisible="False"
             Icon="home.png" />
         
         <ShellContent 
             Title="All Items" 
             Route="AllItems" 
             ContentTemplate="{DataTemplate local:AllItemsPage}"
+            Shell.NavBarIsVisible="False"
             Icon="documents.png" />
         
         <ShellContent 
             Title="Inbox" 
             Route="Inbox" 
             ContentTemplate="{DataTemplate home:InboxPage}"
+            Shell.NavBarIsVisible="False"
             Icon="mail.png" />
         
         <ShellContent 
             Title="Profile" 
             Route="Profile" 
             ContentTemplate="{DataTemplate settings:ProfileMenuPage}"
+            Shell.NavBarIsVisible="False"
             Icon="user.png" />
     </TabBar>
 

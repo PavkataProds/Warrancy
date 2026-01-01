@@ -3,95 +3,240 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              x:Class="WarrancyApplication.Views.Edit.EditCertificatePage"
-             Title="Edit Certificate"
-             BackgroundColor="{StaticResource DarkBackground}">
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource GradientStart}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="0">
+        <VerticalStackLayout Padding="20,20,20,24" Spacing="24">
             
-            <!-- Header Section -->
-            <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
-                <Border WidthRequest="80" HeightRequest="80"
-                        StrokeShape="RoundRectangle 20"
-                        BackgroundColor="#20f59e0b"
-                        Stroke="#30f59e0b"
-                        StrokeThickness="2"
-                        HorizontalOptions="Center"
-                        Padding="15">
-                    <Label Text="??" 
-                           FontSize="44" 
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
-                <Label Text="Edit Certificate" 
-                       Style="{StaticResource Headline}"
-                       HorizontalOptions="Center" />
-                <Label Text="Update the certificate details below" 
-                       Style="{StaticResource Caption}"
-                       TextColor="{StaticResource Gray400}"
-                       HorizontalOptions="Center" />
-            </VerticalStackLayout>
+            <!-- Enhanced Header Section with Gradient Card and Back Button -->
+            <Border StrokeThickness="1"
+                    Stroke="{StaticResource CertificateChartStart}"
+                    BackgroundColor="#20ffffff"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="20,20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource CertificateChartStart}" 
+                            Offset="0,10" 
+                            Radius="28" 
+                            Opacity="0.5" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a47" Offset="0.0" />
+                        <GradientStop Color="#253050" Offset="0.3" />
+                        <GradientStop Color="#2a3658" Offset="0.7" />
+                        <GradientStop Color="#1e2a47" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
+                <Grid RowDefinitions="Auto,Auto,Auto">
+                    <!-- Back Button (Top Left) -->
+                    <Border Grid.Row="0"
+                            WidthRequest="44"
+                            HeightRequest="44"
+                            StrokeShape="RoundRectangle 22"
+                            BackgroundColor="#30ffffff"
+                            Stroke="#50ffffff"
+                            StrokeThickness="1"
+                            HorizontalOptions="Start"
+                            Margin="0,0,0,12">
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,4" 
+                                    Radius="12" 
+                                    Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackButtonClicked" />
+                        </Border.GestureRecognizers>
+                        
+                        <!-- Back Arrow Icon -->
+                        <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                              Fill="#e0e7ff"
+                              Aspect="Uniform"
+                              HeightRequest="20"
+                              WidthRequest="20"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center">
+                            <Path.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="4" 
+                                        Opacity="0.5" />
+                            </Path.Shadow>
+                        </Path>
+                    </Border>
+                    
+                    <!-- Icon and Content -->
+                    <VerticalStackLayout Grid.Row="1" 
+                                        Spacing="8" 
+                                        HorizontalOptions="Center">
+                        <!-- Icon with subtle shine -->
+                        <Grid WidthRequest="88" HeightRequest="88">
+                            <!-- Subtle glow -->
+                            <Ellipse WidthRequest="88" 
+                                    HeightRequest="88"
+                                    Fill="{StaticResource CertificateChartStart}"
+                                    Opacity="0.15" />
+                            
+                            <!-- Icon -->
+                            <ContentView ControlTemplate="{StaticResource CertificateIconTemplate}"
+                                        WidthRequest="85"
+                                        HeightRequest="85"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                                <ContentView.Shadow>
+                                    <Shadow Brush="{StaticResource CertificateChartStart}" 
+                                            Offset="0,0" 
+                                            Radius="20" 
+                                            Opacity="0.6" />
+                                </ContentView.Shadow>
+                            </ContentView>
+                        </Grid>
+                        
+                        <Label Text="Edit Certificate" 
+                               FontSize="24" 
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="{StaticResource CertificateChartStart}" 
+                                        Offset="0,2" 
+                                        Radius="24" 
+                                        Opacity="0.7" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label Text="Update your certificate details" 
+                               FontSize="13" 
+                               FontAttributes="Italic"
+                               TextColor="#94a3b8"
+                               Opacity="0.85"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
             
             <!-- Basic Information Card -->
-            <Border Style="{StaticResource Card}" 
-                    Padding="20" 
-                    Margin="0,0,0,15">
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Basic Information" 
-                           Style="{StaticResource SubHeadline}"
+                    <Label Text="Basic Information" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
                            Margin="0,0,0,5" />
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Title *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Entry x:Name="TitleEntry" 
                                    Placeholder="Enter certificate title"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
                                    BackgroundColor="Transparent" />
                         </Border>
                     </VerticalStackLayout>
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Certificate Number *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Entry x:Name="CertificateNumberEntry" 
                                    Placeholder="Enter certificate number"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Issuing Authority *" 
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Entry x:Name="IssuingAuthorityEntry" 
+                                   Placeholder="Enter issuing authority"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
                                    BackgroundColor="Transparent" />
                         </Border>
                     </VerticalStackLayout>
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Certificate Type *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="0"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Picker x:Name="CertificateTypePicker"
-                                    TextColor="{StaticResource Gray200}"
-                                    TitleColor="{StaticResource Gray400}"
+                                    TextColor="#e0e7ff"
+                                    TitleColor="#94a3b8"
                                     BackgroundColor="Transparent"
-                                    Margin="12,0">
+                                    Margin="14,0">
                                 <Picker.ItemsSource>
                                     <x:Array Type="{x:Type x:String}">
                                         <x:String>Professional Certification</x:String>
-                                        <x:String>Academic Degree</x:String>
+                                        <x:String>Educational Certificate</x:String>
                                         <x:String>Training Certificate</x:String>
+                                        <x:String>License</x:String>
+                                        <x:String>Insurance Certificate</x:String>
                                         <x:String>Safety Certificate</x:String>
-                                        <x:String>Quality Certificate</x:String>
                                         <x:String>Compliance Certificate</x:String>
-                                        <x:String>ISO Certificate</x:String>
                                         <x:String>Other</x:String>
                                     </x:Array>
                                 </Picker.ItemsSource>
@@ -101,66 +246,49 @@
                 </VerticalStackLayout>
             </Border>
             
-            <!-- Holder &amp; Authority Card -->
-            <Border Style="{StaticResource Card}" 
-                    Padding="20" 
-                    Margin="0,0,0,15">
+            <!-- Certificate Period Card -->
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Holder &amp; Authority" 
-                           Style="{StaticResource SubHeadline}"
-                           Margin="0,0,0,5" />
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Holder Name *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
-                            <Entry x:Name="HolderNameEntry" 
-                                   Placeholder="Enter certificate holder name"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
-                                   BackgroundColor="Transparent" />
-                        </Border>
-                    </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Issuing Authority *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
-                            <Entry x:Name="IssuingAuthorityEntry" 
-                                   Placeholder="Enter issuing organization/authority"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
-                                   BackgroundColor="Transparent" />
-                        </Border>
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-            
-            <!-- Validity Period Card -->
-            <Border Style="{StaticResource Card}" 
-                    Padding="20" 
-                    Margin="0,0,0,15">
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Validity Period" 
-                           Style="{StaticResource SubHeadline}"
+                    <Label Text="Validity Period" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
                            Margin="0,0,0,5" />
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Issue Date *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <DatePicker x:Name="IssueDatePicker" 
                                        Date="{x:Static sys:DateTime.Now}"
-                                       TextColor="{StaticResource Gray200}"
+                                       TextColor="#e0e7ff"
                                        BackgroundColor="Transparent"
                                        Format="MMM dd, yyyy" />
                         </Border>
@@ -168,97 +296,227 @@
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Expiration Date *" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <DatePicker x:Name="ExpirationDatePicker" 
                                        Date="{x:Static sys:DateTime.Now}"
-                                       TextColor="{StaticResource Gray200}"
+                                       TextColor="#e0e7ff"
                                        BackgroundColor="Transparent"
                                        Format="MMM dd, yyyy" />
-                        </Border>
-                    </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Status" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="0"
-                                BackgroundColor="{StaticResource Gray850}">
-                            <Picker x:Name="StatusPicker" 
-                                    SelectedIndex="0"
-                                    TextColor="{StaticResource Gray200}"
-                                    TitleColor="{StaticResource Gray400}"
-                                    BackgroundColor="Transparent"
-                                    Margin="12,0">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Active</x:String>
-                                        <x:String>Expired</x:String>
-                                        <x:String>Revoked</x:String>
-                                        <x:String>Suspended</x:String>
-                                        <x:String>Pending</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
                         </Border>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
             
-            <!-- Additional Details Card -->
-            <Border Style="{StaticResource Card}" 
-                    Padding="20" 
-                    Margin="0,0,0,15">
+            <!-- Holder Information Card -->
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Additional Details" 
-                           Style="{StaticResource SubHeadline}"
+                    <Label Text="Holder Information" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Holder Name *" 
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Entry x:Name="HolderNameEntry" 
+                                   Placeholder="Enter holder name"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Certificate Scope and Standards Card -->
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Scope and Standards" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
                            Margin="0,0,0,5" />
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Scope (Optional)" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Entry x:Name="ScopeEntry" 
                                    Placeholder="What the certificate covers"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
                                    BackgroundColor="Transparent" />
                         </Border>
                     </VerticalStackLayout>
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Standard Reference (Optional)" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Entry x:Name="StandardReferenceEntry" 
-                                   Placeholder="e.g., ISO 9001:2015, OSHA standards"
-                                   PlaceholderColor="{StaticResource Gray500}"
-                                   TextColor="{StaticResource Gray100}"
+                                   Placeholder="e.g., ISO 9001:2015"
+                                   PlaceholderColor="#64748b"
+                                   TextColor="#e0e7ff"
                                    BackgroundColor="Transparent" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Additional Details Card -->
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Additional Details" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
+                           Margin="0,0,0,5" />
+                    
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Status" 
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Picker x:Name="StatusPicker" 
+                                    SelectedIndex="0"
+                                    TextColor="#e0e7ff"
+                                    TitleColor="#94a3b8"
+                                    BackgroundColor="Transparent"
+                                    Margin="14,0">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Valid</x:String>
+                                        <x:String>Expired</x:String>
+                                        <x:String>Pending Renewal</x:String>
+                                        <x:String>Suspended</x:String>
+                                        <x:String>Revoked</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
                         </Border>
                     </VerticalStackLayout>
                     
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Description (Optional)" 
-                               Style="{StaticResource Caption}"
-                               TextColor="{StaticResource Gray400}" />
-                        <Border Style="{StaticResource Card}"
-                                Padding="12"
-                                BackgroundColor="{StaticResource Gray850}">
+                               FontSize="13"
+                               TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a2332" Offset="0.0" />
+                                    <GradientStop Color="#1e2a3e" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Editor x:Name="DescriptionEditor" 
                                     Placeholder="Enter certificate description"
-                                    PlaceholderColor="{StaticResource Gray500}"
-                                    TextColor="{StaticResource Gray100}"
+                                    PlaceholderColor="#64748b"
+                                    TextColor="#e0e7ff"
                                     BackgroundColor="Transparent"
                                     HeightRequest="100"
                                     AutoSize="TextChanges" />
@@ -268,19 +526,36 @@
             </Border>
             
             <!-- Certificate Document Card -->
-            <Border Style="{StaticResource Card}" 
-                    Padding="20" 
-                    Margin="0,0,0,20">
+            <Border StrokeThickness="1"
+                    Stroke="#3b4a6b"
+                    BackgroundColor="#18ffffff"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
+                </Border.Shadow>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e2a3e" Offset="0.0" />
+                        <GradientStop Color="#1a2332" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Certificate Document (Optional)" 
-                           Style="{StaticResource SubHeadline}"
+                    <Label Text="Certificate Document (Optional)" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
                            Margin="0,0,0,5" />
                     
                     <!-- Image Preview -->
                     <Border x:Name="ImagePreviewFrame" 
                             IsVisible="False"
-                            BackgroundColor="{StaticResource Gray850}"
-                            Stroke="{StaticResource Gray700}"
+                            BackgroundColor="#0f1419"
+                            Stroke="#4c5d7a"
                             StrokeThickness="1"
                             HeightRequest="200"
                             Padding="5"
@@ -300,64 +575,138 @@
                                           WidthRequest="40" />
                         <Label x:Name="UploadStatusLabel"
                               Text="Uploading image..."
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}"
+                              FontSize="13"
+                              TextColor="#94a3b8"
                               HorizontalOptions="Center" />
                     </VerticalStackLayout>
                     
                     <!-- Image Action Buttons -->
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Button x:Name="TakePhotoButton"
-                                Grid.Column="0"
-                                Text="?? Take Photo"
-                                Clicked="OnTakePhotoClicked"
-                                Style="{StaticResource SecondaryButton}"
-                                HeightRequest="44" />
+                        <Border Grid.Column="0"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="{StaticResource AddButtonStart}"
+                                Padding="12,12">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#206366f1" Offset="0.0" />
+                                    <GradientStop Color="#304f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource AddButtonStart}" 
+                                        Offset="0,4" 
+                                        Radius="12" 
+                                        Opacity="0.3" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTakePhotoClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="TakePhotoButton"
+                                   Text="Take Photo"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource White}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
                         
-                        <Button x:Name="PickPhotoButton"
-                                Grid.Column="1"
-                                Text="??? Gallery"
-                                Clicked="OnPickPhotoClicked"
-                                Style="{StaticResource SecondaryButton}"
-                                HeightRequest="44" />
+                        <Border Grid.Column="1"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="{StaticResource AddButtonStart}"
+                                Padding="12,12">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#206366f1" Offset="0.0" />
+                                    <GradientStop Color="#304f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource AddButtonStart}" 
+                                        Offset="0,4" 
+                                        Radius="12" 
+                                        Opacity="0.3" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPickPhotoClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="PickPhotoButton"
+                                   Text="Gallery"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource White}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
                     </Grid>
                     
                     <!-- Remove Image Button -->
-                    <Button x:Name="RemoveImageButton"
-                            Text="??? Remove Image"
-                            Clicked="OnRemoveImageClicked"
+                    <Border x:Name="RemoveImageButton"
                             IsVisible="False"
-                            BackgroundColor="Transparent"
-                            TextColor="{StaticResource Error}"
-                            BorderColor="{StaticResource Error}"
-                            BorderWidth="2"
-                            CornerRadius="8"
-                            HeightRequest="44" />
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="1"
+                            Stroke="{StaticResource AddButtonStart}"
+                            Padding="12,12">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#206366f1" Offset="0.0" />
+                                <GradientStop Color="#304f46e5" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource AddButtonStart}" 
+                                    Offset="0,4" 
+                                    Radius="12" 
+                                    Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Remove Image"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource AccentLight}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
                 </VerticalStackLayout>
             </Border>
             
             <!-- Required Fields Note -->
             <Label Text="* Required fields" 
-                   Style="{StaticResource Caption}" 
-                   TextColor="{StaticResource Gray500}"
+                   FontSize="12"
+                   TextColor="#64748b"
                    HorizontalOptions="Center"
-                   Margin="0,0,0,15" />
+                   Margin="0,0,0,5" />
             
             <!-- Save Button -->
-            <Button Text="?? Save Changes" 
-                    Clicked="OnSaveClicked"
-                    Style="{StaticResource PrimaryButton}"
-                    HeightRequest="56"
-                    CornerRadius="28"
-                    FontSize="18"
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 28"
+                    Padding="20,18"
                     Margin="0,0,0,20">
-                <Button.Shadow>
-                    <Shadow Brush="{StaticResource Warning}"
-                            Opacity="0.3"
-                            Radius="10"
-                            Offset="0,4" />
-                </Button.Shadow>
-            </Button>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                        <GradientStop Color="#5a67ea" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource AddButtonEnd}"
+                            Opacity="0.5"
+                            Radius="20"
+                            Offset="0,8" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSaveClicked" />
+                </Border.GestureRecognizers>
+                <Label Text="Save Changes"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

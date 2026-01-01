@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Settings.ProfileMenuPage"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource GradientStart}"
              Title="Profile">
 
@@ -597,7 +598,7 @@
                 
                 <!-- Help Center -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#3b6a9b"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -637,7 +638,7 @@
 
                 <!-- Contact Support -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#3b6a9b"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -677,7 +678,7 @@
 
                 <!-- About -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#3b6a9b"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -716,69 +717,53 @@
                 </Border>
             </VerticalStackLayout>
 
-            <!-- Sign Out Button with Sophisticated Purple/Blue Gradient & Shine -->
+            <!-- Sign Out Button with Dark Blue & Purple Gradient & Sophisticated Design -->
             <Border StrokeShape="RoundRectangle 16"
                     Padding="0"
                     StrokeThickness="2"
                     Margin="0,8,0,0">
                 <Border.Stroke>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#6366f1" Offset="0.0" />
-                        <GradientStop Color="#8b5cf6" Offset="0.5" />
-                        <GradientStop Color="#a78bfa" Offset="1.0" />
+                        <GradientStop Color="#3b4a6b" Offset="0.0" />
+                        <GradientStop Color="#5d6e8a" Offset="0.5" />
+                        <GradientStop Color="#7c8ba8" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Stroke>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#4f46e5" Offset="0.0" />
-                        <GradientStop Color="#6366f1" Offset="0.2" />
-                        <GradientStop Color="#7c3aed" Offset="0.4" />
-                        <GradientStop Color="#8b5cf6" Offset="0.6" />
-                        <GradientStop Color="#a855f7" Offset="0.8" />
-                        <GradientStop Color="#c084fc" Offset="1.0" />
+                        <GradientStop Color="#1e2a47" Offset="0.0" />
+                        <GradientStop Color="#253050" Offset="0.2" />
+                        <GradientStop Color="#2a3658" Offset="0.4" />
+                        <GradientStop Color="#324166" Offset="0.6" />
+                        <GradientStop Color="#3a4a73" Offset="0.8" />
+                        <GradientStop Color="#4c5d7a" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#8b5cf6" 
+                    <Shadow Brush="#1a1f3a" 
                             Offset="0,8" 
                             Radius="24" 
-                            Opacity="0.7" />
+                            Opacity="0.8" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignOutClicked" />
                 </Border.GestureRecognizers>
                 
-                <Grid>
-                    <!-- Shine overlay effect -->
-                    <Border StrokeShape="RoundRectangle 16"
-                            StrokeThickness="0"
-                            Opacity="0.35">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="Transparent" Offset="0.0" />
-                                <GradientStop Color="#a78bfa" Offset="0.2" />
-                                <GradientStop Color="#c4b5fd" Offset="0.5" />
-                                <GradientStop Color="Transparent" Offset="0.8" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    
-                    <!-- Button content -->
-                    <Label Text="Sign Out" 
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource White}"
-                           Padding="20,18"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center">
-                        <Label.Shadow>
-                            <Shadow Brush="#1e1b4b" 
-                                    Offset="0,2" 
-                                    Radius="6" 
-                                    Opacity="0.6" />
-                        </Label.Shadow>
-                    </Label>
-                </Grid>
+                <!-- Button content -->
+                <Label Text="Sign Out" 
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="#e0e7ff"
+                       Padding="20,18"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#0f1629" 
+                                Offset="0,2" 
+                                Radius="8" 
+                                Opacity="0.7" />
+                    </Label.Shadow>
+                </Label>
             </Border>
             
             <!-- Version Info -->
