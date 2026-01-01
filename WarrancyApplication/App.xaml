@@ -14,6 +14,8 @@
             
             <!-- Converters -->
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <converters:StatusToGradientStartConverter x:Key="StatusToGradientStartConverter" />
+            <converters:StatusToGradientEndConverter x:Key="StatusToGradientEndConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

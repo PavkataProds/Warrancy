@@ -1,102 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
             xmlns:sys="clr-namespace:System;assembly=System.Runtime"  
             x:Class="WarrancyApplication.Views.Add.AddWarrantyPage"  
-            Title="Add Warranty"
-            BackgroundColor="{StaticResource DarkBackground}">  
+            Shell.NavBarIsVisible="False"
+            BackgroundColor="{StaticResource GradientStart}">
 
    <ScrollView>  
-       <VerticalStackLayout Padding="20" Spacing="0">
+       <VerticalStackLayout Padding="20,20,20,24" Spacing="24">
            
-           <!-- Header Section -->
-           <VerticalStackLayout Spacing="10" Margin="0,0,0,25">
-               <Border WidthRequest="80" HeightRequest="80"
-                       StrokeShape="RoundRectangle 20"
-                       BackgroundColor="#20667eea"
-                       Stroke="#30667eea"
-                       StrokeThickness="2"
-                       HorizontalOptions="Center"
-                       Padding="15">
-                   <Label Text="&#x1F6E1;" 
-                          FontSize="44" 
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center" />
-               </Border>
-               <Label Text="New Warranty" 
-                      Style="{StaticResource Headline}"
-                      HorizontalOptions="Center" />
-               <Label Text="Fill in the details below to add a new warranty" 
-                      Style="{StaticResource Caption}"
-                      TextColor="{StaticResource Gray400}"
-                      HorizontalOptions="Center" />
-           </VerticalStackLayout>
+           <!-- Enhanced Header Section with Gradient Card and Back Button -->
+           <Border StrokeThickness="1"
+                   Stroke="{StaticResource WarrantyChartStart}"
+                   BackgroundColor="#20ffffff"
+                   StrokeShape="RoundRectangle 24"
+                   Padding="20,20">
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource WarrantyChartStart}" 
+                           Offset="0,10" 
+                           Radius="28" 
+                           Opacity="0.5" />
+               </Border.Shadow>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e2a47" Offset="0.0" />
+                       <GradientStop Color="#253050" Offset="0.3" />
+                       <GradientStop Color="#2a3658" Offset="0.7" />
+                       <GradientStop Color="#1e2a47" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               
+               <Grid RowDefinitions="Auto,Auto,Auto">
+                   <!-- Back Button (Top Left) -->
+                   <Border Grid.Row="0"
+                           WidthRequest="44"
+                           HeightRequest="44"
+                           StrokeShape="RoundRectangle 22"
+                           BackgroundColor="#30ffffff"
+                           Stroke="#50ffffff"
+                           StrokeThickness="1"
+                           HorizontalOptions="Start"
+                           Margin="0,0,0,12">
+                       <Border.Shadow>
+                           <Shadow Brush="{StaticResource Black}" 
+                                   Offset="0,4" 
+                                   Radius="12" 
+                                   Opacity="0.4" />
+                       </Border.Shadow>
+                       <Border.GestureRecognizers>
+                           <TapGestureRecognizer Tapped="OnBackButtonClicked" />
+                       </Border.GestureRecognizers>
+                       
+                       <!-- Back Arrow Icon -->
+                       <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                             Fill="#e0e7ff"
+                             Aspect="Uniform"
+                             HeightRequest="20"
+                             WidthRequest="20"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center">
+                           <Path.Shadow>
+                               <Shadow Brush="{StaticResource Black}" 
+                                       Offset="0,2" 
+                                       Radius="4" 
+                                       Opacity="0.5" />
+                           </Path.Shadow>
+                       </Path>
+                   </Border>
+                   
+                   <!-- Icon and Content -->
+                   <VerticalStackLayout Grid.Row="1" 
+                                       Spacing="8" 
+                                       HorizontalOptions="Center">
+                       <!-- Icon with subtle shine -->
+                       <Grid WidthRequest="88" HeightRequest="88">
+                           <!-- Subtle glow -->
+                           <Ellipse WidthRequest="88" 
+                                   HeightRequest="88"
+                                   Fill="{StaticResource WarrantyChartStart}"
+                                   Opacity="0.15" />
+                           
+                           <!-- Icon -->
+                           <ContentView ControlTemplate="{StaticResource WarrantyIconTemplate}"
+                                       WidthRequest="85"
+                                       HeightRequest="85"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center">
+                               <ContentView.Shadow>
+                                   <Shadow Brush="{StaticResource WarrantyChartStart}" 
+                                           Offset="0,0" 
+                                           Radius="20" 
+                                           Opacity="0.6" />
+                               </ContentView.Shadow>
+                           </ContentView>
+                       </Grid>
+                       
+                       <Label Text="Create Warranty" 
+                              FontSize="24" 
+                              FontAttributes="Bold"
+                              TextColor="#c4b5fd"
+                              HorizontalOptions="Center">
+                           <Label.Shadow>
+                               <Shadow Brush="{StaticResource WarrantyChartStart}" 
+                                       Offset="0,2" 
+                                       Radius="24" 
+                                       Opacity="0.7" />
+                           </Label.Shadow>
+                       </Label>
+                       <Label Text="Add your warranty details" 
+                              FontSize="13" 
+                              FontAttributes="Italic"
+                              TextColor="#94a3b8"
+                              Opacity="0.85"
+                              HorizontalOptions="Center" />
+                   </VerticalStackLayout>
+               </Grid>
+           </Border>
            
            <!-- Basic Information Card -->
-           <Border Style="{StaticResource Card}" 
-                   Padding="20" 
-                   Margin="0,0,0,15">
+           <Border StrokeThickness="1"
+                   Stroke="#3b4a6b"
+                   BackgroundColor="#18ffffff"
+                   StrokeShape="RoundRectangle 20"
+                   Padding="20">
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource Black}" 
+                           Offset="0,6" 
+                           Radius="18" 
+                           Opacity="0.3" />
+               </Border.Shadow>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e2a3e" Offset="0.0" />
+                       <GradientStop Color="#1a2332" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               
                <VerticalStackLayout Spacing="15">
-                   <Label Text="&#x1F4CB; Basic Information" 
-                          Style="{StaticResource SubHeadline}"
+                   <Label Text="Basic Information" 
+                          FontSize="20"
+                          FontAttributes="Bold"
+                          TextColor="#e0e7ff"
                           Margin="0,0,0,5" />
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Title *" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="12"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="14,10">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <Entry x:Name="TitleEntry" 
                                   Placeholder="Enter item name"
-                                  PlaceholderColor="{StaticResource Gray500}"
-                                  TextColor="{StaticResource Gray100}"
-                                  BackgroundColor="Transparent" />
+                                  PlaceholderColor="#64748b"
+                                  TextColor="#e0e7ff"
+                                  BackgroundColor="Transparent"
+                                  TextChanged="OnEntryTextChanged" />
                        </Border>
                    </VerticalStackLayout>
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Product Name *" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="12"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="14,10">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <Entry x:Name="ProductNameEntry" 
                                   Placeholder="Enter product name"
-                                  PlaceholderColor="{StaticResource Gray500}"
-                                  TextColor="{StaticResource Gray100}"
-                                  BackgroundColor="Transparent" />
+                                  PlaceholderColor="#64748b"
+                                  TextColor="#e0e7ff"
+                                  BackgroundColor="Transparent"
+                                  TextChanged="OnEntryTextChanged" />
                        </Border>
                    </VerticalStackLayout>
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Serial Number (Optional)" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="12"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="14,10">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <Entry x:Name="SerialNumberEntry" 
                                   Placeholder="Enter serial number if available"
-                                  PlaceholderColor="{StaticResource Gray500}"
-                                  TextColor="{StaticResource Gray100}"
-                                  BackgroundColor="Transparent" />
+                                  PlaceholderColor="#64748b"
+                                  TextColor="#e0e7ff"
+                                  BackgroundColor="Transparent"
+                                  TextChanged="OnEntryTextChanged" />
                        </Border>
                    </VerticalStackLayout>
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Category *" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="0"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="0">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <Picker x:Name="CategoryPicker"
-                                   TextColor="{StaticResource Gray200}"
-                                   TitleColor="{StaticResource Gray400}"
+                                   TextColor="#e0e7ff"
+                                   TitleColor="#94a3b8"
                                    BackgroundColor="Transparent"
-                                   Margin="12,0">
+                                   Margin="14,0"
+                                   SelectedIndexChanged="OnPickerSelectedIndexChanged">
                                <Picker.ItemsSource>  
                                    <x:Array Type="{x:Type x:String}">  
                                        <x:String>Electronics</x:String>  
@@ -107,69 +242,119 @@
                                        <x:String>Sports</x:String>  
                                        <x:String>Other</x:String>  
                                    </x:Array>  
-                               </Picker.ItemsSource>  
-                           </Picker>
+                           </Picker.ItemsSource>  
+                       </Picker>
                        </Border>
                    </VerticalStackLayout>
                </VerticalStackLayout>
            </Border>
            
            <!-- Warranty Period Card -->
-           <Border Style="{StaticResource Card}" 
-                   Padding="20" 
-                   Margin="0,0,0,15">
+           <Border StrokeThickness="1"
+                   Stroke="#3b4a6b"
+                   BackgroundColor="#18ffffff"
+                   StrokeShape="RoundRectangle 20"
+                   Padding="20">
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource Black}" 
+                           Offset="0,6" 
+                           Radius="18" 
+                           Opacity="0.3" />
+               </Border.Shadow>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e2a3e" Offset="0.0" />
+                       <GradientStop Color="#1a2332" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               
                <VerticalStackLayout Spacing="15">
-                   <Label Text="&#x1F4C5; Warranty Period" 
-                          Style="{StaticResource SubHeadline}"
+                   <Label Text="Warranty Period" 
+                          FontSize="20"
+                          FontAttributes="Bold"
+                          TextColor="#e0e7ff"
                           Margin="0,0,0,5" />
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Warranty Start Date *" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="12"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="14,10">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <DatePicker x:Name="PurchaseDatePicker" 
                                       Date="{x:Static sys:DateTime.Now}"
-                                      TextColor="{StaticResource Gray200}"
+                                      TextColor="#e0e7ff"
                                       BackgroundColor="Transparent"
-                                      Format="MMM dd, yyyy" />
+                                      Format="MMM dd, yyyy"
+                                      DateSelected="OnDateSelected" />
                        </Border>
                    </VerticalStackLayout>
                    
                    <VerticalStackLayout Spacing="8">
                        <Label Text="Warranty Length (in months) *" 
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}" />
-                       <Border Style="{StaticResource Card}"
-                               Padding="12"
-                               BackgroundColor="{StaticResource Gray850}">
+                              FontSize="13"
+                              TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="#4c5d7a"
+                               Padding="14,10">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                   <GradientStop Color="#1a2332" Offset="0.0" />
+                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
                            <Entry x:Name="WarrantyLengthEntry" 
                                   Placeholder="e.g. 12"
                                   Keyboard="Numeric"
-                                  PlaceholderColor="{StaticResource Gray500}"
-                                  TextColor="{StaticResource Gray100}"
-                                  BackgroundColor="Transparent" />
+                                  PlaceholderColor="#64748b"
+                                  TextColor="#e0e7ff"
+                                  BackgroundColor="Transparent"
+                                  TextChanged="OnEntryTextChanged" />
                        </Border>
                    </VerticalStackLayout>
                </VerticalStackLayout>
            </Border>
            
            <!-- Product Image Card -->
-           <Border Style="{StaticResource Card}" 
-                   Padding="20" 
-                   Margin="0,0,0,20">
+           <Border StrokeThickness="1"
+                   Stroke="#3b4a6b"
+                   BackgroundColor="#18ffffff"
+                   StrokeShape="RoundRectangle 20"
+                   Padding="20">
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource Black}" 
+                           Offset="0,6" 
+                           Radius="18" 
+                           Opacity="0.3" />
+               </Border.Shadow>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e2a3e" Offset="0.0" />
+                       <GradientStop Color="#1a2332" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               
                <VerticalStackLayout Spacing="15">
-                   <Label Text="&#x1F4CE; Product Image (Optional)" 
-                          Style="{StaticResource SubHeadline}"
+                   <Label Text="Product Image (Optional)" 
+                          FontSize="20"
+                          FontAttributes="Bold"
+                          TextColor="#e0e7ff"
                           Margin="0,0,0,5" />
                    
                    <!-- Image Preview -->
                    <Border x:Name="ImagePreviewFrame" 
                            IsVisible="False"
-                           BackgroundColor="{StaticResource Gray850}"
-                           Stroke="{StaticResource Gray700}"
+                           BackgroundColor="#0f1419"
+                           Stroke="#4c5d7a"
                            StrokeThickness="1"
                            HeightRequest="200"
                            Padding="5"
@@ -189,64 +374,138 @@
                                           WidthRequest="40" />
                        <Label x:Name="UploadStatusLabel"
                               Text="Uploading image..."
-                              Style="{StaticResource Caption}"
-                              TextColor="{StaticResource Gray400}"
+                              FontSize="13"
+                              TextColor="#94a3b8"
                               HorizontalOptions="Center" />
                    </VerticalStackLayout>
                    
                    <!-- Image Action Buttons -->
                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                       <Button x:Name="TakePhotoButton"
-                               Grid.Column="0"
-                               Text="&#x1F4F8; Take Photo"
-                               Clicked="OnTakePhotoClicked"
-                               Style="{StaticResource SecondaryButton}"
-                               HeightRequest="44" />
+                       <Border Grid.Column="0"
+                               StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="{StaticResource AddButtonStart}"
+                               Padding="12,12">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                   <GradientStop Color="#206366f1" Offset="0.0" />
+                                   <GradientStop Color="#304f46e5" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
+                           <Border.Shadow>
+                               <Shadow Brush="{StaticResource AddButtonStart}" 
+                                       Offset="0,4" 
+                                       Radius="12" 
+                                       Opacity="0.3" />
+                           </Border.Shadow>
+                           <Border.GestureRecognizers>
+                               <TapGestureRecognizer Tapped="OnTakePhotoClicked" />
+                           </Border.GestureRecognizers>
+                           <Label x:Name="TakePhotoButton"
+                                  Text="Take Photo"
+                                  FontSize="14"
+                                  FontAttributes="Bold"
+                                  TextColor="{StaticResource White}"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center" />
+                       </Border>
                        
-                       <Button x:Name="PickPhotoButton"
-                               Grid.Column="1"
-                               Text="&#x1F5BC; Gallery"
-                               Clicked="OnPickPhotoClicked"
-                               Style="{StaticResource SecondaryButton}"
-                               HeightRequest="44" />
+                       <Border Grid.Column="1"
+                               StrokeShape="RoundRectangle 14"
+                               StrokeThickness="1"
+                               Stroke="{StaticResource AddButtonStart}"
+                               Padding="12,12">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                   <GradientStop Color="#206366f1" Offset="0.0" />
+                                   <GradientStop Color="#304f46e5" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
+                           <Border.Shadow>
+                               <Shadow Brush="{StaticResource AddButtonStart}" 
+                                       Offset="0,4" 
+                                       Radius="12" 
+                                       Opacity="0.3" />
+                           </Border.Shadow>
+                           <Border.GestureRecognizers>
+                               <TapGestureRecognizer Tapped="OnPickPhotoClicked" />
+                           </Border.GestureRecognizers>
+                           <Label x:Name="PickPhotoButton"
+                                  Text="Gallery"
+                                  FontSize="14"
+                                  FontAttributes="Bold"
+                                  TextColor="{StaticResource White}"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center" />
+                       </Border>
                    </Grid>
                    
-                   <!-- Remove Image Button (only visible when image is selected) -->
-                   <Button x:Name="RemoveImageButton"
-                           Text="&#x1F5D1; Remove Image"
-                           Clicked="OnRemoveImageClicked"
+                   <!-- Remove Image Button -->
+                   <Border x:Name="RemoveImageButton"
                            IsVisible="False"
-                           BackgroundColor="Transparent"
-                           TextColor="{StaticResource Error}"
-                           BorderColor="{StaticResource Error}"
-                           BorderWidth="2"
-                           CornerRadius="8"
-                           HeightRequest="44" />
+                           StrokeShape="RoundRectangle 14"
+                           StrokeThickness="1"
+                           Stroke="{StaticResource AddButtonStart}"
+                           Padding="12,12">
+                       <Border.Background>
+                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                               <GradientStop Color="#206366f1" Offset="0.0" />
+                               <GradientStop Color="#304f46e5" Offset="1.0" />
+                           </LinearGradientBrush>
+                       </Border.Background>
+                       <Border.Shadow>
+                           <Shadow Brush="{StaticResource AddButtonStart}" 
+                                   Offset="0,4" 
+                                   Radius="12" 
+                                   Opacity="0.3" />
+                       </Border.Shadow>
+                       <Border.GestureRecognizers>
+                           <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
+                       </Border.GestureRecognizers>
+                       <Label Text="Remove Image"
+                              FontSize="14"
+                              FontAttributes="Bold"
+                              TextColor="{StaticResource AccentLight}"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                   </Border>
                </VerticalStackLayout>
            </Border>
            
            <!-- Required Fields Note -->
            <Label Text="* Required fields" 
-                  Style="{StaticResource Caption}" 
-                  TextColor="{StaticResource Gray500}"
+                  FontSize="12"
+                  TextColor="#64748b"
                   HorizontalOptions="Center"
-                  Margin="0,0,0,15" />
+                  Margin="0,0,0,5" />
            
            <!-- Add Button -->
-           <Button Text="&#x2713; Add Warranty" 
-                   Clicked="OnAddClicked"
-                   Style="{StaticResource PrimaryButton}"
-                   HeightRequest="56"
-                   CornerRadius="28"
-                   FontSize="18"
+           <Border StrokeThickness="0"
+                   StrokeShape="RoundRectangle 28"
+                   Padding="20,18"
                    Margin="0,0,0,20">
-               <Button.Shadow>
-                   <Shadow Brush="{StaticResource AccentLight}"
-                           Opacity="0.3"
-                           Radius="10"
-                           Offset="0,4" />
-               </Button.Shadow>
-           </Button>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                       <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                       <GradientStop Color="#5a67ea" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource AddButtonEnd}"
+                           Opacity="0.5"
+                           Radius="20"
+                           Offset="0,8" />
+               </Border.Shadow>
+               <Border.GestureRecognizers>
+                   <TapGestureRecognizer Tapped="OnAddClicked" />
+               </Border.GestureRecognizers>
+               <Label Text="Add Warranty"
+                      FontSize="18"
+                      FontAttributes="Bold"
+                      TextColor="{StaticResource White}"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center" />
+           </Border>
        </VerticalStackLayout>  
    </ScrollView>  
 </ContentPage>

@@ -2,6 +2,7 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Add;
 
@@ -13,6 +14,7 @@ public partial class AddContractPage : ContentPage
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
     private bool _isSaving = false; // Track if we're in the save process
+    private bool _hasUnsavedChanges = false;
 
     public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
     {
@@ -20,6 +22,107 @@ public partial class AddContractPage : ContentPage
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
+        
+        // Track changes
+        TitleEntry.TextChanged += OnFieldChanged;
+        ContractNumberEntry.TextChanged += OnFieldChanged;
+        PartyAEntry.TextChanged += OnFieldChanged;
+        PartyBEntry.TextChanged += OnFieldChanged;
+        ContractValueEntry.TextChanged += OnFieldChanged;
+        DescriptionEditor.TextChanged += OnFieldChanged;
+        ContractTypePicker.SelectedIndexChanged += OnFieldChanged;
+        StatusPicker.SelectedIndexChanged += OnFieldChanged;
+        CurrencyPicker.SelectedIndexChanged += OnFieldChanged;
+        StartDatePicker.DateSelected += OnFieldChanged;
+        EndDatePicker.DateSelected += OnFieldChanged;
+    }
+
+    private void OnFieldChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_hasUnsavedChanges && !_isSaving)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                await ShowUnsavedChangesDialog();
+            });
+            return true; // Prevent default back behavior to show our dialog first
+        }
+        return base.OnBackButtonPressed();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        if (!_hasUnsavedChanges || _isSaving)
+        {
+            await NavigateBack();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await AddContractAsync();
+        }
+        else
+        {
+            // Cleanup uploaded image if discarding
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch { }
+            }
+            
+            _hasUnsavedChanges = false;
+            await NavigateBack();
+        }
+    }
+
+    private async Task NavigateBack()
+    {
+        try
+        {
+            // Try Navigation.PopAsync first
+            if (Navigation != null && Navigation.NavigationStack.Count > 1)
+            {
+                await Navigation.PopAsync();
+            }
+            // Fallback to Shell.GoToAsync
+            else
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Navigation error: {ex.Message}");
+            // Last resort: try Shell navigation
+            try
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception shellEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Shell navigation error: {shellEx.Message}");
+            }
+        }
     }
 
     protected override void OnDisappearing()
@@ -156,13 +259,16 @@ public partial class AddContractPage : ContentPage
             }
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Image uploaded to: {uploadedImageUrl}");
 
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+
             // Update UI
             PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
-            TakePhotoButton.Text = "?? Retake Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Retake Photo";
+            PickPhotoButton.Text = "Change Image";
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -187,14 +293,17 @@ public partial class AddContractPage : ContentPage
                 await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
             }
             
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+            
             selectedImagePath = null;
             uploadedImageUrl = null;
             PreviewImage.Source = null;
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "?? Take Photo";
-            PickPhotoButton.Text = "??? Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
@@ -204,6 +313,11 @@ public partial class AddContractPage : ContentPage
     }
 
     private async void OnAddClicked(object sender, EventArgs e)
+    {
+        await AddContractAsync();
+    }
+
+    private async Task AddContractAsync()
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ||
@@ -299,7 +413,7 @@ public partial class AddContractPage : ContentPage
                 System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully added contract");
             }
             
-            await Navigation.PopAsync();
+            await NavigateBack();
         }
         catch (Exception ex)
         {

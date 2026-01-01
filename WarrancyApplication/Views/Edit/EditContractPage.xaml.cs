@@ -2,6 +2,7 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Edit;
 
@@ -16,9 +17,12 @@ public partial class EditContractPage : ContentPage
     private readonly string? _originalImageUrl;
     private bool _isSaving = false;
     private bool _imageChanged = false;
+    private bool _hasUnsavedChanges = false;
 
     public EditContractPage(Contract contract, Func<Contract, Task<bool>> onUpdateCallback)
     {
+        NavigationPage.SetHasNavigationBar(this, false);
+        
         InitializeComponent();
         
         _existingContract = contract ?? throw new ArgumentNullException(nameof(contract));
@@ -34,6 +38,96 @@ public partial class EditContractPage : ContentPage
         }
         
         LoadContractData();
+        
+        // Track changes
+        TitleEntry.TextChanged += OnFieldChanged;
+        ContractNumberEntry.TextChanged += OnFieldChanged;
+        PartyAEntry.TextChanged += OnFieldChanged;
+        PartyBEntry.TextChanged += OnFieldChanged;
+        ContractValueEntry.TextChanged += OnFieldChanged;
+        DescriptionEditor.TextChanged += OnFieldChanged;
+        ContractTypePicker.SelectedIndexChanged += OnFieldChanged;
+        StatusPicker.SelectedIndexChanged += OnFieldChanged;
+        CurrencyPicker.SelectedIndexChanged += OnFieldChanged;
+        StartDatePicker.DateSelected += OnFieldChanged;
+        EndDatePicker.DateSelected += OnFieldChanged;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        NavigationPage.SetHasNavigationBar(this, false);
+    }
+
+    private void OnFieldChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            await HandleBackNavigation();
+        });
+        return true;
+    }
+
+    private async Task HandleBackNavigation()
+    {
+        if (_isSaving || (!_hasUnsavedChanges && !_imageChanged))
+        {
+            await Navigation.PopAsync();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await SaveChanges();
+        }
+        else
+        {
+            await DiscardChanges();
+        }
+    }
+
+    private async Task SaveChanges()
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task DiscardChanges()
+    {
+        if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                System.Diagnostics.Debug.WriteLine("[EditContractPage] Cleaned up unsaved image");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup image: {ex.Message}");
+            }
+        }
+        
+        await Navigation.PopAsync();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        await HandleBackNavigation();
     }
 
     protected override void OnDisappearing()
@@ -43,36 +137,15 @@ public partial class EditContractPage : ContentPage
         if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
             uploadedImageUrl != _originalImageUrl)
         {
-            System.Diagnostics.Debug.WriteLine($"[EditContractPage] Page closing without save, cleaning up new image: {uploadedImageUrl}");
-            
             _ = Task.Run(async () =>
             {
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[EditContractPage] Successfully cleaned up new image");
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup new image: {ex.Message}");
-                }
-            });
-        }
-        
-        // If we're not saving and the page is still in the navigation stack, remove it
-        // This prevents the page from reappearing when navigating back
-        if (!_isSaving && Navigation.NavigationStack.Contains(this))
-        {
-            System.Diagnostics.Debug.WriteLine("[EditContractPage] Removing page from navigation stack");
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                try
-                {
-                    Navigation.RemovePage(this);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to remove page: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Cleanup failed: {ex.Message}");
                 }
             });
         }
@@ -149,8 +222,8 @@ public partial class EditContractPage : ContentPage
             };
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
     }
 
@@ -160,7 +233,7 @@ public partial class EditContractPage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await ToastService.ShowErrorAsync("Camera not supported", "Not Supported");
                 return;
             }
 
@@ -172,7 +245,7 @@ public partial class EditContractPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to take photo: {ex.Message}");
         }
     }
 
@@ -188,7 +261,7 @@ public partial class EditContractPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to pick photo: {ex.Message}");
         }
     }
 
@@ -215,6 +288,7 @@ public partial class EditContractPage : ContentPage
             uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
             
             _imageChanged = true;
+            _hasUnsavedChanges = true;
             
             UploadStatusLabel.Text = "Upload complete!";
             await Task.Delay(1000);
@@ -229,13 +303,13 @@ public partial class EditContractPage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
         catch (Exception ex)
         {
             LoadingIndicator.IsVisible = false;
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to process image: {ex.Message}");
         }
     }
 
@@ -251,20 +325,25 @@ public partial class EditContractPage : ContentPage
             selectedImagePath = null;
             uploadedImageUrl = null;
             _imageChanged = true;
+            _hasUnsavedChanges = true;
             PreviewImage.Source = null;
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
-
-            TakePhotoButton.Text = "?? Take Photo";
-            PickPhotoButton.Text = "??? Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to remove image: {ex.Message}");
         }
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task OnSaveClickedInternal()
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ||
@@ -272,13 +351,13 @@ public partial class EditContractPage : ContentPage
             string.IsNullOrWhiteSpace(PartyBEntry.Text) ||
             ContractTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Contract Number, Contract Type, Party A, Party B).", "OK");
+            await ToastService.ShowWarningAsync("Please fill in all required fields", "Validation");
             return;
         }
 
         if (EndDatePicker.Date <= StartDatePicker.Date)
         {
-            await DisplayAlert("Validation", "End Date must be after Start Date.", "OK");
+            await ToastService.ShowWarningAsync("End Date must be after Start Date", "Validation");
             return;
         }
 
@@ -289,7 +368,7 @@ public partial class EditContractPage : ContentPage
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in to update a contract.", "OK");
+                await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
                 return;
             }
@@ -318,12 +397,11 @@ public partial class EditContractPage : ContentPage
 
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                var imageElement = new ImageElement
+                contract.AddElement(new ImageElement
                 {
                     ImageUrl = uploadedImageUrl,
                     Order = 0
-                };
-                contract.AddElement(imageElement);
+                });
             }
             
             if (_imageChanged && !string.IsNullOrEmpty(_originalImageUrl) && 
@@ -333,10 +411,7 @@ public partial class EditContractPage : ContentPage
                 {
                     await _blobStorageService.DeleteFileAsync(_originalImageUrl);
                 }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to delete original image: {deleteEx.Message}");
-                }
+                catch { }
             }
 
             bool success = await onUpdate(contract);
@@ -352,17 +427,15 @@ public partial class EditContractPage : ContentPage
                     {
                         await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                     }
-                    catch (Exception cleanupEx)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup new image after failed save: {cleanupEx.Message}");
-                    }
+                    catch { }
                 }
                 
-                await DisplayAlert("Error", "Failed to update contract. Please try again.", "OK");
+                await ToastService.ShowErrorAsync("Failed to update contract");
                 return;
             }
             
-            await DisplayAlert("Success", "Contract updated successfully!", "OK");
+            await ToastService.ShowSuccessAsync("Contract updated successfully!");
+            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
@@ -376,13 +449,10 @@ public partial class EditContractPage : ContentPage
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                 }
-                catch (Exception cleanupEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup after exception: {cleanupEx.Message}");
-                }
+                catch { }
             }
             
-            await DisplayAlert("Error", $"An error occurred while updating the contract: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"An error occurred: {ex.Message}");
         }
     }
 }
