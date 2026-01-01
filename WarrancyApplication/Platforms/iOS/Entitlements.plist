@@ -5,7 +5,7 @@
 	<!-- Enable Keychain Sharing with automatic Team ID resolution -->
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.companyname.warrancyapplication</string>
+		<string>$(AppIdentifierPrefix)com.warrancy.mobile</string>
 		<string>$(AppIdentifierPrefix)com.microsoft.adalcache</string>
 	</array>
 </dict>
