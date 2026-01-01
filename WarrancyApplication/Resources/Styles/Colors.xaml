@@ -57,6 +57,18 @@
     <!--     STATUS & SEMANTIC COLORS             -->
     <!-- ========================================= -->
     
+    <!-- Status Badge Gradients - Active (Green) -->
+    <Color x:Key="StatusActiveStart">#10b981</Color>   <!-- Emerald 500 -->
+    <Color x:Key="StatusActiveEnd">#059669</Color>     <!-- Emerald 600 -->
+    
+    <!-- Status Badge Gradients - Expiring/Warning (Yellow/Orange) -->
+    <Color x:Key="StatusExpiringStart">#f59e0b</Color>  <!-- Amber 500 -->
+    <Color x:Key="StatusExpiringEnd">#d97706</Color>    <!-- Amber 600 -->
+    
+    <!-- Status Badge Gradients - Expired/Critical (Red) -->
+    <Color x:Key="StatusExpiredStart">#ef4444</Color>   <!-- Red 500 -->
+    <Color x:Key="StatusExpiredEnd">#dc2626</Color>     <!-- Red 600 -->
+    
     <!-- Success/Active States (Light Blue) -->
     <Color x:Key="Success">#60a5fa</Color>
     <Color x:Key="SuccessLight">#93c5fd</Color>

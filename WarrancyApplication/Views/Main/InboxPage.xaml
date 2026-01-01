@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Main.InboxPage"
              Title="Inbox"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource DarkBackground}">
     
     <Grid RowDefinitions="Auto,*">

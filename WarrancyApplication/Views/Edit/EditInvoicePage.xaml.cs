@@ -2,6 +2,7 @@ using Microsoft.Maui.Storage;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Edit;
 
@@ -16,9 +17,13 @@ public partial class EditInvoicePage : ContentPage
     private readonly string? _originalImageUrl;
     private bool _isSaving = false;
     private bool _imageChanged = false;
+    private bool _hasUnsavedChanges = false;
 
     public EditInvoicePage(Invoice invoice, Func<Invoice, Task<bool>> onUpdateCallback)
     {
+        // Hide navigation bar BEFORE InitializeComponent
+        NavigationPage.SetHasNavigationBar(this, false);
+        
         InitializeComponent();
         
         _existingInvoice = invoice ?? throw new ArgumentNullException(nameof(invoice));
@@ -34,6 +39,99 @@ public partial class EditInvoicePage : ContentPage
         }
         
         LoadInvoiceData();
+        
+        // Track changes on all input fields
+        TitleEntry.TextChanged += OnFieldChanged;
+        InvoiceNumberEntry.TextChanged += OnFieldChanged;
+        SupplierNameEntry.TextChanged += OnFieldChanged;
+        CustomerNameEntry.TextChanged += OnFieldChanged;
+        TotalAmountEntry.TextChanged += OnFieldChanged;
+        TaxAmountEntry.TextChanged += OnFieldChanged;
+        NetAmountEntry.TextChanged += OnFieldChanged;
+        DescriptionEditor.TextChanged += OnFieldChanged;
+        CurrencyPicker.SelectedIndexChanged += OnFieldChanged;
+        StatusPicker.SelectedIndexChanged += OnFieldChanged;
+        PaymentMethodPicker.SelectedIndexChanged += OnFieldChanged;
+        IssueDatePicker.DateSelected += OnFieldChanged;
+        DueDatePicker.DateSelected += OnFieldChanged;
+        PaymentDatePicker.DateSelected += OnFieldChanged;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        NavigationPage.SetHasNavigationBar(this, false);
+    }
+
+    private void OnFieldChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            await HandleBackNavigation();
+        });
+        return true;
+    }
+
+    private async Task HandleBackNavigation()
+    {
+        if (_isSaving || (!_hasUnsavedChanges && !_imageChanged))
+        {
+            await Navigation.PopAsync();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await SaveChanges();
+        }
+        else
+        {
+            await DiscardChanges();
+        }
+    }
+
+    private async Task SaveChanges()
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task DiscardChanges()
+    {
+        if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Cleaned up unsaved image");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to cleanup image: {ex.Message}");
+            }
+        }
+        
+        await Navigation.PopAsync();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        await HandleBackNavigation();
     }
 
     protected override void OnDisappearing()
@@ -43,36 +141,15 @@ public partial class EditInvoicePage : ContentPage
         if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
             uploadedImageUrl != _originalImageUrl)
         {
-            System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Page closing without save, cleaning up new image: {uploadedImageUrl}");
-            
             _ = Task.Run(async () =>
             {
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Successfully cleaned up new image");
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to cleanup new image: {ex.Message}");
-                }
-            });
-        }
-        
-        // If we're not saving and the page is still in the navigation stack, remove it
-        // This prevents the page from reappearing when navigating back
-        if (!_isSaving && Navigation.NavigationStack.Contains(this))
-        {
-            System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Removing page from navigation stack");
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                try
-                {
-                    Navigation.RemovePage(this);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to remove page: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Cleanup failed: {ex.Message}");
                 }
             });
         }
@@ -170,8 +247,8 @@ public partial class EditInvoicePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
     }
 
@@ -181,7 +258,7 @@ public partial class EditInvoicePage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await ToastService.ShowErrorAsync("Camera not supported", "Not Supported");
                 return;
             }
 
@@ -193,7 +270,7 @@ public partial class EditInvoicePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to take photo: {ex.Message}");
         }
     }
 
@@ -209,7 +286,7 @@ public partial class EditInvoicePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to pick photo: {ex.Message}");
         }
     }
 
@@ -261,14 +338,13 @@ public partial class EditInvoicePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
         catch (Exception ex)
         {
             LoadingIndicator.IsVisible = false;
-            System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Error processing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to process image: {ex.Message}");
         }
     }
 
@@ -291,17 +367,21 @@ public partial class EditInvoicePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "?? Take Photo";
-            PickPhotoButton.Text = "??? Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Error removing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to remove image: {ex.Message}");
         }
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task OnSaveClickedInternal()
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
@@ -310,24 +390,24 @@ public partial class EditInvoicePage : ContentPage
             string.IsNullOrWhiteSpace(TotalAmountEntry.Text) ||
             !decimal.TryParse(TotalAmountEntry.Text, out decimal totalAmount))
         {
-            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Invoice Number, Supplier Name, Customer Name, Total Amount).", "OK");
+            await ToastService.ShowWarningAsync("Please fill in all required fields", "Validation");
             return;
         }
 
         if (DueDatePicker.Date <= IssueDatePicker.Date)
         {
-            await DisplayAlert("Validation", "Due Date must be after Issue Date.", "OK");
+            await ToastService.ShowWarningAsync("Due Date must be after Issue Date", "Validation");
             return;
         }
 
         try
         {
-            _isSaving = true; // Mark that we're saving
+            _isSaving = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in to update an invoice.", "OK");
+                await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
                 return;
             }
@@ -349,64 +429,47 @@ public partial class EditInvoicePage : ContentPage
                 OwnerId = userId.Value
             };
 
-            // Parse tax amount if provided
             if (!string.IsNullOrWhiteSpace(TaxAmountEntry.Text) && 
                 decimal.TryParse(TaxAmountEntry.Text, out decimal taxAmount))
             {
                 invoice.TaxAmount = taxAmount;
             }
 
-            // Parse net amount if provided
             if (!string.IsNullOrWhiteSpace(NetAmountEntry.Text) && 
                 decimal.TryParse(NetAmountEntry.Text, out decimal netAmount))
             {
                 invoice.NetAmount = netAmount;
             }
 
-            // Set payment date if status is paid
             if (invoice.Status == "Paid")
             {
                 invoice.PaymentDate = PaymentDatePicker.Date.Date;
             }
 
-            // Handle image updates
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                // Add the new/existing image element
-                var imageElement = new ImageElement
+                invoice.AddElement(new ImageElement
                 {
                     ImageUrl = uploadedImageUrl,
                     Order = 0
-                };
-                invoice.AddElement(imageElement);
+                });
             }
             
-            // If image was changed and there was an original, delete the original
             if (_imageChanged && !string.IsNullOrEmpty(_originalImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {
-                System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Deleting original image after successful update: {_originalImageUrl}");
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(_originalImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Original image deleted successfully");
                 }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to delete original image: {deleteEx.Message}");
-                    // Don't fail the save if we can't delete the old image
-                }
+                catch { }
             }
 
-            System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Attempting to update invoice: {invoice.Title}");
             bool success = await onUpdate(invoice);
             
             if (!success)
             {
-                System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Failed to update invoice");
                 _isSaving = false;
-                
-                // If save failed and we uploaded a new image, try to clean it up
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
                 {
@@ -414,26 +477,19 @@ public partial class EditInvoicePage : ContentPage
                     {
                         await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                     }
-                    catch (Exception cleanupEx)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to cleanup new image after failed save: cleanupEx.Message");
-                    }
+                    catch { }
                 }
-                
-                await DisplayAlert("Error", "Failed to update invoice. Please try again.", "OK");
+                await ToastService.ShowErrorAsync("Failed to update invoice");
                 return;
             }
             
-            System.Diagnostics.Debug.WriteLine("[EditInvoicePage] Successfully updated invoice");
-            await DisplayAlert("Success", "Invoice updated successfully!", "OK");
+            await ToastService.ShowSuccessAsync("Invoice updated successfully!");
+            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Exception: {ex.Message}");
-            
-            // Cleanup on exception
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {
@@ -441,13 +497,9 @@ public partial class EditInvoicePage : ContentPage
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                 }
-                catch (Exception cleanupEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditInvoicePage] Failed to cleanup after exception: {cleanupEx.Message}");
-                }
+                catch { }
             }
-            
-            await DisplayAlert("Error", $"An error occurred while updating the invoice: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"An error occurred: {ex.Message}");
         }
     }
 }

@@ -52,6 +52,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
     // Refresh state
     private bool _isRefreshing;
+    
+    // Flag to prevent multiple concurrent modal presentations
+    private bool _isShowingModal = false;
 
     // Properties
     public string GreetingMessage
@@ -471,11 +474,15 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         RecentDocuments.Clear();
         var recentItems = new List<DocumentItem>();
+        var now = DateTime.Now;
 
         // Recent warranties
         foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
         {
             var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var daysUntilExpiration = (warranty.ExpirationDate - now).Days;
+            string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
+            
             recentItems.Add(new DocumentItem
             {
                 Icon = "???",
@@ -483,7 +490,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Subtitle = "Warranty",
                 Date = GetTimeAgo(warranty.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
-                DocumentType = "Warranty"
+                DocumentType = "Warranty",
+                Status = status
             });
         }
 
@@ -491,6 +499,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
         {
             var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var daysUntilEnd = (contract.EndDate - now).Days;
+            string status = daysUntilEnd < 0 ? "Expired" : (daysUntilEnd <= 30 ? "Expiring" : "Active");
+            
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
@@ -498,7 +509,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Subtitle = "Contract",
                 Date = GetTimeAgo(contract.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
-                DocumentType = "Contract"
+                DocumentType = "Contract",
+                Status = status
             });
         }
 
@@ -506,6 +518,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
         {
             var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var daysUntilDue = (invoice.DueDate - now).Days;
+            string status = daysUntilDue < 0 ? "Overdue" : (daysUntilDue <= 7 ? "Expiring" : "Active");
+            
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
@@ -513,7 +528,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Subtitle = "Invoice",
                 Date = GetTimeAgo(invoice.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
-                DocumentType = "Invoice"
+                DocumentType = "Invoice",
+                Status = status
             });
         }
 
@@ -521,6 +537,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
         {
             var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var daysUntilExpiration = (certificate.ExpirationDate - now).Days;
+            string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
+            
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
@@ -528,7 +547,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Subtitle = "Certificate",
                 Date = GetTimeAgo(certificate.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
-                DocumentType = "Certificate"
+                DocumentType = "Certificate",
+                Status = status
             });
         }
 
@@ -549,28 +569,36 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var expiringWarranties = _warranties
             .Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow)
             .OrderBy(w => w.ExpirationDate)
-            .Select(w => new ExpiringDocumentItem
-            {
-                Icon = "???",
-                Title = w.ProductName,
-                Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
-                DaysLeft = $"{(w.ExpirationDate - now).Days}d",
-                ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
-                DocumentType = "Warranty"
+            .Select(w => {
+                var daysLeft = (w.ExpirationDate - now).Days;
+                return new ExpiringDocumentItem
+                {
+                    Icon = "???",
+                    Title = w.ProductName,
+                    Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
+                    DaysLeft = $"{daysLeft}d",
+                    ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                    DocumentType = "Warranty",
+                    Status = daysLeft <= 7 ? "Expiring" : "Active"
+                };
             });
 
         // Expiring contracts
         var expiringContracts = _contracts
             .Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow)
             .OrderBy(c => c.EndDate)
-            .Select(c => new ExpiringDocumentItem
-            {
-                Icon = "??",
-                Title = c.ContractNumber,
-                Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
-                DaysLeft = $"{(c.EndDate - now).Days}d",
-                ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
-                DocumentType = "Contract"
+            .Select(c => {
+                var daysLeft = (c.EndDate - now).Days;
+                return new ExpiringDocumentItem
+                {
+                    Icon = "??",
+                    Title = c.ContractNumber,
+                    Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
+                    DaysLeft = $"{daysLeft}d",
+                    ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                    DocumentType = "Contract",
+                    Status = daysLeft <= 7 ? "Expiring" : "Active"
+                };
             });
 
         foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
@@ -679,18 +707,38 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     // Quick action handlers
     private async void OnAddDocumentClicked(object sender, EventArgs e)
     {
+        // Prevent multiple concurrent modal presentations
+        if (_isShowingModal)
+        {
+            System.Diagnostics.Debug.WriteLine("[HomePage] Modal already showing, ignoring click");
+            return;
+        }
+        
         try
         {
-            // Show custom modal instead of DocumentTypeSelectionPage
+            _isShowingModal = true;
+            System.Diagnostics.Debug.WriteLine("[HomePage] Add button clicked - showing modal");
+            
+            // Show custom modal
             var modal = new Views.Shared.AddDocumentModal();
             await Navigation.PushModalAsync(modal);
 
-            // Wait for modal to close and check selection
-            await Task.Delay(100); // Small delay to ensure modal is closed
+            System.Diagnostics.Debug.WriteLine("[HomePage] Modal pushed, waiting for dismissal...");
+            
+            // Wait for the modal to be dismissed and get the selection
+            // The modal will be popped when user makes a selection or cancels
+            while (Navigation.ModalStack.Contains(modal))
+            {
+                await Task.Delay(100);
+            }
 
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Modal closed. Selected type: {modal.SelectedType}");
+
+            // Navigate based on selection
             switch (modal.SelectedType)
             {
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Warranty:
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to AddWarrantyPage");
                     var addWarrantyPage = new Views.Add.AddWarrantyPage(async (warranty) =>
                     {
                         var success = await WarrantyRepository.AddWarrantyAsync(warranty);
@@ -704,6 +752,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Contract:
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to AddContractPage");
                     var addContractPage = new Views.Add.AddContractPage(async (contract) =>
                     {
                         var success = await ContractRepository.AddContractAsync(contract);
@@ -717,6 +766,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Invoice:
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to AddInvoicePage");
                     var addInvoicePage = new Views.Add.AddInvoicePage(async (invoice) =>
                     {
                         var success = await InvoiceRepository.AddInvoiceAsync(invoice);
@@ -730,6 +780,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Certificate:
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to AddCertificatePage");
                     var addCertificatePage = new Views.Add.AddCertificatePage(async (certificate) =>
                     {
                         var success = await CertificateRepository.AddCertificateAsync(certificate);
@@ -744,6 +795,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.None:
                     // User cancelled, do nothing
+                    System.Diagnostics.Debug.WriteLine("[HomePage] User cancelled document selection");
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.File:
@@ -758,7 +810,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[HomePage] Error in OnAddDocumentClicked: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Stack trace: {ex.StackTrace}");
             await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+        }
+        finally
+        {
+            _isShowingModal = false;
         }
     }
 
@@ -1110,6 +1167,7 @@ public class DocumentItem : INotifyPropertyChanged
     public string Subtitle { get; set; }
     public string Date { get; set; }
     public string DocumentType { get; set; }
+    public string Status { get; set; } = "Active"; // Default status
     
     public string ImageUrl
     {
@@ -1141,6 +1199,7 @@ public class ExpiringDocumentItem : INotifyPropertyChanged
     public string Subtitle { get; set; }
     public string DaysLeft { get; set; }
     public string DocumentType { get; set; }
+    public string Status { get; set; } = "Expiring"; // Default expiring status
     
     public string ImageUrl
     {

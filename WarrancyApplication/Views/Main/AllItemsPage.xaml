@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.AllItemsPage"
              x:Name="AllItemsPageRef"
-             Title="All Items" 
+             Title="All Items"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource GradientStart}">
     
     <Grid>
@@ -15,11 +16,8 @@
                     StrokeThickness="0" 
                     Padding="0"
                     Margin="0"
-                    BackgroundColor="Transparent">
-                <Border.GestureRecognizers>
-                    <SwipeGestureRecognizer Direction="Up" Swiped="OnSwipeUp" />
-                    <SwipeGestureRecognizer Direction="Down" Swiped="OnSwipeDown" />
-                </Border.GestureRecognizers>
+                    BackgroundColor="Transparent"
+                    VerticalOptions="Start">
                 <Grid>
                     <!-- Header Content -->
                     <StackLayout x:Name="HeaderContent" Padding="20,24,20,20" Spacing="20">
@@ -67,60 +65,50 @@
                                               WidthRequest="36" 
                                               HeightRequest="36"
                                               VerticalOptions="Center">
-                                            <!-- Outer glow ring -->
+                                            <!-- Subtle outer glow ring with transparency -->
                                             <Border StrokeShape="RoundRectangle 18"
                                                     StrokeThickness="0"
                                                     WidthRequest="36"
                                                     HeightRequest="36"
-                                                    x:Name="IndicatorGlowRing">
+                                                    x:Name="IndicatorGlowRing"
+                                                    Opacity="0.25">
                                                 <Border.Background>
-                                                    <RadialGradientBrush Center="0.5,0.5" Radius="0.8">
+                                                    <RadialGradientBrush Center="0.5,0.5" Radius="1.0">
                                                         <GradientStop Color="#8b5cf6" Offset="0.0" />
-                                                        <GradientStop Color="#6366f1" Offset="0.5" />
+                                                        <GradientStop Color="#6366f1" Offset="0.3" />
                                                         <GradientStop Color="Transparent" Offset="1.0" />
                                                     </RadialGradientBrush>
                                                 </Border.Background>
-                                                <Border.Shadow>
-                                                    <Shadow Brush="#8b5cf6" 
-                                                            Offset="0,0" 
-                                                            Radius="16" 
-                                                            Opacity="0.6" />
-                                                </Border.Shadow>
                                             </Border>
                                             
-                                            <!-- Main indicator button with glossy effect -->
+                                            <!-- Main indicator button with glass effect -->
                                             <Border StrokeShape="RoundRectangle 14"
-                                                    StrokeThickness="2"
+                                                    StrokeThickness="1"
                                                     Stroke="#a78bfa"
                                                     WidthRequest="28"
                                                     HeightRequest="28"
                                                     HorizontalOptions="Center"
-                                                    VerticalOptions="Center">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                        <GradientStop Color="#7c3aed" Offset="0.0" />
-                                                        <GradientStop Color="#6366f1" Offset="0.5" />
-                                                        <GradientStop Color="#4f46e5" Offset="1.0" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
+                                                    VerticalOptions="Center"
+                                                    BackgroundColor="#15ffffff"
+                                                    Opacity="0.85">
                                                 <Border.Shadow>
                                                     <Shadow Brush="#000000" 
                                                             Offset="0,2" 
-                                                            Radius="4" 
-                                                            Opacity="0.3" />
+                                                            Radius="8" 
+                                                            Opacity="0.2" />
                                                 </Border.Shadow>
                                                 
                                                 <Grid>
-                                                    <!-- Shine/gloss overlay on top half -->
+                                                    <!-- Glass shine effect on top -->
                                                     <Border StrokeShape="RoundRectangle 14,14,0,0"
                                                             StrokeThickness="0"
                                                             VerticalOptions="Start"
-                                                            HeightRequest="12"
+                                                            HeightRequest="10"
                                                             Margin="0"
-                                                            Opacity="0.4">
+                                                            BackgroundColor="Transparent">
                                                         <Border.Background>
                                                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                                <GradientStop Color="#ffffff" Offset="0.0" />
+                                                                <GradientStop Color="#40ffffff" Offset="0.0" />
                                                                 <GradientStop Color="Transparent" Offset="1.0" />
                                                             </LinearGradientBrush>
                                                         </Border.Background>
@@ -129,7 +117,7 @@
                                                     <!-- Chevron/Arrow icon using Path -->
                                                     <Path x:Name="CollapseIndicator"
                                                           Data="M 8,11 L 14,17 L 20,11"
-                                                          Stroke="#ffffff"
+                                                          Stroke="#e0e7ff"
                                                           StrokeThickness="2.5"
                                                           StrokeLineCap="Round"
                                                           StrokeLineJoin="Round"
@@ -139,13 +127,8 @@
                                                           Aspect="Uniform"
                                                           HeightRequest="14"
                                                           WidthRequest="14"
-                                                          Rotation="0">
-                                                        <Path.Shadow>
-                                                            <Shadow Brush="#000000" 
-                                                                    Offset="0,1" 
-                                                                    Radius="2" 
-                                                                    Opacity="0.4" />
-                                                        </Path.Shadow>
+                                                          Rotation="0"
+                                                          Opacity="0.9">
                                                     </Path>
                                                 </Grid>
                                             </Border>
@@ -185,16 +168,31 @@
                                 <!-- Status Quick Filters Row - Themed -->
                                 <StackLayout x:Name="QuickFiltersSection" Spacing="8">
                                     <StackLayout Orientation="Horizontal" Spacing="6">
-                                        <!-- Status/activity icon - pulse/signal wave -->
-                                        <Path Data="M3 12h4l3-9 4 18 3-9h4"
-                                              Fill="Transparent"
-                                              Stroke="{StaticResource TemplateButtonStart}"
-                                              StrokeThickness="2"
-                                              StrokeLineCap="Round"
-                                              StrokeLineJoin="Round"
-                                              WidthRequest="14"
+                                        <!-- Status icon - three horizontal bars -->
+                                        <Grid WidthRequest="14" 
                                               HeightRequest="14"
-                                              VerticalOptions="Center" />
+                                              VerticalOptions="Center">
+                                            <BoxView Color="{StaticResource TemplateButtonStart}"
+                                                     WidthRequest="12"
+                                                     HeightRequest="2"
+                                                     CornerRadius="1"
+                                                     VerticalOptions="Start"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,2,0,0" />
+                                            <BoxView Color="{StaticResource TemplateButtonStart}"
+                                                     WidthRequest="12"
+                                                     HeightRequest="2"
+                                                     CornerRadius="1"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="Center" />
+                                            <BoxView Color="{StaticResource TemplateButtonStart}"
+                                                     WidthRequest="12"
+                                                     HeightRequest="2"
+                                                     CornerRadius="1"
+                                                     VerticalOptions="End"
+                                                     HorizontalOptions="Center"
+                                                     Margin="0,0,0,2" />
+                                        </Grid>
                                         <Label Text="Status" 
                                                FontSize="12" 
                                                FontAttributes="Bold"
@@ -411,30 +409,39 @@
             </Border>
 
             <!-- Enhanced Document List Area with Rich Gradients -->
-            <RefreshView Grid.Row="1"
-                         x:Name="RefreshView"
-                         IsRefreshing="{Binding IsRefreshing}"
-                         Command="{Binding RefreshCommand}"
-                         RefreshColor="{StaticResource TemplateButtonStart}">
-                <!-- Animated gradient background for the list area -->
-                <RefreshView.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#0f1629" Offset="0.0" />
-                        <GradientStop Color="#1a2138" Offset="0.5" />
-                        <GradientStop Color="#0f1629" Offset="1.0" />
-                    </LinearGradientBrush>
-                </RefreshView.Background>
+            <Grid Grid.Row="1"
+                  VerticalOptions="FillAndExpand"
+                  BackgroundColor="Transparent">
                 
-                <CollectionView x:Name="DocumentsCollectionView"
-                                ItemsSource="{Binding FilteredDocuments}"
-                                BackgroundColor="Transparent"
-                                SelectionMode="Single"
-                                SelectionChanged="OnDocumentSelected"
-                                Scrolled="OnCollectionViewScrolled"
-                                Margin="0,8,0,0">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                <!-- Add RefreshView for pull-to-refresh -->
+                <RefreshView x:Name="RefreshView"
+                             IsRefreshing="{Binding IsRefreshing}"
+                             Command="{Binding RefreshCommand}"
+                             RefreshColor="#a78bfa">
+                    <CollectionView x:Name="DocumentsCollectionView"
+                                    ItemsSource="{Binding FilteredDocuments}"
+                                    BackgroundColor="Transparent"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnDocumentSelected"
+                                    Scrolled="OnCollectionViewScrolled"
+                                    ItemsUpdatingScrollMode="KeepScrollOffset"
+                                    RemainingItemsThreshold="5"
+                                    Margin="0,8,0,0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
                             <Grid Margin="18,8,18,8">
+                                <!-- Remove selection visual feedback at Grid level -->
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal" />
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                
                                 <!-- Premium document card with enhanced gradient -->
                                 <Border StrokeShape="RoundRectangle 20"
                                         StrokeThickness="1.5"
@@ -548,26 +555,29 @@
                                             
                                             <!-- Status badge and menu -->
                                             <StackLayout Orientation="Horizontal" HorizontalOptions="End" VerticalOptions="Start" Spacing="10">
-                                                <!-- Enhanced status badge with glow -->
-                                                <Border StrokeShape="RoundRectangle 14"
+                                                <!-- Enhanced status badge with gradient and oval shape -->
+                                                <Border StrokeShape="RoundRectangle 16"
                                                         StrokeThickness="0"
-                                                        Padding="14,7">
+                                                        Padding="16,8"
+                                                        MinimumWidthRequest="85">
                                                     <Border.Background>
                                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="{Binding StatusColor}" Offset="0.0" />
-                                                            <GradientStop Color="{Binding StatusColor}" Offset="1.0" />
+                                                            <GradientStop Color="{Binding Status, Converter={StaticResource StatusToGradientStartConverter}}" Offset="0.0" />
+                                                            <GradientStop Color="{Binding Status, Converter={StaticResource StatusToGradientEndConverter}}" Offset="1.0" />
                                                         </LinearGradientBrush>
                                                     </Border.Background>
                                                     <Border.Shadow>
-                                                        <Shadow Brush="{Binding StatusColor}" 
+                                                        <Shadow Brush="{Binding Status, Converter={StaticResource StatusToGradientStartConverter}}" 
                                                                 Offset="0,2" 
-                                                                Radius="8" 
-                                                                Opacity="0.6" />
+                                                                Radius="10" 
+                                                                Opacity="0.4" />
                                                     </Border.Shadow>
                                                     <Label Text="{Binding Status}" 
-                                                           FontSize="11" 
+                                                           FontSize="12" 
                                                            FontAttributes="Bold"
-                                                           TextColor="{StaticResource White}" />
+                                                           TextColor="#FFFFFF"
+                                                           HorizontalOptions="Center"
+                                                           VerticalOptions="Center" />
                                                 </Border>
                                                 
                                                 <!-- Enhanced menu button -->
@@ -611,18 +621,6 @@
                                             <StackLayout Orientation="Horizontal" Spacing="24">
                                                 <!-- Expiration info -->
                                                 <StackLayout Orientation="Horizontal" Spacing="8" HorizontalOptions="FillAndExpand">
-                                                    <!-- Calendar icon with glow -->
-                                                    <Border WidthRequest="20" HeightRequest="20"
-                                                            StrokeThickness="0"
-                                                            BackgroundColor="#3d4f6a"
-                                                            StrokeShape="RoundRectangle 6">
-                                                        <Path Data="M8 2v2M16 2v2M3 8h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
-                                                              Fill="#7c8ba8"
-                                                              WidthRequest="12"
-                                                              HeightRequest="12"
-                                                              HorizontalOptions="Center"
-                                                              VerticalOptions="Center" />
-                                                    </Border>
                                                     <Label Text="{Binding ExpirationText}" 
                                                            FontSize="13" 
                                                            TextColor="#b0c0d8"
@@ -760,48 +758,113 @@
                         </ContentView>
                     </CollectionView.EmptyView>
                 </CollectionView>
-            </RefreshView>
+                </RefreshView>
+            </Grid>
         </Grid>
 
-        <!-- Modern Floating Action Button with Gradient -->
-        <Border x:Name="AddButton"
-                WidthRequest="64"
-                HeightRequest="64"
-                StrokeShape="RoundRectangle 32"
-                StrokeThickness="0"
-                HorizontalOptions="End"
-                VerticalOptions="End"
-                Margin="20,0,20,80">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
-                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
-                </LinearGradientBrush>
-            </Border.Background>
-            <Border.Shadow>
-                <Shadow Brush="{StaticResource TemplateButtonEnd}"
-                        Offset="0,6"
-                        Radius="16"
-                        Opacity="0.5" />
-            </Border.Shadow>
-            <StackLayout HorizontalOptions="Center" VerticalOptions="Center">
-                <!-- Plus icon using Grid -->
+        <!-- Enhanced Floating Action Button with Pulsing Animation -->
+        <Grid x:Name="AddButtonContainer"
+              WidthRequest="80"
+              HeightRequest="80"
+              HorizontalOptions="End"
+              VerticalOptions="End"
+              Margin="20,0,20,80">
+            
+            <!-- Animated pulsing ring -->
+            <Border x:Name="AddButtonPulseRing"
+                    WidthRequest="80"
+                    HeightRequest="80"
+                    StrokeShape="RoundRectangle 40"
+                    StrokeThickness="3"
+                    Stroke="#a78bfa"
+                    BackgroundColor="Transparent"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Opacity="0.4"
+                    Scale="1.0">
+                <Border.Shadow>
+                    <Shadow Brush="#a78bfa"
+                            Offset="0,0"
+                            Radius="20"
+                            Opacity="0.6" />
+                </Border.Shadow>
+            </Border>
+            
+            <!-- Secondary glow ring -->
+            <Border x:Name="AddButtonGlowRing"
+                    WidthRequest="74"
+                    HeightRequest="74"
+                    StrokeShape="RoundRectangle 37"
+                    StrokeThickness="0"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Opacity="0.3">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.5" Radius="0.8">
+                        <GradientStop Color="#8b5cf6" Offset="0.0" />
+                        <GradientStop Color="#6366f1" Offset="0.5" />
+                        <GradientStop Color="Transparent" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+            
+            <!-- Main button -->
+            <Border x:Name="AddButton"
+                    WidthRequest="64"
+                    HeightRequest="64"
+                    StrokeShape="RoundRectangle 32"
+                    StrokeThickness="0"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource AddButtonEnd}"
+                            Offset="0,8"
+                            Radius="24"
+                            Opacity="0.7" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAddButtonClicked" />
+                </Border.GestureRecognizers>
+                
                 <Grid>
-                    <BoxView Color="{StaticResource White}"
-                             WidthRequest="3"
-                             HeightRequest="20"
-                             CornerRadius="1.5"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Center" />
-                    <BoxView Color="{StaticResource White}"
-                             WidthRequest="20"
-                             HeightRequest="3"
-                             CornerRadius="1.5"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Center" />
+                    <!-- Shimmer effect overlay -->
+                    <Border StrokeShape="RoundRectangle 32"
+                            StrokeThickness="0"
+                            WidthRequest="64"
+                            HeightRequest="64"
+                            Opacity="0.2">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#ffffff" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    
+                    <!-- Plus icon -->
+                    <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                        <BoxView Color="{StaticResource White}"
+                                 WidthRequest="3.5"
+                                 HeightRequest="22"
+                                 CornerRadius="1.75"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center" />
+                        <BoxView Color="{StaticResource White}"
+                                 WidthRequest="22"
+                                 HeightRequest="3.5"
+                                 CornerRadius="1.75"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center" />
+                    </Grid>
                 </Grid>
-            </StackLayout>
-        </Border>
-
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
