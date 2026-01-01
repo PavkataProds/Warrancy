@@ -184,6 +184,9 @@
 	  <MauiXaml Update="Views\Shared\FilterOptionsPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\Shared\ReauthRequiredDialog.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\Shared\SignOutConfirmDialog.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

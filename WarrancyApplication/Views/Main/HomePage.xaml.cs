@@ -12,7 +12,12 @@ namespace WarrancyApplication.Views.Main;
 public partial class HomePage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService = AuthenticationService.Instance;
+    private readonly IServerHealthService _serverHealth = new ServerHealthService();
     private Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
+
+    private bool _isOutageVisible;
+    private string _outageTitle = string.Empty;
+    private string _outageMessage = string.Empty;
     
     // Storage threshold for membership (in MB) - lowered for demo visibility
     private const double FREE_STORAGE_LIMIT_MB = 100;
@@ -182,13 +187,35 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         set => SetProperty(ref _isRefreshing, value);
     }
 
+    public bool IsOutageVisible
+    {
+        get => _isOutageVisible;
+        set => SetProperty(ref _isOutageVisible, value);
+    }
+
+    public string OutageTitle
+    {
+        get => _outageTitle;
+        set => SetProperty(ref _outageTitle, value);
+    }
+
+    public string OutageMessage
+    {
+        get => _outageMessage;
+        set => SetProperty(ref _outageMessage, value);
+    }
+
     public ICommand RefreshCommand { get; }
+    public ICommand RetryCommand { get; }
+    public ICommand OpenSettingsCommand { get; }
 
     public HomePage()
     {
         InitializeComponent();
         _chartDrawable = new DonutChartDrawable();
         RefreshCommand = new Command(async () => await ExecuteRefreshCommand());
+        RetryCommand = new Command(async () => await ExecuteRetryCommand());
+        OpenSettingsCommand = new Command(async () => await OpenDeviceSettingsAsync());
         BindingContext = this;
         
         // Set the chart drawable immediately
@@ -196,6 +223,46 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         
         InitializeUser();
         SetGreetingMessage();
+    }
+
+    private void SetOutageState(ConnectivityStatusHelper.OutageKind kind)
+    {
+        switch (kind)
+        {
+            case ConnectivityStatusHelper.OutageKind.NoInternet:
+                OutageTitle = "No internet connection";
+                OutageMessage = "Check Wi?Fi or mobile data, then try again.";
+                IsOutageVisible = true;
+                break;
+            case ConnectivityStatusHelper.OutageKind.ServerUnreachable:
+                OutageTitle = "Server unavailable";
+                OutageMessage = "Our servers are not responding right now. This may be temporary, or your network may be blocking access.";
+                IsOutageVisible = true;
+                break;
+            default:
+                IsOutageVisible = false;
+                OutageTitle = string.Empty;
+                OutageMessage = string.Empty;
+                break;
+        }
+    }
+
+    private async Task ExecuteRetryCommand()
+    {
+        await ExecuteRefreshCommand();
+    }
+
+    private static Task OpenDeviceSettingsAsync()
+    {
+        try
+        {
+            AppInfo.ShowSettingsUI();
+        }
+        catch
+        {
+        }
+
+        return Task.CompletedTask;
     }
 
     private async void InitializeUser()
@@ -304,25 +371,32 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         base.OnNavigatedTo(args);
         System.Diagnostics.Debug.WriteLine("[HomePage] OnNavigatedTo called - Refreshing dashboard");
-        
-        // Use fire-and-forget for refresh on navigation
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await LoadDashboardData();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[HomePage] Refresh error: {ex.Message}");
-            }
-        });
+
+        // Avoid running an unobserved background refresh that can race UI state (outage banner).
+        // Rely on OnAppearing and user-initiated refresh instead.
     }
 
     private async Task LoadDashboardData()
     {
         try
         {
+            if (!ConnectivityStatusHelper.IsInternetAvailable())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet);
+                return;
+            }
+
+            // If internet is up but server is down, repositories may swallow exceptions and we'd never know.
+            // Probe server health first to surface a deterministic "server unavailable" state.
+            if (!await _serverHealth.IsServerReachableAsync())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
+                return;
+            }
+
+            // Server reachable: clear any previous outage banner
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
+
             // Load all data in parallel
             await Task.WhenAll(
                 LoadWarranties(),
@@ -331,20 +405,41 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 LoadCertificates()
             );
 
+            if (!ConnectivityStatusHelper.IsInternetAvailable())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet);
+                return;
+            }
+
+            // Probe again after the load to catch mid-refresh outages.
+            if (!await _serverHealth.IsServerReachableAsync())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
+                return;
+            }
+
             // Update UI on main thread
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 UpdateStatistics();
                 LoadRecentDocuments();
                 LoadExpiringDocuments();
+                SetOutageState(ConnectivityStatusHelper.OutageKind.None);
             });
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading dashboard data: {ex.Message}");
+
+            var outageKind = ConnectivityStatusHelper.GetOutageKind(ex);
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(outageKind));
+
             await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                await DisplayAlert("Error", "Failed to load dashboard data. Please check your connection.", "OK");
+                if (outageKind == ConnectivityStatusHelper.OutageKind.None)
+                {
+                    await DisplayAlert("Error", "Failed to load dashboard data. Please try again.", "OK");
+                }
             });
         }
     }
@@ -625,7 +720,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error refreshing dashboard: {ex.Message}");
-            await DisplayAlert("Refresh Failed", "Unable to refresh dashboard. Please check your connection.", "OK");
+
+            var outageKind = ConnectivityStatusHelper.GetOutageKind(ex);
+            SetOutageState(outageKind);
+
+            if (outageKind == ConnectivityStatusHelper.OutageKind.None)
+            {
+                await DisplayAlert("Refresh Failed", "Unable to refresh dashboard. Please try again.", "OK");
+            }
         }
         finally
         {
