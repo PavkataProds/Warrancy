@@ -1,5 +1,9 @@
 using Microsoft.Identity.Client;
 
+#if IOS
+using ObjCRuntime;
+#endif
+
 namespace WarrancyApplication.Services;
 
 /// <summary>
@@ -21,8 +25,10 @@ public static class EntraConfig
         "offline_access"    // Required for refresh tokens (silent authentication)
     };
     
-    // iOS Keychain Security Group (using bundle identifier - let system resolve team ID)
-    public const string IOSKeychainSecurityGroup = "com.companyname.warrancyapplication";
+    // iOS Keychain Security Group.
+    // For MSAL.NET iOS token cache, the recommended shared group is "com.microsoft.adalcache".
+    // This requires Keychain Sharing entitlements and proper signing (Team ID) on real devices.
+    public const string IOSKeychainSecurityGroup = "com.microsoft.adalcache";
     
     // Parent window/activity for Android and Windows
     public static object? ParentWindow { get; set; }
@@ -57,9 +63,20 @@ public static class EntraConfig
 #if ANDROID
                     builder = builder.WithParentActivityOrWindow(() => ParentWindow);
 #elif IOS
-                    // Re-enable keychain security group with certificate
-                    System.Diagnostics.Debug.WriteLine($"[EntraConfig] Setting iOS keychain security group: {IOSKeychainSecurityGroup}");
-                    builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
+                    // On iOS, MSAL uses the keychain for token caching.
+                    // A custom keychain access group requires matching entitlements + a stable AppIdentifierPrefix (Team ID).
+                    // On the simulator (and/or without a paid Apple Developer account/team), this frequently shows up as
+                    // "missing_entitlements" / "keychain access groups not enabled".
+                    // Fix: use the default keychain group on simulator; enable the custom group on real devices.
+                    if (ObjCRuntime.Runtime.Arch != ObjCRuntime.Arch.SIMULATOR)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[EntraConfig] Setting iOS keychain security group: {IOSKeychainSecurityGroup}");
+                        builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine("[EntraConfig] iOS Simulator detected - using default keychain group (no custom keychain access group)");
+                    }
 #endif
 
                     var app = builder.Build();

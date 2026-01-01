@@ -1,26 +1,39 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+		<!--
+		Work laptop is pinned to Xcode 16.x.
+		.NET 9 iOS workload currently requires a newer Xcode, so we keep Android/Windows on net9
+		and use net8 toolchain for iOS/MacCatalyst so builds work on macOS.
+		-->
+		<TargetFrameworks>net9.0-android;net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net9.0-android;net9.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
 		<!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
 
+		<!-- Runtime identifiers for iOS (must be declared before Codesign* properties) -->
+		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">iossimulator-x64</RuntimeIdentifier>
+		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Release'">iossimulator-arm64</RuntimeIdentifier>
+
 		<!-- iOS configuration for both Simulator and Device -->
-		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">iPhone Developer</CodesignKey>
-		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Automatic</CodesignProvision>
-		<!-- Add your Team ID when you get the developer account -->
-		<DevelopmentTeam Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">YOUR_TEAM_ID_HERE</DevelopmentTeam>
+		<!-- Simulator builds should not require a paid developer account / signing identity -->
+		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'">-</CodesignKey>
+		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'"></CodesignProvision>
+		<!-- Device builds: set DevelopmentTeam + CodesignKey once you have an Apple Developer account -->
+		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True'">iPhone Developer</CodesignKey>
+		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True'">Automatic</CodesignProvision>
+		<!--
+			Device signing needs a Team ID. Once you have an Apple Developer account, set it via:
+			- environment variable: export APPLE_TEAM_ID="YOURTEAMID"
+			- or replace $(APPLE_TEAM_ID) with your Team ID directly.
+		-->
+		<CodesignTeamId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True' And '$(APPLE_TEAM_ID)' != ''">$(APPLE_TEAM_ID)</CodesignTeamId>
 		<CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms/iOS/Entitlements.plist</CodesignEntitlements>
 		
 		<!-- Disable AOT compilation for Release builds to avoid compilation issues -->
 		<PublishAot Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">false</PublishAot>
 		<RunAOTCompilation Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">false</RunAOTCompilation>
 		
-		<!-- Runtime identifiers for iOS -->
-		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">iossimulator-x64</RuntimeIdentifier>
-		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Release'">ios-arm64</RuntimeIdentifier>
-
 		<!-- Note for MacCatalyst:
 		The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
 		When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
@@ -36,10 +49,10 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>WarrancyApplication</ApplicationTitle>
+		<ApplicationTitle>Warrancy</ApplicationTitle>
 
-		<!-- App Identifier -->
-		<ApplicationId>com.companyname.warrancyapplication</ApplicationId>
+		<!-- App Identifier (Android package name + iOS bundle id) -->
+		<ApplicationId>com.warrancy.mobile</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -90,11 +103,18 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="CommunityToolkit.Maui.Core" Version="10.1.0" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-android' Or '$(TargetFramework)' == 'net9.0-windows10.0.19041.0'">
+		<PackageReference Include="CommunityToolkit.Maui.Core" Version="11.0.0" />
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.66.2" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.10" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0-ios' Or '$(TargetFramework)' == 'net8.0-maccatalyst'">
+		<PackageReference Include="CommunityToolkit.Maui.Core" Version="9.1.0" />
+		<PackageReference Include="Microsoft.Identity.Client" Version="4.66.2" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="8.0.100" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
