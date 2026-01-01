@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.SignOutConfirmDialog"
+             BackgroundColor="Transparent">
+    
+    <!-- Semi-transparent dark background overlay -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#90000000" Offset="0.0" />
+                <GradientStop Color="#B0000000" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnCancelClicked" />
+        </Grid.GestureRecognizers>
+        
+        <!-- Dialog Card with Dark Blue/Purple Gradient -->
+        <Border x:Name="DialogBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Margin="40"
+                MaximumWidthRequest="340"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="#4c5d7a"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1e2a3e" Offset="0.0" />
+                    <GradientStop Color="#1a2332" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}" 
+                        Offset="0,12" 
+                        Radius="40" 
+                        Opacity="0.8" />
+            </Border.Shadow>
+            
+            <VerticalStackLayout Spacing="0">
+                <!-- Header with Dark Blue Gradient -->
+                <Border StrokeShape="RoundRectangle 20,20,0,0"
+                        StrokeThickness="0"
+                        Padding="24,24">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e293b" Offset="0.0" />
+                            <GradientStop Color="#1e3a52" Offset="0.3" />
+                            <GradientStop Color="#2a4365" Offset="0.7" />
+                            <GradientStop Color="#4c5d7a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#1a2536" 
+                                Offset="0,4" 
+                                Radius="16" 
+                                Opacity="0.5" />
+                    </Border.Shadow>
+                    
+                    <!-- Title -->
+                    <Label Text="Sign Out" 
+                           FontSize="20" 
+                           FontAttributes="Bold"
+                           TextColor="#FFFFFF"
+                           HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,2" 
+                                    Radius="6" 
+                                    Opacity="0.6" />
+                        </Label.Shadow>
+                    </Label>
+                </Border>
+                
+                <!-- Content -->
+                <VerticalStackLayout Padding="24,20" Spacing="6">
+                    <Label Text="Are you sure you want to sign out?"
+                           FontSize="15"
+                           TextColor="#e0e7ff"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Your data will be synced on next login"
+                           FontSize="14"
+                           TextColor="#94a3b8"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                
+                <!-- Action Buttons -->
+                <Grid ColumnDefinitions="*,12,*" 
+                      ColumnSpacing="0" 
+                      Padding="16,0,16,20">
+                    
+                    <!-- Cancel Button -->
+                    <Border Grid.Column="0"
+                            HeightRequest="48"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="1.5"
+                            Stroke="#3d4f6a"
+                            Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1a2332" Offset="0.0" />
+                                <GradientStop Color="#0f1419" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,3" 
+                                    Radius="10" 
+                                    Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCancelClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Cancel" 
+                               FontSize="14" 
+                               FontAttributes="Bold"
+                               TextColor="#cbd5e1"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    
+                    <!-- Sign Out Button with Dark Blue Gradient -->
+                    <Border Grid.Column="2"
+                            HeightRequest="48"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="0"
+                            Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#4c5d7a" Offset="0.0" />
+                                <GradientStop Color="#5d6e8a" Offset="0.5" />
+                                <GradientStop Color="#3a4a73" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#2a3658" 
+                                    Offset="0,4" 
+                                    Radius="14" 
+                                    Opacity="0.6" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSignOutClicked" />
+                        </Border.GestureRecognizers>
+                        
+                        <Grid>
+                            <!-- Subtle shine effect -->
+                            <Border StrokeShape="RoundRectangle 14"
+                                    StrokeThickness="0"
+                                    Opacity="0.15">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#ffffff" Offset="0.0" />
+                                        <GradientStop Color="Transparent" Offset="0.5" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            
+                            <Label Text="Sign Out" 
+                                   FontSize="14" 
+                                   FontAttributes="Bold"
+                                   TextColor="#ffffff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                                <Label.Shadow>
+                                    <Shadow Brush="{StaticResource Black}" 
+                                            Offset="0,1" 
+                                            Radius="4" 
+                                            Opacity="0.5" />
+                                </Label.Shadow>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

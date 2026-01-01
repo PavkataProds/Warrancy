@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Main.HomePage"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource GradientStart}">
     
     <RefreshView IsRefreshing="{Binding IsRefreshing}"
@@ -639,42 +640,57 @@
                                     <TapGestureRecognizer Tapped="OnExpiringTabClicked" />
                                 </Border.GestureRecognizers>
                                 <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                                    <!-- Clean Clock Icon -->
+                                    <!-- Clean Bell Icon with Transparent Background (Bigger Bell, Smaller Dot) -->
                                     <Border WidthRequest="28" HeightRequest="28"
-                                            BackgroundColor="{Binding ExpiringIconBackground}"
+                                            BackgroundColor="Transparent"
                                             StrokeShape="RoundRectangle 10"
                                             StrokeThickness="0">
                                         <Grid>
-                                            <!-- Clock circle outline -->
-                                            <Ellipse WidthRequest="20" HeightRequest="20"
-                                                     Stroke="{Binding ExpiringTabTextColor}"
-                                                     StrokeThickness="2.5"
-                                                     HorizontalOptions="Center"
-                                                     VerticalOptions="Center" />
+                                            <!-- Bell body - BIGGER -->
+                                            <Path Data="M 14,5 C 11.5,5 9,7.5 9,10 L 9,15 C 9,17 8,18 7,19 L 21,19 C 20,18 19,17 19,15 L 19,10 C 19,7.5 16.5,5 14,5 Z"
+                                                  Fill="{Binding ExpiringTabTextColor}"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center"
+                                                  Opacity="0.9" />
                                             
-                                            <!-- Clock hour hand (pointing to 11 - almost midnight/deadline) -->
-                                            <BoxView Color="{Binding ExpiringTabTextColor}"
-                                                     WidthRequest="2"
-                                                     HeightRequest="7"
-                                                     VerticalOptions="Center"
-                                                     HorizontalOptions="Center"
-                                                     Margin="0,0,0,3"
-                                                     Rotation="-30" />
-                                            
-                                            <!-- Clock minute hand (pointing to 12 - deadline approaching) -->
-                                            <BoxView Color="{Binding ExpiringTabTextColor}"
-                                                     WidthRequest="1.5"
-                                                     HeightRequest="8"
-                                                     VerticalOptions="Center"
-                                                     HorizontalOptions="Center"
-                                                     Margin="0,0,0,4"
-                                                     Rotation="0" />
-                                            
-                                            <!-- Center dot -->
+                                            <!-- Bell clapper -->
                                             <Ellipse WidthRequest="3" HeightRequest="3"
                                                      Fill="{Binding ExpiringTabTextColor}"
                                                      HorizontalOptions="Center"
-                                                     VerticalOptions="Center" />
+                                                     VerticalOptions="Center"
+                                                     Margin="0,13,0,0"
+                                                     Opacity="0.9" />
+                                            
+                                            <!-- Bell bottom curve -->
+                                            <Path Data="M 11,20 C 11,21.5 12.5,23 14,23 C 15.5,23 17,21.5 17,20"
+                                                  Stroke="{Binding ExpiringTabTextColor}"
+                                                  StrokeThickness="2"
+                                                  StrokeLineCap="Round"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center"
+                                                  Opacity="0.9"
+                                                  Margin="0,15,0,0" />
+                                            
+                                            <!-- Beautiful purple alert dot (top right) - SMALLER -->
+                                            <Border WidthRequest="5" HeightRequest="5"
+                                                    StrokeShape="RoundRectangle 2.5"
+                                                    StrokeThickness="0"
+                                                    HorizontalOptions="End"
+                                                    VerticalOptions="Start"
+                                                    Margin="0,2,2,0">
+                                                <Border.Background>
+                                                    <RadialGradientBrush Center="0.5,0.5" Radius="1">
+                                                        <GradientStop Color="#a78bfa" Offset="0.0" />
+                                                        <GradientStop Color="#7c3aed" Offset="1.0" />
+                                                    </RadialGradientBrush>
+                                                </Border.Background>
+                                                <Border.Shadow>
+                                                    <Shadow Brush="#a78bfa" 
+                                                            Offset="0,0" 
+                                                            Radius="5" 
+                                                            Opacity="0.8" />
+                                                </Border.Shadow>
+                                            </Border>
                                         </Grid>
                                     </Border>
                                     <Label Text="Expiring Soon" 

@@ -3,6 +3,7 @@ using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Edit;
 
@@ -12,14 +13,17 @@ public partial class EditCertificatePage : ContentPage
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
     private string? selectedImagePath;
-    private string? uploadedImageUrl; // Current/new blob storage URL
+    private string? uploadedImageUrl;
     private readonly Certificate _existingCertificate;
-    private readonly string? _originalImageUrl; // Store original image URL to delete if changed
+    private readonly string? _originalImageUrl;
     private bool _isSaving = false;
-    private bool _imageChanged = false; // Track if image was modified
+    private bool _imageChanged = false;
+    private bool _hasUnsavedChanges = false;
 
     public EditCertificatePage(Certificate certificate, Func<Certificate, Task<bool>> onUpdateCallback)
     {
+        NavigationPage.SetHasNavigationBar(this, false);
+        
         InitializeComponent();
         
         _existingCertificate = certificate ?? throw new ArgumentNullException(nameof(certificate));
@@ -27,7 +31,6 @@ public partial class EditCertificatePage : ContentPage
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
         
-        // Store the original image URL
         var imageElement = _existingCertificate.Elements?.OfType<ImageElement>().FirstOrDefault();
         if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
         {
@@ -36,47 +39,114 @@ public partial class EditCertificatePage : ContentPage
         }
         
         LoadCertificateData();
+        
+        // Track changes
+        TitleEntry.TextChanged += OnFieldChanged;
+        CertificateNumberEntry.TextChanged += OnFieldChanged;
+        HolderNameEntry.TextChanged += OnFieldChanged;
+        IssuingAuthorityEntry.TextChanged += OnFieldChanged;
+        ScopeEntry.TextChanged += OnFieldChanged;
+        StandardReferenceEntry.TextChanged += OnFieldChanged;
+        DescriptionEditor.TextChanged += OnFieldChanged;
+        CertificateTypePicker.SelectedIndexChanged += OnFieldChanged;
+        StatusPicker.SelectedIndexChanged += OnFieldChanged;
+        IssueDatePicker.DateSelected += OnFieldChanged;
+        ExpirationDatePicker.DateSelected += OnFieldChanged;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        NavigationPage.SetHasNavigationBar(this, false);
+    }
+
+    private void OnFieldChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            await HandleBackNavigation();
+        });
+        return true;
+    }
+
+    private async Task HandleBackNavigation()
+    {
+        if (_isSaving || (!_hasUnsavedChanges && !_imageChanged))
+        {
+            await Navigation.PopAsync();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await SaveChanges();
+        }
+        else
+        {
+            await DiscardChanges();
+        }
+    }
+
+    private async Task SaveChanges()
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task DiscardChanges()
+    {
+        if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Cleaned up unsaved image");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to cleanup image: {ex.Message}");
+            }
+        }
+        
+        await Navigation.PopAsync();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        await HandleBackNavigation();
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         
-        // If we're not saving and the image was changed, clean up the new upload
         if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
             uploadedImageUrl != _originalImageUrl)
         {
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Page closing without save, cleaning up new image: {uploadedImageUrl}");
-            
-            // Fire and forget cleanup
             _ = Task.Run(async () =>
             {
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Successfully cleaned up new image");
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to cleanup new image: {ex.Message}");
-                }
-            });
-        }
-        
-        // If we're not saving and the page is still in the navigation stack, remove it
-        // This prevents the page from reappearing when navigating back
-        if (!_isSaving && Navigation.NavigationStack.Contains(this))
-        {
-            System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Removing page from navigation stack");
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                try
-                {
-                    Navigation.RemovePage(this);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to remove page: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Cleanup failed: {ex.Message}");
                 }
             });
         }
@@ -141,8 +211,8 @@ public partial class EditCertificatePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
     }
 
@@ -152,7 +222,7 @@ public partial class EditCertificatePage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await ToastService.ShowErrorAsync("Camera not supported", "Not Supported");
                 return;
             }
 
@@ -164,7 +234,7 @@ public partial class EditCertificatePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to take photo: {ex.Message}");
         }
     }
 
@@ -180,7 +250,7 @@ public partial class EditCertificatePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to pick photo: {ex.Message}");
         }
     }
 
@@ -188,20 +258,8 @@ public partial class EditCertificatePage : ContentPage
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Processing selected image: {photo.FileName}");
-            
-            // Check authentication
-            var token = await _authService.GetAuthTokenAsync();
-            if (string.IsNullOrEmpty(token))
-            {
-                await DisplayAlert("Authentication Required", "Please sign in to upload images.", "OK");
-                return;
-            }
-            
-            // If there's a previously uploaded NEW image (not the original), delete it
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
             {
-                System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Deleting previous new image: {uploadedImageUrl}");
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
@@ -212,36 +270,19 @@ public partial class EditCertificatePage : ContentPage
                 }
             }
             
-            // Show loading
             LoadingIndicator.IsVisible = true;
             UploadStatusLabel.Text = "Uploading image...";
             
-            // Save to local cache
-            var newFile = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
-            using (var stream = await photo.OpenReadAsync())
-            using (var newStream = File.OpenWrite(newFile))
-            {
-                await stream.CopyToAsync(newStream);
-            }
-            selectedImagePath = newFile;
-
-            // Upload to blob storage
-            System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Uploading to blob storage...");
-            using (var uploadStream = File.OpenRead(newFile))
-            {
-                uploadedImageUrl = await _blobStorageService.UploadImageAsync(uploadStream, photo.FileName);
-            }
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Image uploaded to: {uploadedImageUrl}");
+            using var stream = await photo.OpenReadAsync();
+            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
             
-            _imageChanged = true; // Mark that image has been changed
+            _imageChanged = true;
+            _hasUnsavedChanges = true;
             
             UploadStatusLabel.Text = "Upload complete!";
             await Task.Delay(1000);
-            
-            // Hide loading
             LoadingIndicator.IsVisible = false;
 
-            // Update preview with new image - disable cache
             var uriWithTimestamp = new Uri($"{uploadedImageUrl}?t={DateTime.UtcNow.Ticks}");
             PreviewImage.Source = new UriImageSource
             {
@@ -251,20 +292,13 @@ public partial class EditCertificatePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "?? Change Photo";
-            PickPhotoButton.Text = "??? Change Image";
-        }
-        catch (UnauthorizedAccessException authEx)
-        {
-            LoadingIndicator.IsVisible = false;
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Authentication error: {authEx.Message}");
-            await DisplayAlert("Authentication Required", authEx.Message, "OK");
+            TakePhotoButton.Text = "Change Photo";
+            PickPhotoButton.Text = "Change Image";
         }
         catch (Exception ex)
         {
             LoadingIndicator.IsVisible = false;
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Error processing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to process image: {ex.Message}");
         }
     }
 
@@ -272,32 +306,33 @@ public partial class EditCertificatePage : ContentPage
     {
         try
         {
-            // If there's a new uploaded image (not the original), delete it
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
             {
-                System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Deleting new uploaded image: {uploadedImageUrl}");
                 await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
             }
             
-            // Mark that we want to remove the image (will delete original on save if needed)
             selectedImagePath = null;
             uploadedImageUrl = null;
-            _imageChanged = true; // Mark as changed (to remove image)
+            _imageChanged = true;
+            _hasUnsavedChanges = true;
             PreviewImage.Source = null;
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
-
-            TakePhotoButton.Text = "?? Take Photo";
-            PickPhotoButton.Text = "??? Gallery";
+            TakePhotoButton.Text = "Take Photo";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Error removing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"Unable to remove image: {ex.Message}");
         }
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
+    {
+        await OnSaveClickedInternal();
+    }
+
+    private async Task OnSaveClickedInternal()
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ||
@@ -305,24 +340,24 @@ public partial class EditCertificatePage : ContentPage
             string.IsNullOrWhiteSpace(IssuingAuthorityEntry.Text) ||
             CertificateTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Certificate Number, Certificate Type, Holder Name, Issuing Authority).", "OK");
+            await ToastService.ShowWarningAsync("Please fill in all required fields", "Validation");
             return;
         }
 
         if (ExpirationDatePicker.Date <= IssueDatePicker.Date)
         {
-            await DisplayAlert("Validation", "Expiration Date must be after Issue Date.", "OK");
+            await ToastService.ShowWarningAsync("Expiration Date must be after Issue Date", "Validation");
             return;
         }
 
         try
         {
-            _isSaving = true; // Mark that we're saving
+            _isSaving = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in to update a certificate.", "OK");
+                await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
                 return;
             }
@@ -344,44 +379,31 @@ public partial class EditCertificatePage : ContentPage
                 OwnerId = userId.Value
             };
 
-            // Handle image updates
             if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                // Add the new/existing image element
-                var imageElement = new ImageElement
+                certificate.AddElement(new ImageElement
                 {
                     ImageUrl = uploadedImageUrl,
                     Order = 0
-                };
-                certificate.AddElement(imageElement);
+                });
             }
             
-            // If image was changed and there was an original, delete the original
             if (_imageChanged && !string.IsNullOrEmpty(_originalImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {
-                System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Deleting original image after successful update: {_originalImageUrl}");
                 try
                 {
                     await _blobStorageService.DeleteFileAsync(_originalImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Original image deleted successfully");
                 }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to delete original image: {deleteEx.Message}");
-                    // Don't fail the save if we can't delete the old image
-                }
+                catch { }
             }
 
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Attempting to update certificate: {certificate.Title}");
             bool success = await onUpdate(certificate);
             
             if (!success)
             {
-                System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Failed to update certificate");
                 _isSaving = false;
                 
-                // If save failed and we uploaded a new image, try to clean it up
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
                 {
@@ -389,26 +411,21 @@ public partial class EditCertificatePage : ContentPage
                     {
                         await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                     }
-                    catch (Exception cleanupEx)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to cleanup new image after failed save: {cleanupEx.Message}");
-                    }
+                    catch { }
                 }
                 
-                await DisplayAlert("Error", "Failed to update certificate. Please try again.", "OK");
+                await ToastService.ShowErrorAsync("Failed to update certificate");
                 return;
             }
             
-            System.Diagnostics.Debug.WriteLine("[EditCertificatePage] Successfully updated certificate");
-            await DisplayAlert("Success", "Certificate updated successfully!", "OK");
+            await ToastService.ShowSuccessAsync("Certificate updated successfully!");
+            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Exception: {ex.Message}");
             
-            // Cleanup on exception
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {
@@ -416,13 +433,10 @@ public partial class EditCertificatePage : ContentPage
                 {
                     await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
                 }
-                catch (Exception cleanupEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Failed to cleanup after exception: {cleanupEx.Message}");
-                }
+                catch { }
             }
             
-            await DisplayAlert("Error", $"An error occurred while updating the certificate: {ex.Message}", "OK");
+            await ToastService.ShowErrorAsync($"An error occurred: {ex.Message}");
         }
     }
 }

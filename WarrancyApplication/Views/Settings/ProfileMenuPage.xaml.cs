@@ -679,11 +679,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnSignOutClicked(object sender, EventArgs e)
     {
-        bool result = await DisplayAlert(
-            "Sign Out", 
-            "Are you sure you want to sign out?\n\nYour data will be synced on next login.", 
-            "Sign Out", 
-            "Cancel");
+        // Use custom styled sign out confirmation dialog
+        var dialog = new Views.Shared.SignOutConfirmDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        bool result = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
         
         if (result)
         {

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.DocumentContextMenuModal"
+             BackgroundColor="Transparent">
+    
+    <!-- Semi-transparent dark background overlay -->
+    <Grid BackgroundColor="#80000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+        
+        <!-- Modern action menu card matching ProfilePage design -->
+        <Border x:Name="MenuBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                WidthRequest="340"
+                Margin="30"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="#3b4a6b"
+                Padding="24">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1e2a3e" Offset="0.0" />
+                    <GradientStop Color="#1a2332" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}" 
+                        Offset="0,8" 
+                        Radius="32" 
+                        Opacity="0.6" />
+            </Border.Shadow>
+            
+            <StackLayout Spacing="20">
+                <!-- Document info header -->
+                <StackLayout Spacing="6">
+                    <Label Text="{Binding DocumentTitle}" 
+                           FontSize="20" 
+                           FontAttributes="Bold"
+                           TextColor="#e0e7ff"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="2"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding DocumentType}" 
+                           FontSize="14" 
+                           TextColor="#94a3b8"
+                           HorizontalTextAlignment="Center" />
+                </StackLayout>
+                
+                <!-- Action buttons matching ProfilePage list item style -->
+                <StackLayout Spacing="12">
+                    <!-- Edit button -->
+                    <Border x:Name="EditButton"
+                            StrokeThickness="1"
+                            Stroke="#3b4a6b"
+                            BackgroundColor="#18ffffff"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="0">
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,4" 
+                                    Radius="12" 
+                                    Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e2a3e" Offset="0.0" />
+                                <GradientStop Color="#1a2332" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnEditTapped" />
+                        </Border.GestureRecognizers>
+                        
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="20,16">
+                            <!-- Icon circle with Edit (pen) icon -->
+                            <Border Grid.Column="0"
+                                    WidthRequest="40" 
+                                    HeightRequest="40" 
+                                    StrokeShape="RoundRectangle 20"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                        <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                            Offset="0,2" 
+                                            Radius="8" 
+                                            Opacity="0.4" />
+                                </Border.Shadow>
+                                <!-- Edit/Pen icon using Path -->
+                                <Path Data="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"
+                                      Stroke="{StaticResource White}"
+                                      StrokeThickness="1.8"
+                                      Fill="Transparent"
+                                      StrokeLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      WidthRequest="20"
+                                      HeightRequest="20"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      Aspect="Uniform" />
+                            </Border>
+                            
+                            <VerticalStackLayout Grid.Column="1" 
+                                                VerticalOptions="Center" 
+                                                Spacing="2">
+                                <Label Text="Edit Document" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#e0e7ff" />
+                                <Label Text="Modify document details" 
+                                       FontSize="12" 
+                                       TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    
+                    <!-- Delete button with purple gradient from InvoiceChartStart/End -->
+                    <Border x:Name="DeleteButton"
+                            StrokeThickness="1"
+                            Stroke="#3b4a6b"
+                            BackgroundColor="#18ffffff"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="0">
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,4" 
+                                    Radius="12" 
+                                    Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e2a3e" Offset="0.0" />
+                                <GradientStop Color="#1a2332" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDeleteTapped" />
+                        </Border.GestureRecognizers>
+                        
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="20,16">
+                            <!-- Icon circle with Delete (trash) icon using purple gradient -->
+                            <Border Grid.Column="0"
+                                    WidthRequest="40" 
+                                    HeightRequest="40" 
+                                    StrokeShape="RoundRectangle 20"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.0" />
+                                        <GradientStop Color="{StaticResource InvoiceChartEnd}" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource InvoiceChartEnd}" 
+                                            Offset="0,2" 
+                                            Radius="8" 
+                                            Opacity="0.4" />
+                                </Border.Shadow>
+                                <!-- Delete/Trash icon using Path -->
+                                <Path Data="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6"
+                                      Stroke="{StaticResource White}"
+                                      StrokeThickness="1.8"
+                                      Fill="Transparent"
+                                      StrokeLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      WidthRequest="20"
+                                      HeightRequest="20"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      Aspect="Uniform" />
+                            </Border>
+                            
+                            <VerticalStackLayout Grid.Column="1" 
+                                                VerticalOptions="Center" 
+                                                Spacing="2">
+                                <Label Text="Delete Document" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#e0e7ff" />
+                                <Label Text="Remove permanently" 
+                                       FontSize="12" 
+                                       TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    
+                    <!-- Cancel button - simple style -->
+                    <Border x:Name="CancelButton"
+                            StrokeThickness="1"
+                            Stroke="#4c5d7a"
+                            BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="0"
+                            Margin="0,4,0,0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCancelTapped" />
+                        </Border.GestureRecognizers>
+                        
+                        <Label Text="Cancel" 
+                               FontSize="16" 
+                               FontAttributes="Bold"
+                               TextColor="#94a3b8"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               Padding="20,14" />
+                    </Border>
+                </StackLayout>
+            </StackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

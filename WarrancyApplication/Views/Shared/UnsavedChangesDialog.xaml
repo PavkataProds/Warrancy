@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.UnsavedChangesDialog"
+             BackgroundColor="Transparent">
+    
+    <!-- Semi-transparent dark background overlay -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#90000000" Offset="0.0" />
+                <GradientStop Color="#B0000000" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+        
+        <!-- Compact Dialog Card -->
+        <Border x:Name="DialogBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Margin="40"
+                MaximumWidthRequest="340"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="#4c5d7a"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1e2a3e" Offset="0.0" />
+                    <GradientStop Color="#1a2332" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}" 
+                        Offset="0,12" 
+                        Radius="40" 
+                        Opacity="0.8" />
+            </Border.Shadow>
+            
+            <VerticalStackLayout Spacing="0">
+                <!-- Compact Header with darker to lighter blue gradient -->
+                <Border StrokeShape="RoundRectangle 20,20,0,0"
+                        StrokeThickness="0"
+                        Padding="24,24">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#312e81" Offset="0.0" />
+                            <GradientStop Color="#3730a3" Offset="0.3" />
+                            <GradientStop Color="#4338ca" Offset="0.7" />
+                            <GradientStop Color="#6366f1" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource AddButtonStart}" 
+                                Offset="0,4" 
+                                Radius="16" 
+                                Opacity="0.4" />
+                    </Border.Shadow>
+                    
+                    <VerticalStackLayout Spacing="0" HorizontalOptions="Center">
+                        <!-- Title -->
+                        <Label Text="Unsaved Changes" 
+                               FontSize="20" 
+                               FontAttributes="Bold"
+                               TextColor="#FFFFFF"
+                               HorizontalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,2" 
+                                        Radius="6" 
+                                        Opacity="0.6" />
+                            </Label.Shadow>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+                
+                <!-- Compact Content -->
+                <VerticalStackLayout Padding="24,20" Spacing="6">
+                    <Label Text="You have unsaved changes"
+                           FontSize="15"
+                           TextColor="#e0e7ff"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Would you like to save before leaving?"
+                           FontSize="14"
+                           TextColor="#94a3b8"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                
+                <!-- Compact Action Buttons -->
+                <Grid ColumnDefinitions="*,*,*" 
+                      ColumnSpacing="8" 
+                      Padding="16,0,16,20">
+                    
+                    <!-- Cancel Button -->
+                    <Border Grid.Column="0"
+                            HeightRequest="44"
+                            StrokeShape="RoundRectangle 22"
+                            StrokeThickness="1.5"
+                            Stroke="#3d4f6a"
+                            Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1a2332" Offset="0.0" />
+                                <GradientStop Color="#0f1419" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource Black}" 
+                                    Offset="0,3" 
+                                    Radius="10" 
+                                    Opacity="0.4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Cancel" 
+                               FontSize="13" 
+                               FontAttributes="Bold"
+                               TextColor="#64748b"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    
+                    <!-- Discard Button -->
+                    <Border Grid.Column="1"
+                            HeightRequest="44"
+                            StrokeShape="RoundRectangle 22"
+                            StrokeThickness="1.5"
+                            Stroke="{StaticResource AccentDark}"
+                            Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#204f46e5" Offset="0.0" />
+                                <GradientStop Color="#103730a3" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource AccentDark}" 
+                                    Offset="0,3" 
+                                    Radius="12" 
+                                    Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDiscardClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Discard" 
+                               FontSize="13" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource AccentLight}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    
+                    <!-- Save Button -->
+                    <Border Grid.Column="2"
+                            HeightRequest="44"
+                            StrokeShape="RoundRectangle 22"
+                            StrokeThickness="0"
+                            Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource ScanButtonStart}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                    Offset="0,4" 
+                                    Radius="14" 
+                                    Opacity="0.5" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSaveClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Save" 
+                               FontSize="13" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource White}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="{StaticResource Black}" 
+                                        Offset="0,1" 
+                                        Radius="3" 
+                                        Opacity="0.5" />
+                            </Label.Shadow>
+                        </Label>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

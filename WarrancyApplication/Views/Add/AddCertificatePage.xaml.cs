@@ -3,6 +3,7 @@ using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Add;
 
@@ -14,6 +15,7 @@ public partial class AddCertificatePage : ContentPage
     private string? selectedImagePath;
     private string? uploadedImageUrl; // Blob storage URL
     private bool _isSaving = false; // Track if we're in the save process
+    private bool _hasUnsavedChanges = false;
 
     public AddCertificatePage(Func<Certificate, Task<bool>> onAddCallback)
     {
@@ -21,6 +23,107 @@ public partial class AddCertificatePage : ContentPage
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
+        
+        // Track changes
+        TitleEntry.TextChanged += OnFieldChanged;
+        CertificateNumberEntry.TextChanged += OnFieldChanged;
+        HolderNameEntry.TextChanged += OnFieldChanged;
+        IssuingAuthorityEntry.TextChanged += OnFieldChanged;
+        ScopeEntry.TextChanged += OnFieldChanged;
+        StandardReferenceEntry.TextChanged += OnFieldChanged;
+        DescriptionEditor.TextChanged += OnFieldChanged;
+        CertificateTypePicker.SelectedIndexChanged += OnFieldChanged;
+        StatusPicker.SelectedIndexChanged += OnFieldChanged;
+        IssueDatePicker.DateSelected += OnFieldChanged;
+        ExpirationDatePicker.DateSelected += OnFieldChanged;
+    }
+
+    private void OnFieldChanged(object sender, EventArgs e)
+    {
+        _hasUnsavedChanges = true;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_hasUnsavedChanges && !_isSaving)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                await ShowUnsavedChangesDialog();
+            });
+            return true; // Prevent default back behavior to show our dialog first
+        }
+        return base.OnBackButtonPressed();
+    }
+
+    private async void OnBackButtonClicked(object sender, EventArgs e)
+    {
+        if (!_hasUnsavedChanges || _isSaving)
+        {
+            await NavigateBack();
+            return;
+        }
+
+        await ShowUnsavedChangesDialog();
+    }
+
+    private async Task ShowUnsavedChangesDialog()
+    {
+        var dialog = new UnsavedChangesDialog();
+        await Navigation.PushModalAsync(dialog, animated: false);
+        
+        var shouldSave = await dialog.ShowAsync();
+        await Navigation.PopModalAsync(animated: false);
+        
+        if (shouldSave)
+        {
+            await AddCertificateAsync();
+        }
+        else
+        {
+            // Cleanup uploaded image if discarding
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            {
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
+                }
+                catch { }
+            }
+            
+            _hasUnsavedChanges = false;
+            await NavigateBack();
+        }
+    }
+
+    private async Task NavigateBack()
+    {
+        try
+        {
+            // Try Navigation.PopAsync first
+            if (Navigation != null && Navigation.NavigationStack.Count > 1)
+            {
+                await Navigation.PopAsync();
+            }
+            // Fallback to Shell.GoToAsync
+            else
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Navigation error: {ex.Message}");
+            // Last resort: try Shell navigation
+            try
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception shellEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Shell navigation error: {shellEx.Message}");
+            }
+        }
     }
 
     protected override void OnDisappearing()
@@ -202,6 +305,11 @@ public partial class AddCertificatePage : ContentPage
 
     private async void OnAddClicked(object sender, EventArgs e)
     {
+        await AddCertificateAsync();
+    }
+
+    private async Task AddCertificateAsync()
+    {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(HolderNameEntry.Text) ||
@@ -290,7 +398,7 @@ public partial class AddCertificatePage : ContentPage
                 System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Successfully added certificate");
             }
             
-            await Navigation.PopAsync();
+            await NavigateBack();
         }
         catch (Exception ex)
         {

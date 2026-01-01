@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.ToastNotification"
+             x:Name="ToastView"
+             IsVisible="False">
+    
+    <!-- Toast container with shadow -->
+    <Border x:Name="ToastBorder"
+            StrokeShape="RoundRectangle 16"
+            StrokeThickness="1.5"
+            Padding="20,16"
+            Margin="16,0,16,80"
+            VerticalOptions="End"
+            HorizontalOptions="Fill"
+            TranslationY="200"
+            Opacity="0">
+        <Border.Shadow>
+            <Shadow Brush="{StaticResource Black}" 
+                    Offset="0,8" 
+                    Radius="24" 
+                    Opacity="0.6" />
+        </Border.Shadow>
+        
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <!-- Icon -->
+            <Border Grid.Column="0"
+                    x:Name="IconBorder"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    StrokeShape="RoundRectangle 22"
+                    StrokeThickness="0"
+                    VerticalOptions="Center">
+                <Label x:Name="IconLabel"
+                       FontSize="22"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            
+            <!-- Content -->
+            <VerticalStackLayout Grid.Column="1" 
+                                Spacing="4"
+                                VerticalOptions="Center">
+                <Label x:Name="TitleLabel"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}"
+                       LineBreakMode="TailTruncation"
+                       MaxLines="1" />
+                <Label x:Name="MessageLabel"
+                       FontSize="13"
+                       LineBreakMode="WordWrap"
+                       MaxLines="2" />
+            </VerticalStackLayout>
+            
+            <!-- Close button -->
+            <Border Grid.Column="2"
+                    x:Name="CloseButton"
+                    WidthRequest="28"
+                    HeightRequest="28"
+                    StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1"
+                    Stroke="#40ffffff"
+                    BackgroundColor="#20ffffff"
+                    VerticalOptions="Start">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCloseClicked" />
+                </Border.GestureRecognizers>
+                
+                <Path Data="M 6,6 L 10,10 M 10,6 L 6,10"
+                      Stroke="{StaticResource White}"
+                      StrokeThickness="2"
+                      StrokeLineCap="Round"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="10"
+                      WidthRequest="10" />
+            </Border>
+        </Grid>
+    </Border>
+</ContentView>

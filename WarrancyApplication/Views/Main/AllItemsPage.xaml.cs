@@ -36,16 +36,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private HashSet<string> _selectedStatusFilters = new HashSet<string>();
     private HashSet<string> _selectedDocumentTypeFilters = new HashSet<string>();
     
-    private bool _isRefreshing = false;
-    public bool IsRefreshing
-    {
-        get => _isRefreshing;
-        set
-        {
-            _isRefreshing = value;
-            OnPropertyChanged(nameof(IsRefreshing));
-        }
-    }
+    // Flag to prevent multiple concurrent modal presentations
+    private bool _isShowingModal = false;
+    
+    // Flag to prevent multiple concurrent context menu presentations
+    private bool _isShowingContextMenu = false;
 
     // Advanced filter settings
     private FilterOptionsPage.FilterSettings? _advancedFilters;
@@ -55,17 +50,24 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private bool _isHeaderExpanded = true;
     private bool _isFilterSectionExpanded = true;
 
+    // Scroll position tracking for swipe logic
+    private double _currentScrollY = 0;
+    private const double TOP_THRESHOLD = 20; // pixels - scroll to top threshold for auto-expand
+    private const double COLLAPSE_THRESHOLD = 150; // pixels - scroll down threshold for auto-collapse
+    
+    // Debouncing to prevent flickering
+    private bool _isAnimatingFilterSection = false;
+    private double _lastTriggerScrollY = 0; // Track last position where we triggered an animation
+    private const double HYSTERESIS = 30; // pixels - prevent rapid toggling near thresholds
+
     // Filter usage tracking
     private Dictionary<string, int> _filterUsageCount = new Dictionary<string, int>();
     private const string FilterUsageKey = "FilterUsageStats";
-
-    public ICommand RefreshCommand { get; }
 
     public AllItemsPage()
     {
         InitializeComponent();
         _authService = AuthenticationService.Instance;
-        RefreshCommand = new Command(async () => await RefreshDataAsync());
         BindingContext = this;
         LoadFilterUsageStats();
         SetupEventHandlers();
@@ -81,6 +83,15 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             tapGesture.Tapped += OnAddButtonClicked;
             addButton.GestureRecognizers.Add(tapGesture);
         }
+        
+        // Connect collapse indicator button (the chevron/indicator button)
+        var collapseIndicatorContainer = FindByName("CollapseIndicatorContainer") as Grid;
+        if (collapseIndicatorContainer != null)
+        {
+            var tapGesture = new TapGestureRecognizer();
+            tapGesture.Tapped += OnTitleTapped;
+            collapseIndicatorContainer.GestureRecognizers.Add(tapGesture);
+        }
     }
 
     protected override async void OnAppearing()
@@ -93,6 +104,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         
         // Start the indicator pulse animation to catch user's attention
         StartIndicatorPulseAnimation();
+        
+        // Start the Add button animations
+        StartAddButtonAnimation();
         
         // Get authenticated user ID (this is fast, from SecureStorage cache)
         _userId = await _authService.GetUserIdAsync();
@@ -138,19 +152,79 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         
         if (indicatorGlowRing != null)
         {
-            // Create a subtle pulsing animation that repeats
+            // Create a very subtle pulsing animation with transparency
             var pulseAnimation = new Animation(v => 
             {
                 indicatorGlowRing.Scale = v;
-                indicatorGlowRing.Opacity = 0.4 + (v - 1.0) * 0.3; // Vary opacity with scale
-            }, 1.0, 1.15);
+                indicatorGlowRing.Opacity = 0.15 + (v - 1.0) * 0.15; // More subtle opacity range (0.15-0.18)
+            }, 1.0, 1.08); // Smaller scale change
             
             pulseAnimation.Commit(
                 this, 
                 "IndicatorPulse", 
-                length: 1500, 
+                length: 2000, // Slower animation
                 easing: Easing.SinInOut,
                 repeat: () => true // Repeat forever
+            );
+        }
+    }
+
+    private void StartAddButtonAnimation()
+    {
+        var pulseRing = FindByName("AddButtonPulseRing") as Border;
+        var glowRing = FindByName("AddButtonGlowRing") as Border;
+        var addButton = FindByName("AddButton") as Border;
+        
+        if (pulseRing != null)
+        {
+            // Pulsing ring animation - scales out and fades
+            var pulseAnimation = new Animation(v => 
+            {
+                pulseRing.Scale = 1.0 + (v * 0.3); // Scale from 1.0 to 1.3
+                pulseRing.Opacity = 0.4 - (v * 0.4); // Fade from 0.4 to 0
+            }, 0.0, 1.0);
+            
+            pulseAnimation.Commit(
+                this, 
+                "AddButtonPulse", 
+                length: 2000,
+                easing: Easing.CubicOut,
+                repeat: () => true
+            );
+        }
+        
+        if (glowRing != null)
+        {
+            // Gentle breathing animation for the glow
+            var glowAnimation = new Animation(v => 
+            {
+                glowRing.Opacity = 0.2 + (v * 0.15); // Breathe between 0.2 and 0.35
+                glowRing.Scale = 1.0 + (v * 0.05); // Subtle scale change
+            }, 0.0, 1.0);
+            
+            glowAnimation.Commit(
+                this, 
+                "AddButtonGlow", 
+                length: 1500,
+                easing: Easing.SinInOut,
+                repeat: () => true
+            );
+        }
+        
+        if (addButton != null)
+        {
+            // Subtle hover effect - slight scale pulsing
+            var hoverAnimation = new Animation(v => 
+            {
+                addButton.Scale = 1.0 + (v * 0.03); // Very subtle scale from 1.0 to 1.03
+            }, 0.0, 1.0);
+            
+            hoverAnimation.Commit(
+                this, 
+                "AddButtonHover", 
+                length: 1800,
+                easing: Easing.SinInOut,
+                repeat: () => true
             );
         }
     }
@@ -324,8 +398,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private void OnCollectionViewScrolled(object? sender, ItemsViewScrolledEventArgs e)
     {
         var scrollY = e.VerticalOffset;
+        
+        // IMPORTANT: Update current scroll position for swipe logic
+        _currentScrollY = scrollY;
+        
         var scrollDelta = scrollY - _lastScrollY;
         _lastScrollY = scrollY;
+
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Scroll - Y: {scrollY:F2}, Delta: {scrollDelta:F2}, FilterExpanded: {_isFilterSectionExpanded}, Animating: {_isAnimatingFilterSection}, LastTrigger: {_lastTriggerScrollY:F2}");
 
         // Determine if we should shrink or expand the header
         if (scrollY > 100 && scrollDelta > 0 && _isHeaderExpanded)
@@ -337,6 +417,159 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             // Scrolling up or near top - expand header
             AnimateHeaderExpand();
+        }
+
+        // Skip if already animating to prevent flicker
+        if (_isAnimatingFilterSection)
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Skipping - animation in progress");
+            return;
+        }
+
+        // Auto-collapse when scrolling down past threshold
+        if (scrollY > COLLAPSE_THRESHOLD && _isFilterSectionExpanded)
+        {
+            // Only apply hysteresis if we're NOT far from the collapse threshold
+            // This prevents flickering but allows re-triggering after scrolling away
+            bool shouldTrigger = scrollY > (COLLAPSE_THRESHOLD + HYSTERESIS) || 
+                                 _lastTriggerScrollY < COLLAPSE_THRESHOLD;
+            
+            if (shouldTrigger)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Triggering auto-minimize at Y={scrollY:F2}");
+                _lastTriggerScrollY = scrollY;
+                _ = AutoMinimizeFilterSection();
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Hysteresis blocking minimize (last: {_lastTriggerScrollY:F2})");
+            }
+        }
+        // Auto-expand when scrolling up to the very top
+        else if (scrollY <= TOP_THRESHOLD && !_isFilterSectionExpanded)
+        {
+            // Only apply hysteresis if we're NOT far from the expand threshold
+            // This prevents flickering but allows re-triggering after scrolling away
+            bool shouldTrigger = scrollY < (TOP_THRESHOLD - HYSTERESIS) || 
+                                 _lastTriggerScrollY > (TOP_THRESHOLD + HYSTERESIS);
+            
+            if (shouldTrigger)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Triggering auto-expand at Y={scrollY:F2}");
+                _lastTriggerScrollY = scrollY;
+                _ = AutoExpandFilterSection();
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Hysteresis blocking expand (last: {_lastTriggerScrollY:F2}, need to be < {TOP_THRESHOLD - HYSTERESIS} or last > {TOP_THRESHOLD + HYSTERESIS})");
+            }
+        }
+    }
+
+    private async Task AutoMinimizeFilterSection()
+    {
+        if (!_isFilterSectionExpanded || _isAnimatingFilterSection)
+        {
+            return;
+        }
+        
+        _isAnimatingFilterSection = true;
+        System.Diagnostics.Debug.WriteLine("[AllItemsPage] Auto-minimizing filter section");
+        _isFilterSectionExpanded = false;
+        
+        var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
+        var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
+        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
+        var subtitleLabel = FindByName("SubtitleLabel") as Label;
+        
+        try
+        {
+            if (collapsibleSection != null && collapsibleSection.IsVisible)
+            {
+                var tasks = new List<Task>
+                {
+                    collapsibleSection.FadeTo(0, 150, Easing.CubicIn)
+                };
+                
+                if (collapseIndicator != null)
+                    tasks.Add(collapseIndicator.RotateTo(180, 250, Easing.SpringOut));
+                    
+                if (indicatorGlowRing != null)
+                    tasks.Add(indicatorGlowRing.ScaleTo(1.1, 250, Easing.SpringOut));
+                
+                await Task.WhenAll(tasks);
+                collapsibleSection.IsVisible = false;
+            }
+            
+            // Update subtitle text AFTER animations - directly, no MainThread.Invoke needed
+            if (subtitleLabel != null)
+            {
+                subtitleLabel.IsVisible = true;
+                subtitleLabel.Opacity = 0.8;
+                subtitleLabel.Text = "Filters hidden � Swipe down or tap to show";
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in AutoMinimizeFilterSection: {ex.Message}");
+        }
+        finally
+        {
+            _isAnimatingFilterSection = false;
+        }
+    }
+
+    private async Task AutoExpandFilterSection()
+    {
+        if (_isFilterSectionExpanded || _isAnimatingFilterSection)
+        {
+            return;
+        }
+        
+        _isAnimatingFilterSection = true;
+        System.Diagnostics.Debug.WriteLine("[AllItemsPage] Auto-expanding filter section");
+        _isFilterSectionExpanded = true;
+        
+        var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
+        var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
+        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
+        var subtitleLabel = FindByName("SubtitleLabel") as Label;
+        
+        try
+        {
+            // Update subtitle text FIRST - directly, no MainThread.Invoke needed
+            if (subtitleLabel != null)
+            {
+                subtitleLabel.IsVisible = true;
+                subtitleLabel.Opacity = 0.8;
+                subtitleLabel.Text = "All your documents � Swipe or tap to toggle filters";
+            }
+            
+            if (collapsibleSection != null && !collapsibleSection.IsVisible)
+            {
+                collapsibleSection.IsVisible = true;
+                
+                var tasks = new List<Task>
+                {
+                    collapsibleSection.FadeTo(1, 200, Easing.CubicOut)
+                };
+                
+                if (collapseIndicator != null)
+                    tasks.Add(collapseIndicator.RotateTo(0, 250, Easing.SpringOut));
+                    
+                if (indicatorGlowRing != null)
+                    tasks.Add(indicatorGlowRing.ScaleTo(1.0, 250, Easing.SpringOut));
+                
+                await Task.WhenAll(tasks);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in AutoExpandFilterSection: {ex.Message}");
+        }
+        finally
+        {
+            _isAnimatingFilterSection = false;
         }
     }
 
@@ -365,12 +598,20 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             fontAnimation.Commit(this, "TitleShrink", length: 200, easing: Easing.CubicOut);
         }
 
-        if (subtitleLabel != null)
+        // IMPORTANT: Only hide subtitle if filters are expanded
+        // If filters are collapsed, keep subtitle visible to show the "Filters hidden" message
+        if (subtitleLabel != null && _isFilterSectionExpanded)
         {
-            // Fade out subtitle
+            // Fade out subtitle only when filters are visible
             subtitleLabel.FadeTo(0, 150, Easing.CubicOut).ContinueWith(_ =>
             {
-                MainThread.BeginInvokeOnMainThread(() => subtitleLabel.IsVisible = false);
+                MainThread.BeginInvokeOnMainThread(() => 
+                {
+                    if (subtitleLabel != null && _isFilterSectionExpanded)
+                    {
+                        subtitleLabel.IsVisible = false;
+                    }
+                });
             });
         }
 
@@ -416,8 +657,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
         if (subtitleLabel != null)
         {
-            // Fade in subtitle
-            MainThread.BeginInvokeOnMainThread(() => subtitleLabel.IsVisible = true);
+            // Fade in subtitle - always make it visible (no MainThread.Invoke needed)
+            subtitleLabel.IsVisible = true;
             subtitleLabel.FadeTo(0.8, 200, Easing.CubicOut);
         }
 
@@ -433,29 +674,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Restore spacing in doc type filters
             var docTypeSpacingAnimation = new Animation(v => docTypeFiltersSection.Spacing = v, 6, 8);
             docTypeSpacingAnimation.Commit(this, "DocTypeFilterSpacingExpand", length: 200, easing: Easing.CubicOut);
-        }
-    }
-
-    // Refresh logic
-    private async Task RefreshDataAsync()
-    {
-        try
-        {
-            IsRefreshing = true;
-            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Refreshing data...");
-            
-            await LoadAllDocumentData();
-            
-            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Data refresh completed");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error during refresh: {ex.Message}");
-            await DisplayAlert("Refresh Error", "Failed to refresh data. Please try again.", "OK");
-        }
-        finally
-        {
-            IsRefreshing = false;
         }
     }
 
@@ -525,68 +743,132 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     
     private async void OnSwipeUp(object sender, SwipedEventArgs e)
     {
-        // Swipe up = Collapse filters (hide them)
+        // Swipe up = ALWAYS collapse filters (no scroll position check needed)
         if (_isFilterSectionExpanded)
         {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Swipe up detected - collapsing filters");
             await ToggleFilterSection();
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Swipe up detected - filters already collapsed");
         }
     }
     
     private async void OnSwipeDown(object sender, SwipedEventArgs e)
     {
-        // Swipe down = Expand filters (show them)
+        // Swipe down = ONLY expand if at the top of the page
         if (!_isFilterSectionExpanded)
         {
-            await ToggleFilterSection();
+            // More generous threshold for manual gestures (100px instead of 20px)
+            if (_currentScrollY <= 100)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Swipe down at top (scrollY={_currentScrollY:F2}) - expanding filters");
+                await ToggleFilterSection();
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Swipe down mid-page (scrollY={_currentScrollY:F2}) - filters stay collapsed");
+                // Do nothing - filters stay collapsed when not at top
+            }
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Swipe down detected - filters already expanded");
         }
     }
     
     private async Task ToggleFilterSection()
     {
+        if (_isAnimatingFilterSection)
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Already animating, skipping toggle");
+            return;
+        }
+        
         _isFilterSectionExpanded = !_isFilterSectionExpanded;
+        
+        // IMPORTANT: Reset hysteresis tracking when manually toggling
+        // This ensures auto-expand/collapse works properly after manual toggle
+        _lastTriggerScrollY = _currentScrollY;
         
         var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
         var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
         var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
         var subtitleLabel = FindByName("SubtitleLabel") as Label;
         
-        if (collapsibleSection != null)
+        _isAnimatingFilterSection = true;
+        
+        try
         {
-            if (_isFilterSectionExpanded)
+            if (collapsibleSection != null)
             {
-                // Expand - show filters
-                collapsibleSection.IsVisible = true;
-                
-                // Animate both the chevron and glow ring
-                await Task.WhenAll(
-                    collapsibleSection.FadeTo(1, 200, Easing.CubicOut),
-                    collapseIndicator?.RotateTo(0, 250, Easing.SpringOut) ?? Task.CompletedTask,
-                    indicatorGlowRing?.ScaleTo(1.0, 250, Easing.SpringOut) ?? Task.CompletedTask
-                );
-                
-                // Update subtitle text
-                if (subtitleLabel != null)
+                if (_isFilterSectionExpanded)
                 {
-                    subtitleLabel.Text = "All your documents � Swipe or tap to toggle filters";
+                    // Expand - show filters
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] ToggleFilterSection - EXPANDING");
+                    
+                    collapsibleSection.IsVisible = true;
+                    
+                    // Animate both the chevron and glow ring
+                    var tasks = new List<Task>
+                    {
+                        collapsibleSection.FadeTo(1, 200, Easing.CubicOut)
+                    };
+                    
+                    if (collapseIndicator != null)
+                        tasks.Add(collapseIndicator.RotateTo(0, 250, Easing.SpringOut));
+                        
+                    if (indicatorGlowRing != null)
+                        tasks.Add(indicatorGlowRing.ScaleTo(1.0, 250, Easing.SpringOut));
+                    
+                    await Task.WhenAll(tasks);
+                    
+                    // Update subtitle text AFTER animation - directly, no MainThread.Invoke needed
+                    if (subtitleLabel != null)
+                    {
+                        subtitleLabel.IsVisible = true;
+                        subtitleLabel.Opacity = 0.8;
+                        subtitleLabel.Text = "All your documents � Swipe or tap to toggle filters";
+                    }
+                }
+                else
+                {
+                    // Collapse - hide filters
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] ToggleFilterSection - COLLAPSING");
+                    
+                    // Animate both the chevron and glow ring
+                    var tasks = new List<Task>
+                    {
+                        collapsibleSection.FadeTo(0, 150, Easing.CubicIn)
+                    };
+                    
+                    if (collapseIndicator != null)
+                        tasks.Add(collapseIndicator.RotateTo(180, 250, Easing.SpringOut));
+                        
+                    if (indicatorGlowRing != null)
+                        tasks.Add(indicatorGlowRing.ScaleTo(1.1, 250, Easing.SpringOut));
+                    
+                    await Task.WhenAll(tasks);
+                    collapsibleSection.IsVisible = false;
+                    
+                    // Update subtitle text AFTER animation - directly, no MainThread.Invoke needed
+                    if (subtitleLabel != null)
+                    {
+                        subtitleLabel.IsVisible = true;
+                        subtitleLabel.Opacity = 0.8;
+                        subtitleLabel.Text = "Filters hidden � Swipe down or tap to show";
+                    }
                 }
             }
-            else
-            {
-                // Collapse - hide filters
-                // Animate both the chevron and glow ring
-                await Task.WhenAll(
-                    collapsibleSection.FadeTo(0, 150, Easing.CubicIn),
-                    collapseIndicator?.RotateTo(180, 250, Easing.SpringOut) ?? Task.CompletedTask,
-                    indicatorGlowRing?.ScaleTo(1.1, 250, Easing.SpringOut) ?? Task.CompletedTask
-                );
-                collapsibleSection.IsVisible = false;
-                
-                // Update subtitle text
-                if (subtitleLabel != null)
-                {
-                    subtitleLabel.Text = "Filters hidden � Swipe down or tap to show";
-                }
-            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in ToggleFilterSection: {ex.Message}");
+        }
+        finally
+        {
+            _isAnimatingFilterSection = false;
         }
     }
     
@@ -839,7 +1121,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
-                    StatusColor = GetStatusColor(warranty.ExpirationDate),
                     Icon = GetCategoryIcon(warranty.Category),
                     IconBackgroundColor = GetIconBackgroundColor("Warranty"),
                     ImageUrl = imageUrl, // null if no image
@@ -862,7 +1143,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     DocumentType = "Contract",
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
-                    StatusColor = GetStatusColor(contract.EndDate),
                     Icon = "CT",
                     IconBackgroundColor = GetIconBackgroundColor("Contract"),
                     ImageUrl = imageUrl, // null if no image
@@ -885,7 +1165,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
-                    StatusColor = GetStatusColor(invoice.DueDate),
                     Icon = "IN",
                     IconBackgroundColor = GetIconBackgroundColor("Invoice"),
                     ImageUrl = imageUrl, // null if no image
@@ -908,7 +1187,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     DocumentType = "Certificate",
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
-                    StatusColor = GetStatusColor(certificate.ExpirationDate),
                     Icon = "CR",
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
                     ImageUrl = imageUrl, // null if no image
@@ -925,12 +1203,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading documents: {ex.Message}");
-            
-            // Only show alert if not refreshing (to avoid duplicate error messages)
-            if (!IsRefreshing)
-            {
-                await DisplayAlert("Error", "Failed to load documents. Please check your internet connection.", "OK");
-            }
+            await DisplayAlert("Error", "Failed to load documents. Please check your internet connection.", "OK");
         }
     }
 
@@ -1235,13 +1508,22 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Handle document selection - navigate to detail page
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Selected document: {selectedDoc.Title} ({selectedDoc.DocumentType})");
             
-            // For now, just show an alert with document details
+            // Show beautiful detail modal with full document summary
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                await DisplayAlert(
-                    selectedDoc.DocumentType, 
-                    $"{selectedDoc.Title}\n{selectedDoc.Subtitle}\n\nStatus: {selectedDoc.Status}\n{selectedDoc.ExpirationText}",
-                    "OK");
+                var detailModal = new DocumentDetailModal(
+                    icon: selectedDoc.Icon,
+                    title: selectedDoc.Title,
+                    subtitle: selectedDoc.Subtitle,
+                    documentType: selectedDoc.DocumentType,
+                    status: selectedDoc.Status,
+                    expirationText: selectedDoc.ExpirationText,
+                    daysLeftText: selectedDoc.DaysLeftText,
+                    iconBackgroundColor: selectedDoc.IconBackgroundColor,
+                    originalDocument: selectedDoc.OriginalDocument
+                );
+                
+                await Navigation.PushModalAsync(detailModal);
                 
                 // Clear selection
                 ((CollectionView)sender).SelectedItem = null;
@@ -1251,25 +1533,47 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private async void OnContextMenuTapped(object? sender, TappedEventArgs e)
     {
+        // Prevent multiple concurrent context menu presentations
+        if (_isShowingContextMenu)
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Context menu already showing, ignoring click");
+            return;
+        }
+        
         try
         {
             if (e.Parameter is not DocumentViewModel document)
                 return;
 
-            var action = await DisplayActionSheet(
-                $"{document.Title}",
-                "Cancel",
-                null,
-                "Edit",
-                "Delete");
+            _isShowingContextMenu = true;
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu clicked for: {document.Title}");
 
-            switch (action)
+            // Show custom modal instead of system action sheet
+            var contextMenu = new DocumentContextMenuModal(document.Title, document.DocumentType);
+            await Navigation.PushModalAsync(contextMenu);
+
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Context menu pushed, waiting for dismissal...");
+
+            // Wait for the modal to be dismissed
+            while (Navigation.ModalStack.Contains(contextMenu))
             {
-                case "Edit":
+                await Task.Delay(100);
+            }
+
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu dismissed. Selected action: {contextMenu.SelectedAction}");
+
+            // Handle the selected action
+            switch (contextMenu.SelectedAction)
+            {
+                case DocumentContextMenuModal.MenuAction.Edit:
                     await EditDocument(document);
                     break;
-                case "Delete":
+                case DocumentContextMenuModal.MenuAction.Delete:
                     await DeleteDocument(document);
+                    break;
+                case DocumentContextMenuModal.MenuAction.None:
+                    // User cancelled
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] User cancelled context menu");
                     break;
             }
         }
@@ -1277,6 +1581,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in context menu: {ex.Message}");
             await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+        }
+        finally
+        {
+            _isShowingContextMenu = false;
         }
     }
 
@@ -1422,18 +1730,37 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private async void OnAddButtonClicked(object? sender, TappedEventArgs e)
     {
+        // Prevent multiple concurrent modal presentations
+        if (_isShowingModal)
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Modal already showing, ignoring click");
+            return;
+        }
+        
         try
         {
-            // Show custom modal instead of action sheet
+            _isShowingModal = true;
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Add button clicked - showing modal");
+            
+            // Show custom modal
             var modal = new Views.Shared.AddDocumentModal();
             await Navigation.PushModalAsync(modal);
 
-            // Wait for modal to close and check selection
-            await Task.Delay(100); // Small delay to ensure modal is closed
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Modal pushed, waiting for dismissal...");
+            
+            // Wait for the modal to be dismissed (it will be removed from ModalStack)
+            while (Navigation.ModalStack.Contains(modal))
+            {
+                await Task.Delay(100);
+            }
 
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Modal dismissed. Selected type: {modal.SelectedType}");
+
+            // Navigate based on selection
             switch (modal.SelectedType)
             {
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Warranty:
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to AddWarrantyPage");
                     var addWarrantyPage = new AddWarrantyPage(async (warranty) =>
                     {
                         var success = await WarrantyRepository.AddWarrantyAsync(warranty);
@@ -1447,6 +1774,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Contract:
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to AddContractPage");
                     var addContractPage = new AddContractPage(async (contract) =>
                     {
                         var success = await ContractRepository.AddContractAsync(contract);
@@ -1460,6 +1788,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Invoice:
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to AddInvoicePage");
                     var addInvoicePage = new AddInvoicePage(async (invoice) =>
                     {
                         var success = await InvoiceRepository.AddInvoiceAsync(invoice);
@@ -1473,6 +1802,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Certificate:
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to AddCertificatePage");
                     var addCertificatePage = new AddCertificatePage(async (certificate) =>
                     {
                         var success = await CertificateRepository.AddCertificateAsync(certificate);
@@ -1487,13 +1817,27 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.None:
                     // User cancelled, do nothing
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] User cancelled selection");
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.File:
+                    await DisplayAlert("File Upload", "File upload feature coming soon!", "OK");
+                    break;
+                    
+                case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
+                    await DisplayAlert("Custom Template", "Custom template feature is available for PRO users. Upgrade to unlock!", "OK");
                     break;
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in OnAddButtonClicked: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Stack trace: {ex.StackTrace}");
             await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+        }
+        finally
+        {
+            _isShowingModal = false;
         }
     }
 
@@ -1529,7 +1873,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         if (daysUntilDue < 0)
             return "Overdue";
         else if (daysUntilDue <= 7)
-            return "Due Soon";
+            return "Expiring";
         else
             return "Active";
     }
@@ -1544,18 +1888,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             return "Expiring";
         else
             return "Active";
-    }
-
-    private Color GetStatusColor(DateTime expirationDate)
-    {
-        var daysUntilExpiration = (expirationDate - DateTime.Now).Days;
-        
-        if (daysUntilExpiration < 0)
-            return Color.FromArgb("#ef4444"); // Red
-        else if (daysUntilExpiration <= 30)
-            return Color.FromArgb("#f59e0b"); // Orange/Warning
-        else
-            return Color.FromArgb("#10b981"); // Green/Success
     }
 
     private string GetCategoryIcon(string category)
@@ -1599,6 +1931,44 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
+
+    private async Task RefreshDataAsync()
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Starting refresh");
+            
+            // Get authenticated user ID
+            if (!_userId.HasValue)
+            {
+                _userId = await _authService.GetUserIdAsync();
+            }
+            
+            if (!_userId.HasValue)
+            {
+                System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - No authenticated user");
+                await DisplayAlert("Error", "You must be logged in to refresh documents.", "OK");
+                return;
+            }
+            
+            // Reload all document data
+            await LoadAllDocumentData();
+            
+            // Reapply filters and update UI
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                ReorderFiltersByUsage();
+                UpdateFilterButtons();
+            });
+            
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Refresh complete");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] RefreshDataAsync - Error: {ex.Message}");
+            await DisplayAlert("Error", "Failed to refresh documents. Please try again.", "OK");
+        }
+    }
 }
 
 public class DocumentViewModel
@@ -1609,8 +1979,7 @@ public class DocumentViewModel
     public string DocumentType { get; set; } = "";
     public DateTime ExpirationDate { get; set; }
     public string Status { get; set; } = "";
-    public required Color StatusColor { get; set; }
-    public string Icon { get; set; } = "";
+    public string Icon { get; set; } = ""; // For category/type icon display
     public required Color IconBackgroundColor { get; set; }
     public required object OriginalDocument { get; set; }
     
