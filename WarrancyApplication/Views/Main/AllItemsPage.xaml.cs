@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+ï»¿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
@@ -15,10 +15,64 @@ namespace WarrancyApplication;
 public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService;
+    private readonly IServerHealthService _serverHealth;
     private Guid? _userId;
+
+    private CancellationTokenSource? _healthPollingCts;
+
+    private readonly SemaphoreSlim _loadGate = new(1, 1);
+
+    private bool _isRefreshing;
+    private bool _isOutageVisible;
+    private string _outageTitle = string.Empty;
+    private string _outageMessage = string.Empty;
+
+    public ICommand RetryCommand { get; }
+    public ICommand OpenSettingsCommand { get; }
+    public ICommand RefreshCommand { get; }
     
     public ObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
     public ObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
+
+    public bool IsRefreshing
+    {
+        get => _isRefreshing;
+        set
+        {
+            _isRefreshing = value;
+            OnPropertyChanged(nameof(IsRefreshing));
+        }
+    }
+
+    public bool IsOutageVisible
+    {
+        get => _isOutageVisible;
+        set
+        {
+            _isOutageVisible = value;
+            OnPropertyChanged(nameof(IsOutageVisible));
+        }
+    }
+
+    public string OutageTitle
+    {
+        get => _outageTitle;
+        set
+        {
+            _outageTitle = value;
+            OnPropertyChanged(nameof(OutageTitle));
+        }
+    }
+
+    public string OutageMessage
+    {
+        get => _outageMessage;
+        set
+        {
+            _outageMessage = value;
+            OnPropertyChanged(nameof(OutageMessage));
+        }
+    }
     
     private string _searchText = "";
     public string SearchText
@@ -68,9 +122,46 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         InitializeComponent();
         _authService = AuthenticationService.Instance;
+        _serverHealth = new ServerHealthService();
+
+        RetryCommand = new Command(async () => await RefreshDataAsync());
+        RefreshCommand = new Command(async () => await RefreshDataAsync());
+        OpenSettingsCommand = new Command(() =>
+        {
+            try
+            {
+                AppInfo.ShowSettingsUI();
+            }
+            catch
+            {
+            }
+        });
+
         BindingContext = this;
         LoadFilterUsageStats();
         SetupEventHandlers();
+    }
+
+    private void SetOutageState(ConnectivityStatusHelper.OutageKind kind)
+    {
+        switch (kind)
+        {
+            case ConnectivityStatusHelper.OutageKind.NoInternet:
+                OutageTitle = "No internet connection";
+                OutageMessage = "Check Wiâ€‘Fi or mobile data, then try again.";
+                IsOutageVisible = true;
+                break;
+            case ConnectivityStatusHelper.OutageKind.ServerUnreachable:
+                OutageTitle = "Server unavailable";
+                OutageMessage = "Our servers are not responding right now. This may be temporary, or your network may be blocking access.";
+                IsOutageVisible = true;
+                break;
+            default:
+                IsOutageVisible = false;
+                OutageTitle = string.Empty;
+                OutageMessage = string.Empty;
+                break;
+        }
     }
 
     private void SetupEventHandlers()
@@ -97,6 +188,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        _healthPollingCts?.Cancel();
+        _healthPollingCts = null;
         
         // IMPORTANT: Initialize filter buttons immediately with default state
         // This prevents visual glitches and ensures UI is responsive
@@ -117,33 +211,21 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             return;
         }
         
-        // PERFORMANCE FIX: Use fire-and-forget pattern for heavy operations
-        // This prevents blocking the main thread and causing ANR
-        _ = Task.Run(async () =>
+        if (!ConnectivityStatusHelper.IsInternetAvailable())
         {
-            try
-            {
-                // Load data in background
-                await LoadAllDocumentData();
-                
-                // Update UI on main thread after data is loaded
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    ReorderFiltersByUsage();
-                    UpdateFilterButtons();
-                });
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error in background load: {ex.Message}");
-                
-                // Show error on main thread
-                await MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await DisplayAlert("Error", "Failed to load documents. Please try again.", "OK");
-                });
-            }
-        });
+            SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet);
+            return;
+        }
+
+        if (!await _serverHealth.IsServerReachableAsync())
+        {
+            SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
+            StartServerHealthPolling();
+            return;
+        }
+
+        // Kick off initial load (does its own server health checks) without blocking UI
+        _ = Task.Run(LoadAllDocumentData);
     }
     
     private void StartIndicatorPulseAnimation()
@@ -506,7 +588,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 subtitleLabel.IsVisible = true;
                 subtitleLabel.Opacity = 0.8;
-                subtitleLabel.Text = "Filters hidden · Swipe down or tap to show";
+                subtitleLabel.Text = "Filters hidden Â· Swipe down or tap to show";
             }
         }
         catch (Exception ex)
@@ -542,7 +624,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 subtitleLabel.IsVisible = true;
                 subtitleLabel.Opacity = 0.8;
-                subtitleLabel.Text = "All your documents · Swipe or tap to toggle filters";
+                subtitleLabel.Text = "All your documents Â· Swipe or tap to toggle filters";
             }
             
             if (collapsibleSection != null && !collapsibleSection.IsVisible)
@@ -829,7 +911,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     {
                         subtitleLabel.IsVisible = true;
                         subtitleLabel.Opacity = 0.8;
-                        subtitleLabel.Text = "All your documents · Swipe or tap to toggle filters";
+                        subtitleLabel.Text = "All your documents Â· Swipe or tap to toggle filters";
                     }
                 }
                 else
@@ -857,7 +939,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     {
                         subtitleLabel.IsVisible = true;
                         subtitleLabel.Opacity = 0.8;
-                        subtitleLabel.Text = "Filters hidden · Swipe down or tap to show";
+                        subtitleLabel.Text = "Filters hidden Â· Swipe down or tap to show";
                     }
                 }
             }
@@ -1052,8 +1134,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private string ExtractCategoryFromSubtitle(string subtitle)
     {
-        // Extract category from subtitle format like "Electronics • Serial123"
-        var parts = subtitle?.Split('•');
+        // Extract category from subtitle format like "Electronics â€¢ Serial123"
+        var parts = subtitle?.Split('â€¢');
         return parts?.Length > 0 ? parts[0].Trim() : "";
     }
 
@@ -1075,9 +1157,26 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private async Task LoadAllDocumentData()
     {
+        await _loadGate.WaitAsync();
         try
         {
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] Loading all documents data...");
+
+            if (!ConnectivityStatusHelper.IsInternetAvailable())
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet));
+                return;
+            }
+
+            if (!await _serverHealth.IsServerReachableAsync())
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable));
+                await MainThread.InvokeOnMainThreadAsync(StartServerHealthPolling);
+                return;
+            }
+
+            // Only clear outage once we know server is reachable.
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
             
             // Ensure we have a user ID
             if (!_userId.HasValue)
@@ -1101,6 +1200,22 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 CertificateRepository.LoadUserCertificatesAsync(_userId.Value)
             );
 
+            if (!ConnectivityStatusHelper.IsInternetAvailable())
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet));
+                return;
+            }
+
+            if (!await _serverHealth.IsServerReachableAsync())
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable));
+                await MainThread.InvokeOnMainThreadAsync(StartServerHealthPolling);
+                return;
+            }
+
+            // Only clear outage once we know server is reachable.
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
+
             // Clear and populate documents
             AllDocuments.Clear();
             
@@ -1117,7 +1232,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{warranty.Category} â€¢ {warranty.SerialNumber ?? "No S/N"}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
@@ -1139,7 +1254,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = contract.Id,
                     Title = contract.Title,
-                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
+                    Subtitle = $"{contract.ContractType} â€¢ {contract.ContractNumber}",
                     DocumentType = "Contract",
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
@@ -1161,7 +1276,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"Invoice â€¢ {invoice.InvoiceNumber ?? "No Number"}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
@@ -1183,7 +1298,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = certificate.Id,
                     Title = certificate.Title,
-                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
+                    Subtitle = $"{certificate.CertificateType} â€¢ {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
@@ -1199,11 +1314,33 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
             // Apply initial filters
             ApplyFilters();
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                ReorderFiltersByUsage();
+                UpdateFilterButtons();
+            });
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error loading documents: {ex.Message}");
-            await DisplayAlert("Error", "Failed to load documents. Please check your internet connection.", "OK");
+
+            var outageKind = ConnectivityStatusHelper.GetOutageKind(ex);
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(outageKind));
+
+            if (outageKind == ConnectivityStatusHelper.OutageKind.ServerUnreachable)
+            {
+                await MainThread.InvokeOnMainThreadAsync(StartServerHealthPolling);
+            }
+
+            if (outageKind == ConnectivityStatusHelper.OutageKind.None)
+            {
+                await DisplayAlert("Error", "Failed to load documents. Please try again.", "OK");
+            }
+        }
+        finally
+        {
+            _loadGate.Release();
         }
     }
 
@@ -1937,6 +2074,21 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         try
         {
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Starting refresh");
+
+            if (!ConnectivityStatusHelper.IsInternetAvailable())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet);
+                return;
+            }
+
+            if (!await _serverHealth.IsServerReachableAsync())
+            {
+                SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
+                StartServerHealthPolling();
+                return;
+            }
+
+            IsRefreshing = true;
             
             // Get authenticated user ID
             if (!_userId.HasValue)
@@ -1951,23 +2103,92 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 return;
             }
             
-            // Reload all document data
+            // Reload all document data (LoadAllDocumentData manages its own lock)
             await LoadAllDocumentData();
-            
-            // Reapply filters and update UI
-            await MainThread.InvokeOnMainThreadAsync(() =>
-            {
-                ReorderFiltersByUsage();
-                UpdateFilterButtons();
-            });
             
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Refresh complete");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] RefreshDataAsync - Error: {ex.Message}");
-            await DisplayAlert("Error", "Failed to refresh documents. Please try again.", "OK");
+
+            var outageKind = ConnectivityStatusHelper.GetOutageKind(ex);
+            SetOutageState(outageKind);
+
+            if (outageKind == ConnectivityStatusHelper.OutageKind.ServerUnreachable)
+            {
+                StartServerHealthPolling();
+            }
+
+            if (outageKind == ConnectivityStatusHelper.OutageKind.None)
+            {
+                await DisplayAlert("Error", "Failed to refresh documents. Please try again.", "OK");
+            }
         }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _healthPollingCts?.Cancel();
+        _healthPollingCts = null;
+    }
+
+    private void StartServerHealthPolling()
+    {
+        if (!IsOutageVisible)
+            return;
+
+        // Only poll while the "Server unavailable" banner is visible.
+        if (_healthPollingCts != null)
+            return;
+
+        var cts = new CancellationTokenSource();
+        _healthPollingCts = cts;
+        var token = cts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3), token);
+
+                    // If internet is down, don't treat it as server recovery.
+                    if (!ConnectivityStatusHelper.IsInternetAvailable())
+                        continue;
+
+                    if (await _serverHealth.IsServerReachableAsync(token))
+                    {
+                        // Server is back. Clear banner and trigger a full refresh
+                        await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
+
+                        // Refresh data (RefreshDataAsync will handle its own locking internally via LoadAllDocumentData)
+                        await RefreshDataAsync();
+                        
+                        break;
+                    }
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+            finally
+            {
+                // Only clear if we're still the active polling CTS
+                if (ReferenceEquals(_healthPollingCts, cts))
+                {
+                    cts.Cancel();
+                    _healthPollingCts = null;
+                }
+            }
+        }, token);
     }
 }
 

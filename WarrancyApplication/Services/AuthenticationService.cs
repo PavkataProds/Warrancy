@@ -14,7 +14,21 @@ public class AuthenticationService
 
     public static AuthenticationService Instance { get; } = new AuthenticationService();
 
+    public event EventHandler? AuthRequired;
+
     private AuthenticationService() { }
+
+    public void NotifyAuthRequired()
+    {
+        try
+        {
+            AuthRequired?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error notifying AuthRequired: {ex.Message}");
+        }
+    }
 
     /// <summary>
     /// Checks if the user is currently authenticated
@@ -210,6 +224,63 @@ public class AuthenticationService
         {
             Debug.WriteLine($"[AuthService] Error getting auth token: {ex.Message}");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Attempts to refresh the access token via MSAL silent auth.
+    /// Returns true if a new token was obtained and stored.
+    /// Returns false if UI is required (expired session, revoked consent, etc.).
+    /// </summary>
+    public async Task<bool> TryRefreshAccessTokenSilentlyAsync()
+    {
+        try
+        {
+            var publicClientApp = EntraConfig.PublicClientApp;
+            var accounts = await publicClientApp.GetAccountsAsync();
+            var account = accounts.FirstOrDefault();
+
+            if (account == null)
+            {
+                Debug.WriteLine("[AuthService] No MSAL account available for silent refresh");
+                return false;
+            }
+
+            Debug.WriteLine("[AuthService] Attempting silent token refresh...");
+            var result = await publicClientApp
+                .AcquireTokenSilent(EntraConfig.Scopes, account)
+                .ExecuteAsync();
+
+            if (result == null || string.IsNullOrEmpty(result.AccessToken))
+            {
+                Debug.WriteLine("[AuthService] Silent token refresh returned no access token");
+                return false;
+            }
+
+            var userId = await GetUserIdAsync();
+            var userName = await GetUserNameAsync();
+            var userEmail = await GetUserEmailAsync();
+            var provider = await GetAuthProviderAsync();
+
+            if (!userId.HasValue || string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(userEmail) || string.IsNullOrEmpty(provider))
+            {
+                Debug.WriteLine("[AuthService] Missing local auth profile data; cannot persist refreshed token safely");
+                return false;
+            }
+
+            await SaveAuthenticationAsync(result.AccessToken, userId.Value, userName, userEmail, provider);
+            Debug.WriteLine("[AuthService] Silent token refresh successful; token saved");
+            return true;
+        }
+        catch (MsalUiRequiredException ex)
+        {
+            Debug.WriteLine($"[AuthService] Silent token refresh requires UI: {ex.ErrorCode} - {ex.Message}");
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error refreshing token silently: {ex.Message}");
+            return false;
         }
     }
 }

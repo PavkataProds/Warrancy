@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Threading;
 
 namespace WarrancyApplication.Services;
 
@@ -13,8 +14,16 @@ public abstract class BaseApiClient
     protected readonly AuthenticationService _authService;
     protected readonly JsonSerializerOptions _jsonOptions;
 
+    private static int _authRequiredNotified;
+
 #if DEBUG
-    protected readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
+    #if ANDROID
+        protected readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
+    #elif WINDOWS
+        protected readonly string _baseUrl = "https://localhost:7292"; // Windows local development
+    #else
+        protected readonly string _baseUrl = "https://localhost:7292"; // Default for other platforms
+    #endif
 #else
     protected readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Azure production URL
 #endif
@@ -101,6 +110,43 @@ public abstract class BaseApiClient
     /// </summary>
     protected async Task EnsureAuthenticatedAsync()
     {
+        if (await _authService.IsAuthenticatedAsync())
+        {
+            // Best-effort silent refresh to avoid using an expired access token.
+            // If it requires UI, we'll handle it when the API responds 401 and notify the UI.
+            await _authService.TryRefreshAccessTokenSilentlyAsync();
+        }
+
         await AddAuthenticationHeaderAsync();
+    }
+
+    protected async Task<bool> HandleUnauthorizedAsync()
+    {
+        try
+        {
+            // First attempt: maybe token just expired - refresh silently and let caller retry if desired.
+            if (await _authService.TryRefreshAccessTokenSilentlyAsync())
+            {
+                await AddAuthenticationHeaderAsync();
+                return true;
+            }
+
+            // UI required: signal once globally.
+            if (Interlocked.Exchange(ref _authRequiredNotified, 1) == 0)
+            {
+                _authService.NotifyAuthRequired();
+            }
+
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void ResetAuthRequiredNotification()
+    {
+        Interlocked.Exchange(ref _authRequiredNotified, 0);
     }
 }
