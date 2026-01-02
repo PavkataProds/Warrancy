@@ -95,6 +95,12 @@ public class InvoiceApiClient : BaseApiClient
                 Debug.WriteLine($"[Frontend] Successfully retrieved {invoices?.Count} invoices");
                 return invoices;
             }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                await HandleUnauthorizedAsync();
+                return new List<Invoice>();
+            }
             else
             {
                 Debug.WriteLine($"[Frontend] Error getting invoices: {response.StatusCode}");

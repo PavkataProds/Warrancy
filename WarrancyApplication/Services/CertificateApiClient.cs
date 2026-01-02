@@ -85,6 +85,12 @@ public class CertificateApiClient : BaseApiClient
                 Debug.WriteLine($"[Frontend] Successfully retrieved {certificates?.Count} certificates");
                 return certificates;
             }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                await HandleUnauthorizedAsync();
+                return new List<Certificate>();
+            }
             else
             {
                 return new List<Certificate>();

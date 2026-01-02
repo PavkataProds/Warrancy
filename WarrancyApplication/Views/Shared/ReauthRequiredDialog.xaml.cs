@@ -4,17 +4,17 @@ namespace WarrancyApplication.Views.Shared;
 
 public partial class ReauthRequiredDialog : ContentPage
 {
-    private TaskCompletionSource<ReauthDialogResult> _tcs;
+    private TaskCompletionSource<bool> _tcs;
 
     public ReauthRequiredDialog()
     {
         InitializeComponent();
-        _tcs = new TaskCompletionSource<ReauthDialogResult>();
+        _tcs = new TaskCompletionSource<bool>();
     }
 
-    public async Task<ReauthDialogResult> ShowAsync()
+    public async Task<bool> ShowAsync()
     {
-        _tcs = new TaskCompletionSource<ReauthDialogResult>();
+        _tcs = new TaskCompletionSource<bool>();
         await AnimateDialogIn();
         return await _tcs.Task;
     }
@@ -25,8 +25,8 @@ public partial class ReauthRequiredDialog : ContentPage
         DialogBorder.Opacity = 0;
 
         await Task.WhenAll(
-            DialogBorder.ScaleTo(1, 200, Easing.CubicOut),
-            DialogBorder.FadeTo(1, 150, Easing.CubicOut)
+            DialogBorder.ScaleTo(1, 250, Easing.SpringOut),
+            DialogBorder.FadeTo(1, 200, Easing.CubicOut)
         );
     }
 
@@ -41,18 +41,6 @@ public partial class ReauthRequiredDialog : ContentPage
     private async void OnSignInClicked(object sender, EventArgs e)
     {
         await AnimateDialogOut();
-        _tcs.TrySetResult(ReauthDialogResult.SignIn);
+        _tcs.TrySetResult(true);
     }
-
-    private async void OnSignOutClicked(object sender, EventArgs e)
-    {
-        await AnimateDialogOut();
-        _tcs.TrySetResult(ReauthDialogResult.SignOut);
-    }
-}
-
-public enum ReauthDialogResult
-{
-    SignIn,
-    SignOut
 }
