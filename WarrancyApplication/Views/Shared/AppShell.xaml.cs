@@ -11,6 +11,10 @@ namespace WarrancyApplication.Views.Shared
         {
             InitializeComponent();
 
+            // Reset the auth-required notification flag when a new shell is created
+            // (fresh session after login, or app restart)
+            BaseApiClient.ResetAuthRequiredNotification();
+
             AuthenticationService.Instance.AuthRequired += OnAuthRequired;
         }
 
@@ -27,14 +31,10 @@ namespace WarrancyApplication.Views.Shared
                 {
                     var dialog = new ReauthRequiredDialog();
                     await Navigation.PushModalAsync(dialog);
-                    var result = await dialog.ShowAsync();
+                    await dialog.ShowAsync(); // User acknowledged - just wait for them to tap
                     await Navigation.PopModalAsync();
 
-                    if (result == ReauthDialogResult.SignOut)
-                    {
-                        await AuthenticationService.Instance.SignOutAsync();
-                    }
-
+                    // Always navigate to login page for re-authentication
                     BaseApiClient.ResetAuthRequiredNotification();
                     Application.Current!.MainPage = new LoginPage();
                 });

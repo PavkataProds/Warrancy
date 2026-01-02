@@ -7,50 +7,78 @@
 
     <Grid>
         <Border x:Name="DialogBorder"
-                BackgroundColor="#1F1F2E"
+                BackgroundColor="{StaticResource DarkSurfaceVariant}"
                 StrokeThickness="1"
-                Stroke="#2C2C3E"
-                Padding="24"
+                Stroke="{StaticResource Gray700}"
+                Padding="28"
                 StrokeShape="RoundRectangle 24"
                 VerticalOptions="Center"
                 HorizontalOptions="Center"
-                WidthRequest="320">
+                WidthRequest="340">
             <Border.Shadow>
-                <Shadow Brush="Black"
-                        Opacity="0.35"
-                        Radius="24"
+                <Shadow Brush="{StaticResource Black}"
+                        Opacity="0.4"
+                        Radius="28"
                         Offset="0,12"/>
             </Border.Shadow>
 
-            <VerticalStackLayout Spacing="16">
-                <Label Text="Session expired"
-                       FontSize="20"
+            <VerticalStackLayout Spacing="20">
+                <!-- Icon -->
+                <Border BackgroundColor="{StaticResource Gray800}"
+                        WidthRequest="56"
+                        HeightRequest="56"
+                        StrokeThickness="0"
+                        HorizontalOptions="Center"
+                        StrokeShape="RoundRectangle 28">
+                    <Label Text="🔒"
+                           FontSize="28"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                </Border>
+
+                <!-- Title -->
+                <Label Text="Session Expired"
+                       FontSize="22"
                        FontAttributes="Bold"
-                       TextColor="#FFFFFF"
+                       TextColor="{StaticResource White}"
                        HorizontalOptions="Center" />
 
-                <Label Text="To keep your documents secure, please sign in again to refresh your credentials."
-                       FontSize="14"
-                       TextColor="#D1D5DB"
-                       HorizontalTextAlignment="Center" />
+                <!-- Message -->
+                <Label Text="Your session has expired. Please sign in again to continue accessing your documents securely."
+                       FontSize="15"
+                       TextColor="{StaticResource Gray300}"
+                       HorizontalTextAlignment="Center"
+                       LineHeight="1.4" />
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
-                    <Button Grid.Column="0"
-                            Text="Sign out"
-                            Clicked="OnSignOutClicked"
-                            BackgroundColor="#2C2C3E"
-                            TextColor="#FFFFFF"
-                            CornerRadius="16"
-                            HeightRequest="44" />
-
-                    <Button Grid.Column="1"
-                            Text="Sign in"
-                            Clicked="OnSignInClicked"
-                            BackgroundColor="#3b82f6"
-                            TextColor="#FFFFFF"
-                            CornerRadius="16"
-                            HeightRequest="44" />
-                </Grid>
+                <!-- Single Action Button with Gradient -->
+                <Border Padding="0"
+                        HeightRequest="52"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 16"
+                        Margin="0,8,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                            <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource AddButtonStart}"
+                                Opacity="0.4"
+                                Radius="16"
+                                Offset="0,4"/>
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSignInClicked"/>
+                    </Border.GestureRecognizers>
+                    
+                    <Label Text="Sign In Again"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource White}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
             </VerticalStackLayout>
         </Border>
     </Grid>

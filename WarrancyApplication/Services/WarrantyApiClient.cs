@@ -155,6 +155,7 @@ public class WarrantyApiClient : BaseApiClient
             else if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                await HandleUnauthorizedAsync();
                 return new List<Warranty>();
             }
             else
