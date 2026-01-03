@@ -124,6 +124,9 @@
 	  <MauiXaml Update="Views\Add\AddContractPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\Add\AddSimpleFilePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\Add\AddWarrantyPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
@@ -206,7 +209,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Controls\" />
-	  <Folder Include="Examples\" />
 	  <Folder Include="Platforms\Android\Handlers\" />
 	  <Folder Include="Platforms\iOS\Handlers\" />
 	  <Folder Include="Views\Debug\" />

@@ -2,8 +2,18 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Text.Json.Serialization;
     using WarrancyBackend.Document.Element;
+    using WarrancyBackend.Document.Type;
 
+    [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+    [JsonDerivedType(typeof(Warranty), "Warranty")]
+    [JsonDerivedType(typeof(Contract), "Contract")]
+    [JsonDerivedType(typeof(Invoice), "Invoice")]
+    [JsonDerivedType(typeof(Certificate), "Certificate")]
+    [JsonDerivedType(typeof(Receipt), "Receipt")]
+    [JsonDerivedType(typeof(TemplatedDocument), "TemplatedDocument")]
+    [JsonDerivedType(typeof(SimpleFileDocument), "SimpleFileDocument")]
     public abstract class Document
     {
         public Guid Id { get; set; } = Guid.NewGuid();

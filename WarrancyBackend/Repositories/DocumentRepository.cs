@@ -118,6 +118,11 @@ namespace WarrancyBackend.Repositories
                 existingCertificate.StandardReference = incomingCertificate.StandardReference;
                 existingCertificate.Description = incomingCertificate.Description;
             }
+            else if (document is WarrancyBackend.Document.Type.SimpleFileDocument incomingSimpleFile && 
+                     existingDocument is WarrancyBackend.Document.Type.SimpleFileDocument existingSimpleFile)
+            {
+                existingSimpleFile.Category = incomingSimpleFile.Category;
+            }
             
             // STEP 5: Add new elements as completely fresh entities
             // Mark them as Added explicitly to avoid any tracking confusion
