@@ -1,4 +1,5 @@
 using Microsoft.Maui.Storage;
+using Microsoft.Maui.Controls.Shapes;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
@@ -18,6 +19,11 @@ public partial class EditWarrantyPage : ContentPage
     private bool _isSaving = false;
     private bool _imageChanged = false;
     private bool _hasUnsavedChanges = false;
+    
+    // Document attachments tracking
+    private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
+    private readonly List<(string fileName, string fileUrl)> _originalDocuments = new();
+    private readonly List<string> _documentsToDelete = new();
 
     public EditWarrantyPage(Warranty warranty, Func<Warranty, Task<bool>> onUpdateCallback)
     {
@@ -37,6 +43,17 @@ public partial class EditWarrantyPage : ContentPage
         {
             _originalImageUrl = imageElement.ImageUrl;
             uploadedImageUrl = imageElement.ImageUrl;
+        }
+        
+        // Load existing documents
+        var fileElements = _existingWarranty.Elements?.OfType<FileElement>() ?? Enumerable.Empty<FileElement>();
+        foreach (var fileElement in fileElements)
+        {
+            if (!string.IsNullOrEmpty(fileElement.FileUrl))
+            {
+                _originalDocuments.Add((fileElement.FileName, fileElement.FileUrl));
+                _uploadedDocuments.Add((fileElement.FileName, fileElement.FileUrl));
+            }
         }
         
         LoadWarrantyData();
@@ -127,6 +144,20 @@ public partial class EditWarrantyPage : ContentPage
             }
         }
         
+        // Clean up newly uploaded documents that aren't in the original list
+        foreach (var doc in _uploadedDocuments.Where(d => !_originalDocuments.Any(o => o.fileUrl == d.fileUrl)).ToList())
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleaned up unsaved document: {doc.fileName}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
+            }
+        }
+        
         // Navigate back
         await Navigation.PopAsync();
     }
@@ -155,6 +186,30 @@ public partial class EditWarrantyPage : ContentPage
                     System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleanup failed: {ex.Message}");
                 }
             });
+        }
+        
+        // Cleanup orphaned documents (newly uploaded but not saved)
+        if (!_isSaving)
+        {
+            var orphanedDocs = _uploadedDocuments.Where(d => !_originalDocuments.Any(o => o.fileUrl == d.fileUrl)).ToList();
+            if (orphanedDocs.Any())
+            {
+                _ = Task.Run(async () =>
+                {
+                    foreach (var doc in orphanedDocs)
+                    {
+                        try
+                        {
+                            await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleaned up orphaned document: {doc.fileName}");
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
+                        }
+                    }
+                });
+            }
         }
     }
 
@@ -196,6 +251,9 @@ public partial class EditWarrantyPage : ContentPage
             TakePhotoButton.Text = "Change Photo";
             PickPhotoButton.Text = "Change Image";
         }
+        
+        // Display existing documents
+        UpdateDocumentsList();
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -305,6 +363,201 @@ public partial class EditWarrantyPage : ContentPage
         }
     }
 
+    private async void OnPickDocumentClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+            {
+                { DevicePlatform.iOS, new[] { "public.pdf", "com.adobe.pdf", "public.composite-content", "com.microsoft.word.doc", "org.openxmlformats.wordprocessingml.document" } },
+                { DevicePlatform.Android, new[] { "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } },
+                { DevicePlatform.WinUI, new[] { ".pdf", ".doc", ".docx" } },
+                { DevicePlatform.MacCatalyst, new[] { "pdf", "doc", "docx" } }
+            });
+
+            var options = new PickOptions
+            {
+                PickerTitle = "Select a document (PDF or Word)",
+                FileTypes = customFileType
+            };
+
+            var result = await FilePicker.Default.PickAsync(options);
+            if (result != null)
+            {
+                await ProcessSelectedDocument(result);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Error picking document: {ex.Message}");
+            await ToastService.ShowErrorAsync($"Unable to pick document: {ex.Message}");
+        }
+    }
+
+    private async Task ProcessSelectedDocument(FileResult document)
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Processing selected document: {document.FileName}");
+
+            // Show loading indicator
+            DocumentLoadingIndicator.IsVisible = true;
+            DocumentUploadStatusLabel.Text = $"Uploading {document.FileName}...";
+
+            // Upload document to blob storage
+            using var stream = await document.OpenReadAsync();
+            var uploadedUrl = await _blobStorageService.UploadDocumentAsync(stream, document.FileName);
+
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Document uploaded successfully: {uploadedUrl}");
+
+            // Add to uploaded documents list
+            _uploadedDocuments.Add((document.FileName, uploadedUrl));
+
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+
+            // Update UI
+            DocumentUploadStatusLabel.Text = "Upload complete!";
+            await Task.Delay(1000);
+
+            // Hide loading and refresh document list
+            DocumentLoadingIndicator.IsVisible = false;
+            UpdateDocumentsList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Error processing document: {ex.Message}");
+            DocumentLoadingIndicator.IsVisible = false;
+
+            await ToastService.ShowErrorAsync($"Unable to upload document: {ex.Message}");
+        }
+    }
+
+    private void UpdateDocumentsList()
+    {
+        AttachedDocumentsList.Children.Clear();
+
+        if (!_uploadedDocuments.Any())
+        {
+            AttachedDocumentsList.IsVisible = false;
+            return;
+        }
+
+        AttachedDocumentsList.IsVisible = true;
+
+        foreach (var doc in _uploadedDocuments)
+        {
+            var docItem = CreateDocumentListItem(doc.fileName, doc.fileUrl);
+            AttachedDocumentsList.Children.Add(docItem);
+        }
+    }
+
+    private Border CreateDocumentListItem(string fileName, string fileUrl)
+    {
+        var border = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Stroke = Color.FromArgb("#4c5d7a"),
+            StrokeThickness = 1,
+            Padding = new Thickness(12, 10),
+            BackgroundColor = Color.FromArgb("#15ffffff")
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+                new ColumnDefinition { Width = GridLength.Auto }
+            },
+            ColumnSpacing = 10
+        };
+
+        // File icon and name
+        var fileLabel = new Label
+        {
+            Text = $"?? {fileName}",
+            FontSize = 14,
+            TextColor = Color.FromArgb("#e0e7ff"),
+            VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation
+        };
+        Grid.SetColumn(fileLabel, 0);
+
+        // Remove button
+        var removeButton = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 8 },
+            BackgroundColor = Color.FromArgb("#30ef4444"),
+            Stroke = Color.FromArgb("#ef4444"),
+            StrokeThickness = 1,
+            Padding = new Thickness(10, 6),
+            WidthRequest = 32,
+            HeightRequest = 32
+        };
+
+        var removeLabel = new Label
+        {
+            Text = "?",
+            FontSize = 14,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#ef4444"),
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center
+        };
+
+        removeButton.Content = removeLabel;
+        Grid.SetColumn(removeButton, 1);
+
+        var tapGesture = new TapGestureRecognizer();
+        tapGesture.Tapped += async (s, e) =>
+        {
+            await RemoveDocument(fileName, fileUrl);
+        };
+        removeButton.GestureRecognizers.Add(tapGesture);
+
+        grid.Children.Add(fileLabel);
+        grid.Children.Add(removeButton);
+        border.Content = grid;
+
+        return border;
+    }
+
+    private async Task RemoveDocument(string fileName, string fileUrl)
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Removing document: {fileName}");
+
+            // If this was an original document, mark it for deletion on save
+            if (_originalDocuments.Any(d => d.fileUrl == fileUrl))
+            {
+                _documentsToDelete.Add(fileUrl);
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Marked original document for deletion: {fileName}");
+            }
+            else
+            {
+                // If it's a newly uploaded document, delete it immediately
+                await _blobStorageService.DeleteFileAsync(fileUrl);
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Deleted newly uploaded document: {fileName}");
+            }
+
+            // Remove from current list
+            _uploadedDocuments.RemoveAll(d => d.fileUrl == fileUrl);
+
+            // Mark as having unsaved changes
+            _hasUnsavedChanges = true;
+
+            // Update UI
+            UpdateDocumentsList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Error removing document: {ex.Message}");
+            await ToastService.ShowErrorAsync($"Unable to remove document: {ex.Message}");
+        }
+    }
+
     private async void OnSaveClicked(object sender, EventArgs e)
     {
         await OnSaveClickedInternal();
@@ -363,6 +616,19 @@ public partial class EditWarrantyPage : ContentPage
                 });
             }
             
+            // Add document elements
+            var documentOrder = 1;
+            foreach (var doc in _uploadedDocuments)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Adding document element: {doc.fileName} -> {doc.fileUrl}");
+                warranty.AddElement(new FileElement
+                {
+                    FileName = doc.fileName,
+                    FileUrl = doc.fileUrl,
+                    Order = documentOrder++
+                });
+            }
+            
             if (_imageChanged && !string.IsNullOrEmpty(_originalImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {
@@ -371,6 +637,20 @@ public partial class EditWarrantyPage : ContentPage
                     await _blobStorageService.DeleteFileAsync(_originalImageUrl);
                 }
                 catch { }
+            }
+            
+            // Delete documents that were marked for deletion
+            foreach (var docUrl in _documentsToDelete)
+            {
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(docUrl);
+                    System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Deleted removed document: {docUrl}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Failed to delete document: {ex.Message}");
+                }
             }
 
             bool success = await onUpdate(warranty);
@@ -387,6 +667,17 @@ public partial class EditWarrantyPage : ContentPage
                     }
                     catch { }
                 }
+                
+                // Clean up newly uploaded documents
+                foreach (var doc in _uploadedDocuments.Where(d => !_originalDocuments.Any(o => o.fileUrl == d.fileUrl)).ToList())
+                {
+                    try
+                    {
+                        await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                    }
+                    catch { }
+                }
+                
                 await ToastService.ShowErrorAsync("Failed to update warranty");
                 return;
             }
@@ -407,6 +698,17 @@ public partial class EditWarrantyPage : ContentPage
                 }
                 catch { }
             }
+            
+            // Clean up newly uploaded documents
+            foreach (var doc in _uploadedDocuments.Where(d => !_originalDocuments.Any(o => o.fileUrl == d.fileUrl)).ToList())
+            {
+                try
+                {
+                    await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                }
+                catch { }
+            }
+            
             await ToastService.ShowErrorAsync($"An error occurred: {ex.Message}");
         }
     }

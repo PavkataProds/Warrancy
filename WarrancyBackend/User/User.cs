@@ -16,8 +16,25 @@
         public string? ExternalProviderId { get; set; } // Provider-specific user ID (oid claim)
         public string? ProfilePictureUrl { get; set; } // Profile picture from provider
         
+        // Subscription/Premium fields
+        public SubscriptionTier SubscriptionTier { get; set; } = SubscriptionTier.Free;
+        public DateTime? SubscriptionExpiresAt { get; set; } // Null = lifetime or free
+        public string? StripeCustomerId { get; set; } // For payment integration
+        public string? StripeSubscriptionId { get; set; } // For managing subscriptions
+        
         // Timestamps
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        
+        // Computed property: Check if subscription is currently active
+        public bool IsSubscriptionActive => SubscriptionTier != SubscriptionTier.Free && 
+            (SubscriptionExpiresAt == null || SubscriptionExpiresAt > DateTime.UtcNow);
+    }
+    
+    public enum SubscriptionTier
+    {
+        Free = 0,
+        Premium = 1,
+        Enterprise = 2
     }
 }

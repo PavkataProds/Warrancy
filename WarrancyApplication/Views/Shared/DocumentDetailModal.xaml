@@ -427,6 +427,23 @@
                                     </Grid>
                                 </Border>
                             </StackLayout>
+                            
+                            <!-- Document Attachments section -->
+                            <StackLayout x:Name="DocumentAttachmentsSection" 
+                                        Spacing="14"
+                                        IsVisible="False"
+                                        Margin="0,20,0,0">
+                                <Label Text="📎 DOCUMENT ATTACHMENTS" 
+                                       FontSize="11" 
+                                       FontAttributes="Bold"
+                                       TextColor="#7c8ba8" />
+                                
+                                <!-- Documents list container -->
+                                <VerticalStackLayout x:Name="AttachedDocumentsContainer" 
+                                                    Spacing="10">
+                                    <!-- Populated in code-behind with individual document items -->
+                                </VerticalStackLayout>
+                            </StackLayout>
                         </StackLayout>
                     </StackLayout>
                 </ScrollView>
