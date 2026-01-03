@@ -46,6 +46,15 @@ namespace WarrancyBackend.Data
                 entity.Property(u => u.CreatedAt).IsRequired();
                 entity.Property(u => u.UpdatedAt).IsRequired();
                 
+                // Subscription/Premium fields
+                entity.Property(u => u.SubscriptionTier).IsRequired().HasDefaultValue(SubscriptionTier.Free);
+                entity.Property(u => u.SubscriptionExpiresAt).IsRequired(false);
+                entity.Property(u => u.StripeCustomerId).HasMaxLength(255);
+                entity.Property(u => u.StripeSubscriptionId).HasMaxLength(255);
+                
+                // Ignore computed property
+                entity.Ignore(u => u.IsSubscriptionActive);
+                
                 // User owns many Documents (cascade delete)
                 entity.HasMany(u => u.Documents)
                     .WithOne()

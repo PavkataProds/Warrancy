@@ -6,13 +6,29 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo 
+    { 
+        Title = "Warrancy API", 
+        Version = "v1",
+        Description = "API for managing warranties, contracts, invoices, and certificates"
+    });
+    
+    // Enable enum string conversion in Swagger
+    c.UseInlineDefinitionsForEnums();
+});
 
 // Configure Entity Framework Core with SQL Server
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -266,7 +282,7 @@ var app = builder.Build();
 // Optional: Auto-apply migrations on startup in production
 // ⚠️ Uncomment this ONLY for initial deployment or if you want automatic migrations
 // ⚠️ Can cause deployment delays if migrations are slow
-/*
+
 if (app.Environment.IsProduction())
 {
     try
@@ -284,7 +300,7 @@ if (app.Environment.IsProduction())
         // Don't crash the app if migrations fail
     }
 }
-*/
+
 
 if (app.Environment.IsDevelopment())
 {

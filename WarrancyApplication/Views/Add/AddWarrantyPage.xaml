@@ -472,6 +472,90 @@
                </VerticalStackLayout>
            </Border>
            
+           <!-- Document Attachments Card -->
+           <Border StrokeThickness="1"
+                   Stroke="#3b4a6b"
+                   BackgroundColor="#18ffffff"
+                   StrokeShape="RoundRectangle 20"
+                   Padding="20">
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource Black}" 
+                           Offset="0,6" 
+                           Radius="18" 
+                           Opacity="0.3" />
+               </Border.Shadow>
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e2a3e" Offset="0.0" />
+                       <GradientStop Color="#1a2332" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               
+               <VerticalStackLayout Spacing="15">
+                   <Label Text="📎 Document Attachments (Optional)" 
+                          FontSize="20"
+                          FontAttributes="Bold"
+                          TextColor="#e0e7ff"
+                          Margin="0,0,0,5" />
+                   
+                   <Label Text="Upload receipts, manuals, or other documents" 
+                          FontSize="13"
+                          TextColor="#94a3b8"
+                          Margin="0,0,0,5" />
+                   
+                   <!-- Document Loading Indicator -->
+                   <VerticalStackLayout x:Name="DocumentLoadingIndicator" 
+                                        IsVisible="False" 
+                                        Spacing="10"
+                                        HorizontalOptions="Center"
+                                        Margin="0,10">
+                       <ActivityIndicator IsRunning="True"
+                                          Color="{StaticResource AccentLight}"
+                                          HeightRequest="40"
+                                          WidthRequest="40" />
+                       <Label x:Name="DocumentUploadStatusLabel"
+                              Text="Uploading document..."
+                              FontSize="13"
+                              TextColor="#94a3b8"
+                              HorizontalOptions="Center" />
+                   </VerticalStackLayout>
+                   
+                   <!-- Attached Documents List -->
+                   <VerticalStackLayout x:Name="AttachedDocumentsList" 
+                                        Spacing="10"
+                                        IsVisible="False">
+                   </VerticalStackLayout>
+                   
+                   <!-- Pick Document Button -->
+                   <Border StrokeShape="RoundRectangle 14"
+                           StrokeThickness="1"
+                           Stroke="{StaticResource AddButtonStart}"
+                           Padding="12,12">
+                       <Border.Background>
+                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                               <GradientStop Color="#206366f1" Offset="0.0" />
+                               <GradientStop Color="#304f46e5" Offset="1.0" />
+                           </LinearGradientBrush>
+                       </Border.Background>
+                       <Border.Shadow>
+                           <Shadow Brush="{StaticResource AddButtonStart}" 
+                                   Offset="0,4" 
+                                   Radius="12" 
+                                   Opacity="0.3" />
+                       </Border.Shadow>
+                       <Border.GestureRecognizers>
+                           <TapGestureRecognizer Tapped="OnPickDocumentClicked" />
+                       </Border.GestureRecognizers>
+                       <Label Text="📄 Pick Document"
+                              FontSize="14"
+                              FontAttributes="Bold"
+                              TextColor="{StaticResource White}"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                   </Border>
+               </VerticalStackLayout>
+           </Border>
+           
            <!-- Required Fields Note -->
            <Label Text="* Required fields" 
                   FontSize="12"

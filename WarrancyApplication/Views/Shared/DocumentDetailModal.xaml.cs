@@ -173,6 +173,9 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         // Setup image section if image exists (at bottom)
         SetupImageSection();
         
+        // Setup document attachments section if documents exist
+        SetupDocumentAttachmentsSection();
+        
         // Animate modal entrance
         Loaded += OnPageLoaded;
     }
@@ -240,6 +243,266 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 tapGesture.Tapped += async (s, e) => await OpenImageFullscreen(imageUrl);
                 documentImageBorder.GestureRecognizers.Add(tapGesture);
             }
+        }
+    }
+
+    private void SetupDocumentAttachmentsSection()
+    {
+        var documents = GetDocumentAttachments();
+        if (documents.Any())
+        {
+            var documentAttachmentsSection = DocumentAttachmentsSection;
+            var attachedDocumentsContainer = AttachedDocumentsContainer;
+            
+            if (documentAttachmentsSection != null && attachedDocumentsContainer != null)
+            {
+                documentAttachmentsSection.IsVisible = true;
+                attachedDocumentsContainer.Children.Clear();
+                
+                foreach (var doc in documents)
+                {
+                    var docItem = CreateDocumentAttachmentItem(doc.fileName, doc.fileUrl);
+                    attachedDocumentsContainer.Children.Add(docItem);
+                }
+                
+                System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Loaded {documents.Count} document attachment(s)");
+            }
+        }
+    }
+
+    private List<(string fileName, string fileUrl)> GetDocumentAttachments()
+    {
+        var fileElements = _originalDocument switch
+        {
+            Warranty warranty => warranty.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>(),
+            Contract contract => contract.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>(),
+            Invoice invoice => invoice.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>(),
+            Certificate certificate => certificate.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>(),
+            _ => null
+        };
+        
+        return fileElements?
+            .Where(f => !string.IsNullOrEmpty(f.FileUrl))
+            .Select(f => (f.FileName, f.FileUrl))
+            .ToList() ?? new List<(string, string)>();
+    }
+
+    private Border CreateDocumentAttachmentItem(string fileName, string fileUrl)
+    {
+        var border = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            Stroke = Color.FromArgb("#3d4f6a"),
+            StrokeThickness = 1.5,
+            Padding = new Thickness(14, 12),
+            Margin = new Thickness(0)
+        };
+
+        // Enhanced gradient background matching the design
+        border.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#2a3648"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#1f2a3a"), Offset = 1.0f }
+            }
+        };
+
+        // Enhanced shadow
+        border.Shadow = new Shadow
+        {
+            Brush = Colors.Black,
+            Offset = new Point(0, 3),
+            Radius = 10,
+            Opacity = 0.4f
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+                new ColumnDefinition { Width = GridLength.Auto }
+            },
+            ColumnSpacing = 12
+        };
+
+        // File icon and name
+        var fileLabel = new Label
+        {
+            Text = $"?? {fileName}",
+            FontSize = 14,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#e0e7ff"),
+            VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.TailTruncation
+        };
+        Grid.SetColumn(fileLabel, 0);
+
+        // Download button with premium styling
+        var downloadButton = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = 0,
+            Padding = new Thickness(12, 8),
+            HorizontalOptions = LayoutOptions.End
+        };
+
+        downloadButton.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 0),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#206366f1"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#304f46e5"), Offset = 1.0f }
+            }
+        };
+
+        downloadButton.Shadow = new Shadow
+        {
+            Brush = Color.FromArgb("#6366f1"),
+            Offset = new Point(0, 3),
+            Radius = 8,
+            Opacity = 0.4f
+        };
+
+        // Download icon using Path (like the image download button)
+        var downloadIcon = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"),
+            Stroke = Colors.White,
+            StrokeThickness = 2,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 14,
+            WidthRequest = 14
+        };
+        
+        downloadButton.Content = downloadIcon;
+
+        var tapGesture = new TapGestureRecognizer();
+        tapGesture.Tapped += async (s, e) => await DownloadDocument(fileName, fileUrl, downloadButton);
+        downloadButton.GestureRecognizers.Add(tapGesture);
+
+        Grid.SetColumn(downloadButton, 1);
+        grid.Children.Add(fileLabel);
+        grid.Children.Add(downloadButton);
+        border.Content = grid;
+
+        return border;
+    }
+
+    private async Task DownloadDocument(string fileName, string fileUrl, Border downloadButton)
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Downloading document: {fileName}");
+            
+            // Show loading state
+            SetDownloadButtonLoadingState(downloadButton, true);
+
+            // Download the file
+            using var httpClient = new HttpClient();
+            httpClient.Timeout = TimeSpan.FromMinutes(2);
+            var fileBytes = await httpClient.GetByteArrayAsync(fileUrl);
+
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Downloaded {fileBytes.Length} bytes");
+
+            // Platform-specific file saving
+            string savedPath = null;
+            
+#if ANDROID
+            // Request permission and save to Downloads
+            savedPath = await SaveToAndroidDownloads(fileName, fileBytes, downloadButton);
+            if (savedPath == null) return; // Permission denied or error
+            
+#elif WINDOWS
+            // Windows: Use file picker to let user choose location
+            var savePicker = new Windows.Storage.Pickers.FileSavePicker();
+            savePicker.SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.Downloads;
+            savePicker.SuggestedFileName = fileName;
+            
+            // Get file extension
+            var extension = System.IO.Path.GetExtension(fileName).ToLower();
+            if (extension == ".pdf")
+            {
+                savePicker.FileTypeChoices.Add("PDF Document", new List<string>() { ".pdf" });
+            }
+            else if (extension == ".docx" || extension == ".doc")
+            {
+                savePicker.FileTypeChoices.Add("Word Document", new List<string>() { ".docx", ".doc" });
+            }
+            else
+            {
+                savePicker.FileTypeChoices.Add("All Files", new List<string>() { extension });
+            }
+            
+            // Get the current window handle
+            var hwnd = ((MauiWinUIWindow)Application.Current.Windows[0].Handler.PlatformView).WindowHandle;
+            WinRT.Interop.InitializeWithWindow.Initialize(savePicker, hwnd);
+            
+            var file = await savePicker.PickSaveFileAsync();
+            if (file != null)
+            {
+                await Windows.Storage.FileIO.WriteBytesAsync(file, fileBytes);
+                savedPath = file.Path;
+                await ToastService.ShowSuccessAsync($"Saved to {file.Name}");
+            }
+            else
+            {
+                // User cancelled
+                SetDownloadButtonLoadingState(downloadButton, false);
+                return;
+            }
+            
+#elif IOS || MACCATALYST
+            // iOS/Mac: Save to app's Documents folder and show Files app
+            var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            savedPath = System.IO.Path.Combine(documentsPath, fileName);
+            await File.WriteAllBytesAsync(savedPath, documentBytes);
+            
+            // Use Share sheet to let user save to Files app
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Save Document",
+                File = new ShareFile(savedPath)
+            });
+            
+            await ToastService.ShowSuccessAsync($"File ready to save: {fileName}");
+#else
+            // Fallback for other platforms - save to cache and use share
+            var filePath = System.IO.Path.Combine(FileSystem.CacheDirectory, fileName);
+            await File.WriteAllBytesAsync(filePath, documentBytes);
+            
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Save Document",
+                File = new ShareFile(filePath)
+            });
+            
+            await ToastService.ShowSuccessAsync($"File ready: {fileName}");
+#endif
+
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Saved to: {savedPath}");
+            
+            // Show success checkmark animation
+            await ShowSuccessCheckmark(downloadButton);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error downloading document: {ex.Message}");
+            await ToastService.ShowErrorAsync("Failed to download document. Please try again.");
+        }
+        finally
+        {
+            // Restore button state
+            SetDownloadButtonLoadingState(downloadButton, false);
         }
     }
 
@@ -538,13 +801,11 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 return;
             }
 
-            // Show loading indicator
             var downloadButton = DownloadButton;
-            if (downloadButton != null)
-            {
-                downloadButton.IsEnabled = false;
-                downloadButton.Opacity = 0.6;
-            }
+            if (downloadButton == null) return;
+
+            // Show loading state
+            SetDownloadButtonLoadingState(downloadButton, true);
 
             // Download the image
             using var httpClient = new HttpClient();
@@ -557,41 +818,101 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 fileName = $"document_image_{DateTime.Now:yyyyMMdd_HHmmss}.jpg";
             }
 
-            // Save the file using platform-specific file saving
+            // Platform-specific file saving
+            string savedPath = null;
+            
+#if ANDROID
+            // Request permission and save to Downloads
+            savedPath = await SaveToAndroidDownloads(fileName, imageBytes, downloadButton, isImage: true);
+            if (savedPath == null) return; // Permission denied or error
+            
+#elif WINDOWS
+            // Windows: Use file picker to let user choose location
+            var savePicker = new Windows.Storage.Pickers.FileSavePicker();
+            savePicker.SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.Downloads;
+            savePicker.SuggestedFileName = fileName;
+            
+            // Get file extension
+            var extension = System.IO.Path.GetExtension(fileName).ToLower();
+            if (extension == ".jpg" || extension == ".jpeg")
+            {
+                savePicker.FileTypeChoices.Add("JPEG Image", new List<string>() { ".jpg", ".jpeg" });
+            }
+            else if (extension == ".png")
+            {
+                savePicker.FileTypeChoices.Add("PNG Image", new List<string>() { ".png" });
+            }
+            else
+            {
+                savePicker.FileTypeChoices.Add("Image", new List<string>() { extension });
+            }
+            
+            // Get the current window handle
+            var hwnd = ((MauiWinUIWindow)Application.Current.Windows[0].Handler.PlatformView).WindowHandle;
+            WinRT.Interop.InitializeWithWindow.Initialize(savePicker, hwnd);
+            
+            var file = await savePicker.PickSaveFileAsync();
+            if (file != null)
+            {
+                await Windows.Storage.FileIO.WriteBytesAsync(file, imageBytes);
+                savedPath = file.Path;
+                await ToastService.ShowSuccessAsync($"Image saved to {file.Name}");
+            }
+            else
+            {
+                // User cancelled - restore button
+                if (downloadButton != null)
+                {
+                    downloadButton.IsEnabled = true;
+                    downloadButton.Opacity = 1.0;
+                }
+                return;
+            }
+            
+#elif IOS || MACCATALYST
+            // iOS/Mac: Save to app's Documents folder and show Files app
+            var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            savedPath = System.IO.Path.Combine(documentsPath, fileName);
+            await File.WriteAllBytesAsync(savedPath, imageBytes);
+            
+            // Use Share sheet to let user save to Files app
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Save Image",
+                File = new ShareFile(savedPath)
+            });
+            
+            await ToastService.ShowSuccessAsync($"Image ready to save: {fileName}");
+#else
+            // Fallback for other platforms - save to cache and use share
             var filePath = System.IO.Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllBytesAsync(filePath, imageBytes);
-
-            // Share/Save the file using MAUI's Share API
+            
             await Share.Default.RequestAsync(new ShareFileRequest
             {
                 Title = "Save Image",
                 File = new ShareFile(filePath)
             });
-
-            // Restore button state
-            if (downloadButton != null)
-            {
-                downloadButton.IsEnabled = true;
-                downloadButton.Opacity = 1.0;
-            }
-
-            await ToastService.ShowSuccessAsync("Image has been saved successfully!");
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error downloading image: {ex.Message}");
             
-            // Restore button state
-            var downloadButton = DownloadButton;
-            if (downloadButton != null)
-            {
-                downloadButton.IsEnabled = true;
-                downloadButton.Opacity = 1.0;
-            }
+            await ToastService.ShowSuccessAsync($"Image ready: {fileName}");
+#endif
 
-            await ToastService.ShowErrorAsync("Failed to download image. Please try again.");
-        }
+        // Show success checkmark animation
+        await ShowSuccessCheckmark(downloadButton);
     }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error downloading image: {ex.Message}");
+            
+        var downloadButton = DownloadButton;
+        if (downloadButton != null)
+        {
+            SetDownloadButtonLoadingState(downloadButton, false);
+        }
+
+        await ToastService.ShowErrorAsync("Failed to download image. Please try again.");
+    }
+}
 
     private string? GetImageUrl()
     {
@@ -709,4 +1030,265 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
+
+    /// <summary>
+    /// Shows a success checkmark animation on the download button
+    /// </summary>
+    private async Task ShowSuccessCheckmark(Border downloadButton)
+    {
+        if (downloadButton == null) return;
+
+        try
+        {
+            // Create checkmark icon
+            var checkmark = new Microsoft.Maui.Controls.Shapes.Path
+            {
+                Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 6 12 L 10 16 L 18 8"),
+                Stroke = Color.FromArgb("#10b981"), // Green color
+                StrokeThickness = 2.5,
+                StrokeLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                Aspect = Stretch.Uniform,
+                HeightRequest = 16,
+                WidthRequest = 16,
+                Scale = 0,
+                Opacity = 0
+            };
+
+            // Change button background to green
+            var originalBackground = downloadButton.Background;
+            downloadButton.Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#2010b981"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#30059669"), Offset = 1.0f }
+                }
+            };
+
+            downloadButton.Content = checkmark;
+
+            // Animate checkmark appearing with bounce
+            await Task.WhenAll(
+                checkmark.ScaleTo(1.2, 200, Easing.SpringOut),
+                checkmark.FadeTo(1, 200, Easing.CubicOut)
+            );
+
+            await checkmark.ScaleTo(1.0, 100, Easing.SpringIn);
+
+            // Hold for a moment so user sees it
+            await Task.Delay(1200);
+
+            // Fade out checkmark
+            await checkmark.FadeTo(0, 150, Easing.CubicIn);
+
+            // Restore original background
+            downloadButton.Background = originalBackground;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error showing checkmark: {ex.Message}");
+        }
+    }
+
+#if ANDROID
+/// <summary>
+/// Helper method to set download button loading state
+/// </summary>
+private void SetDownloadButtonLoadingState(Border downloadButton, bool isLoading)
+{
+    if (downloadButton == null) return;
+
+    downloadButton.IsEnabled = !isLoading;
+    downloadButton.Opacity = isLoading ? 0.6 : 1.0;
+
+    if (isLoading)
+    {
+        downloadButton.Content = new ActivityIndicator
+        {
+            IsRunning = true,
+            Color = Colors.White,
+            HeightRequest = 14,
+            WidthRequest = 14,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center
+        };
+    }
+    else
+    {
+        downloadButton.Content = CreateDownloadIcon();
+    }
+}
+
+/// <summary>
+/// Creates a download icon Path element
+/// </summary>
+    private Microsoft.Maui.Controls.Shapes.Path CreateDownloadIcon()
+    {
+        return new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"),
+            Stroke = Colors.White,
+            StrokeThickness = 2,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 14,
+            WidthRequest = 14
+        };
+    }
+
+    /// <summary>
+    /// Saves file to Android Downloads folder using MediaStore API or legacy method
+    /// </summary>
+    /// <param name="fileName">Name of the file to save</param>
+    /// <param name="fileBytes">File content as byte array</param>
+    /// <param name="downloadButton">Download button to restore on error</param>
+    /// <param name="isImage">Whether the file is an image (for notification message)</param>
+    /// <returns>Path where file was saved, or null if failed</returns>
+    private async Task<string?> SaveToAndroidDownloads(string fileName, byte[] fileBytes, Border downloadButton, bool isImage = false)
+    {
+        // Request permission first
+        var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
+        if (status != PermissionStatus.Granted)
+        {
+            SetDownloadButtonLoadingState(downloadButton, false);
+            await ToastService.ShowErrorAsync($"Storage permission is required to download {(isImage ? "images" : "files")}.");
+            return null;
+        }
+
+        string savedPath = null;
+        var fileType = isImage ? "Image" : "File";
+
+        // For Android 10+ (API 29+), use MediaStore API
+        if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Q)
+        {
+            var contentResolver = Android.App.Application.Context.ContentResolver;
+            var contentValues = new Android.Content.ContentValues();
+            contentValues.Put(Android.Provider.MediaStore.IMediaColumns.DisplayName, fileName);
+            contentValues.Put(Android.Provider.MediaStore.IMediaColumns.MimeType, GetMimeType(fileName));
+            contentValues.Put(Android.Provider.MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryDownloads);
+
+            var uri = contentResolver.Insert(Android.Provider.MediaStore.Downloads.ExternalContentUri, contentValues);
+            if (uri != null)
+            {
+                using (var outputStream = contentResolver.OpenOutputStream(uri))
+                {
+                    if (outputStream != null)
+                    {
+                        await outputStream.WriteAsync(fileBytes, 0, fileBytes.Length);
+                        await outputStream.FlushAsync();
+                    }
+                }
+                savedPath = uri.ToString();
+
+                System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] {fileType} saved to: {savedPath}");
+
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await ToastService.ShowSuccessAsync($"{(isImage ? "Image" : "Downloaded to")} Downloads/{fileName}");
+                });
+            }
+            else
+            {
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await ToastService.ShowErrorAsync($"Failed to save {(isImage ? "image" : "file")}.");
+                });
+                return null;
+            }
+        }
+        else
+        {
+            // For Android 9 and below
+            var downloadsPath = Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDownloads).AbsolutePath;
+            savedPath = System.IO.Path.Combine(downloadsPath, fileName);
+
+            await File.WriteAllBytesAsync(savedPath, fileBytes);
+
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] {fileType} saved to: {savedPath}");
+
+            await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                await ToastService.ShowSuccessAsync($"{(isImage ? "Image downloaded to" : "Downloaded to")} Downloads/{fileName}");
+            });
+        }
+
+        return savedPath;
+    }
+
+    /// <summary>
+    /// Gets MIME type for a file based on its extension
+    /// </summary>
+    private string GetMimeType(string fileName)
+    {
+        var extension = System.IO.Path.GetExtension(fileName).ToLower();
+        return extension switch
+        {
+            ".pdf" => "application/pdf",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls" => "application/vnd.ms-excel",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ".txt" => "text/plain",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            _ => "application/octet-stream"
+        };
+    }
+#else
+    /// <summary>
+    /// Helper method to set download button loading state (non-Android platforms)
+    /// </summary>
+    private void SetDownloadButtonLoadingState(Border downloadButton, bool isLoading)
+    {
+        if (downloadButton == null) return;
+
+        downloadButton.IsEnabled = !isLoading;
+        downloadButton.Opacity = isLoading ? 0.6 : 1.0;
+
+        if (isLoading)
+        {
+            downloadButton.Content = new ActivityIndicator
+            {
+                IsRunning = true,
+                Color = Colors.White,
+                HeightRequest = 14,
+                WidthRequest = 14,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
+        else
+        {
+            downloadButton.Content = CreateDownloadIcon();
+        }
+    }
+
+    /// <summary>
+    /// Creates a download icon Path element (non-Android platforms)
+    /// </summary>
+    private Microsoft.Maui.Controls.Shapes.Path CreateDownloadIcon()
+    {
+        return new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"),
+            Stroke = Colors.White,
+            StrokeThickness = 2,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 14,
+            WidthRequest = 14
+        };
+    }
+#endif
 }
