@@ -50,7 +50,8 @@ public abstract class BaseApiClient
         {
             PropertyNameCaseInsensitive = true,
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            WriteIndented = false
+            WriteIndented = false,
+            TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
         };
         
         Debug.WriteLine($"[Frontend] {GetType().Name} initialized with base URL: {_baseUrl}");

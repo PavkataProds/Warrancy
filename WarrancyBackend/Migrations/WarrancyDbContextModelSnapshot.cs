@@ -336,6 +336,33 @@ namespace WarrancyBackend.Migrations
                     b.HasDiscriminator().HasValue("Receipt");
                 });
 
+            modelBuilder.Entity("WarrancyBackend.Document.Type.SimpleFileDocument", b =>
+                {
+                    b.HasBaseType("WarrancyBackend.Document.Document");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FileDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("Documents", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("SimpleFileDocument_Description");
+                        });
+
+                    b.HasDiscriminator().HasValue("SimpleFileDocument");
+                });
+
             modelBuilder.Entity("WarrancyBackend.Document.Type.TemplatedDocument", b =>
                 {
                     b.HasBaseType("WarrancyBackend.Document.Document");
@@ -373,6 +400,9 @@ namespace WarrancyBackend.Migrations
 
                     b.ToTable("Documents", t =>
                         {
+                            t.Property("Category")
+                                .HasColumnName("Warranty_Category");
+
                             t.Property("ExpirationDate")
                                 .HasColumnName("Warranty_ExpirationDate");
                         });

@@ -1197,7 +1197,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 WarrantyRepository.LoadUserWarrantiesAsync(_userId.Value),
                 ContractRepository.LoadUserContractsAsync(_userId.Value),
                 InvoiceRepository.LoadUserInvoicesAsync(_userId.Value),
-                CertificateRepository.LoadUserCertificatesAsync(_userId.Value)
+                CertificateRepository.LoadUserCertificatesAsync(_userId.Value),
+                SimpleFileDocumentRepository.LoadUserFileDocumentsAsync(_userId.Value)
             );
 
             if (!ConnectivityStatusHelper.IsInternetAvailable())
@@ -1306,6 +1307,28 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
                     ImageUrl = imageUrl, // null if no image
                     OriginalDocument = certificate
+                });
+            }
+
+            // Add simple file documents with folder icon
+            foreach (var fileDoc in SimpleFileDocumentRepository.FileDocuments)
+            {
+                // Get file element (first file) if available
+                var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
+                var fileInfo = fileElement != null ? fileElement.FileName : "No file";
+                
+                AllDocuments.Add(new DocumentViewModel
+                {
+                    Id = fileDoc.Id,
+                    Title = fileDoc.Title,
+                    Subtitle = $"File • {fileInfo}",
+                    DocumentType = "SimpleFileDocument",
+                    ExpirationDate = fileDoc.FileDate ?? DateTime.Now, // Use FileDate or current date
+                    Status = "Active", // Files don't expire
+                    Icon = "F",
+                    IconBackgroundColor = GetIconBackgroundColor("SimpleFileDocument"),
+                    ImageUrl = null, // Files don't have preview images
+                    OriginalDocument = fileDoc
                 });
             }
 
@@ -1958,7 +1981,17 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.File:
-                    await DisplayAlert("File Upload", "File upload feature coming soon!", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to AddSimpleFilePage");
+                    var addFilePage = new Views.Add.AddSimpleFilePage(async (fileDocument) =>
+                    {
+                        var success = await SimpleFileDocumentRepository.AddSimpleFileDocumentAsync(fileDocument);
+                        if (success)
+                        {
+                            await LoadAllDocumentData(); // Refresh the list
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addFilePage);
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
@@ -2058,6 +2091,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             "Contract" => Color.FromArgb("#5b21b6"), // Dark Purple - matches ContractChartStart
             "Invoice" => Color.FromArgb("#7c3aed"), // Vibrant Purple - matches InvoiceChartStart
             "Certificate" => Color.FromArgb("#8b5cf6"), // Light Purple - matches CertificateChartStart
+            "SimpleFileDocument" => Color.FromArgb("#6366f1"), // Indigo blue for files
             _ => Color.FromArgb("#4b5563") // Fallback grey
         };
     }

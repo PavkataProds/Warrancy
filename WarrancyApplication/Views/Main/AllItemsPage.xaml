@@ -573,12 +573,16 @@
                                                                            ControlTemplate="{StaticResource InvoiceIconTemplate}" 
                                                                            WidthRequest="52" 
                                                                            HeightRequest="52" />
-                                                                <ContentView x:Key="CertificateIcon" 
-                                                                           ControlTemplate="{StaticResource CertificateIconTemplate}" 
-                                                                           WidthRequest="52" 
-                                                                           HeightRequest="52" />
-                                                            </ResourceDictionary>
-                                                        </ContentView.Resources>
+                                                <ContentView x:Key="CertificateIcon" 
+                                                           ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                                                           WidthRequest="52" 
+                                                           HeightRequest="52" />
+                                                <ContentView x:Key="SimpleFileDocumentIcon" 
+                                                           ControlTemplate="{StaticResource SimpleFileDocumentIconTemplate}" 
+                                                           WidthRequest="52" 
+                                                           HeightRequest="52" />
+                                            </ResourceDictionary>
+                                        </ContentView.Resources>
                                                         <!-- Conditionally display the correct icon based on DocumentType -->
                                                         <ContentView>
                                                             <ContentView.Triggers>
@@ -597,13 +601,18 @@
                                                                            Value="Invoice">
                                                                     <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
                                                                 </DataTrigger>
-                                                                <DataTrigger TargetType="ContentView" 
-                                                                           Binding="{Binding DocumentType}" 
-                                                                           Value="Certificate">
-                                                                    <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
-                                                                </DataTrigger>
-                                                            </ContentView.Triggers>
-                                                        </ContentView>
+                                                <DataTrigger TargetType="ContentView" 
+                                                           Binding="{Binding DocumentType}" 
+                                                           Value="Certificate">
+                                                    <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="ContentView" 
+                                                           Binding="{Binding DocumentType}" 
+                                                           Value="SimpleFileDocument">
+                                                    <Setter Property="Content" Value="{StaticResource SimpleFileDocumentIcon}" />
+                                                </DataTrigger>
+                                            </ContentView.Triggers>
+                                        </ContentView>
                                                     </ContentView>
                                                 </Grid>
                                             </Border>

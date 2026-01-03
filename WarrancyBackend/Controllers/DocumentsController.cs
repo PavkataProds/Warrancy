@@ -213,6 +213,42 @@ namespace WarrancyBackend.Controllers
             return Ok(documents);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateDocument([FromBody] Document.Document document)
+        {
+            try
+            {
+                Debug.WriteLine($"[Backend] POST /api/documents");
+                Debug.WriteLine($"[Backend] Document Type: {document.GetType().Name}");
+                Debug.WriteLine($"[Backend] Title: {document.Title}");
+                
+                if (document == null)
+                {
+                    Debug.WriteLine("[Backend] Error: Document is null");
+                    return BadRequest("Document cannot be null");
+                }
+
+                // Ensure timestamps are set
+                document.CreatedAt = DateTime.UtcNow;
+                document.UpdatedAt = DateTime.UtcNow;
+                
+                await _documentService.AddDocumentAsync(document);
+                
+                Debug.WriteLine($"[Backend] Document created successfully: {document.Id}");
+                return CreatedAtAction(nameof(GetDocument), new { id = document.Id }, document);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error creating document: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[Backend] Inner exception: {ex.InnerException.Message}");
+                }
+                Debug.WriteLine($"[Backend] Stack trace: {ex.StackTrace}");
+                return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message });
+            }
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] Document.Document document)
         {

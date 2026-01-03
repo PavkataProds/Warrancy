@@ -27,6 +27,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private List<Contract> _contracts = new();
     private List<Invoice> _invoices = new();
     private List<Certificate> _certificates = new();
+    private List<SimpleFileDocument> _fileDocuments = new();
 
     // UI properties
     private string _greetingMessage = "Good Morning!";
@@ -402,7 +403,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 LoadWarranties(),
                 LoadContracts(),
                 LoadInvoices(),
-                LoadCertificates()
+                LoadCertificates(),
+                LoadFileDocuments()
             );
 
             if (!ConnectivityStatusHelper.IsInternetAvailable())
@@ -496,6 +498,19 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async Task LoadFileDocuments()
+    {
+        try
+        {
+            await SimpleFileDocumentRepository.LoadUserFileDocumentsAsync(_userId);
+            _fileDocuments = SimpleFileDocumentRepository.FileDocuments.ToList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error loading file documents: {ex.Message}");
+        }
+    }
+
     private void UpdateStatistics()
     {
         var now = DateTime.Now;
@@ -506,18 +521,20 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var contractsCount = _contracts.Count;
         var invoicesCount = _invoices.Count;
         var certificatesCount = _certificates.Count;
+        var fileDocumentsCount = _fileDocuments.Count;
 
-        System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics - W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount}");
+        System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics - W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount} Files:{fileDocumentsCount}");
 
         // Total documents
-        var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount;
+        var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount + fileDocumentsCount;
         TotalDocumentsCount = totalDocs.ToString();
 
         // Created this month
         var thisMonthDocs = _warranties.Where(w => w.CreatedAt >= oneMonthAgo).Count() +
                            _contracts.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
                            _invoices.Where(i => i.CreatedAt >= oneMonthAgo).Count() +
-                           _certificates.Where(c => c.CreatedAt >= oneMonthAgo).Count();
+                           _certificates.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
+                           _fileDocuments.Where(f => f.CreatedAt >= oneMonthAgo).Count();
         ThisMonthCount = thisMonthDocs.ToString();
 
         // Active documents (warranties and contracts with future expiry dates)
@@ -647,6 +664,24 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             });
         }
 
+        // Recent file documents
+        foreach (var fileDoc in _fileDocuments.OrderByDescending(f => f.CreatedAt).Take(3))
+        {
+            var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
+            var fileInfo = fileElement != null ? fileElement.FileName : "No file";
+            
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = fileDoc.Title,
+                Subtitle = "File",
+                Date = GetTimeAgo(fileDoc.CreatedAt),
+                ImageUrl = null, // Files don't have preview images
+                DocumentType = "SimpleFileDocument",
+                Status = "Active"
+            });
+        }
+
         // Add sorted by date
         foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
         {
@@ -741,12 +776,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var documentsWithAttachments = _warranties.Count(w => w.Elements.Any()) +
                                       _contracts.Count(c => c.Elements.Any()) +
                                       _invoices.Count(i => i.Elements.Any()) +
-                                      _certificates.Count(c => c.Elements.Any());
+                                      _certificates.Count(c => c.Elements.Any()) +
+                                      _fileDocuments.Count(f => f.Elements.Any());
         
         var documentsWithoutAttachments = _warranties.Count(w => !w.Elements.Any()) +
                                          _contracts.Count(c => !c.Elements.Any()) +
                                          _invoices.Count(i => !i.Elements.Any()) +
-                                         _certificates.Count(c => !c.Elements.Any());
+                                         _certificates.Count(c => !c.Elements.Any()) +
+                                         _fileDocuments.Count(f => !f.Elements.Any());
         
         return (documentsWithAttachments * 2.0) + (documentsWithoutAttachments * 0.1);
     }
@@ -901,11 +938,23 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.File:
-                    await DisplayAlert("File Upload", "File upload feature coming soon!", "OK");
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to AddSimpleFilePage");
+                    var addFilePage = new Views.Add.AddSimpleFilePage(async (fileDocument) =>
+                    {
+                        var success = await SimpleFileDocumentRepository.AddSimpleFileDocumentAsync(fileDocument);
+                        if (success)
+                        {
+                            await LoadDashboardData();
+                        }
+                        return success;
+                    });
+                    await Navigation.PushAsync(addFilePage);
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
-                    await DisplayAlert("Custom Template", "Custom template feature is available for PRO users. Upgrade to unlock!", "OK");
+                    await DisplayAlert("Custom Template", 
+                        "? PRO Feature\n\nCreate custom document templates with your own fields!\n\nThis feature allows you to:\n? Define custom field types\n? Choose which fields you need\n? Create reusable templates\n\nUpgrade to PRO to unlock custom templates!", 
+                        "OK");
                     break;
             }
         }

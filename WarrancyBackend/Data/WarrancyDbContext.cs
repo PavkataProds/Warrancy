@@ -25,6 +25,7 @@ namespace WarrancyBackend.Data
         public DbSet<Contract> Contracts { get; set; } = null!;
         public DbSet<Invoice> Invoices { get; set; } = null!;
         public DbSet<Certificate> Certificates { get; set; } = null!;
+        public DbSet<SimpleFileDocument> SimpleFileDocuments { get; set; } = null!;
 
         // Document elements
         public DbSet<DocumentElement> DocumentElements { get; set; } = null!;
@@ -77,7 +78,8 @@ namespace WarrancyBackend.Data
                     .HasValue<Invoice>("Invoice")
                     .HasValue<Certificate>("Certificate")
                     .HasValue<Receipt>("Receipt")
-                    .HasValue<TemplatedDocument>("TemplatedDocument");
+                    .HasValue<TemplatedDocument>("TemplatedDocument")
+                    .HasValue<SimpleFileDocument>("SimpleFileDocument");
 
                 // Document owns many Elements
                 entity.HasMany(d => d.Elements)
@@ -138,6 +140,12 @@ namespace WarrancyBackend.Data
                 entity.Property(c => c.Status).HasMaxLength(50);
                 entity.Property(c => c.Scope).HasMaxLength(500);
                 entity.Property(c => c.StandardReference).HasMaxLength(100);
+            });
+
+            // Configure SimpleFileDocument-specific properties
+            modelBuilder.Entity<SimpleFileDocument>(entity =>
+            {
+                entity.Property(s => s.Category).IsRequired().HasMaxLength(100);
             });
 
             // Configure DocumentElement hierarchy - TPH strategy
