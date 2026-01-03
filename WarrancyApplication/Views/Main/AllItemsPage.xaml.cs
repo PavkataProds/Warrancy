@@ -2260,4 +2260,19 @@ public class DocumentViewModel
                 return $"{days} days left";
         }
     }
+    
+    // StatusColor for binding (matches status gradient colors)
+    public Color StatusColor
+    {
+        get
+        {
+            return Status.ToLower() switch
+            {
+                "active" => Color.FromArgb("#10b981"),      // Green
+                "expiring" or "due soon" => Color.FromArgb("#f59e0b"), // Orange
+                "expired" or "overdue" => Color.FromArgb("#ef4444"),   // Red
+                _ => Color.FromArgb("#64748b") // Grey
+            };
+        }
+    }
 }
