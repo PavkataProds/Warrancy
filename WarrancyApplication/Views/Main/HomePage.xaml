@@ -247,18 +247,18 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Template Button - Bright Purple Gradient -->
+                    <!-- Custom Template Button - Premium with Purple Gradient -->
                     <Border Grid.Column="2"
                             StrokeThickness="2"
-                            Stroke="{StaticResource TemplateButtonStart}"
+                            Stroke="#f59e0b"
                             BackgroundColor="#25ffffff"
                             StrokeShape="RoundRectangle 20"
                             Padding="16,20">
                         <Border.Shadow>
-                            <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                            <Shadow Brush="#f59e0b" 
                                     Offset="0,6" 
                                     Radius="18" 
-                                    Opacity="0.4" />
+                                    Opacity="0.3" />
                         </Border.Shadow>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -270,47 +270,56 @@
                             <TapGestureRecognizer Tapped="OnTemplateClicked" />
                         </Border.GestureRecognizers>
                         
-                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
-                            <Border WidthRequest="48" HeightRequest="48"
-                                    BackgroundColor="#40ffffff"
+                        <Grid>
+                            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                                <Border WidthRequest="48" HeightRequest="48"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 14"
+                                        HorizontalOptions="Center">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                            <GradientStop Color="#f59e0b" Offset="0.0" />
+                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="#f59e0b" Offset="0,0" Radius="12" Opacity="0.6" />
+                                    </Border.Shadow>
+                                    <!-- Magic wand / Sparkle icon -->
+                                    <Path Data="M 12,26 L 26,12 M 24,10 L 28,10 L 28,14 M 10,24 L 10,28 L 14,28
+                                              M 19,7 L 19,11 M 17,9 L 21,9
+                                              M 9,17 L 9,21 M 7,19 L 11,19
+                                              M 27,23 L 27,27 M 25,25 L 29,25"
+                                          Stroke="{StaticResource White}"
+                                          StrokeThickness="2"
+                                          StrokeLineCap="Round"
+                                          Fill="Transparent"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="28"
+                                          WidthRequest="28" />
+                                </Border>
+                                <Label Text="Custom" 
+                                       FontSize="13" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource White}"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            
+                            <!-- Premium Badge -->
+                            <Border HorizontalOptions="End" VerticalOptions="Start"
+                                    StrokeShape="RoundRectangle 6"
                                     StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 14"
-                                    HorizontalOptions="Center">
-                                <!-- Document/Template icon using rectangles -->
-                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
-                                    <!-- Document outline -->
-                                    <Border WidthRequest="18" HeightRequest="22"
-                                            StrokeThickness="2.5"
-                                            Stroke="{StaticResource White}"
-                                            StrokeShape="RoundRectangle 2"
-                                            BackgroundColor="Transparent"
-                                            HorizontalOptions="Center"
-                                            VerticalOptions="Center" />
-                                    <!-- Document lines -->
-                                    <VerticalStackLayout Spacing="3" 
-                                                       HorizontalOptions="Center"
-                                                       VerticalOptions="Center">
-                                        <BoxView Color="{StaticResource White}"
-                                                 WidthRequest="10"
-                                                 HeightRequest="1.5"
-                                                 CornerRadius="0.75" />
-                                        <BoxView Color="{StaticResource White}"
-                                                 WidthRequest="10"
-                                                 HeightRequest="1.5"
-                                                 CornerRadius="0.75" />
-                                        <BoxView Color="{StaticResource White}"
-                                                 WidthRequest="10"
-                                                 HeightRequest="1.5"
-                                                 CornerRadius="0.75" />
-                                    </VerticalStackLayout>
-                                </Grid>
+                                    BackgroundColor="#f59e0b"
+                                    Padding="5,2"
+                                    Margin="0,0,4,0">
+                                <Label Text="PRO" 
+                                       FontSize="8"
+                                       FontAttributes="Bold"
+                                       TextColor="#000000" />
                             </Border>
-                            <Label Text="Template" 
-                                   FontSize="13" 
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource White}"
-                                   HorizontalOptions="Center" />
-                        </VerticalStackLayout>
+                        </Grid>
                     </Border>
                 </Grid>
 
