@@ -132,6 +132,37 @@
         </Grid>
     </ControlTemplate>
 
+    <!-- Simple File Document Icon (folder with file) -->
+    <ControlTemplate x:Key="SimpleFileDocumentIconTemplate">
+        <Grid WidthRequest="{TemplateBinding WidthRequest}" 
+              HeightRequest="{TemplateBinding HeightRequest}" 
+              HorizontalOptions="Center">
+            <Border StrokeShape="RoundRectangle 14"
+                    StrokeThickness="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                        <GradientStop Color="#6366f1" Offset="0.0" />
+                        <GradientStop Color="#1a1a2e" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+                <!-- Folder icon with document -->
+                <Path Data="M 8,12 L 14,12 L 16,10 L 28,10 L 28,28 L 8,28 Z
+                          M 14,16 L 22,16 M 14,20 L 22,20 M 14,24 L 18,24"
+                      Stroke="#ffffff"
+                      StrokeThickness="1.5"
+                      Fill="Transparent"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Aspect="Uniform"
+                      HeightRequest="28"
+                      WidthRequest="28" />
+            </Border>
+        </Grid>
+    </ControlTemplate>
+
     <!-- DataTemplate versions for use in CollectionViews -->
     
     <!-- Warranty Icon DataTemplate -->
@@ -158,6 +189,13 @@
     <!-- Certificate Icon DataTemplate -->
     <DataTemplate x:Key="CertificateIconDataTemplate">
         <ContentView ControlTemplate="{StaticResource CertificateIconTemplate}" 
+                     WidthRequest="40" 
+                     HeightRequest="40" />
+    </DataTemplate>
+
+    <!-- Simple File Document Icon DataTemplate -->
+    <DataTemplate x:Key="SimpleFileDocumentIconDataTemplate">
+        <ContentView ControlTemplate="{StaticResource SimpleFileDocumentIconTemplate}" 
                      WidthRequest="40" 
                      HeightRequest="40" />
     </DataTemplate>

@@ -282,6 +282,7 @@ var app = builder.Build();
 // Optional: Auto-apply migrations on startup in production
 // ⚠️ Uncomment this ONLY for initial deployment or if you want automatic migrations
 // ⚠️ Can cause deployment delays if migrations are slow
+/*
 if (app.Environment.IsProduction())
 {
     try
@@ -299,7 +300,7 @@ if (app.Environment.IsProduction())
         // Don't crash the app if migrations fail
     }
 }
-
+*/
 
 if (app.Environment.IsDevelopment())
 {
