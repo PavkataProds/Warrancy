@@ -275,8 +275,9 @@ public partial class LoginPage : ContentPage
 
                 Debug.WriteLine($"[LoginPage] Final name being used: {userName}");
 
-                // Navigate to main app
-                Application.Current!.MainPage = new AppShell();
+                // Navigate to main app - use MainTabbedPage instead of AppShell
+                // Shell is broken on .NET 9 iOS (see SHELL_BUG_NET9_IOS.md)
+                Application.Current!.MainPage = new MainTabbedPage();
             }
             else
             {

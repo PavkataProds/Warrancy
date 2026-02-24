@@ -64,6 +64,17 @@ public sealed class ServerHealthService : BaseApiClient, IServerHealthService
                 }
             }, cancellationToken).ConfigureAwait(false);
         }
+        catch (OperationCanceledException ex)
+        {
+            // Outer cancellation token was cancelled (e.g., user navigated away)
+            Debug.WriteLine("========================================");
+            Debug.WriteLine($"[ServerHealth] ? OPERATION CANCELLED");
+            Debug.WriteLine($"[ServerHealth] Exception: {ex.GetType().Name}");
+            Debug.WriteLine($"[ServerHealth] Message: {ex.Message}");
+            Debug.WriteLine($"[ServerHealth] Server health check was cancelled");
+            Debug.WriteLine("========================================");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine("========================================");

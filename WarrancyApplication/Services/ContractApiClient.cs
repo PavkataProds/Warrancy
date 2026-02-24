@@ -23,6 +23,16 @@ public class ContractApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != HttpStatusCode.NotFound;
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test cancelled: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test operation cancelled: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
@@ -82,6 +92,18 @@ public class ContractApiClient : BaseApiClient
             Debug.WriteLine("[Frontend] Request timed out");
             throw new TimeoutException("Request timed out. Please check your internet connection.");
         }
+        catch (TaskCanceledException ex)
+        {
+            // Request was cancelled (e.g., user navigated away) - don't crash, just return gracefully
+            Debug.WriteLine($"[Frontend] Request cancelled in AddContractAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Operation was cancelled - don't crash, just return gracefully
+            Debug.WriteLine($"[Frontend] Operation cancelled in AddContractAsync: {ex.Message}");
+            return null;
+        }
         catch (HttpRequestException)
         {
             throw;
@@ -123,6 +145,16 @@ public class ContractApiClient : BaseApiClient
                 return null;
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetContractAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetContractAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetContractAsync: {ex.Message}");
@@ -161,6 +193,16 @@ public class ContractApiClient : BaseApiClient
                 return new List<Contract>();
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetUserContractsAsync: {ex.Message}");
+            return new List<Contract>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetUserContractsAsync: {ex.Message}");
+            return new List<Contract>();
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserContractsAsync: {ex.Message}");
@@ -197,6 +239,16 @@ public class ContractApiClient : BaseApiClient
                 Debug.WriteLine($"[Frontend] Error getting expiring contracts: {response.StatusCode}");
                 return new List<Contract>();
             }
+        }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetExpiringContractsAsync: {ex.Message}");
+            return new List<Contract>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetExpiringContractsAsync: {ex.Message}");
+            return new List<Contract>();
         }
         catch (Exception ex)
         {
@@ -248,6 +300,18 @@ public class ContractApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateContractAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateContractAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateContractAsync: {ex.Message}");
@@ -288,6 +352,18 @@ public class ContractApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteContractAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteContractAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

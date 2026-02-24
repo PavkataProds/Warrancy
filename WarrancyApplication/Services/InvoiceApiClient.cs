@@ -23,6 +23,16 @@ public class InvoiceApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != HttpStatusCode.NotFound;
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test cancelled: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test operation cancelled: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
@@ -72,6 +82,18 @@ public class InvoiceApiClient : BaseApiClient
                 throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in AddInvoiceAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in AddInvoiceAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in AddInvoiceAsync: {ex.Message}");
@@ -107,6 +129,16 @@ public class InvoiceApiClient : BaseApiClient
                 return new List<Invoice>();
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetUserInvoicesAsync: {ex.Message}");
+            return new List<Invoice>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetUserInvoicesAsync: {ex.Message}");
+            return new List<Invoice>();
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserInvoicesAsync: {ex.Message}");
@@ -134,6 +166,16 @@ public class InvoiceApiClient : BaseApiClient
             {
                 return new List<Invoice>();
             }
+        }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetOverdueInvoicesAsync: {ex.Message}");
+            return new List<Invoice>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetOverdueInvoicesAsync: {ex.Message}");
+            return new List<Invoice>();
         }
         catch (Exception ex)
         {
@@ -184,6 +226,18 @@ public class InvoiceApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateInvoiceAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateInvoiceAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateInvoiceAsync: {ex.Message}");
@@ -224,6 +278,18 @@ public class InvoiceApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteInvoiceAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteInvoiceAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

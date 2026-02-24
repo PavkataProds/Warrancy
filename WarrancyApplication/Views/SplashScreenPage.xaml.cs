@@ -237,13 +237,35 @@ public partial class SplashScreenPage : ContentPage
     {
         try
         {
-            _isAnimating = false; // Stop animations
+            _isAnimating = false; // Stop animation loops
+
+            // Cancel any in-flight animations on all animated views to prevent
+            // EXC_BAD_ACCESS on iOS when the native views are deallocated after
+            // MainPage is replaced.
+            try
+            {
+                this.AbortAnimation("BackgroundCircles");
+                Circle1?.CancelAnimations();
+                Circle2?.CancelAnimations();
+                LoadingRing?.CancelAnimations();
+                LoadingDot?.CancelAnimations();
+                MainContent?.CancelAnimations();
+                VersionLabel?.CancelAnimations();
+            }
+            catch { /* best-effort cleanup */ }
+
+            // Small delay to let animation cancellations settle
+            await Task.Delay(50);
 
             // Fade out animation (faster)
-            await Task.WhenAll(
-                MainContent.FadeTo(0, 300, Easing.CubicIn),
-                VersionLabel.FadeTo(0, 300, Easing.CubicIn)
-            );
+            try
+            {
+                await Task.WhenAll(
+                    MainContent.FadeTo(0, 300, Easing.CubicIn),
+                    VersionLabel.FadeTo(0, 300, Easing.CubicIn)
+                );
+            }
+            catch { /* views may already be gone */ }
 
             var authService = AuthenticationService.Instance;
             var isAuthenticated = await authService.IsAuthenticatedAsync();
@@ -254,7 +276,9 @@ public partial class SplashScreenPage : ContentPage
                 if (isAuthenticated)
                 {
                     Debug.WriteLine("[SplashScreen] Navigating to main app");
-                    Application.Current!.MainPage = new AppShell();
+                    // Use MainTabbedPage instead of AppShell - Shell is broken on .NET 9 iOS
+                    // See SHELL_BUG_NET9_IOS.md for details
+                    Application.Current!.MainPage = new MainTabbedPage();
                 }
                 else
                 {
@@ -266,8 +290,11 @@ public partial class SplashScreenPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[SplashScreen] Navigation error: {ex.Message}");
-            // On error, go to login page to be safe
-            Application.Current!.MainPage = new Auth.LoginPage();
+            // On error, go to login page to be safe — must be on main thread
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                Application.Current!.MainPage = new Auth.LoginPage();
+            });
         }
     }
 }

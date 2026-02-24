@@ -74,7 +74,14 @@ public partial class EditContractPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
-            await HandleBackNavigation();
+            try
+            {
+                await HandleBackNavigation();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditContractPage] Back button error: {ex.Message}");
+            }
         });
         return true;
     }
@@ -158,36 +165,43 @@ public partial class EditContractPage : ContentPage
         if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
             uploadedImageUrl != _originalImageUrl)
         {
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Cleanup failed: {ex.Message}");
-                }
-            });
+            var imageUrlToDelete = uploadedImageUrl;
+            _ = CleanupOrphanedFileAsync(imageUrlToDelete);
         }
         
-        // Clean up newly uploaded documents (not originals)
         if (!_isSaving && _uploadedDocuments.Any())
         {
-            var newDocs = _uploadedDocuments.Except(_originalDocuments);
+            var newDocs = _uploadedDocuments.Except(_originalDocuments).ToList();
             if (newDocs.Any())
             {
-                _ = Task.Run(async () =>
-                {
-                    foreach (var doc in newDocs.ToList())
-                    {
-                        try
-                        {
-                            await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                        }
-                        catch { }
-                    }
-                });
+                _ = CleanupOrphanedDocumentsAsync(newDocs);
+            }
+        }
+    }
+
+    private async Task CleanupOrphanedFileAsync(string fileUrl)
+    {
+        try
+        {
+            await _blobStorageService.DeleteFileAsync(fileUrl);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditContractPage] Cleanup failed: {ex.Message}");
+        }
+    }
+
+    private async Task CleanupOrphanedDocumentsAsync(List<(string fileName, string fileUrl)> docs)
+    {
+        foreach (var doc in docs)
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
             }
         }
     }

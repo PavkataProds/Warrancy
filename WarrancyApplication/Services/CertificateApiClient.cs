@@ -21,6 +21,16 @@ public class CertificateApiClient : BaseApiClient
             var response = await _client.GetAsync("api/certificates/user/00000000-0000-0000-0000-000000000000");
             return response.StatusCode != HttpStatusCode.NotFound;
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test cancelled: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test operation cancelled: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
@@ -64,6 +74,18 @@ public class CertificateApiClient : BaseApiClient
                 throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in AddCertificateAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in AddCertificateAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in AddCertificateAsync: {ex.Message}");
@@ -96,6 +118,16 @@ public class CertificateApiClient : BaseApiClient
                 return new List<Certificate>();
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetUserCertificatesAsync: {ex.Message}");
+            return new List<Certificate>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetUserCertificatesAsync: {ex.Message}");
+            return new List<Certificate>();
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserCertificatesAsync: {ex.Message}");
@@ -120,6 +152,16 @@ public class CertificateApiClient : BaseApiClient
             {
                 return new List<Certificate>();
             }
+        }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetExpiringCertificatesAsync: {ex.Message}");
+            return new List<Certificate>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetExpiringCertificatesAsync: {ex.Message}");
+            return new List<Certificate>();
         }
         catch (Exception ex)
         {
@@ -170,6 +212,18 @@ public class CertificateApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateCertificateAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateCertificateAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateCertificateAsync: {ex.Message}");
@@ -210,6 +264,18 @@ public class CertificateApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteCertificateAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteCertificateAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

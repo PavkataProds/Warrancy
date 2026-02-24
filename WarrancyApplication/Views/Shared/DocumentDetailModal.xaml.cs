@@ -465,7 +465,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             // iOS/Mac: Save to app's Documents folder and show Files app
             var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             savedPath = System.IO.Path.Combine(documentsPath, fileName);
-            await File.WriteAllBytesAsync(savedPath, documentBytes);
+            await File.WriteAllBytesAsync(savedPath, fileBytes);
             
             // Use Share sheet to let user save to Files app
             await Share.Default.RequestAsync(new ShareFileRequest

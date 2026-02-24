@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:home="clr-namespace:WarrancyApplication.Views.Main"
+            xmlns:settings="clr-namespace:WarrancyApplication.Views.Settings"
+            xmlns:local="clr-namespace:WarrancyApplication"
+            x:Class="WarrancyApplication.Views.Shared.MainTabbedPage"
+            BarBackgroundColor="#2d2d44"
+            BarTextColor="#808080"
+            SelectedTabColor="#7c3aed"
+            UnselectedTabColor="#808080">
+
+    <NavigationPage Title="Home" IconImageSource="home.png"
+                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+        <x:Arguments>
+            <home:HomePage />
+        </x:Arguments>
+    </NavigationPage>
+
+    <NavigationPage Title="All Items" IconImageSource="documents.png"
+                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+        <x:Arguments>
+            <local:AllItemsPage />
+        </x:Arguments>
+    </NavigationPage>
+
+    <NavigationPage Title="Inbox" IconImageSource="mail.png"
+                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+        <x:Arguments>
+            <home:InboxPage />
+        </x:Arguments>
+    </NavigationPage>
+
+    <NavigationPage Title="Profile" IconImageSource="user.png"
+                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+        <x:Arguments>
+            <settings:ProfileMenuPage />
+        </x:Arguments>
+    </NavigationPage>
+
+</TabbedPage>

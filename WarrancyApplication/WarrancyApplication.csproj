@@ -2,18 +2,16 @@
 
 	<PropertyGroup>
 		<!--
-		Work laptop is pinned to Xcode 16.x.
-		.NET 9 iOS workload currently requires a newer Xcode, so we keep Android/Windows on net9
-		and use net8 toolchain for iOS/MacCatalyst so builds work on macOS.
+		UPGRADED TO .NET 9 / MAUI 9 with Xcode 16.0
 		-->
-		<TargetFrameworks>net9.0-android;net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net9.0-android;net9.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
-		<!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
+		<!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->
 
 		<!-- Runtime identifiers for iOS (must be declared before Codesign* properties) -->
-		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">iossimulator-x64</RuntimeIdentifier>
-		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Release'">iossimulator-arm64</RuntimeIdentifier>
+	<!-- Apple Silicon Mac uses iossimulator-arm64 for simulator, ios-arm64 for device -->
+	<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">iossimulator-arm64</RuntimeIdentifier>
 
 		<!-- iOS configuration for both Simulator and Device -->
 		<!-- Simulator builds should not require a paid developer account / signing identity -->
@@ -56,7 +54,7 @@
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationVersion>20</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -81,6 +79,16 @@
 		<RunAOTCompilation>false</RunAOTCompilation>
 	</PropertyGroup>
 
+	<!-- iOS App Store / TestFlight Distribution -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
+		<CodesignKey>Apple Distribution</CodesignKey>
+		<CodesignProvision>Warrancy App Store</CodesignProvision>
+		<CodesignTeamId>S2J2N93Z5J</CodesignTeamId>
+		<ArchiveOnBuild>true</ArchiveOnBuild>
+		<BuildIpa>true</BuildIpa>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<TrimmerRootAssembly Include="Microsoft.Maui.Controls" RootMode="All" />
 	</ItemGroup>
@@ -101,6 +109,10 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		
+		<!-- Exclude generated font code files and plist from app bundle -->
+		<None Remove="**\FluentUI.cs" />
+		<None Remove="**\MauiInfo.plist" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-android' Or '$(TargetFramework)' == 'net9.0-windows10.0.19041.0'">
@@ -110,11 +122,11 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0-ios' Or '$(TargetFramework)' == 'net8.0-maccatalyst'">
-		<PackageReference Include="CommunityToolkit.Maui.Core" Version="9.1.0" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-ios' Or '$(TargetFramework)' == 'net9.0-maccatalyst'">
+		<PackageReference Include="CommunityToolkit.Maui.Core" Version="11.0.0" />
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.66.2" />
-		<PackageReference Include="Microsoft.Maui.Controls" Version="8.0.100" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.10" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

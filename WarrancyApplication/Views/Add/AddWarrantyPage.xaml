@@ -4,6 +4,7 @@
             xmlns:sys="clr-namespace:System;assembly=System.Runtime"  
             x:Class="WarrancyApplication.Views.Add.AddWarrantyPage"  
             Shell.NavBarIsVisible="False"
+            NavigationPage.HasNavigationBar="False"
             BackgroundColor="{StaticResource GradientStart}">
 
    <ScrollView>  
@@ -21,14 +22,7 @@
                            Radius="28" 
                            Opacity="0.5" />
                </Border.Shadow>
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                       <GradientStop Color="#1e2a47" Offset="0.0" />
-                       <GradientStop Color="#253050" Offset="0.3" />
-                       <GradientStop Color="#2a3658" Offset="0.7" />
-                       <GradientStop Color="#1e2a47" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                
                <Grid RowDefinitions="Auto,Auto,Auto">
                    <!-- Back Button (Top Left) -->
@@ -129,12 +123,7 @@
                            Radius="18" 
                            Opacity="0.3" />
                </Border.Shadow>
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                       <GradientStop Color="#1e2a3e" Offset="0.0" />
-                       <GradientStop Color="#1a2332" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                
                <VerticalStackLayout Spacing="15">
                    <Label Text="Basic Information" 
@@ -151,12 +140,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="14,10">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Entry x:Name="TitleEntry" 
                                   Placeholder="Enter item name"
                                   PlaceholderColor="#64748b"
@@ -174,12 +158,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="14,10">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Entry x:Name="ProductNameEntry" 
                                   Placeholder="Enter product name"
                                   PlaceholderColor="#64748b"
@@ -197,12 +176,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="14,10">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Entry x:Name="SerialNumberEntry" 
                                   Placeholder="Enter serial number if available"
                                   PlaceholderColor="#64748b"
@@ -220,12 +194,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="0">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Picker x:Name="CategoryPicker"
                                    TextColor="#e0e7ff"
                                    TitleColor="#94a3b8"
@@ -261,12 +230,7 @@
                            Radius="18" 
                            Opacity="0.3" />
                </Border.Shadow>
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                       <GradientStop Color="#1e2a3e" Offset="0.0" />
-                       <GradientStop Color="#1a2332" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                
                <VerticalStackLayout Spacing="15">
                    <Label Text="Warranty Period" 
@@ -283,12 +247,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="14,10">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <DatePicker x:Name="PurchaseDatePicker" 
                                       Date="{x:Static sys:DateTime.Now}"
                                       TextColor="#e0e7ff"
@@ -306,12 +265,7 @@
                                StrokeThickness="1"
                                Stroke="#4c5d7a"
                                Padding="14,10">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                   <GradientStop Color="#1a2332" Offset="0.0" />
-                                   <GradientStop Color="#1e2a3e" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Entry x:Name="WarrantyLengthEntry" 
                                   Placeholder="e.g. 12"
                                   Keyboard="Numeric"
@@ -336,12 +290,7 @@
                            Radius="18" 
                            Opacity="0.3" />
                </Border.Shadow>
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                       <GradientStop Color="#1e2a3e" Offset="0.0" />
-                       <GradientStop Color="#1a2332" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                
                <VerticalStackLayout Spacing="15">
                    <Label Text="Product Image (Optional)" 
@@ -386,12 +335,7 @@
                                StrokeThickness="1"
                                Stroke="{StaticResource AddButtonStart}"
                                Padding="12,12">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                   <GradientStop Color="#206366f1" Offset="0.0" />
-                                   <GradientStop Color="#304f46e5" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Border.Shadow>
                                <Shadow Brush="{StaticResource AddButtonStart}" 
                                        Offset="0,4" 
@@ -415,12 +359,7 @@
                                StrokeThickness="1"
                                Stroke="{StaticResource AddButtonStart}"
                                Padding="12,12">
-                           <Border.Background>
-                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                   <GradientStop Color="#206366f1" Offset="0.0" />
-                                   <GradientStop Color="#304f46e5" Offset="1.0" />
-                               </LinearGradientBrush>
-                           </Border.Background>
+                           
                            <Border.Shadow>
                                <Shadow Brush="{StaticResource AddButtonStart}" 
                                        Offset="0,4" 
@@ -447,12 +386,7 @@
                            StrokeThickness="1"
                            Stroke="{StaticResource AddButtonStart}"
                            Padding="12,12">
-                       <Border.Background>
-                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                               <GradientStop Color="#206366f1" Offset="0.0" />
-                               <GradientStop Color="#304f46e5" Offset="1.0" />
-                           </LinearGradientBrush>
-                       </Border.Background>
+                       
                        <Border.Shadow>
                            <Shadow Brush="{StaticResource AddButtonStart}" 
                                    Offset="0,4" 
@@ -484,12 +418,7 @@
                            Radius="18" 
                            Opacity="0.3" />
                </Border.Shadow>
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                       <GradientStop Color="#1e2a3e" Offset="0.0" />
-                       <GradientStop Color="#1a2332" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                
                <VerticalStackLayout Spacing="15">
                    <Label Text="📎 Document Attachments (Optional)" 
@@ -531,12 +460,7 @@
                            StrokeThickness="1"
                            Stroke="{StaticResource AddButtonStart}"
                            Padding="12,12">
-                       <Border.Background>
-                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                               <GradientStop Color="#206366f1" Offset="0.0" />
-                               <GradientStop Color="#304f46e5" Offset="1.0" />
-                           </LinearGradientBrush>
-                       </Border.Background>
+                       
                        <Border.Shadow>
                            <Shadow Brush="{StaticResource AddButtonStart}" 
                                    Offset="0,4" 
@@ -568,12 +492,7 @@
                    StrokeShape="RoundRectangle 28"
                    Padding="20,18"
                    Margin="0,0,0,20">
-               <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                       <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                       <GradientStop Color="#5a67ea" Offset="1.0" />
-                   </LinearGradientBrush>
-               </Border.Background>
+               
                <Border.Shadow>
                    <Shadow Brush="{StaticResource AddButtonEnd}"
                            Opacity="0.5"

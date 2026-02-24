@@ -1,6 +1,5 @@
-﻿using WarrancyApplication.Views.Shared;
+using WarrancyApplication.Views.Shared;
 using WarrancyApplication.Services;
-using System.Diagnostics;
 
 namespace WarrancyApplication
 {
@@ -30,10 +29,7 @@ namespace WarrancyApplication
         {
             // Show the animated splash screen on startup
             var window = new Window(new Views.SplashScreenPage());
-            
-            // Set window title and properties
             window.Title = "Warrancy - Warranty Management";
-            
             return window;
         }
     }

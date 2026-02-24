@@ -214,9 +214,9 @@ public partial class FilterOptionsPage : ContentPage
                 new GradientStop { Color = Color.FromArgb("#6366f1"), Offset = 1.0f }
             }
         };
-        var normalBg = Color.FromArgb("#1e2a3e");
-        var selectedStroke = Color.FromArgb("#a78bfa");
-        var normalStroke = Color.FromArgb("#3d4f6a");
+        var normalBg = new SolidColorBrush(Color.FromArgb("#1e2a3e"));
+        var selectedStroke = new SolidColorBrush(Color.FromArgb("#a78bfa"));
+        var normalStroke = new SolidColorBrush(Color.FromArgb("#3d4f6a"));
         var selectedText = Color.FromArgb("#ffffff");
         var normalText = Color.FromArgb("#cbd5e1");
 
@@ -257,9 +257,9 @@ public partial class FilterOptionsPage : ContentPage
                 new GradientStop { Color = Color.FromArgb("#6366f1"), Offset = 1.0f }
             }
         };
-        var normalBg = Color.FromArgb("#1e2a3e");
-        var selectedStroke = Color.FromArgb("#a78bfa");
-        var normalStroke = Color.FromArgb("#3d4f6a");
+        var normalBg = new SolidColorBrush(Color.FromArgb("#1e2a3e"));
+        var selectedStroke = new SolidColorBrush(Color.FromArgb("#a78bfa"));
+        var normalStroke = new SolidColorBrush(Color.FromArgb("#3d4f6a"));
         var selectedText = Color.FromArgb("#ffffff");
         var normalText = Color.FromArgb("#cbd5e1");
 
