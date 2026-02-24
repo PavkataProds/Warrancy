@@ -96,6 +96,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Flag to prevent multiple concurrent context menu presentations
     private bool _isShowingContextMenu = false;
 
+    // Flag to prevent concurrent refresh-data calls
+    private bool _isRefreshingData = false;
+
     // Advanced filter settings
     private FilterOptionsPage.FilterSettings? _advancedFilters;
 
@@ -224,8 +227,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             return;
         }
 
-        // Kick off initial load (does its own server health checks) without blocking UI
-        _ = Task.Run(LoadAllDocumentData);
+        // Kick off initial load (does its own server health checks) without blocking UI.
+        // IMPORTANT: Do NOT use Task.Run here. ObservableCollection mutations inside
+        // LoadAllDocumentData must be marshalled to the main thread; calling without
+        // Task.Run preserves the SynchronizationContext so awaited continuations
+        // return to the UI thread.
+        _ = LoadAllDocumentData();
     }
     
     private void StartIndicatorPulseAnimation()
@@ -1217,19 +1224,18 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Only clear outage once we know server is reachable.
             await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
 
-            // Clear and populate documents
-            AllDocuments.Clear();
-            
+            // ---- Build document list on the current thread (no UI involvement) ----
+            // Snapshot each repository collection with .ToList() to avoid cross-thread
+            // enumeration issues if the static ObservableCollections are modified concurrently.
+            var newDocuments = new List<DocumentViewModel>();
+
             // Add warranties with modern icons
-            foreach (var warranty in WarrantyRepository.Warranties)
+            foreach (var warranty in WarrantyRepository.Warranties.ToList())
             {
-                // Get image URL from Elements if available
                 var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
                 var imageUrl = imageElement?.ImageUrl;
                 
-                // If no image, we'll use the icon (set imageUrl to null so HasImage returns false)
-                
-                AllDocuments.Add(new DocumentViewModel
+                newDocuments.Add(new DocumentViewModel
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
@@ -1239,19 +1245,18 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Status = GetWarrantyStatus(warranty),
                     Icon = GetCategoryIcon(warranty.Category),
                     IconBackgroundColor = GetIconBackgroundColor("Warranty"),
-                    ImageUrl = imageUrl, // null if no image
+                    ImageUrl = imageUrl,
                     OriginalDocument = warranty
                 });
             }
 
             // Add contracts with modern icon
-            foreach (var contract in ContractRepository.Contracts)
+            foreach (var contract in ContractRepository.Contracts.ToList())
             {
-                // Get image URL from Elements if available
                 var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
                 var imageUrl = imageElement?.ImageUrl;
                 
-                AllDocuments.Add(new DocumentViewModel
+                newDocuments.Add(new DocumentViewModel
                 {
                     Id = contract.Id,
                     Title = contract.Title,
@@ -1261,19 +1266,18 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Status = GetContractStatus(contract),
                     Icon = "CT",
                     IconBackgroundColor = GetIconBackgroundColor("Contract"),
-                    ImageUrl = imageUrl, // null if no image
+                    ImageUrl = imageUrl,
                     OriginalDocument = contract
                 });
             }
 
             // Add invoices with modern icon
-            foreach (var invoice in InvoiceRepository.Invoices)
+            foreach (var invoice in InvoiceRepository.Invoices.ToList())
             {
-                // Get image URL from Elements if available
                 var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
                 var imageUrl = imageElement?.ImageUrl;
                 
-                AllDocuments.Add(new DocumentViewModel
+                newDocuments.Add(new DocumentViewModel
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
@@ -1283,19 +1287,18 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Status = GetInvoiceStatus(invoice),
                     Icon = "IN",
                     IconBackgroundColor = GetIconBackgroundColor("Invoice"),
-                    ImageUrl = imageUrl, // null if no image
+                    ImageUrl = imageUrl,
                     OriginalDocument = invoice
                 });
             }
 
             // Add certificates with modern icon
-            foreach (var certificate in CertificateRepository.Certificates)
+            foreach (var certificate in CertificateRepository.Certificates.ToList())
             {
-                // Get image URL from Elements if available
                 var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
                 var imageUrl = imageElement?.ImageUrl;
                 
-                AllDocuments.Add(new DocumentViewModel
+                newDocuments.Add(new DocumentViewModel
                 {
                     Id = certificate.Id,
                     Title = certificate.Title,
@@ -1305,41 +1308,55 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Status = GetCertificateStatus(certificate),
                     Icon = "CR",
                     IconBackgroundColor = GetIconBackgroundColor("Certificate"),
-                    ImageUrl = imageUrl, // null if no image
+                    ImageUrl = imageUrl,
                     OriginalDocument = certificate
                 });
             }
 
             // Add simple file documents with folder icon
-            foreach (var fileDoc in SimpleFileDocumentRepository.FileDocuments)
+            foreach (var fileDoc in SimpleFileDocumentRepository.FileDocuments.ToList())
             {
-                // Get file element (first file) if available
                 var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
                 var fileInfo = fileElement != null ? fileElement.FileName : "No file";
                 
-                AllDocuments.Add(new DocumentViewModel
+                newDocuments.Add(new DocumentViewModel
                 {
                     Id = fileDoc.Id,
                     Title = fileDoc.Title,
                     Subtitle = $"File • {fileInfo}",
                     DocumentType = "SimpleFileDocument",
-                    ExpirationDate = fileDoc.FileDate ?? DateTime.Now, // Use FileDate or current date
-                    Status = "Active", // Files don't expire
+                    ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
+                    Status = "Active",
                     Icon = "F",
                     IconBackgroundColor = GetIconBackgroundColor("SimpleFileDocument"),
-                    ImageUrl = null, // Files don't have preview images
+                    ImageUrl = null,
                     OriginalDocument = fileDoc
                 });
             }
 
-            var totalCount = AllDocuments.Count;
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Loaded {totalCount} total documents");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Built {newDocuments.Count} total documents");
 
-            // Apply initial filters
-            ApplyFilters();
-
+            // ---- CRITICAL: Update UI-bound ObservableCollections on the main thread ----
+            // ObservableCollection is not thread-safe. On iOS, mutating a collection
+            // that is bound to a CollectionView off the main thread causes a native
+            // UIKit crash (UICollectionView internal consistency assertion).
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
+                // Mutate the existing collection so the MAUI binding keeps
+                // observing it. Replacing with a new instance would break
+                // the binding because the shadowed OnPropertyChanged never
+                // reaches BindableObject.PropertyChanged.
+                AllDocuments.Clear();
+                foreach (var doc in newDocuments)
+                {
+                    AllDocuments.Add(doc);
+                }
+
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Populated {AllDocuments.Count} documents on main thread");
+
+                // Apply initial filters (also mutates FilteredDocuments)
+                ApplyFilters();
+
                 ReorderFiltersByUsage();
                 UpdateFilterButtons();
             });
@@ -1446,8 +1463,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             filtered = filtered.OrderBy(d => d.ExpirationDate);
         }
 
+        // Mutate the existing collection so the MAUI binding system
+        // (which watches THIS ObservableCollection instance) sees the changes.
+        // Replacing the collection object does not work because the page's
+        // OnPropertyChanged is shadowed with 'new' and never reaches
+        // BindableObject.PropertyChanged that the binding system listens to.
+        var resultList = filtered.ToList();
         FilteredDocuments.Clear();
-        foreach (var doc in filtered)
+        foreach (var doc in resultList)
         {
             FilteredDocuments.Add(doc);
         }
@@ -1572,12 +1595,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ResetFilterButton called on button: {border.StyleId ?? "unnamed"}");
             
-            // IMPORTANT: Remove the gradient background first
-            border.Background = null;
-            
-            // Then set the simple color background (grey default state)
-            border.BackgroundColor = Color.FromArgb("#20ffffff");
-            border.Stroke = Color.FromArgb("#45ffffff");
+            // CRITICAL: Only use the Background (Brush) property — never
+            // BackgroundColor.  Mixing both on the same Border causes the
+            // iOS MauiCALayer to hold a stale gradient-paint reference
+            // whose internals become null, crashing in DrawGradientPaint.
+            border.Background = new SolidColorBrush(Color.FromArgb("#20ffffff"));
+            border.Stroke = new SolidColorBrush(Color.FromArgb("#45ffffff"));
             border.StrokeThickness = 1;
             border.Shadow = null; // Remove shadow for inactive state
             
@@ -1599,7 +1622,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 }
             }
             
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ResetFilterButton completed - BG: {border.BackgroundColor}, Stroke: {border.Stroke}");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ResetFilterButton completed - BG: {border.Background}, Stroke: {border.Stroke}");
         }
     }
 
@@ -1618,10 +1641,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3730a3"), Offset = 0.0f }); // AddButtonStart
             gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 1.0f }); // AddButtonEnd
             
-            // IMPORTANT: Clear background color first, then set gradient
-            border.BackgroundColor = Colors.Transparent;
+            // CRITICAL: Only use the Background (Brush) property.
+            // Never set BackgroundColor — mixing them causes the iOS
+            // MauiCALayer crash in DrawGradientPaint.
             border.Background = gradient;
-            border.Stroke = Colors.Transparent;
+            border.Stroke = new SolidColorBrush(Colors.Transparent);
             border.StrokeThickness = 0;
             
             // Add shadow for active state
@@ -1671,22 +1695,29 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Show beautiful detail modal with full document summary
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                var detailModal = new DocumentDetailModal(
-                    icon: selectedDoc.Icon,
-                    title: selectedDoc.Title,
-                    subtitle: selectedDoc.Subtitle,
-                    documentType: selectedDoc.DocumentType,
-                    status: selectedDoc.Status,
-                    expirationText: selectedDoc.ExpirationText,
-                    daysLeftText: selectedDoc.DaysLeftText,
-                    iconBackgroundColor: selectedDoc.IconBackgroundColor,
-                    originalDocument: selectedDoc.OriginalDocument
-                );
-                
-                await Navigation.PushModalAsync(detailModal);
-                
-                // Clear selection
-                ((CollectionView)sender).SelectedItem = null;
+                try
+                {
+                    var detailModal = new DocumentDetailModal(
+                        icon: selectedDoc.Icon,
+                        title: selectedDoc.Title,
+                        subtitle: selectedDoc.Subtitle,
+                        documentType: selectedDoc.DocumentType,
+                        status: selectedDoc.Status,
+                        expirationText: selectedDoc.ExpirationText,
+                        daysLeftText: selectedDoc.DaysLeftText,
+                        iconBackgroundColor: selectedDoc.IconBackgroundColor,
+                        originalDocument: selectedDoc.OriginalDocument
+                    );
+                    
+                    await Navigation.PushModalAsync(detailModal);
+                    
+                    // Clear selection
+                    ((CollectionView)sender).SelectedItem = null;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Document selection error: {ex.Message}");
+                }
             });
         }
     }
@@ -2105,24 +2136,35 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private async Task RefreshDataAsync()
     {
+        // Prevent overlapping refresh calls (e.g. rapid pull-to-refresh)
+        if (_isRefreshingData)
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Already refreshing, skipping");
+            return;
+        }
+
+        _isRefreshingData = true;
         try
         {
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] RefreshDataAsync - Starting refresh");
 
             if (!ConnectivityStatusHelper.IsInternetAvailable())
             {
-                SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet);
+                await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.NoInternet));
                 return;
             }
 
             if (!await _serverHealth.IsServerReachableAsync())
             {
-                SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
-                StartServerHealthPolling();
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    SetOutageState(ConnectivityStatusHelper.OutageKind.ServerUnreachable);
+                    StartServerHealthPolling();
+                });
                 return;
             }
 
-            IsRefreshing = true;
+            await MainThread.InvokeOnMainThreadAsync(() => IsRefreshing = true);
             
             // Get authenticated user ID
             if (!_userId.HasValue)
@@ -2147,12 +2189,15 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] RefreshDataAsync - Error: {ex.Message}");
 
             var outageKind = ConnectivityStatusHelper.GetOutageKind(ex);
-            SetOutageState(outageKind);
-
-            if (outageKind == ConnectivityStatusHelper.OutageKind.ServerUnreachable)
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                StartServerHealthPolling();
-            }
+                SetOutageState(outageKind);
+
+                if (outageKind == ConnectivityStatusHelper.OutageKind.ServerUnreachable)
+                {
+                    StartServerHealthPolling();
+                }
+            });
 
             if (outageKind == ConnectivityStatusHelper.OutageKind.None)
             {
@@ -2161,7 +2206,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
         finally
         {
-            IsRefreshing = false;
+            _isRefreshingData = false;
+            await MainThread.InvokeOnMainThreadAsync(() => IsRefreshing = false);
         }
     }
 
@@ -2199,11 +2245,17 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
                     if (await _serverHealth.IsServerReachableAsync(token))
                     {
-                        // Server is back. Clear banner and trigger a full refresh
-                        await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
-
-                        // Refresh data (RefreshDataAsync will handle its own locking internally via LoadAllDocumentData)
-                        await RefreshDataAsync();
+                        // Server is back. Clear banner and trigger a full refresh.
+                        // RefreshDataAsync must run on the main-thread context so that
+                        // repository ObservableCollection mutations (.Clear/.Add) happen
+                        // on the main thread. Awaiting InvokeOnMainThreadAsync here blocks
+                        // the Task.Run loop until the full refresh finishes, which is fine
+                        // because we break immediately after.
+                        await MainThread.InvokeOnMainThreadAsync(async () =>
+                        {
+                            SetOutageState(ConnectivityStatusHelper.OutageKind.None);
+                            await RefreshDataAsync();
+                        });
                         
                         break;
                     }
@@ -2272,6 +2324,25 @@ public class DocumentViewModel
                 "expiring" or "due soon" => Color.FromArgb("#f59e0b"), // Orange
                 "expired" or "overdue" => Color.FromArgb("#ef4444"),   // Red
                 _ => Color.FromArgb("#64748b") // Grey
+            };
+        }
+    }
+
+    /// <summary>
+    /// Simple solid colour for the status badge background.
+    /// Replaces the data-bound LinearGradientBrush that crashed the
+    /// iOS native MauiCALayer when CollectionView items were recycled.
+    /// </summary>
+    public Color StatusBackgroundColor
+    {
+        get
+        {
+            return Status.ToLower() switch
+            {
+                "active" => Color.FromArgb("#0d9668"),      // Darker green
+                "expiring" or "due soon" => Color.FromArgb("#d97706"), // Orange
+                "expired" or "overdue" => Color.FromArgb("#dc2626"),   // Red
+                _ => Color.FromArgb("#475569") // Grey
             };
         }
     }

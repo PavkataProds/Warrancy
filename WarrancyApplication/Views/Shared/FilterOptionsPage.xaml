@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.FilterOptionsPage"
              Title="Advanced Filters"
+             NavigationPage.HasNavigationBar="False"
              BackgroundColor="{StaticResource GradientStart}">
     
     <Grid RowDefinitions="Auto,*,Auto">
@@ -96,7 +97,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeWarrantiesClicked" />
                                 </Border.GestureRecognizers>
@@ -114,7 +115,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeContractsClicked" />
                                 </Border.GestureRecognizers>
@@ -132,7 +133,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeInvoicesClicked" />
                                 </Border.GestureRecognizers>
@@ -150,7 +151,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeCertificatesClicked" />
                                 </Border.GestureRecognizers>
@@ -168,7 +169,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeTemplatesClicked" />
                                 </Border.GestureRecognizers>
@@ -186,7 +187,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="14,12"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeAttachmentsClicked" />
                                 </Border.GestureRecognizers>
@@ -243,7 +244,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="12,10"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusActiveClicked" />
                                 </Border.GestureRecognizers>
@@ -261,7 +262,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="12,10"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusExpiringClicked" />
                                 </Border.GestureRecognizers>
@@ -279,7 +280,7 @@
                                     StrokeThickness="1"
                                     Stroke="#3d4f6a"
                                     Padding="12,10"
-                                    BackgroundColor="#1e2a3e">
+                                    Background="#1e2a3e">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusExpiredClicked" />
                                 </Border.GestureRecognizers>

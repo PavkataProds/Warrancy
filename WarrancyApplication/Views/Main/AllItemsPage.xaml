@@ -5,6 +5,7 @@
              x:Name="AllItemsPageRef"
              Title="All Items"
              Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
              BackgroundColor="{StaticResource GradientStart}">
     
     <Grid>
@@ -203,7 +204,7 @@
                                         <StackLayout x:Name="StatusFiltersContainer" Orientation="Horizontal" Spacing="8">
                                             <!-- All Documents - Will be styled programmatically -->
                                             <Border x:Name="AllFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -218,7 +219,7 @@
                                             
                                             <!-- Active -->
                                             <Border x:Name="ActiveFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -233,7 +234,7 @@
                                             
                                             <!-- Expiring Soon -->
                                             <Border x:Name="ExpiringFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -248,7 +249,7 @@
                                             
                                             <!-- Date Range Filter Button -->
                                             <Border x:Name="DateFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -264,7 +265,7 @@
                                             
                                             <!-- Advanced Filters Button -->
                                             <Border x:Name="MoreFiltersButton"
-                                                    BackgroundColor="#18ffffff" 
+                                                    Background="#18ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="{StaticResource TemplateButtonStart}"
                                                     StrokeThickness="2"
@@ -311,7 +312,7 @@
                                         <StackLayout x:Name="DocTypeFiltersContainer" Orientation="Horizontal" Spacing="8">
                                             <!-- Warranties -->
                                             <Border x:Name="WarrantyFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -326,7 +327,7 @@
                                             
                                             <!-- Contracts -->
                                             <Border x:Name="ContractFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -341,7 +342,7 @@
                                             
                                             <!-- Invoices -->
                                             <Border x:Name="InvoiceFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -356,7 +357,7 @@
                                             
                                             <!-- Certificates -->
                                             <Border x:Name="CertificateFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -371,7 +372,7 @@
                                             
                                             <!-- Templates -->
                                             <Border x:Name="TemplateFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -386,7 +387,7 @@
                                             
                                             <!-- Other (formerly Attachments) -->
                                             <Border x:Name="AttachmentFilter"
-                                                    BackgroundColor="#20ffffff" 
+                                                    Background="#20ffffff" 
                                                     StrokeShape="RoundRectangle 18"
                                                     Stroke="#45ffffff"
                                                     StrokeThickness="1"
@@ -634,23 +635,17 @@
                                             
                                             <!-- Status badge and menu -->
                                             <StackLayout Orientation="Horizontal" HorizontalOptions="End" VerticalOptions="Start" Spacing="10">
-                                                <!-- Enhanced status badge with gradient and oval shape -->
+                                                <!-- Status badge — uses a simple BackgroundColor binding
+                                                     instead of LinearGradientBrush with data-bound GradientStops.
+                                                     A LinearGradientBrush inside a virtualised CollectionView
+                                                     item template causes MauiCALayer.DrawGradientPaint to
+                                                     crash on iOS when items are recycled (the native gradient
+                                                     paint pointer dangles after the binding detaches). -->
                                                 <Border StrokeShape="RoundRectangle 16"
                                                         StrokeThickness="0"
                                                         Padding="16,8"
-                                                        MinimumWidthRequest="85">
-                                                    <Border.Background>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="{Binding Status, Converter={StaticResource StatusToGradientStartConverter}}" Offset="0.0" />
-                                                            <GradientStop Color="{Binding Status, Converter={StaticResource StatusToGradientEndConverter}}" Offset="1.0" />
-                                                        </LinearGradientBrush>
-                                                    </Border.Background>
-                                                    <Border.Shadow>
-                                                        <Shadow Brush="{Binding Status, Converter={StaticResource StatusToGradientStartConverter}}" 
-                                                                Offset="0,2" 
-                                                                Radius="10" 
-                                                                Opacity="0.4" />
-                                                    </Border.Shadow>
+                                                        MinimumWidthRequest="85"
+                                                        BackgroundColor="{Binding StatusBackgroundColor}">
                                                     <Label Text="{Binding Status}" 
                                                            FontSize="12" 
                                                            FontAttributes="Bold"

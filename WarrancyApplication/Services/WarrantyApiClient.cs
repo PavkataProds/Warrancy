@@ -25,6 +25,16 @@ public class WarrantyApiClient : BaseApiClient
             Debug.WriteLine($"[Frontend] Connection test response: {response.StatusCode}");
             return response.StatusCode != System.Net.HttpStatusCode.NotFound; // Any response means connection works
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test cancelled: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test operation cancelled: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
@@ -85,6 +95,18 @@ public class WarrantyApiClient : BaseApiClient
             Debug.WriteLine("[Frontend] Request timed out");
             throw new TimeoutException("Request timed out. Please check your internet connection.");
         }
+        catch (TaskCanceledException ex)
+        {
+            // Request was cancelled (e.g., user navigated away) - don't crash, just return gracefully
+            Debug.WriteLine($"[Frontend] Request cancelled in AddWarrantyAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Operation was cancelled - don't crash, just return gracefully
+            Debug.WriteLine($"[Frontend] Operation cancelled in AddWarrantyAsync: {ex.Message}");
+            return null;
+        }
         catch (HttpRequestException)
         {
             throw; // Re-throw HTTP exceptions as-is
@@ -126,6 +148,16 @@ public class WarrantyApiClient : BaseApiClient
                 return null;
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetWarrantyAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetWarrantyAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetWarrantyAsync: {ex.Message}");
@@ -164,6 +196,16 @@ public class WarrantyApiClient : BaseApiClient
                 return new List<Warranty>();
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetUserWarrantiesAsync: {ex.Message}");
+            return new List<Warranty>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetUserWarrantiesAsync: {ex.Message}");
+            return new List<Warranty>();
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetUserWarrantiesAsync: {ex.Message}");
@@ -200,6 +242,16 @@ public class WarrantyApiClient : BaseApiClient
                 Debug.WriteLine($"[Frontend] Error getting expiring warranties: {response.StatusCode}");
                 return new List<Warranty>();
             }
+        }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetExpiringWarrantiesAsync: {ex.Message}");
+            return new List<Warranty>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetExpiringWarrantiesAsync: {ex.Message}");
+            return new List<Warranty>();
         }
         catch (Exception ex)
         {
@@ -252,6 +304,18 @@ public class WarrantyApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateWarrantyAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateWarrantyAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateWarrantyAsync: {ex.Message}");
@@ -292,6 +356,18 @@ public class WarrantyApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteWarrantyAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteWarrantyAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

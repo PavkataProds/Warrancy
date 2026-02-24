@@ -40,6 +40,16 @@ public class UserApiClient : BaseApiClient
                 return null;
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetCurrentUserAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetCurrentUserAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in GetCurrentUserAsync: {ex.Message}");
@@ -120,6 +130,18 @@ public class UserApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateUserAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateUserAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateUserAsync: {ex.Message}");
@@ -160,6 +182,18 @@ public class UserApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteUserAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteUserAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

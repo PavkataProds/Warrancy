@@ -1074,9 +1074,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            await Shell.Current.GoToAsync("//AllItems");
-            var filterPage = new Views.Shared.FilterOptionsPage("Active");
-            await Navigation.PushAsync(filterPage);
+            // Switch to "All Items" tab (index 1) in the parent TabbedPage
+            if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
+            {
+                tabbedPage.CurrentPage = tabbedPage.Children[1];
+            }
         }
         catch (Exception ex)
         {
@@ -1088,9 +1090,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            await Shell.Current.GoToAsync("//AllItems");
-            var filterPage = new Views.Shared.FilterOptionsPage("Expired");
-            await Navigation.PushAsync(filterPage);
+            // Switch to "All Items" tab (index 1) in the parent TabbedPage
+            if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
+            {
+                tabbedPage.CurrentPage = tabbedPage.Children[1];
+            }
         }
         catch (Exception ex)
         {

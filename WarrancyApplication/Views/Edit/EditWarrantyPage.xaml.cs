@@ -85,7 +85,14 @@ public partial class EditWarrantyPage : ContentPage
         // Handle hardware back button (Android)
         MainThread.BeginInvokeOnMainThread(async () =>
         {
-            await HandleBackNavigation();
+            try
+            {
+                await HandleBackNavigation();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Back button error: {ex.Message}");
+            }
         });
         return true; // Always prevent default back navigation
     }
@@ -171,21 +178,12 @@ public partial class EditWarrantyPage : ContentPage
     {
         base.OnDisappearing();
         
-        // Cleanup orphaned images
+        // Cleanup orphaned images — avoid Task.Run to keep SynchronizationContext
         if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
             uploadedImageUrl != _originalImageUrl)
         {
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleanup failed: {ex.Message}");
-                }
-            });
+            var imageUrlToDelete = uploadedImageUrl;
+            _ = CleanupOrphanedFileAsync(imageUrlToDelete);
         }
         
         // Cleanup orphaned documents (newly uploaded but not saved)
@@ -194,21 +192,35 @@ public partial class EditWarrantyPage : ContentPage
             var orphanedDocs = _uploadedDocuments.Where(d => !_originalDocuments.Any(o => o.fileUrl == d.fileUrl)).ToList();
             if (orphanedDocs.Any())
             {
-                _ = Task.Run(async () =>
-                {
-                    foreach (var doc in orphanedDocs)
-                    {
-                        try
-                        {
-                            await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleaned up orphaned document: {doc.fileName}");
-                        }
-                        catch (Exception ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
-                        }
-                    }
-                });
+                _ = CleanupOrphanedDocumentsAsync(orphanedDocs);
+            }
+        }
+    }
+
+    private async Task CleanupOrphanedFileAsync(string fileUrl)
+    {
+        try
+        {
+            await _blobStorageService.DeleteFileAsync(fileUrl);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleanup failed: {ex.Message}");
+        }
+    }
+
+    private async Task CleanupOrphanedDocumentsAsync(List<(string fileName, string fileUrl)> docs)
+    {
+        foreach (var doc in docs)
+        {
+            try
+            {
+                await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Cleaned up orphaned document: {doc.fileName}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[EditWarrantyPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
             }
         }
     }

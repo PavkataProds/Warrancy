@@ -409,5 +409,4 @@ ASALocalRun/
 !**/appsettings.Development.json
 
 #IOS Development
-deploy-iphone.sh
-iOS_Simulator_Cheat_Sheet.md
+iOS_Cheat_Sheet.md

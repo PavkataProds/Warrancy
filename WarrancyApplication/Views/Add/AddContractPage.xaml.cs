@@ -52,7 +52,14 @@ public partial class AddContractPage : ContentPage
         {
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                await ShowUnsavedChangesDialog();
+                try
+                {
+                    await ShowUnsavedChangesDialog();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Back button dialog error: {ex.Message}");
+                }
             });
             return true; // Prevent default back behavior to show our dialog first
         }
@@ -113,29 +120,14 @@ public partial class AddContractPage : ContentPage
     {
         try
         {
-            // Try Navigation.PopAsync first
             if (Navigation != null && Navigation.NavigationStack.Count > 1)
             {
                 await Navigation.PopAsync();
-            }
-            // Fallback to Shell.GoToAsync
-            else
-            {
-                await Shell.Current.GoToAsync("..");
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Navigation error: {ex.Message}");
-            // Last resort: try Shell navigation
-            try
-            {
-                await Shell.Current.GoToAsync("..");
-            }
-            catch (Exception shellEx)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Shell navigation error: {shellEx.Message}");
-            }
         }
     }
 
@@ -147,60 +139,46 @@ public partial class AddContractPage : ContentPage
         if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
         {
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
-            
-            // Fire and forget cleanup - we don't want to block navigation
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    System.Diagnostics.Debug.WriteLine("[AddContractPage] Successfully cleaned up orphaned image");
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup orphaned image: {ex.Message}");
-                }
-            });
+            var imageUrlToDelete = uploadedImageUrl;
+            _ = CleanupOrphanedFileAsync(imageUrlToDelete, "image");
         }
         
         // Clean up orphaned documents
         if (!_isSaving && _uploadedDocuments.Any())
         {
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Page closing without save, cleaning up {_uploadedDocuments.Count} orphaned document(s)");
-            
-            _ = Task.Run(async () =>
-            {
-                foreach (var doc in _uploadedDocuments.ToList())
-                {
-                    try
-                    {
-                        await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                        System.Diagnostics.Debug.WriteLine($"[AddContractPage] Cleaned up orphaned document: {doc.fileName}");
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
-                    }
-                }
-            });
+            var docsToClean = _uploadedDocuments.ToList();
+            _ = CleanupOrphanedDocumentsAsync(docsToClean);
         }
         
-        // If we're not saving and the page is still in the navigation stack, remove it
-        // This prevents the page from reappearing when navigating back
-        if (!_isSaving && Navigation.NavigationStack.Contains(this))
+    }
+
+    private async Task CleanupOrphanedFileAsync(string fileUrl, string label)
+    {
+        try
         {
-            System.Diagnostics.Debug.WriteLine("[AddContractPage] Removing page from navigation stack");
-            MainThread.BeginInvokeOnMainThread(() =>
+            await _blobStorageService.DeleteFileAsync(fileUrl);
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Successfully cleaned up orphaned {label}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup orphaned {label}: {ex.Message}");
+        }
+    }
+
+    private async Task CleanupOrphanedDocumentsAsync(List<(string fileName, string fileUrl)> docs)
+    {
+        foreach (var doc in docs)
+        {
+            try
             {
-                try
-                {
-                    Navigation.RemovePage(this);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to remove page: {ex.Message}");
-                }
-            });
+                await _blobStorageService.DeleteFileAsync(doc.fileUrl);
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Cleaned up orphaned document: {doc.fileName}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddContractPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
+            }
         }
     }
 

@@ -4,6 +4,7 @@
              x:Class="WarrancyApplication.Views.Main.InboxPage"
              Title="Inbox"
              Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
              BackgroundColor="{StaticResource DarkBackground}">
     
     <Grid RowDefinitions="Auto,*">

@@ -22,6 +22,16 @@ public class SimpleFileDocumentApiClient : BaseApiClient
             var response = await _client.GetAsync("api/documents/user/00000000-0000-0000-0000-000000000000");
             return response.StatusCode != HttpStatusCode.NotFound;
         }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test cancelled: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Connection test operation cancelled: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Connection test failed: {ex.Message}");
@@ -71,6 +81,18 @@ public class SimpleFileDocumentApiClient : BaseApiClient
                 throw new HttpRequestException($"Server error: {response.StatusCode} - {responseContent}");
             }
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in AddSimpleFileDocumentAsync: {ex.Message}");
+            return null;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in AddSimpleFileDocumentAsync: {ex.Message}");
+            return null;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in AddSimpleFileDocumentAsync: {ex.Message}");
@@ -111,6 +133,16 @@ public class SimpleFileDocumentApiClient : BaseApiClient
             {
                 return new List<SimpleFileDocument>();
             }
+        }
+        catch (TaskCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Request cancelled in GetUserFileDocumentsAsync: {ex.Message}");
+            return new List<SimpleFileDocument>();
+        }
+        catch (OperationCanceledException ex)
+        {
+            Debug.WriteLine($"[Frontend] Operation cancelled in GetUserFileDocumentsAsync: {ex.Message}");
+            return new List<SimpleFileDocument>();
         }
         catch (Exception ex)
         {
@@ -163,6 +195,18 @@ public class SimpleFileDocumentApiClient : BaseApiClient
         {
             throw;
         }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in UpdateSimpleFileDocumentAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in UpdateSimpleFileDocumentAsync: {ex.Message}");
+            return false;
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Frontend] Exception in UpdateSimpleFileDocumentAsync: {ex.Message}");
@@ -203,6 +247,18 @@ public class SimpleFileDocumentApiClient : BaseApiClient
         catch (HttpRequestException)
         {
             throw;
+        }
+        catch (TaskCanceledException ex)
+        {
+            // iOS may cancel requests (error -999) when navigating away - don't crash
+            Debug.WriteLine($"[Frontend] Request was cancelled in DeleteSimpleFileDocumentAsync: {ex.Message}");
+            return false;
+        }
+        catch (OperationCanceledException ex)
+        {
+            // Handle general operation cancellation gracefully
+            Debug.WriteLine($"[Frontend] Operation was cancelled in DeleteSimpleFileDocumentAsync: {ex.Message}");
+            return false;
         }
         catch (Exception ex)
         {

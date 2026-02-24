@@ -83,6 +83,18 @@ namespace WarrancyApplication.Services
             {
                 throw; // Re-throw auth exceptions as-is
             }
+            catch (TaskCanceledException ex)
+            {
+                // Request was cancelled (e.g., user navigated away) - return null gracefully
+                Debug.WriteLine($"[Frontend] Upload request cancelled: {ex.Message}");
+                return string.Empty;
+            }
+            catch (OperationCanceledException ex)
+            {
+                // Operation was cancelled - return empty gracefully
+                Debug.WriteLine($"[Frontend] Upload operation cancelled: {ex.Message}");
+                return string.Empty;
+            }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[Frontend] Upload error: {ex.Message}");
@@ -134,6 +146,16 @@ namespace WarrancyApplication.Services
                     throw new Exception($"Upload failed: {response.StatusCode} - {error}");
                 }
             }
+            catch (TaskCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] Document upload request cancelled: {ex.Message}");
+                return string.Empty;
+            }
+            catch (OperationCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] Document upload operation cancelled: {ex.Message}");
+                return string.Empty;
+            }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[Frontend] Document upload error: {ex.Message}");
@@ -174,6 +196,16 @@ namespace WarrancyApplication.Services
                     Debug.WriteLine($"[Frontend] Delete failed: {error}");
                     return false;
                 }
+            }
+            catch (TaskCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] Delete request cancelled: {ex.Message}");
+                return false;
+            }
+            catch (OperationCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] Delete operation cancelled: {ex.Message}");
+                return false;
             }
             catch (Exception ex)
             {
@@ -216,6 +248,16 @@ namespace WarrancyApplication.Services
                     Debug.WriteLine($"[Frontend] SAS URL generation failed: {error}");
                     return null;
                 }
+            }
+            catch (TaskCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] SAS URL request cancelled: {ex.Message}");
+                return null;
+            }
+            catch (OperationCanceledException ex)
+            {
+                Debug.WriteLine($"[Frontend] SAS URL operation cancelled: {ex.Message}");
+                return null;
             }
             catch (Exception ex)
             {
