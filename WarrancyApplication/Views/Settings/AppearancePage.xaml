@@ -3,107 +3,230 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Settings.AppearancePage"
              Title="Appearance"
-             BackgroundColor="#F5F5F5">
-    
-    <ScrollView>
-        <VerticalStackLayout Spacing="0" Padding="0">
-            
-            <!-- Header -->
-            <Border BackgroundColor="White" StrokeThickness="0" Padding="20,20,20,10">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Appearance Settings" 
-                           FontSize="24" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
-                    <Label Text="Customize the app's look and feel" 
-                           FontSize="14" 
-                           TextColor="#666666" />
-                </VerticalStackLayout>
-            </Border>
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#0a0e1a">
 
-            <!-- Theme Section -->
-            <Border BackgroundColor="White" 
-                    StrokeThickness="0" 
-                    Margin="0,8,0,0"
-                    Padding="20">
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="Theme" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
-                    
-                    <Picker x:Name="ThemePicker" 
-                            Title="Select theme"
-                            BackgroundColor="White"
-                            TextColor="#212529">
-                        <Picker.Items>
-                            <x:String>System Default</x:String>
-                            <x:String>Light</x:String>
-                            <x:String>Dark</x:String>
-                        </Picker.Items>
-                    </Picker>
-                </VerticalStackLayout>
-            </Border>
+    <Grid>
+        <!-- Gradient Background matching splash screen -->
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
 
-            <!-- Language Section -->
-            <Border BackgroundColor="White" 
-                    StrokeThickness="0" 
-                    Margin="0,8,0,0"
-                    Padding="20">
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="Language" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
-                    
-                    <Picker x:Name="LanguagePicker" 
-                            Title="Select language"
-                            BackgroundColor="White"
-                            TextColor="#212529">
-                        <Picker.Items>
-                            <x:String>English</x:String>
-                            <x:String>Bulgarian</x:String>
-                            <x:String>German</x:String>
-                            <x:String>French</x:String>
-                            <x:String>Spanish</x:String>
-                        </Picker.Items>
-                    </Picker>
-                </VerticalStackLayout>
-            </Border>
+        <!-- Subtle purple glow overlay - top -->
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
 
-            <!-- Text Size Section -->
-            <Border BackgroundColor="White" 
-                    StrokeThickness="0" 
-                    Margin="0,8,0,0"
-                    Padding="20">
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="Text Size" 
-                           FontSize="18" 
-                           FontAttributes="Bold" 
-                           TextColor="#1a1a1a" />
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="24">
+
+                <!-- Header Card -->
+                <Border StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="24,28">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,10" Radius="28" Opacity="0.35" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#1a1040" Offset="0.4" />
+                            <GradientStop Color="#1e1345" Offset="0.7" />
+                            <GradientStop Color="#150e2b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
                     
-                    <VerticalStackLayout Spacing="10">
-                        <Label x:Name="TextSizeLabel" 
-                               Text="Medium" 
-                               FontSize="16"
-                               TextColor="#495057"
-                               HorizontalOptions="Center" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <!-- Back Button -->
+                        <Border Grid.Column="0"
+                                WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22"
+                                BackgroundColor="#30ffffff"
+                                Stroke="#50ffffff"
+                                StrokeThickness="1"
+                                VerticalOptions="Start">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBackClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                                  Fill="#e0e7ff"
+                                  Aspect="Uniform"
+                                  HeightRequest="20" WidthRequest="20"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                            <Label Text="Appearance Settings" 
+                                   FontSize="28" 
+                                   FontAttributes="Bold"
+                                   TextColor="White">
+                                <Label.Shadow>
+                                    <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label Text="Customize the app's look and feel" 
+                                   FontSize="14" 
+                                   TextColor="#a78bfa" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Theme Section Card -->
+                <Border StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Theme" 
+                               FontSize="20" 
+                               FontAttributes="Bold" 
+                               TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
                         
-                        <Slider x:Name="TextSizeSlider"
-                                Minimum="0"
-                                Maximum="4"
-                                Value="2"
-                                ValueChanged="OnTextSizeChanged" />
-                        
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="20">
-                            <Label Text="Small" FontSize="12" TextColor="#6C757D" />
-                            <Label Text="Medium" FontSize="16" TextColor="#6C757D" />
-                            <Label Text="Large" FontSize="20" TextColor="#6C757D" />
-                        </HorizontalStackLayout>
+                        <Border StrokeThickness="1"
+                                Stroke="#2d1f5e"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="4"
+                                BackgroundColor="#1a1040">
+                            <Picker x:Name="ThemePicker" 
+                                    Title="Select theme"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#c4b5fd"
+                                    TitleColor="#64748b">
+                                <Picker.Items>
+                                    <x:String>System Default</x:String>
+                                    <x:String>Light</x:String>
+                                    <x:String>Dark</x:String>
+                                </Picker.Items>
+                            </Picker>
+                        </Border>
                     </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+                </Border>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <!-- Language Section Card -->
+                <Border StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Language" 
+                               FontSize="20" 
+                               FontAttributes="Bold" 
+                               TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+                        
+                        <Border StrokeThickness="1"
+                                Stroke="#2d1f5e"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="4"
+                                BackgroundColor="#1a1040">
+                            <Picker x:Name="LanguagePicker" 
+                                    Title="Select language"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#c4b5fd"
+                                    TitleColor="#64748b">
+                                <Picker.Items>
+                                    <x:String>English</x:String>
+                                    <x:String>Bulgarian</x:String>
+                                    <x:String>German</x:String>
+                                    <x:String>French</x:String>
+                                    <x:String>Spanish</x:String>
+                                </Picker.Items>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Text Size Section Card -->
+                <Border StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Text Size" 
+                               FontSize="20" 
+                               FontAttributes="Bold" 
+                               TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+                        
+                        <VerticalStackLayout Spacing="10">
+                            <Label x:Name="TextSizeLabel" 
+                                   Text="Medium" 
+                                   FontSize="16"
+                                   TextColor="#c4b5fd"
+                                   HorizontalOptions="Center" />
+                            
+                            <Slider x:Name="TextSizeSlider"
+                                    Minimum="0"
+                                    Maximum="4"
+                                    Value="2"
+                                    MinimumTrackColor="#7c3aed"
+                                    MaximumTrackColor="#2d1f5e"
+                                    ThumbColor="#a78bfa"
+                                    ValueChanged="OnTextSizeChanged" />
+                            
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="20">
+                                <Label Text="Small" FontSize="12" TextColor="#94a3b8" />
+                                <Label Text="Medium" FontSize="16" TextColor="#94a3b8" />
+                                <Label Text="Large" FontSize="20" TextColor="#94a3b8" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

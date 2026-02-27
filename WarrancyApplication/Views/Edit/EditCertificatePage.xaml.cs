@@ -266,8 +266,8 @@ public partial class EditCertificatePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Change Photo";
-            PickPhotoButton.Text = "Change Image";
+            TakePhotoButton.Text = "Camera";
+            PickPhotoButton.Text = "Gallery";
         }
         
         // Load existing documents
@@ -364,8 +364,8 @@ public partial class EditCertificatePage : ContentPage
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Change Photo";
-            PickPhotoButton.Text = "Change Image";
+            TakePhotoButton.Text = "Camera";
+            PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)
         {
@@ -390,7 +390,7 @@ public partial class EditCertificatePage : ContentPage
             PreviewImage.Source = null;
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
-            TakePhotoButton.Text = "Take Photo";
+            TakePhotoButton.Text = "Camera";
             PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)

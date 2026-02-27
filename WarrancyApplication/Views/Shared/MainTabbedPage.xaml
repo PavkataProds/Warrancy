@@ -5,34 +5,34 @@
             xmlns:settings="clr-namespace:WarrancyApplication.Views.Settings"
             xmlns:local="clr-namespace:WarrancyApplication"
             x:Class="WarrancyApplication.Views.Shared.MainTabbedPage"
-            BarBackgroundColor="#2d2d44"
-            BarTextColor="#808080"
-            SelectedTabColor="#7c3aed"
-            UnselectedTabColor="#808080">
+            BarBackgroundColor="#0a0e1a"
+            BarTextColor="#64748b"
+            SelectedTabColor="#a78bfa"
+            UnselectedTabColor="#64748b">
 
     <NavigationPage Title="Home" IconImageSource="home.png"
-                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+                    BarBackgroundColor="#0a0e1a" BarTextColor="White">
         <x:Arguments>
             <home:HomePage />
         </x:Arguments>
     </NavigationPage>
 
     <NavigationPage Title="All Items" IconImageSource="documents.png"
-                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+                    BarBackgroundColor="#0a0e1a" BarTextColor="White">
         <x:Arguments>
             <local:AllItemsPage />
         </x:Arguments>
     </NavigationPage>
 
     <NavigationPage Title="Inbox" IconImageSource="mail.png"
-                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+                    BarBackgroundColor="#0a0e1a" BarTextColor="White">
         <x:Arguments>
             <home:InboxPage />
         </x:Arguments>
     </NavigationPage>
 
     <NavigationPage Title="Profile" IconImageSource="user.png"
-                    BarBackgroundColor="#2d2d44" BarTextColor="White">
+                    BarBackgroundColor="#0a0e1a" BarTextColor="White">
         <x:Arguments>
             <settings:ProfileMenuPage />
         </x:Arguments>

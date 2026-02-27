@@ -8,452 +8,316 @@
              BackgroundColor="{StaticResource GradientStart}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20,20,20,24" Spacing="24">
-            
-            <!-- Enhanced Header Section with Gradient Card and Back Button -->
-            <Border StrokeThickness="1"
-                    Stroke="{StaticResource Gray600}"
-                    BackgroundColor="#20ffffff"
-                    StrokeShape="RoundRectangle 24"
-                    Padding="20,20">
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="20">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,8,0,0">
+                <Border Grid.Column="0" WidthRequest="48" HeightRequest="48"
+                        StrokeShape="RoundRectangle 24" StrokeThickness="1"
+                        Stroke="#3d2a6b" VerticalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e1548" Offset="0.0" />
+                            <GradientStop Color="#150e2b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#6366f1" Offset="0,2" Radius="10" Opacity="0.4" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackButtonClicked" />
+                    </Border.GestureRecognizers>
+                    <Image Source="left_arrow.png" WidthRequest="28" HeightRequest="28"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <Label Text="Add File" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                        <Label.Shadow>
+                            <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
+                        </Label.Shadow>
+                    </Label>
+                    <Label Text="Organise your documents" FontSize="12" TextColor="#64748b" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 22" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#160f30" Offset="0.0" />
+                        <GradientStop Color="#0f0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Gray600}" 
-                            Offset="0,10" 
-                            Radius="28" 
-                            Opacity="0.5" />
+                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
-                
-                
-                <Grid RowDefinitions="Auto,Auto,Auto">
-                    <!-- Back Button (Top Left) -->
-                    <Border Grid.Row="0"
-                            WidthRequest="44"
-                            HeightRequest="44"
-                            StrokeShape="RoundRectangle 22"
-                            BackgroundColor="#30ffffff"
-                            Stroke="#50ffffff"
-                            StrokeThickness="1"
-                            HorizontalOptions="Start"
-                            Margin="0,0,0,12">
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource Black}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.4" />
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnBackButtonClicked" />
-                        </Border.GestureRecognizers>
-                        
-                        <!-- Back Arrow Icon -->
-                        <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
-                              Fill="#e0e7ff"
-                              Aspect="Uniform"
-                              HeightRequest="20"
-                              WidthRequest="20"
-                              HorizontalOptions="Center"
-                              VerticalOptions="Center">
-                            <Path.Shadow>
-                                <Shadow Brush="{StaticResource Black}" 
-                                        Offset="0,2" 
-                                        Radius="4" 
-                                        Opacity="0.5" />
-                            </Path.Shadow>
-                        </Path>
-                    </Border>
-                    
-                    <!-- Icon and Content -->
-                    <VerticalStackLayout Grid.Row="1" 
-                                        Spacing="8" 
-                                        HorizontalOptions="Center">
-                        <!-- Icon with subtle shine -->
-                        <Grid WidthRequest="88" HeightRequest="88">
-                            <!-- Subtle glow -->
-                            <Ellipse WidthRequest="88" 
-                                    HeightRequest="88"
-                                    Fill="{StaticResource Gray600}"
-                                    Opacity="0.15" />
-                            
-                            <!-- Paperclip Icon -->
-                            <Path Data="M 22,10 L 22,24 C 22,28 19,30 16,30 C 13,30 10,28 10,24 L 10,12 C 10,9 12,7 14,7 C 16,7 18,9 18,12 L 18,22 C 18,23 17,24 16,24 C 15,24 14,23 14,22 L 14,12"
-                                  Stroke="#ffffff"
-                                  StrokeThickness="2.5"
-                                  StrokeLineCap="Round"
-                                  Fill="Transparent"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  Aspect="Uniform"
-                                  HeightRequest="48"
-                                  WidthRequest="48">
-                                <Path.Shadow>
-                                    <Shadow Brush="{StaticResource Gray600}" 
-                                            Offset="0,0" 
-                                            Radius="20" 
-                                            Opacity="0.6" />
-                                </Path.Shadow>
-                            </Path>
-                        </Grid>
-                        
-                        <Label Text="Add File Document" 
-                               FontSize="24" 
-                               FontAttributes="Bold"
-                               TextColor="#d4d4d8"
-                               HorizontalOptions="Center">
-                            <Label.Shadow>
-                                <Shadow Brush="{StaticResource Gray600}" 
-                                        Offset="0,2" 
-                                        Radius="24" 
-                                        Opacity="0.7" />
-                            </Label.Shadow>
-                        </Label>
-                        <Label Text="Upload and organize your files easily" 
-                               FontSize="13" 
-                               FontAttributes="Italic"
-                               TextColor="#94a3b8"
-                               Opacity="0.85"
-                               HorizontalOptions="Center" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-            
-            <!-- Basic Information Card -->
-            <Border StrokeThickness="1"
-                    Stroke="#3b4a6b"
-                    BackgroundColor="#18ffffff"
-                    StrokeShape="RoundRectangle 20"
-                    Padding="20">
-                <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}" 
-                            Offset="0,6" 
-                            Radius="18" 
-                            Opacity="0.3" />
-                </Border.Shadow>
-                
-                
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="Basic Information" 
-                           FontSize="20"
-                           FontAttributes="Bold"
-                           TextColor="#e0e7ff"
-                           Margin="0,0,0,5" />
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Title *" 
-                               FontSize="13"
-                               TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 14"
-                                StrokeThickness="1"
-                                Stroke="#4c5d7a"
-                                Padding="14,10">
-                            
-                            <Entry x:Name="TitleEntry" 
-                                   Placeholder="Enter document title"
-                                   PlaceholderColor="#64748b"
-                                   TextColor="#e0e7ff"
-                                   BackgroundColor="Transparent" />
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Basic Information" FontSize="19" FontAttributes="Bold"
+                           TextColor="#818cf8" Margin="0,0,0,4">
+                        <Label.Shadow>
+                            <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
+                        </Label.Shadow>
+                    </Label>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Title *" FontSize="12" TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Entry x:Name="TitleEntry"
+                                   Placeholder="Enter file title"
+                                   PlaceholderColor="#4a5568" TextColor="#e0e7ff"
+                                   BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Category (Optional)" 
-                               FontSize="13"
-                               TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 14"
-                                StrokeThickness="1"
-                                Stroke="#4c5d7a"
-                                Padding="0">
-                            
-                            <Picker x:Name="CategoryPicker"
-                                    TextColor="#e0e7ff"
-                                    TitleColor="#94a3b8"
-                                    Title="Select a category"
-                                    BackgroundColor="Transparent"
-                                    Margin="14,0">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Category" FontSize="12" TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Picker x:Name="CategoryPicker" Title="Select category"
+                                    TextColor="#e0e7ff" TitleColor="#4a5568"
+                                    BackgroundColor="Transparent" VerticalOptions="Center">
                                 <Picker.ItemsSource>
                                     <x:Array Type="{x:Type x:String}">
-                                        <x:String>Personal</x:String>
-                                        <x:String>Work</x:String>
-                                        <x:String>Financial</x:String>
-                                        <x:String>Medical</x:String>
-                                        <x:String>Legal</x:String>
-                                        <x:String>Education</x:String>
+                                        <x:String>Document</x:String>
+                                        <x:String>Report</x:String>
+                                        <x:String>Contract</x:String>
+                                        <x:String>Receipt</x:String>
+                                        <x:String>Manual</x:String>
+                                        <x:String>Photo</x:String>
+                                        <x:String>Spreadsheet</x:String>
                                         <x:String>Other</x:String>
                                     </x:Array>
                                 </Picker.ItemsSource>
                             </Picker>
                         </Border>
                     </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="File Date (Optional)" 
-                               FontSize="13"
-                               TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 14"
-                                Stroke="#4c5d7a"
-                                StrokeThickness="1"
-                                BackgroundColor="#243347"
-                                Padding="14,10">
-                            <DatePicker x:Name="FileDatePicker" 
-                                       Date="{x:Static sys:DateTime.Now}"
-                                       TextColor="#e0e7ff"
-                                       BackgroundColor="Transparent"
-                                       Format="MMM dd, yyyy" />
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="File Date" FontSize="12" TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <DatePicker x:Name="FileDatePicker"
+                                        Date="{x:Static sys:DateTime.Now}"
+                                        TextColor="#e0e7ff" BackgroundColor="Transparent"
+                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Tags (Optional)" 
-                               FontSize="13"
-                               TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 14"
-                                Stroke="#4c5d7a"
-                                StrokeThickness="1"
-                                BackgroundColor="#243347"
-                                Padding="14,12">
-                            <Entry x:Name="TagsEntry" 
-                                   Placeholder="e.g., important, archive, work"
-                                   PlaceholderColor="#64748b"
-                                   TextColor="#e0e7ff"
-                                   BackgroundColor="Transparent" />
-                        </Border>
-                    </VerticalStackLayout>
-                    
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Description (Optional)" 
-                               FontSize="13"
-                               TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 12"
-                                Stroke="#374b6d"
-                                StrokeThickness="1"
-                                BackgroundColor="#243347"
-                                Padding="14,12">
-                            <Editor x:Name="DescriptionEditor" 
-                                    Placeholder="Enter description"
-                                    PlaceholderColor="#64748b"
-                                    TextColor="#e0e7ff"
-                                    BackgroundColor="Transparent"
-                                    HeightRequest="100"
-                                    AutoSize="TextChanges" />
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Tags" FontSize="12" TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Entry x:Name="TagsEntry"
+                                   Placeholder="e.g. important, 2024, finance"
+                                   PlaceholderColor="#4a5568" TextColor="#e0e7ff"
+                                   BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
-            
-            <!-- Image Attachment Card -->
-            <Border StrokeThickness="1"
-                    Stroke="#3b4a6b"
-                    BackgroundColor="#18ffffff"
-                    StrokeShape="RoundRectangle 20"
-                    Padding="20">
+
+            <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 22" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#160f30" Offset="0.0" />
+                        <GradientStop Color="#0f0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}" 
-                            Offset="0,6" 
-                            Radius="18" 
-                            Opacity="0.3" />
+                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
-                
-                
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="?? Image (Optional)" 
-                           FontSize="20"
-                           FontAttributes="Bold"
-                           TextColor="#e0e7ff"
-                           Margin="0,0,0,5" />
-                    
-                    <!-- Image Preview -->
-                    <Border x:Name="ImagePreviewFrame" 
-                            IsVisible="False"
-                            BackgroundColor="#0f1419"
-                            Stroke="#4c5d7a"
-                            StrokeThickness="1"
-                            HeightRequest="200"
-                            Padding="5"
-                            StrokeShape="RoundRectangle 12">
-                        <Image x:Name="PreviewImage" 
-                               Aspect="AspectFit" />
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Description" FontSize="19" FontAttributes="Bold"
+                           TextColor="#a5b4fc" Margin="0,0,0,4">
+                        <Label.Shadow>
+                            <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
+                        </Label.Shadow>
+                    </Label>
+                    <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                            Stroke="#3d2a6b" Padding="16,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        <Editor x:Name="DescriptionEditor"
+                                Placeholder="Add notes or description..."
+                                PlaceholderColor="#4a5568" TextColor="#e0e7ff"
+                                BackgroundColor="Transparent" MinimumHeightRequest="100"
+                                AutoSize="TextChanges" />
                     </Border>
-                    
-                    <!-- Image Action Buttons -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0"
-                                StrokeShape="RoundRectangle 14"
-                                StrokeThickness="1"
-                                Stroke="{StaticResource AddButtonStart}"
-                                Padding="12,12">
-                            
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 22" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#160f30" Offset="0.0" />
+                        <GradientStop Color="#0f0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="Attachments" FontSize="19" FontAttributes="Bold" TextColor="#a78bfa">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label Text="Photos and documents for this file" FontSize="12" TextColor="#64748b" />
+                    </VerticalStackLayout>
+                    <Border x:Name="ImagePreviewFrame" IsVisible="False"
+                            StrokeShape="RoundRectangle 16" StrokeThickness="1"
+                            Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
+                        <Image x:Name="PreviewImage" Aspect="AspectFill" />
+                    </Border>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 22"
+                                StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource AddButtonStart}" 
-                                        Offset="0,4" 
-                                        Radius="12" 
-                                        Opacity="0.3" />
+                                <Shadow Brush="{StaticResource TemplateButtonStart}" Offset="0,4" Radius="10" Opacity="0.4" />
                             </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnTakePhotoClicked" />
                             </Border.GestureRecognizers>
-                            <Label x:Name="TakePhotoButton"
-                                   Text="Take Photo"
-                                   FontSize="14"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource White}"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
+                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
+                                <Image Source="camera.png" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                                <Label x:Name="TakePhotoButton" Text="Camera" FontSize="13" FontAttributes="Bold"
+                                       TextColor="#FFFFFF" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
                         </Border>
-                        
-                        <Border Grid.Column="1"
-                                StrokeShape="RoundRectangle 14"
-                                StrokeThickness="1"
-                                Stroke="{StaticResource AddButtonStart}"
-                                Padding="12,12">
-                            
+                        <Border Grid.Column="1" StrokeShape="RoundRectangle 22"
+                                StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource AddButtonStart}" 
-                                        Offset="0,4" 
-                                        Radius="12" 
-                                        Opacity="0.3" />
+                                <Shadow Brush="{StaticResource TemplateButtonStart}" Offset="0,4" Radius="10" Opacity="0.4" />
                             </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnPickPhotoClicked" />
                             </Border.GestureRecognizers>
-                            <Label x:Name="PickPhotoButton"
-                                   Text="Gallery"
-                                   FontSize="14"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource White}"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
+                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
+                                <Image Source="photo.png" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                                <Label x:Name="PickPhotoButton" Text="Gallery" FontSize="13" FontAttributes="Bold"
+                                       TextColor="#FFFFFF" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" StrokeShape="RoundRectangle 22"
+                                StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource AddButtonStart}" Offset="0,4" Radius="10" Opacity="0.4" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPickDocumentClicked" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
+                                <Image Source="attachment.png" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                                <Label Text="Add Doc" FontSize="13" FontAttributes="Bold"
+                                       TextColor="#FFFFFF" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
                         </Border>
                     </Grid>
-                    
-                    <!-- Remove Image Button -->
-                    <Border x:Name="RemoveImageButton"
-                            IsVisible="False"
-                            StrokeShape="RoundRectangle 14"
-                            StrokeThickness="1"
-                            Stroke="{StaticResource AddButtonStart}"
-                            Padding="12,12">
-                        
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource AddButtonStart}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.3" />
-                        </Border.Shadow>
+                    <Border x:Name="RemoveImageButton" IsVisible="False"
+                            StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                            Stroke="#4a1f1f" Padding="0" HeightRequest="48">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2d1515" Offset="0.0" />
+                                <GradientStop Color="#1a0d0d" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
                         </Border.GestureRecognizers>
-                        <Label Text="Remove Image"
-                               FontSize="14"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource AccentLight}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
+                        <Label Text="Remove Image" FontSize="14" FontAttributes="Bold"
+                               TextColor="#f87171" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
+                    <VerticalStackLayout x:Name="DocumentLoadingIndicator" IsVisible="False"
+                                        Spacing="8" HorizontalOptions="Center">
+                        <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}"
+                                           HeightRequest="36" WidthRequest="36" />
+                        <Label x:Name="DocumentUploadStatusLabel" Text="Uploading document..."
+                               FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout x:Name="AttachedDocumentsList" Spacing="10" IsVisible="False" />
                 </VerticalStackLayout>
             </Border>
-            
-            <!-- File Attachments Card (REQUIRED - Main Feature) -->
-            <Border StrokeThickness="2"
-                    Stroke="{StaticResource Gray600}"
-                    BackgroundColor="#18ffffff"
-                    StrokeShape="RoundRectangle 20"
-                    Padding="20">
+
+            <Label Text="* Required fields" FontSize="12" TextColor="#4a5568" HorizontalOptions="Center" />
+
+            <Border StrokeThickness="1.5" Stroke="#7c6fcd" StrokeShape="RoundRectangle 30"
+                    Padding="0" HeightRequest="64" Margin="0,4,0,8">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#7c3aed" Offset="0.0" />
+                        <GradientStop Color="#4f46e5" Offset="0.5" />
+                        <GradientStop Color="#312e81" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Gray600}" 
-                            Offset="0,8" 
-                            Radius="20" 
-                            Opacity="0.4" />
-                </Border.Shadow>
-                
-                
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="?? File Attachments *" 
-                           FontSize="20"
-                           FontAttributes="Bold"
-                           TextColor="#e0e7ff"
-                           Margin="0,0,0,5" />
-                    
-                    <Label Text="At least one file attachment is required" 
-                           FontSize="13"
-                           TextColor="#94a3b8"
-                           Margin="0,0,0,5" />
-                    
-                    <!-- Document Loading Indicator -->
-                    <VerticalStackLayout x:Name="DocumentLoadingIndicator" 
-                                         IsVisible="False" 
-                                         Spacing="10"
-                                         HorizontalOptions="Center"
-                                         Margin="0,10">
-                        <ActivityIndicator IsRunning="True"
-                                           Color="{StaticResource AccentLight}"
-                                           HeightRequest="40"
-                                           WidthRequest="40" />
-                        <Label x:Name="DocumentUploadStatusLabel"
-                               Text="Uploading document..."
-                               FontSize="13"
-                               TextColor="#94a3b8"
-                               HorizontalOptions="Center" />
-                    </VerticalStackLayout>
-                    
-                    <!-- Attached Documents List -->
-                    <VerticalStackLayout x:Name="AttachedDocumentsList" 
-                                         Spacing="10"
-                                         IsVisible="False">
-                    </VerticalStackLayout>
-                    
-                    <!-- Pick Document Button -->
-                    <Border StrokeShape="RoundRectangle 14"
-                            StrokeThickness="1"
-                            Stroke="{StaticResource Gray600}"
-                            Padding="14,14">
-                        
-                        <Border.Shadow>
-                            <Shadow Brush="{StaticResource AddButtonStart}" 
-                                    Offset="0,4" 
-                                    Radius="12" 
-                                    Opacity="0.3" />
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnPickDocumentClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="?? Pick Files (PDF, DOC, DOCX)"
-                               FontSize="15"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource White}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-                    </Border>
-                </VerticalStackLayout>
-            </Border>
-            
-            <!-- Required Fields Note -->
-            <Label Text="* Required fields" 
-                   FontSize="12"
-                   TextColor="#64748b"
-                   HorizontalOptions="Center"
-                   Margin="0,0,0,5" />
-            
-            <!-- Add Button with Gradient -->
-            <Border StrokeThickness="0"
-                    StrokeShape="RoundRectangle 28"
-                    Padding="20,18"
-                    Margin="0,0,0,20">
-                
-                <Border.Shadow>
-                    <Shadow Brush="{StaticResource Gray700}"
-                            Opacity="0.5"
-                            Radius="20"
-                            Offset="0,8" />
+                    <Shadow Brush="#7c3aed" Opacity="0.75" Radius="28" Offset="0,8" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnAddClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="Add File Document"
-                       FontSize="18"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource White}"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
+                <Grid>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 30" Margin="0,0,0,32" Opacity="0.18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#ffffff" Offset="0.0" />
+                                <GradientStop Color="#ffffff" Offset="0.5" />
+                                <GradientStop Color="#00ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Label Text="Save File" FontSize="19" FontAttributes="Bold"
+                           TextColor="#FFFFFF" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#c4b5fd" Offset="0,0" Radius="14" Opacity="0.8" />
+                        </Label.Shadow>
+                    </Label>
+                </Grid>
             </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

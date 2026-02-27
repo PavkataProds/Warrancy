@@ -1,9 +1,5 @@
 using Microsoft.Identity.Client;
 
-#if IOS
-using ObjCRuntime;
-#endif
-
 namespace WarrancyApplication.Services;
 
 /// <summary>
@@ -64,19 +60,11 @@ public static class EntraConfig
                     builder = builder.WithParentActivityOrWindow(() => ParentWindow);
 #elif IOS
                     // On iOS, MSAL uses the keychain for token caching.
-                    // A custom keychain access group requires matching entitlements + a stable AppIdentifierPrefix (Team ID).
-                    // On the simulator (and/or without a paid Apple Developer account/team), this frequently shows up as
-                    // "missing_entitlements" / "keychain access groups not enabled".
-                    // Fix: use the default keychain group on simulator; enable the custom group on real devices.
-                    if (ObjCRuntime.Runtime.Arch != ObjCRuntime.Arch.SIMULATOR)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[EntraConfig] Setting iOS keychain security group: {IOSKeychainSecurityGroup}");
-                        builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
-                    }
-                    else
-                    {
-                        System.Diagnostics.Debug.WriteLine("[EntraConfig] iOS Simulator detected - using default keychain group (no custom keychain access group)");
-                    }
+                    // The app is signed with a Team ID on ALL builds (simulator + device)
+                    // so $(AppIdentifierPrefix) in Entitlements.plist resolves correctly.
+                    // This allows keychain access groups to work everywhere.
+                    System.Diagnostics.Debug.WriteLine($"[EntraConfig] Setting iOS keychain security group: {IOSKeychainSecurityGroup}");
+                    builder = builder.WithIosKeychainSecurityGroup(IOSKeychainSecurityGroup);
 #endif
 
                     var app = builder.Build();

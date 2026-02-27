@@ -21,7 +21,7 @@
             </Border.GestureRecognizers>
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#1e2a47" Offset="0.0" />
+                    <GradientStop Color="#150e2b" Offset="0.0" />
                     <GradientStop Color="#1a2138" Offset="0.5" />
                     <GradientStop Color="#151b2e" Offset="1.0" />
                 </LinearGradientBrush>
@@ -35,7 +35,7 @@
             
             <StackLayout Spacing="0" Padding="28,36,28,44">
                 <!-- Drag Handle -->
-                <BoxView Color="#4c5d7a"
+                <BoxView Color="#3d2a6b"
                          WidthRequest="42"
                          HeightRequest="4"
                          CornerRadius="2"
@@ -65,7 +65,7 @@
                     <Border Grid.Row="0" Grid.Column="0"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a"
+                            Stroke="#3d2a6b"
                             x:Name="WarrantyBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -86,24 +86,36 @@
                                         StrokeThickness="0"
                                         x:Name="WarrantyIconBorder">
                                     <Border.Background>
-                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                            <GradientStop Color="{StaticResource WarrantyChartStart}" Offset="0.0" />
-                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                        </RadialGradientBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#312e81" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource WarrantyChartStart}" Offset="0.5" />
+                                            <GradientStop Color="#1e1b4b" Offset="1.0" />
+                                        </LinearGradientBrush>
                                     </Border.Background>
                                     <Border.Shadow>
-                                        <Shadow Brush="{StaticResource WarrantyChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                        <Shadow Brush="{StaticResource WarrantyChartStart}" Offset="0,4" Radius="16" Opacity="0.5" />
                                     </Border.Shadow>
-                                    <!-- Shield shape using Path -->
-                                    <Path Data="M 16,8 L 26,8 L 26,18 C 26,24 21,28 16,30 C 11,28 6,24 6,18 L 6,8 Z"
-                                          Stroke="#ffffff"
-                                          StrokeThickness="1.5"
-                                          Fill="Transparent"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          Aspect="Uniform"
-                                          HeightRequest="28"
-                                          WidthRequest="28" />
+                                    <Grid>
+                                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.15">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                    <GradientStop Color="#c7d2fe" Offset="0.0" />
+                                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Path Data="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4"
+                                              Stroke="#c7d2fe"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="26"
+                                              WidthRequest="26" />
+                                    </Grid>
                                 </Border>
                             </Grid>
                             
@@ -128,7 +140,7 @@
                     <Border Grid.Row="0" Grid.Column="1"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a"
+                            Stroke="#3d2a6b"
                             x:Name="ContractBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -149,26 +161,36 @@
                                         StrokeThickness="0"
                                         x:Name="ContractIconBorder">
                                     <Border.Background>
-                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                            <GradientStop Color="{StaticResource ContractChartStart}" Offset="0.0" />
-                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                        </RadialGradientBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#3b0764" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource ContractChartStart}" Offset="0.5" />
+                                            <GradientStop Color="#1e1b4b" Offset="1.0" />
+                                        </LinearGradientBrush>
                                     </Border.Background>
                                     <Border.Shadow>
-                                        <Shadow Brush="{StaticResource ContractChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                        <Shadow Brush="{StaticResource ContractChartStart}" Offset="0,4" Radius="16" Opacity="0.5" />
                                     </Border.Shadow>
-                                    <!-- Document with lines -->
-                                    <Path Data="M 10,6 L 24,6 L 28,10 L 28,32 L 10,32 Z 
-                                              M 24,6 L 24,10 L 28,10
-                                              M 14,14 L 24,14 M 14,18 L 24,18 M 14,22 L 20,22"
-                                          Stroke="#ffffff"
-                                          StrokeThickness="1.5"
-                                          Fill="Transparent"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          Aspect="Uniform"
-                                          HeightRequest="28"
-                                          WidthRequest="28" />
+                                    <Grid>
+                                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.15">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                    <GradientStop Color="#ddd6fe" Offset="0.0" />
+                                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Path Data="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8"
+                                              Stroke="#ddd6fe"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="26"
+                                              WidthRequest="26" />
+                                    </Grid>
                                 </Border>
                             </Grid>
                             
@@ -193,7 +215,7 @@
                     <Border Grid.Row="1" Grid.Column="0"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a"
+                            Stroke="#3d2a6b"
                             x:Name="InvoiceBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -214,26 +236,36 @@
                                         StrokeThickness="0"
                                         x:Name="InvoiceIconBorder">
                                     <Border.Background>
-                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                            <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.0" />
-                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                        </RadialGradientBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#4c1d95" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource InvoiceChartStart}" Offset="0.5" />
+                                            <GradientStop Color="#2e1065" Offset="1.0" />
+                                        </LinearGradientBrush>
                                     </Border.Background>
                                     <Border.Shadow>
-                                        <Shadow Brush="{StaticResource InvoiceChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                        <Shadow Brush="{StaticResource InvoiceChartStart}" Offset="0,4" Radius="16" Opacity="0.5" />
                                     </Border.Shadow>
-                                    <!-- Receipt with zigzag bottom -->
-                                    <Path Data="M 8,6 L 30,6 L 30,28 L 28,26 L 26,28 L 24,26 L 22,28 L 20,26 L 18,28 L 16,26 L 14,28 L 12,26 L 10,28 L 8,26 Z
-                                              M 12,12 L 26,12 M 12,16 L 22,16 M 12,20 L 26,20 
-                                              M 22,16 L 26,16 M 20,24 L 26,24"
-                                          Stroke="#ffffff"
-                                          StrokeThickness="1.5"
-                                          Fill="Transparent"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          Aspect="Uniform"
-                                          HeightRequest="28"
-                                          WidthRequest="28" />
+                                    <Grid>
+                                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.15">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                    <GradientStop Color="#e9d5ff" Offset="0.0" />
+                                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Path Data="M9 7h6 M9 11h6 M9 15h4 M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"
+                                              Stroke="#e9d5ff"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="26"
+                                              WidthRequest="26" />
+                                    </Grid>
                                 </Border>
                             </Grid>
                             
@@ -258,7 +290,7 @@
                     <Border Grid.Row="1" Grid.Column="1"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a"
+                            Stroke="#3d2a6b"
                             x:Name="CertificateBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -279,28 +311,36 @@
                                         StrokeThickness="0"
                                         x:Name="CertificateIconBorder">
                                     <Border.Background>
-                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                            <GradientStop Color="{StaticResource CertificateChartStart}" Offset="0.0" />
-                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                        </RadialGradientBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#5b21b6" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource CertificateChartStart}" Offset="0.5" />
+                                            <GradientStop Color="#3b0764" Offset="1.0" />
+                                        </LinearGradientBrush>
                                     </Border.Background>
                                     <Border.Shadow>
-                                        <Shadow Brush="{StaticResource CertificateChartStart}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                        <Shadow Brush="{StaticResource CertificateChartStart}" Offset="0,4" Radius="16" Opacity="0.5" />
                                     </Border.Shadow>
-                                    <!-- Medal/Award ribbon -->
-                                    <Path Data="M 19,8 C 22,8 24,10 24,13 C 24,16 22,18 19,18 C 16,18 14,16 14,13 C 14,10 16,8 19,8 Z
-                                              M 15,17 L 12,30 L 16,26 L 19,28 L 22,26 L 26,30 L 23,17
-                                              M 19,11 L 19,15 M 17,9 L 21,9
-                                              M 9,17 L 9,21 M 7,19 L 11,19
-                                              M 27,23 L 27,27 M 25,25 L 29,25"
-                                          Stroke="#ffffff"
-                                          StrokeThickness="1.5"
-                                          Fill="Transparent"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          Aspect="Uniform"
-                                          HeightRequest="28"
-                                          WidthRequest="28" />
+                                    <Grid>
+                                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.15">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                    <GradientStop Color="#f5d0fe" Offset="0.0" />
+                                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Path Data="M12 15a7 7 0 100-14 7 7 0 000 14z M8.21 13.89L7 23l5-3 5 3-1.21-9.12 M12 5l1.09 3.36H16.5l-2.72 1.97 1.04 3.19L12 11.49l-2.82 2.03 1.04-3.19-2.72-1.97h3.41z"
+                                              Stroke="#f5d0fe"
+                                              StrokeThickness="1.6"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="26"
+                                              WidthRequest="26" />
+                                    </Grid>
                                 </Border>
                             </Grid>
                             
@@ -325,7 +365,7 @@
                     <Border Grid.Row="2" Grid.Column="0"
                             StrokeShape="RoundRectangle 20"
                             StrokeThickness="1.5"
-                            Stroke="#4c5d7a"
+                            Stroke="#3d2a6b"
                             x:Name="FileBorder">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -346,25 +386,36 @@
                                         StrokeThickness="0"
                                         x:Name="FileIconBorder">
                                     <Border.Background>
-                                        <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                            <GradientStop Color="{StaticResource Gray600}" Offset="0.0" />
-                                            <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                        </RadialGradientBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                            <GradientStop Color="#4338ca" Offset="0.5" />
+                                            <GradientStop Color="#312e81" Offset="1.0" />
+                                        </LinearGradientBrush>
                                     </Border.Background>
                                     <Border.Shadow>
-                                        <Shadow Brush="{StaticResource Gray600}" Offset="0,0" Radius="12" Opacity="0.5" />
+                                        <Shadow Brush="#6366f1" Offset="0,4" Radius="16" Opacity="0.5" />
                                     </Border.Shadow>
-                                    <!-- Paperclip -->
-                                    <Path Data="M 22,10 L 22,24 C 22,28 19,30 16,30 C 13,30 10,28 10,24 L 10,12 C 10,9 12,7 14,7 C 16,7 18,9 18,12 L 18,22 C 18,23 17,24 16,24 C 15,24 14,23 14,22 L 14,12"
-                                          Stroke="#ffffff"
-                                          StrokeThickness="2"
-                                          StrokeLineCap="Round"
-                                          Fill="Transparent"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          Aspect="Uniform"
-                                          HeightRequest="28"
-                                          WidthRequest="28" />
+                                    <Grid>
+                                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.15">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                    <GradientStop Color="#c7d2fe" Offset="0.0" />
+                                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Path Data="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"
+                                              Stroke="#c7d2fe"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center"
+                                              Aspect="Uniform"
+                                              HeightRequest="26"
+                                              WidthRequest="26" />
+                                    </Grid>
                                 </Border>
                             </Grid>
                             
@@ -411,28 +462,40 @@
                                             StrokeThickness="0"
                                             x:Name="CustomIconBorder">
                                         <Border.Background>
-                                            <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                                <GradientStop Color="#f59e0b" Offset="0.0" />
-                                                <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                            </RadialGradientBrush>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#78350f" Offset="0.0" />
+                                                <GradientStop Color="#f59e0b" Offset="0.5" />
+                                                <GradientStop Color="#92400e" Offset="1.0" />
+                                            </LinearGradientBrush>
                                         </Border.Background>
                                         <Border.Shadow>
-                                            <Shadow Brush="#f59e0b" Offset="0,0" Radius="12" Opacity="0.6" />
+                                            <Shadow Brush="#f59e0b" Offset="0,4" Radius="16" Opacity="0.55" />
                                         </Border.Shadow>
-                                        <!-- Magic wand / Sparkle -->
-                                        <Path Data="M 12,26 L 26,12 M 24,10 L 28,10 L 28,14 M 10,24 L 10,28 L 14,28
-                                                  M 19,7 L 19,11 M 17,9 L 21,9
-                                                  M 9,17 L 9,21 M 7,19 L 11,19
-                                                  M 27,23 L 27,27 M 25,25 L 29,25"
-                                              Stroke="#000000"
-                                              StrokeThickness="2"
-                                              StrokeLineCap="Round"
-                                              Fill="Transparent"
-                                              HorizontalOptions="Center"
-                                              VerticalOptions="Center"
-                                              Aspect="Uniform"
-                                              HeightRequest="28"
-                                              WidthRequest="28" />
+                                        <Grid>
+                                            <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.2">
+                                                <Border.Background>
+                                                    <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
+                                                        <GradientStop Color="#fef3c7" Offset="0.0" />
+                                                        <GradientStop Color="Transparent" Offset="1.0" />
+                                                    </RadialGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <!-- Magic wand / Sparkle -->
+                                            <Path Data="M 12,26 L 26,12 M 24,10 L 28,10 L 28,14 M 10,24 L 10,28 L 14,28
+                                                      M 19,7 L 19,11 M 17,9 L 21,9
+                                                      M 9,17 L 9,21 M 7,19 L 11,19
+                                                      M 27,23 L 27,27 M 25,25 L 29,25"
+                                                  Stroke="#1c0a00"
+                                                  StrokeThickness="2"
+                                                  StrokeLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Fill="Transparent"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center"
+                                                  Aspect="Uniform"
+                                                  HeightRequest="26"
+                                                  WidthRequest="26" />
+                                        </Grid>
                                     </Border>
                                 </Grid>
                                 
@@ -456,13 +519,21 @@
                             <Border HorizontalOptions="End" VerticalOptions="Start"
                                     StrokeShape="RoundRectangle 8"
                                     StrokeThickness="0"
-                                    BackgroundColor="#f59e0b"
                                     Padding="6,2"
                                     Margin="8,8,8,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#f59e0b" Offset="0.0" />
+                                        <GradientStop Color="#fbbf24" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Shadow>
+                                    <Shadow Brush="#f59e0b" Offset="0,2" Radius="6" Opacity="0.5" />
+                                </Border.Shadow>
                                 <Label Text="PRO" 
                                        FontSize="9"
                                        FontAttributes="Bold"
-                                       TextColor="#000000" />
+                                       TextColor="#1c0a00" />
                             </Border>
                         </Grid>
                     </Border>

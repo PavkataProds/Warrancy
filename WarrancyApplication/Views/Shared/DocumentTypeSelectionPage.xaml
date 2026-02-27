@@ -9,10 +9,31 @@
         <VerticalStackLayout Padding="20" Spacing="0">
             
             <!-- Header Section -->
-            <VerticalStackLayout Spacing="10" Margin="0,0,0,30">
-                <Label Text="📄" 
-                       FontSize="48" 
-                       HorizontalOptions="Center" />
+            <VerticalStackLayout Spacing="10" Margin="0,10,0,30">
+                <!-- Decorative icon -->
+                <Border WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 18" StrokeThickness="0" HorizontalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4338ca" Offset="0.0"/>
+                            <GradientStop Color="#7c3aed" Offset="0.5"/>
+                            <GradientStop Color="#9333ea" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,4" Radius="20" Opacity="0.5"/>
+                    </Border.Shadow>
+                    <Path Data="M9 12h6 M12 9v6 M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
+                          Stroke="#e0e7ff"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          Aspect="Uniform"
+                          HeightRequest="28"
+                          WidthRequest="28"/>
+                </Border>
                 <Label Text="Choose Document Type" 
                        Style="{StaticResource Headline}"
                        HorizontalOptions="Center" />
@@ -27,28 +48,22 @@
                     Padding="20"
                     Margin="0,0,0,15"
                     BackgroundColor="{StaticResource DarkCard}"
-                    Stroke="{StaticResource Gray700}"
+                    Stroke="#20818cf8"
                     StrokeThickness="1">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}"
-                            Offset="0,2"
-                            Radius="8"
-                            Opacity="0.2" />
+                    <Shadow Brush="{StaticResource WarrantyChartStart}"
+                            Offset="0,3"
+                            Radius="14"
+                            Opacity="0.25" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnWarrantyTapped"/>
                 </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
-                    <Border Grid.Column="0"
-                            WidthRequest="60" 
-                            HeightRequest="60"
-                            BackgroundColor="{StaticResource Info}"
-                            StrokeShape="RoundRectangle 12">
-                        <Label Text="🛡️" 
-                               FontSize="32" 
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center"/>
-                    </Border>
+                    <ContentView Grid.Column="0"
+                                 ControlTemplate="{StaticResource WarrantyIconTemplate}"
+                                 WidthRequest="56"
+                                 HeightRequest="56"/>
                     <VerticalStackLayout Grid.Column="1" 
                                         Spacing="5"
                                         VerticalOptions="Center">
@@ -58,11 +73,17 @@
                                Style="{StaticResource Caption}" 
                                TextColor="{StaticResource Gray400}"/>
                     </VerticalStackLayout>
-                    <Label Grid.Column="2"
-                           Text="›" 
-                           FontSize="32" 
-                           TextColor="{StaticResource Gray500}"
-                           VerticalOptions="Center"/>
+                    <Path Grid.Column="2"
+                          Data="M9 18l6-6-6-6"
+                          Stroke="#6366f1"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          WidthRequest="20"
+                          HeightRequest="20"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"/>
                 </Grid>
             </Border>
 
@@ -71,28 +92,22 @@
                     Padding="20"
                     Margin="0,0,0,15"
                     BackgroundColor="{StaticResource DarkCard}"
-                    Stroke="{StaticResource Gray700}"
+                    Stroke="#20818cf8"
                     StrokeThickness="1">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}"
-                            Offset="0,2"
-                            Radius="8"
-                            Opacity="0.2" />
+                    <Shadow Brush="{StaticResource ContractChartStart}"
+                            Offset="0,3"
+                            Radius="14"
+                            Opacity="0.25" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnContractTapped"/>
                 </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
-                    <Border Grid.Column="0"
-                            WidthRequest="60" 
-                            HeightRequest="60"
-                            BackgroundColor="{StaticResource Success}"
-                            StrokeShape="RoundRectangle 12">
-                        <Label Text="📝" 
-                               FontSize="32" 
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center"/>
-                    </Border>
+                    <ContentView Grid.Column="0"
+                                 ControlTemplate="{StaticResource ContractIconTemplate}"
+                                 WidthRequest="56"
+                                 HeightRequest="56"/>
                     <VerticalStackLayout Grid.Column="1" 
                                         Spacing="5"
                                         VerticalOptions="Center">
@@ -102,11 +117,17 @@
                                Style="{StaticResource Caption}" 
                                TextColor="{StaticResource Gray400}"/>
                     </VerticalStackLayout>
-                    <Label Grid.Column="2"
-                           Text="›" 
-                           FontSize="32" 
-                           TextColor="{StaticResource Gray500}"
-                           VerticalOptions="Center"/>
+                    <Path Grid.Column="2"
+                          Data="M9 18l6-6-6-6"
+                          Stroke="#6366f1"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          WidthRequest="20"
+                          HeightRequest="20"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"/>
                 </Grid>
             </Border>
 
@@ -115,28 +136,22 @@
                     Padding="20"
                     Margin="0,0,0,15"
                     BackgroundColor="{StaticResource DarkCard}"
-                    Stroke="{StaticResource Gray700}"
+                    Stroke="#20818cf8"
                     StrokeThickness="1">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}"
-                            Offset="0,2"
-                            Radius="8"
-                            Opacity="0.2" />
+                    <Shadow Brush="{StaticResource InvoiceChartStart}"
+                            Offset="0,3"
+                            Radius="14"
+                            Opacity="0.25" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnInvoiceTapped"/>
                 </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
-                    <Border Grid.Column="0"
-                            WidthRequest="60" 
-                            HeightRequest="60"
-                            BackgroundColor="{StaticResource Warning}"
-                            StrokeShape="RoundRectangle 12">
-                        <Label Text="🧾" 
-                               FontSize="32" 
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center"/>
-                    </Border>
+                    <ContentView Grid.Column="0"
+                                 ControlTemplate="{StaticResource InvoiceIconTemplate}"
+                                 WidthRequest="56"
+                                 HeightRequest="56"/>
                     <VerticalStackLayout Grid.Column="1" 
                                         Spacing="5"
                                         VerticalOptions="Center">
@@ -146,11 +161,17 @@
                                Style="{StaticResource Caption}" 
                                TextColor="{StaticResource Gray400}"/>
                     </VerticalStackLayout>
-                    <Label Grid.Column="2"
-                           Text="›" 
-                           FontSize="32" 
-                           TextColor="{StaticResource Gray500}"
-                           VerticalOptions="Center"/>
+                    <Path Grid.Column="2"
+                          Data="M9 18l6-6-6-6"
+                          Stroke="#6366f1"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          WidthRequest="20"
+                          HeightRequest="20"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"/>
                 </Grid>
             </Border>
 
@@ -159,28 +180,22 @@
                     Padding="20"
                     Margin="0,0,0,30"
                     BackgroundColor="{StaticResource DarkCard}"
-                    Stroke="{StaticResource Gray700}"
+                    Stroke="#20818cf8"
                     StrokeThickness="1">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}"
-                            Offset="0,2"
-                            Radius="8"
-                            Opacity="0.2" />
+                    <Shadow Brush="{StaticResource CertificateChartStart}"
+                            Offset="0,3"
+                            Radius="14"
+                            Opacity="0.25" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCertificateTapped"/>
                 </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
-                    <Border Grid.Column="0"
-                            WidthRequest="60" 
-                            HeightRequest="60"
-                            BackgroundColor="{StaticResource AccentLight}"
-                            StrokeShape="RoundRectangle 12">
-                        <Label Text="🏆" 
-                               FontSize="32" 
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center"/>
-                    </Border>
+                    <ContentView Grid.Column="0"
+                                 ControlTemplate="{StaticResource CertificateIconTemplate}"
+                                 WidthRequest="56"
+                                 HeightRequest="56"/>
                     <VerticalStackLayout Grid.Column="1" 
                                         Spacing="5"
                                         VerticalOptions="Center">
@@ -190,11 +205,17 @@
                                Style="{StaticResource Caption}" 
                                TextColor="{StaticResource Gray400}"/>
                     </VerticalStackLayout>
-                    <Label Grid.Column="2"
-                           Text="›" 
-                           FontSize="32" 
-                           TextColor="{StaticResource Gray500}"
-                           VerticalOptions="Center"/>
+                    <Path Grid.Column="2"
+                          Data="M9 18l6-6-6-6"
+                          Stroke="#6366f1"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          WidthRequest="20"
+                          HeightRequest="20"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"/>
                 </Grid>
             </Border>
 
@@ -203,7 +224,7 @@
                     Clicked="OnCancelClicked"
                     BackgroundColor="Transparent"
                     TextColor="{StaticResource Gray300}"
-                    BorderColor="{StaticResource Gray600}"
+                    BorderColor="#30818cf8"
                     BorderWidth="2"
                     HeightRequest="50"
                     CornerRadius="25"

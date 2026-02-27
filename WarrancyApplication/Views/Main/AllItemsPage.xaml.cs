@@ -102,6 +102,21 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Advanced filter settings
     private FilterOptionsPage.FilterSettings? _advancedFilters;
 
+    // ─── More-filters bottom sheet state ─────────────────────────────────────
+    private bool _isMoreSheetOpen = false;
+    private int  _moreSheetSortOption = 0; // 0=default,1=newest,2=oldest,3=AZ,4=ZA,5=expirySoon,6=expiryLatest
+    private string? _moreSheetDateFilter = null; // null,"Week","Month","Year","Custom"
+
+    // chip ON colours
+    private static readonly Color ChipOnBg     = Color.FromArgb("#2a1a6b");
+    private static readonly Color ChipOnStroke  = Color.FromArgb("#6366f1");
+    private static readonly Color ChipOnText    = Color.FromArgb("#e0e7ff");
+    // chip OFF colours
+    private static readonly Color ChipOffBg     = Color.FromArgb("#10ffffff");
+    private static readonly Color ChipOffStroke = Color.FromArgb("#25ffffff");
+    private static readonly Color ChipOffText   = Color.FromArgb("#94a3b8");
+
+
     // Header animation state
     private double _lastScrollY = 0;
     private bool _isHeaderExpanded = true;
@@ -525,13 +540,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             
             if (shouldTrigger)
             {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Triggering auto-minimize at Y={scrollY:F2}");
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Triggering auto-minimize at Y={scrollY:F2}");
                 _lastTriggerScrollY = scrollY;
                 _ = AutoMinimizeFilterSection();
             }
             else
             {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Hysteresis blocking minimize (last: {_lastTriggerScrollY:F2})");
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Hysteresis blocking minimize (last: {_lastTriggerScrollY:F2})");
             }
         }
         // Auto-expand when scrolling up to the very top
@@ -544,13 +559,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             
             if (shouldTrigger)
             {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Triggering auto-expand at Y={scrollY:F2}");
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Triggering auto-expand at Y={scrollY:F2}");
                 _lastTriggerScrollY = scrollY;
                 _ = AutoExpandFilterSection();
             }
             else
             {
-                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] ? Hysteresis blocking expand (last: {_lastTriggerScrollY:F2}, need to be < {TOP_THRESHOLD - HYSTERESIS} or last > {TOP_THRESHOLD + HYSTERESIS})");
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Hysteresis blocking expand (last: {_lastTriggerScrollY:F2}, need to be < {TOP_THRESHOLD - HYSTERESIS} or last > {TOP_THRESHOLD + HYSTERESIS})");
             }
         }
     }
@@ -2276,6 +2291,327 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             }
         }, token);
     }
+
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // More Filters sheet – show / hide
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnMoreFilterTapped(object sender, TappedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(async () => await ShowMoreSheet());
+
+    private void OnMoreSheetBackdropTapped(object sender, TappedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(async () => await HideMoreSheet());
+
+    private void OnMoreSheetCloseTapped(object sender, TappedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(async () => await HideMoreSheet());
+
+    private async Task ShowMoreSheet()
+    {
+        if (_isMoreSheetOpen) return;
+        _isMoreSheetOpen = true;
+
+        SyncSheetToCurrentState();
+
+        var overlay = FindByName("MoreFiltersOverlay") as Grid;
+        var sheet   = FindByName("MoreFiltersSheet") as Border;
+        if (overlay == null || sheet == null) return;
+
+        overlay.IsVisible = true;
+        overlay.Opacity   = 0;
+        sheet.TranslationY = 500;
+
+        await Task.WhenAll(
+            overlay.FadeTo(1, 200, Easing.CubicOut),
+            sheet.TranslateTo(0, 0, 320, Easing.CubicOut)
+        );
+    }
+
+    private async Task HideMoreSheet()
+    {
+        if (!_isMoreSheetOpen) return;
+
+        var overlay = FindByName("MoreFiltersOverlay") as Grid;
+        var sheet   = FindByName("MoreFiltersSheet") as Border;
+        if (overlay == null || sheet == null) return;
+
+        await Task.WhenAll(
+            overlay.FadeTo(0, 220, Easing.CubicIn),
+            sheet.TranslateTo(0, 500, 260, Easing.CubicIn)
+        );
+
+        overlay.IsVisible = false;
+        _isMoreSheetOpen  = false;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Sync chip visuals → current filter state
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void SyncSheetToCurrentState()
+    {
+        SetSheetChip("SortNewestChip",       "SortNewestChip",       _moreSheetSortOption == 1);
+        SetSheetChip("SortOldestChip",       "SortOldestChip",       _moreSheetSortOption == 2);
+        SetSheetChip("SortAZChip",           "SortAZChip",           _moreSheetSortOption == 3);
+        SetSheetChip("SortZAChip",           "SortZAChip",           _moreSheetSortOption == 4);
+        SetSheetChip("SortExpirySoonChip",   "SortExpirySoonChip",   _moreSheetSortOption == 5);
+        SetSheetChip("SortExpiryLatestChip", "SortExpiryLatestChip", _moreSheetSortOption == 6);
+
+        bool noStatus = _selectedStatusFilters.Count == 0;
+        SetSheetChip("SheetStatusAllChip",      "SheetStatusAllChip",      noStatus);
+        SetSheetChip("SheetStatusActiveChip",   "SheetStatusActiveChip",   _selectedStatusFilters.Contains("Active"));
+        SetSheetChip("SheetStatusExpiringChip", "SheetStatusExpiringChip", _selectedStatusFilters.Contains("Expiring"));
+        SetSheetChip("SheetStatusOverdueChip",  "SheetStatusOverdueChip",  _selectedStatusFilters.Contains("Overdue"));
+        SetSheetChip("SheetStatusExpiredChip",  "SheetStatusExpiredChip",  _selectedStatusFilters.Contains("Expired"));
+
+        SetSheetChip("SheetTypeWarrantyChip",     "SheetTypeWarrantyChip",     _selectedDocumentTypeFilters.Contains("Warranty"));
+        SetSheetChip("SheetTypeContractChip",     "SheetTypeContractChip",     _selectedDocumentTypeFilters.Contains("Contract"));
+        SetSheetChip("SheetTypeInvoiceChip",      "SheetTypeInvoiceChip",      _selectedDocumentTypeFilters.Contains("Invoice"));
+        SetSheetChip("SheetTypeCertificateChip",  "SheetTypeCertificateChip",  _selectedDocumentTypeFilters.Contains("Certificate"));
+        SetSheetChip("SheetTypeTemplateChip",     "SheetTypeTemplateChip",     _selectedDocumentTypeFilters.Contains("Template"));
+        SetSheetChip("SheetTypeOtherChip",        "SheetTypeOtherChip",        _selectedDocumentTypeFilters.Contains("Attachment"));
+
+        SetSheetChip("DateWeekChip",   "DateWeekChip",   _moreSheetDateFilter == "Week");
+        SetSheetChip("DateMonthChip",  "DateMonthChip",  _moreSheetDateFilter == "Month");
+        SetSheetChip("DateYearChip",   "DateYearChip",   _moreSheetDateFilter == "Year");
+        SetSheetChip("DateCustomChip", "DateCustomChip", _moreSheetDateFilter == "Custom");
+
+        var customGrid = FindByName("CustomDateGrid") as Grid;
+        if (customGrid != null) customGrid.IsVisible = (_moreSheetDateFilter == "Custom");
+    }
+
+    private void SetSheetChip(string borderName, string labelHint, bool active)
+    {
+        var border = FindByName(borderName) as Border;
+        if (border == null) return;
+        border.BackgroundColor = active ? ChipOnBg    : ChipOffBg;
+        border.Stroke          = active ? new SolidColorBrush(ChipOnStroke) : new SolidColorBrush(ChipOffStroke);
+        if (border.Content is Label lbl)
+            lbl.TextColor = active ? ChipOnText : ChipOffText;
+    }
+
+    private void UpdateMoreFilterBadge()
+    {
+        int n = (_moreSheetSortOption != 0 ? 1 : 0)
+              + (_moreSheetDateFilter != null ? 1 : 0)
+              + (_selectedStatusFilters.Contains("Expired") ? 1 : 0); // Expired only in More sheet
+
+        var badge = FindByName("MoreFilterBadge") as Border;
+        var lbl   = FindByName("MoreFilterBadgeLabel") as Label;
+        if (badge == null || lbl == null) return;
+        badge.IsVisible = n > 0;
+        lbl.Text = n.ToString();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Sort chip handlers
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnSortNewestTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 1 ? 0 : 1;
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSortOldestTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 2 ? 0 : 2;
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSortAZTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 3 ? 0 : 3;
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSortZATapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 4 ? 0 : 4;
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSortExpirySoonTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 5 ? 0 : 5;
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSortExpiryLatestTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetSortOption = _moreSheetSortOption == 6 ? 0 : 6;
+        SyncSheetToCurrentState();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Status chip handlers (in-sheet)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnSheetStatusAllTapped(object s, TappedEventArgs e)
+    {
+        _selectedStatusFilters.Clear();
+        SyncSheetToCurrentState();
+    }
+
+    private void OnSheetStatusActiveTapped(object s, TappedEventArgs e)
+    {
+        ToggleSheetStatus("Active");
+    }
+
+    private void OnSheetStatusExpiringTapped(object s, TappedEventArgs e)
+    {
+        ToggleSheetStatus("Expiring");
+    }
+
+    private void OnSheetStatusOverdueTapped(object s, TappedEventArgs e)
+    {
+        ToggleSheetStatus("Overdue");
+    }
+
+    private void OnSheetStatusExpiredTapped(object s, TappedEventArgs e)
+    {
+        ToggleSheetStatus("Expired");
+    }
+
+    private void ToggleSheetStatus(string status)
+    {
+        if (_selectedStatusFilters.Contains(status))
+            _selectedStatusFilters.Remove(status);
+        else
+            _selectedStatusFilters.Add(status);
+        SyncSheetToCurrentState();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Doc-type chip handlers (in-sheet)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnSheetTypeWarrantyTapped(object s, TappedEventArgs e)     => ToggleSheetDocType("Warranty");
+    private void OnSheetTypeContractTapped(object s, TappedEventArgs e)     => ToggleSheetDocType("Contract");
+    private void OnSheetTypeInvoiceTapped(object s, TappedEventArgs e)      => ToggleSheetDocType("Invoice");
+    private void OnSheetTypeCertificateTapped(object s, TappedEventArgs e)  => ToggleSheetDocType("Certificate");
+    private void OnSheetTypeTemplateTapped(object s, TappedEventArgs e)     => ToggleSheetDocType("Template");
+    private void OnSheetTypeOtherTapped(object s, TappedEventArgs e)        => ToggleSheetDocType("Attachment");
+
+    private void ToggleSheetDocType(string dt)
+    {
+        if (_selectedDocumentTypeFilters.Contains(dt))
+            _selectedDocumentTypeFilters.Remove(dt);
+        else
+            _selectedDocumentTypeFilters.Add(dt);
+        SyncSheetToCurrentState();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Date range chip handlers
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnDateWeekTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetDateFilter = _moreSheetDateFilter == "Week" ? null : "Week";
+        if (_moreSheetDateFilter == "Week")
+        {
+            var now = DateTime.Now;
+            var start = now.AddDays(-(int)now.DayOfWeek + (int)DayOfWeek.Monday);
+            var fromPicker = FindByName("SheetFromDatePicker") as DatePicker;
+            var toPicker   = FindByName("SheetToDatePicker")   as DatePicker;
+            if (fromPicker != null) fromPicker.Date = start;
+            if (toPicker   != null) toPicker.Date   = start.AddDays(6);
+        }
+        SyncSheetToCurrentState();
+    }
+
+    private void OnDateMonthTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetDateFilter = _moreSheetDateFilter == "Month" ? null : "Month";
+        if (_moreSheetDateFilter == "Month")
+        {
+            var now = DateTime.Now;
+            var fromPicker = FindByName("SheetFromDatePicker") as DatePicker;
+            var toPicker   = FindByName("SheetToDatePicker")   as DatePicker;
+            if (fromPicker != null) fromPicker.Date = new DateTime(now.Year, now.Month, 1);
+            if (toPicker   != null) toPicker.Date   = new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month));
+        }
+        SyncSheetToCurrentState();
+    }
+
+    private void OnDateYearTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetDateFilter = _moreSheetDateFilter == "Year" ? null : "Year";
+        if (_moreSheetDateFilter == "Year")
+        {
+            var fromPicker = FindByName("SheetFromDatePicker") as DatePicker;
+            var toPicker   = FindByName("SheetToDatePicker")   as DatePicker;
+            if (fromPicker != null) fromPicker.Date = new DateTime(DateTime.Now.Year, 1, 1);
+            if (toPicker   != null) toPicker.Date   = new DateTime(DateTime.Now.Year, 12, 31);
+        }
+        SyncSheetToCurrentState();
+    }
+
+    private void OnDateCustomTapped(object s, TappedEventArgs e)
+    {
+        _moreSheetDateFilter = _moreSheetDateFilter == "Custom" ? null : "Custom";
+        SyncSheetToCurrentState();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Apply / Clear
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void OnMoreSheetClearTapped(object s, TappedEventArgs e)
+    {
+        _selectedStatusFilters.Clear();
+        _selectedDocumentTypeFilters.Clear();
+        _moreSheetSortOption  = 0;
+        _moreSheetDateFilter  = null;
+        _advancedFilters = null;
+        SyncSheetToCurrentState();
+        ApplyFilters();
+        UpdateFilterButtons();
+        UpdateMoreFilterBadge();
+    }
+
+    private async void OnMoreSheetApplyTapped(object s, TappedEventArgs e)
+    {
+        // Build date filter state into advancedFilters
+        bool dateActive = _moreSheetDateFilter != null;
+        DateTime? from = null, to = null;
+        if (dateActive)
+        {
+            var fromPicker = FindByName("SheetFromDatePicker") as DatePicker;
+            var toPicker   = FindByName("SheetToDatePicker")   as DatePicker;
+            from = fromPicker?.Date;
+            to   = toPicker?.Date;
+        }
+
+        // Map _moreSheetSortOption to the existing SortOption convention
+        // 0=expiry default, 1=expiry soonest, 2=expiry latest, 3=A-Z, 4=Z-A
+        // new mapping: 5=newest(desc expiry)→2, 6=latest(asc expiry)→1
+        int sortOption = _moreSheetSortOption switch {
+            1 => 2, // Newest → descending expiry
+            2 => 1, // Oldest → ascending expiry
+            3 => 3, // A→Z
+            4 => 4, // Z→A
+            5 => 1, // Expiry Soonest → ascending expiry
+            6 => 2, // Expiry Latest  → descending expiry
+            _ => 0
+        };
+
+        _advancedFilters = new FilterOptionsPage.FilterSettings
+        {
+            SortOption        = sortOption,
+            DateFilterEnabled = dateActive,
+            FromDate          = from,
+            ToDate            = to,
+            QuickDateFilter   = _moreSheetDateFilter
+        };
+
+        ApplyFilters();
+        UpdateFilterButtons();
+        UpdateMoreFilterBadge();
+        await HideMoreSheet();
+    }
+
 }
 
 public class DocumentViewModel
@@ -2339,10 +2675,10 @@ public class DocumentViewModel
         {
             return Status.ToLower() switch
             {
-                "active" => Color.FromArgb("#0d9668"),      // Darker green
-                "expiring" or "due soon" => Color.FromArgb("#d97706"), // Orange
-                "expired" or "overdue" => Color.FromArgb("#dc2626"),   // Red
-                _ => Color.FromArgb("#475569") // Grey
+                "active" => Color.FromArgb("#0d1f16"),          // Very dark green tint
+                "expiring" or "due soon" => Color.FromArgb("#1f1402"), // Very dark amber tint
+                "expired" or "overdue" => Color.FromArgb("#1f0a0a"),   // Very dark red tint
+                _ => Color.FromArgb("#141b26") // Dark grey
             };
         }
     }

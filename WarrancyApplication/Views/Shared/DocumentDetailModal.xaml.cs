@@ -144,6 +144,17 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private Color _statusBackgroundColor = Color.FromArgb("#141b26");
+    public Color StatusBackgroundColor
+    {
+        get => _statusBackgroundColor;
+        set
+        {
+            _statusBackgroundColor = value;
+            OnPropertyChanged(nameof(StatusBackgroundColor));
+        }
+    }
+
     public DocumentDetailModal(string icon, string title, string subtitle, string documentType, 
                                string status, string expirationText, string daysLeftText,
                                Color iconBackgroundColor, object originalDocument)
@@ -192,8 +203,8 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             var contentView = new ContentView
             {
                 ControlTemplate = iconTemplate,
-                WidthRequest = 56,
-                HeightRequest = 56,
+                WidthRequest = 44,
+                HeightRequest = 44,
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center
             };
@@ -292,21 +303,21 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         var border = new Border
         {
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Stroke = Color.FromArgb("#3d4f6a"),
+            Stroke = Color.FromArgb("#2d1f5e"),
             StrokeThickness = 1.5,
             Padding = new Thickness(14, 12),
             Margin = new Thickness(0)
         };
 
-        // Enhanced gradient background matching the design
+        // Enhanced gradient background matching purple theme
         border.Background = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
             EndPoint = new Point(1, 1),
             GradientStops = new GradientStopCollection
             {
-                new GradientStop { Color = Color.FromArgb("#2a3648"), Offset = 0.0f },
-                new GradientStop { Color = Color.FromArgb("#1f2a3a"), Offset = 1.0f }
+                new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#140c2e"), Offset = 1.0f }
             }
         };
 
@@ -516,6 +527,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 "Contract" => "ContractIconTemplate",
                 "Invoice" => "InvoiceIconTemplate",
                 "Certificate" => "CertificateIconTemplate",
+                "SimpleFileDocument" => "SimpleFileDocumentIconTemplate",
                 _ => null
             };
 
@@ -609,20 +621,20 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         {
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
             StrokeThickness = 1.5,
-            Stroke = Color.FromArgb("#3d4f6a"),
+            Stroke = Color.FromArgb("#2d1f5e"),
             Padding = new Thickness(16, 14),
             Margin = new Thickness(0)
         };
 
-        // Enhanced gradient background for better depth
+        // Enhanced gradient background matching purple theme
         fieldCard.Background = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
             EndPoint = new Point(1, 1),
             GradientStops = new GradientStopCollection
             {
-                new GradientStop { Color = Color.FromArgb("#2a3648"), Offset = 0.0f },
-                new GradientStop { Color = Color.FromArgb("#1f2a3a"), Offset = 1.0f }
+                new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#140c2e"), Offset = 1.0f }
             }
         };
 
@@ -650,7 +662,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             Text = label,
             FontSize = 11,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#7c8ba8"),
+            TextColor = Color.FromArgb("#94a3b8"),
             VerticalOptions = LayoutOptions.Start
         };
 
@@ -659,7 +671,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             Text = value,
             FontSize = 14,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#f0f4ff"),
+            TextColor = Color.FromArgb("#e0e7ff"),
             LineBreakMode = LineBreakMode.WordWrap,
             VerticalOptions = LayoutOptions.Start,
             LineHeight = 1.3
@@ -928,58 +940,76 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
     private void SetIconGradient(string documentType)
     {
-        // Use colors from Colors.xaml
         switch (documentType)
         {
             case "Warranty":
-                IconGradientStart = (Color)Application.Current!.Resources["WarrantyChartStart"];
-                IconGradientEnd = (Color)Application.Current!.Resources["WarrantyChartEnd"];
+                // Matches WarrantyIconTemplate: #312e81 → #4338ca → #1e1b4b
+                IconGradientStart = Color.FromArgb("#4338ca");
+                IconGradientEnd = Color.FromArgb("#312e81");
                 break;
             case "Contract":
-                IconGradientStart = (Color)Application.Current!.Resources["ContractChartStart"];
-                IconGradientEnd = (Color)Application.Current!.Resources["ContractChartEnd"];
+                // Matches ContractIconTemplate: #3b0764 → #5b21b6 → #1e1b4b
+                IconGradientStart = Color.FromArgb("#5b21b6");
+                IconGradientEnd = Color.FromArgb("#3b0764");
                 break;
             case "Invoice":
-                IconGradientStart = (Color)Application.Current!.Resources["InvoiceChartStart"];
-                IconGradientEnd = (Color)Application.Current!.Resources["InvoiceChartEnd"];
+                // Matches InvoiceIconTemplate: #4c1d95 → #7c3aed → #2e1065
+                IconGradientStart = Color.FromArgb("#7c3aed");
+                IconGradientEnd = Color.FromArgb("#4c1d95");
                 break;
             case "Certificate":
-                IconGradientStart = (Color)Application.Current!.Resources["CertificateChartStart"];
-                IconGradientEnd = (Color)Application.Current!.Resources["CertificateChartEnd"];
+                // Matches CertificateIconTemplate: #5b21b6 → #8b5cf6 → #3b0764
+                IconGradientStart = Color.FromArgb("#8b5cf6");
+                IconGradientEnd = Color.FromArgb("#5b21b6");
+                break;
+            case "SimpleFileDocument":
+                // Matches SimpleFileDocumentIconTemplate: #1e1b4b → #4338ca → #312e81
+                IconGradientStart = Color.FromArgb("#6366f1");
+                IconGradientEnd = Color.FromArgb("#312e81");
                 break;
             default:
-                IconGradientStart = (Color)Application.Current!.Resources["Gray600"];
-                IconGradientEnd = (Color)Application.Current!.Resources["Gray700"];
+                IconGradientStart = Color.FromArgb("#4b5563");
+                IconGradientEnd = Color.FromArgb("#374151");
                 break;
         }
     }
 
+    private Color ResolveColor(string key, string fallbackHex)
+    {
+        if (Application.Current!.Resources.TryGetValue(key, out var value) && value is Color color)
+            return color;
+        return Color.FromArgb(fallbackHex);
+    }
+
     private void UpdateStatusColors()
     {
-        // Use colors from Colors.xaml
         switch (Status.ToLower())
         {
             case "active":
-                StatusGradientStart = (Color)Application.Current!.Resources["StatusActiveStart"];
-                StatusGradientEnd = (Color)Application.Current!.Resources["StatusActiveEnd"];
-                StatusColor = (Color)Application.Current!.Resources["StatusActiveStart"];
+                StatusGradientStart = ResolveColor("StatusActiveStart", "#34d399");
+                StatusGradientEnd = ResolveColor("StatusActiveEnd", "#059669");
+                StatusColor = ResolveColor("StatusActiveStart", "#34d399");
+                StatusBackgroundColor = Color.FromArgb("#0d1f16");
                 break;
             case "expiring":
             case "due soon":
-                StatusGradientStart = (Color)Application.Current!.Resources["StatusExpiringStart"];
-                StatusGradientEnd = (Color)Application.Current!.Resources["StatusExpiringEnd"];
-                StatusColor = (Color)Application.Current!.Resources["StatusExpiringStart"];
+                StatusGradientStart = ResolveColor("StatusExpiringStart", "#fb923c");
+                StatusGradientEnd = ResolveColor("StatusExpiringEnd", "#ea580c");
+                StatusColor = ResolveColor("StatusExpiringStart", "#fb923c");
+                StatusBackgroundColor = Color.FromArgb("#1f1402");
                 break;
             case "expired":
             case "overdue":
-                StatusGradientStart = (Color)Application.Current!.Resources["StatusExpiredStart"];
-                StatusGradientEnd = (Color)Application.Current!.Resources["StatusExpiredEnd"];
-                StatusColor = (Color)Application.Current!.Resources["StatusExpiredStart"];
+                StatusGradientStart = ResolveColor("StatusExpiredStart", "#f87171");
+                StatusGradientEnd = ResolveColor("StatusExpiredEnd", "#dc2626");
+                StatusColor = ResolveColor("StatusExpiredStart", "#f87171");
+                StatusBackgroundColor = Color.FromArgb("#1f0a0a");
                 break;
             default:
-                StatusGradientStart = (Color)Application.Current!.Resources["Gray500"];
-                StatusGradientEnd = (Color)Application.Current!.Resources["Gray600"];
-                StatusColor = (Color)Application.Current!.Resources["Gray500"];
+                StatusGradientStart = ResolveColor("Gray500", "#6b7280");
+                StatusGradientEnd = ResolveColor("Gray600", "#4b5563");
+                StatusColor = ResolveColor("Gray500", "#6b7280");
+                StatusBackgroundColor = Color.FromArgb("#141b26");
                 break;
         }
     }

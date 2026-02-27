@@ -6,4 +6,9 @@ public partial class AboutUsPage : ContentPage
     {
         InitializeComponent();
     }
+
+    private async void OnBackClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
+    }
 }

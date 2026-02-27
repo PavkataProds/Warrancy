@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.SplashScreenPage"
              NavigationPage.HasNavigationBar="False"
-             BackgroundColor="#0f172a"
+             BackgroundColor="#0a0e1a"
              Opacity="1">
 
     <Grid Opacity="1">
@@ -11,9 +11,9 @@
         <BoxView Opacity="1">
             <BoxView.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#0f172a" Offset="0.0" />
-                    <GradientStop Color="#1e293b" Offset="0.5" />
-                    <GradientStop Color="#0f172a" Offset="1.0" />
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
                 </LinearGradientBrush>
             </BoxView.Background>
         </BoxView>
@@ -21,139 +21,175 @@
         <!-- Animated circles in background -->
         <Grid x:Name="BackgroundCirclesContainer" Opacity="1">
             <Ellipse x:Name="Circle1" 
-                     WidthRequest="300" 
-                     HeightRequest="300"
+                     WidthRequest="350" 
+                     HeightRequest="350"
                      HorizontalOptions="Start"
                      VerticalOptions="Start"
-                     Margin="-100,-100,0,0"
-                     Opacity="0.05">
+                     Margin="-120,-120,0,0"
+                     Opacity="0.06">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
-                        <GradientStop Color="#3b82f6" Offset="0.0" />
+                        <GradientStop Color="#7c3aed" Offset="0.0" />
                         <GradientStop Color="Transparent" Offset="1.0" />
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
 
             <Ellipse x:Name="Circle2" 
-                     WidthRequest="400" 
-                     HeightRequest="400"
+                     WidthRequest="450" 
+                     HeightRequest="450"
                      HorizontalOptions="End"
                      VerticalOptions="End"
-                     Margin="0,0,-150,-150"
-                     Opacity="0.05">
+                     Margin="0,0,-180,-180"
+                     Opacity="0.06">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
-                        <GradientStop Color="#8b5cf6" Offset="0.0" />
+                        <GradientStop Color="#a855f7" Offset="0.0" />
+                        <GradientStop Color="Transparent" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <Ellipse x:Name="Circle3" 
+                     WidthRequest="250" 
+                     HeightRequest="250"
+                     HorizontalOptions="Center"
+                     VerticalOptions="Center"
+                     Margin="0,100,0,0"
+                     Opacity="0.04">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#6d28d9" Offset="0.0" />
                         <GradientStop Color="Transparent" Offset="1.0" />
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
         </Grid>
 
-        <!-- Main Content - Start visible, will animate in -->
+        <!-- Main Content -->
         <VerticalStackLayout x:Name="MainContent"
                              VerticalOptions="Center"
                              HorizontalOptions="Center"
-                             Spacing="30"
+                             Spacing="24"
                              Opacity="1">
 
             <!-- Logo Container with glow effect -->
-            <Border x:Name="LogoContainer"
-                    WidthRequest="160"
-                    HeightRequest="160"
-                    StrokeThickness="0"
-                    BackgroundColor="Transparent"
-                    HorizontalOptions="Center"
-                    Scale="0.5">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="80" />
-                </Border.StrokeShape>
+            <Grid x:Name="LogoContainer"
+                  WidthRequest="280"
+                  HeightRequest="280"
+                  HorizontalOptions="Center"
+                  Scale="0.3"
+                  Opacity="0">
 
-                <!-- Placeholder logo - will be replaced with your actual logo -->
-                <Grid>
-                    <!-- Glow effect -->
-                    <Ellipse WidthRequest="160" 
-                             HeightRequest="160"
-                             Opacity="0.3">
-                        <Ellipse.Fill>
-                            <RadialGradientBrush>
-                                <GradientStop Color="#3b82f6" Offset="0.0" />
-                                <GradientStop Color="Transparent" Offset="1.0" />
-                            </RadialGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
+                <!-- Outer glow ring -->
+                <Ellipse x:Name="GlowRing"
+                         WidthRequest="280" 
+                         HeightRequest="280"
+                         Opacity="0">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#7c3aed" Offset="0.3" />
+                            <GradientStop Color="#4c1d95" Offset="0.6" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
 
-                    <!-- Icon - You'll replace this with your logo -->
-                    <Label Text="??"
-                           FontSize="80"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Grid>
-            </Border>
+                <!-- Pulse ring -->
+                <Ellipse x:Name="PulseRing"
+                         WidthRequest="260" 
+                         HeightRequest="260"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         StrokeThickness="2.5"
+                         Stroke="#a855f7"
+                         Fill="Transparent"
+                         Opacity="0" />
+
+                <!-- Secondary pulse ring -->
+                <Ellipse x:Name="PulseRing2"
+                         WidthRequest="240" 
+                         HeightRequest="240"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         StrokeThickness="1.5"
+                         Stroke="#c084fc"
+                         Fill="Transparent"
+                         Opacity="0" />
+
+                <!-- The actual logo image -->
+                <Image Source="shield_logo.png"
+                       WidthRequest="210"
+                       HeightRequest="210"
+                       Aspect="AspectFit"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Grid>
 
             <!-- App Name -->
-            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                 <Label x:Name="AppName"
                        Text="Warrancy"
-                       FontSize="42"
+                       FontSize="46"
                        FontAttributes="Bold"
                        TextColor="White"
                        HorizontalOptions="Center"
-                       TranslationY="-10"
-                       Opacity="0" />
+                       TranslationY="20"
+                       Opacity="0">
+                    <Label.Shadow>
+                        <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
+                    </Label.Shadow>
+                </Label>
 
                 <Label x:Name="AppTagline"
-                       Text="Manage Your Warranties with Ease"
-                       FontSize="14"
-                       TextColor="#94a3b8"
+                       Text="Protect What Matters"
+                       FontSize="15"
+                       TextColor="#a78bfa"
                        HorizontalOptions="Center"
-                       TranslationY="-10"
-                       Opacity="0" />
+                       TranslationY="20"
+                       Opacity="0"
+                       CharacterSpacing="2" />
             </VerticalStackLayout>
 
-            <!-- Loading Indicator -->
-            <Grid x:Name="LoadingContainer" 
-                  WidthRequest="60" 
-                  HeightRequest="60"
-                  HorizontalOptions="Center"
-                  Opacity="0">
-                
-                <!-- Spinning ring -->
-                <Border WidthRequest="50"
-                        HeightRequest="50"
-                        StrokeThickness="3"
-                        Stroke="#3b82f6"
-                        BackgroundColor="Transparent"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center"
-                        x:Name="LoadingRing">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="25" />
-                    </Border.StrokeShape>
-                    <Border.Shadow>
-                        <Shadow Brush="#3b82f6" 
-                                Opacity="0.5" 
-                                Radius="10" 
-                                Offset="0,0" />
-                    </Border.Shadow>
-                </Border>
-
-                <!-- Dot indicator -->
-                <Ellipse x:Name="LoadingDot"
+            <!-- Loading Indicator - Three pulsing dots -->
+            <HorizontalStackLayout x:Name="LoadingContainer"
+                                   Spacing="12"
+                                   HorizontalOptions="Center"
+                                   Opacity="0">
+                <Ellipse x:Name="Dot1"
                          WidthRequest="12"
                          HeightRequest="12"
-                         Fill="#3b82f6"
-                         HorizontalOptions="Center"
-                         VerticalOptions="Start"
-                         Margin="0,0,0,0" />
-            </Grid>
+                         Fill="#7c3aed"
+                         Opacity="0.3">
+                    <Ellipse.Shadow>
+                        <Shadow Brush="#7c3aed" Opacity="0.8" Radius="6" Offset="0,0" />
+                    </Ellipse.Shadow>
+                </Ellipse>
+                <Ellipse x:Name="Dot2"
+                         WidthRequest="12"
+                         HeightRequest="12"
+                         Fill="#a855f7"
+                         Opacity="0.3">
+                    <Ellipse.Shadow>
+                        <Shadow Brush="#a855f7" Opacity="0.8" Radius="6" Offset="0,0" />
+                    </Ellipse.Shadow>
+                </Ellipse>
+                <Ellipse x:Name="Dot3"
+                         WidthRequest="12"
+                         HeightRequest="12"
+                         Fill="#c084fc"
+                         Opacity="0.3">
+                    <Ellipse.Shadow>
+                        <Shadow Brush="#c084fc" Opacity="0.8" Radius="6" Offset="0,0" />
+                    </Ellipse.Shadow>
+                </Ellipse>
+            </HorizontalStackLayout>
 
             <!-- Status Text -->
             <Label x:Name="StatusLabel"
                    Text="Initializing..."
                    FontSize="12"
-                   TextColor="#64748b"
+                   TextColor="#6d28d9"
                    HorizontalOptions="Center"
                    Opacity="0" />
         </VerticalStackLayout>
@@ -162,7 +198,7 @@
         <Label x:Name="VersionLabel"
                Text="v1.0.0"
                FontSize="11"
-               TextColor="#475569"
+               TextColor="#4c1d95"
                HorizontalOptions="Center"
                VerticalOptions="End"
                Margin="0,0,0,30"

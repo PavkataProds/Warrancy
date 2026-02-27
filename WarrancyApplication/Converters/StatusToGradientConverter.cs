@@ -15,10 +15,10 @@ public class StatusToGradientStartConverter : IValueConverter
         
         return status switch
         {
-            "Active" => Color.FromArgb("#10b981"),      // Green start
-            "Expiring" => Color.FromArgb("#f59e0b"), // Yellow/Orange start
-            "Expired" or "Overdue" => Color.FromArgb("#ef4444"),   // Red start
-            _ => Color.FromArgb("#64748b") // Default grey
+            "Active" => Color.FromArgb("#34d399"),      // Emerald-400
+            "Expiring" => Color.FromArgb("#fb923c"), // Orange-400
+            "Expired" or "Overdue" => Color.FromArgb("#f87171"),   // Red-400
+            _ => Color.FromArgb("#94a3b8") // Slate-400
         };
     }
 
@@ -37,10 +37,10 @@ public class StatusToGradientEndConverter : IValueConverter
         
         return status switch
         {
-            "Active" => Color.FromArgb("#059669"),      // Green end
-            "Expiring" => Color.FromArgb("#d97706"), // Yellow/Orange end
-            "Expired" or "Overdue" => Color.FromArgb("#dc2626"),   // Red end
-            _ => Color.FromArgb("#475569") // Default grey
+            "Active" => Color.FromArgb("#059669"),      // Emerald-600
+            "Expiring" => Color.FromArgb("#ea580c"), // Orange-600
+            "Expired" or "Overdue" => Color.FromArgb("#dc2626"),   // Red-600
+            _ => Color.FromArgb("#475569") // Slate-600
         };
     }
 

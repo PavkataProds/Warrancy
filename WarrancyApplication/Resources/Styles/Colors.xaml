@@ -10,24 +10,24 @@
     
     <!-- Action Button Colors - Main Brand Identity -->
     <!-- Smooth Blue Gradient - Balanced contrast -->
-    <Color x:Key="AddButtonStart">#3730a3</Color>      <!-- Deep Indigo Blue (Dark) -->
-    <Color x:Key="AddButtonEnd">#312e81</Color>        <!-- Very Dark Indigo -->
+    <Color x:Key="AddButtonStart">#312e81</Color>      <!-- Indigo-900 (darker than Scan) -->
+    <Color x:Key="AddButtonEnd">#1e1b4b</Color>        <!-- Indigo-950 (deepest indigo) -->
     
-    <Color x:Key="ScanButtonStart">#4338ca</Color>     <!-- Medium-Dark Indigo Blue (Better balance) -->
-    <Color x:Key="ScanButtonEnd">#3730a3</Color>       <!-- Deep Indigo (connects to Add) -->
+    <Color x:Key="ScanButtonStart">#4338ca</Color>     <!-- Indigo-700 (medium dark) -->
+    <Color x:Key="ScanButtonEnd">#3730a3</Color>       <!-- Indigo-800 -->
     
     <Color x:Key="TemplateButtonStart">#6366f1</Color> <!-- Light Indigo Blue (lighter) -->
     <Color x:Key="TemplateButtonEnd">#4f46e5</Color>   <!-- Medium Indigo (lighter) -->
     
     <!-- Stat Cards (Expired, Active, Storage) - Smooth Black/Grey Gradient -->
-    <Color x:Key="ExpiredCardStart">#1f2937</Color>    <!-- Grey 800 - Darkest -->
-    <Color x:Key="ExpiredCardEnd">#111827</Color>      <!-- Grey 900 -->
+    <Color x:Key="ExpiredCardStart">#312e81</Color>    <!-- Matches Add button - Indigo-900 -->
+    <Color x:Key="ExpiredCardEnd">#1e1b4b</Color>      <!-- Matches Add button - Indigo-950 -->
     
-    <Color x:Key="ActiveCardStart">#2d3748</Color>     <!-- Darker grey - Medium-Dark -->
-    <Color x:Key="ActiveCardEnd">#1f2937</Color>       <!-- Dark grey -->
+    <Color x:Key="ActiveCardStart">#4338ca</Color>     <!-- Matches Scan button - Indigo -->
+    <Color x:Key="ActiveCardEnd">#3730a3</Color>       <!-- Matches Scan button - Dark Indigo -->
     
-    <Color x:Key="StorageCardStart">#4b5563</Color>    <!-- Grey 600 - Lightest -->
-    <Color x:Key="StorageCardEnd">#374151</Color>      <!-- Grey 700 -->
+    <Color x:Key="StorageCardStart">#6366f1</Color>    <!-- Matches Custom button - Light Indigo -->
+    <Color x:Key="StorageCardEnd">#4f46e5</Color>      <!-- Matches Custom button - Medium Indigo -->
     
     <!-- Professional Accent Colors (Used throughout UI) -->
     <Color x:Key="Accent">#6366f1</Color>
@@ -57,16 +57,16 @@
     <!--     STATUS & SEMANTIC COLORS             -->
     <!-- ========================================= -->
     
-    <!-- Status Badge Gradients - Active (Green) -->
-    <Color x:Key="StatusActiveStart">#10b981</Color>   <!-- Emerald 500 -->
+    <!-- Status Badge Gradients - Active (Emerald Green) -->
+    <Color x:Key="StatusActiveStart">#34d399</Color>   <!-- Emerald 400 -->
     <Color x:Key="StatusActiveEnd">#059669</Color>     <!-- Emerald 600 -->
     
-    <!-- Status Badge Gradients - Expiring/Warning (Yellow/Orange) -->
-    <Color x:Key="StatusExpiringStart">#f59e0b</Color>  <!-- Amber 500 -->
-    <Color x:Key="StatusExpiringEnd">#d97706</Color>    <!-- Amber 600 -->
+    <!-- Status Badge Gradients - Expiring/Warning (Orange) -->
+    <Color x:Key="StatusExpiringStart">#fb923c</Color>  <!-- Orange 400 -->
+    <Color x:Key="StatusExpiringEnd">#ea580c</Color>    <!-- Orange 600 -->
     
     <!-- Status Badge Gradients - Expired/Critical (Red) -->
-    <Color x:Key="StatusExpiredStart">#ef4444</Color>   <!-- Red 500 -->
+    <Color x:Key="StatusExpiredStart">#f87171</Color>   <!-- Red 400 -->
     <Color x:Key="StatusExpiredEnd">#dc2626</Color>     <!-- Red 600 -->
     
     <!-- Success/Active States (Light Blue) -->
@@ -90,15 +90,15 @@
     <!--     DARK THEME BACKGROUND COLORS         -->
     <!-- ========================================= -->
     
-    <Color x:Key="DarkBackground">#050505</Color>
-    <Color x:Key="DarkSurface">#0f0f0f</Color>
-    <Color x:Key="DarkSurfaceVariant">#1a1a1a</Color>
-    <Color x:Key="DarkCard">#111827</Color>
+    <Color x:Key="DarkBackground">#0a0e1a</Color>
+    <Color x:Key="DarkSurface">#0d0a1a</Color>
+    <Color x:Key="DarkSurfaceVariant">#150e2b</Color>
+    <Color x:Key="DarkCard">#150e2b</Color>
     
     <!-- Gradient Colors for Glass/Premium Effects -->
-    <Color x:Key="GradientStart">#0f1419</Color>
-    <Color x:Key="GradientMid">#1a1f2e</Color>
-    <Color x:Key="GradientEnd">#0d1117</Color>
+    <Color x:Key="GradientStart">#0a0e1a</Color>
+    <Color x:Key="GradientMid">#1a1040</Color>
+    <Color x:Key="GradientEnd">#0a0e1a</Color>
     
     
     <!-- ========================================= -->

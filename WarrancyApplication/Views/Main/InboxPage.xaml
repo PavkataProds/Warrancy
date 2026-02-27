@@ -5,10 +5,41 @@
              Title="Inbox"
              Shell.NavBarIsVisible="False"
              NavigationPage.HasNavigationBar="False"
-             BackgroundColor="{StaticResource DarkBackground}">
+             BackgroundColor="#0a0e1a">
     
     <Grid RowDefinitions="Auto,*">
         
+        <!-- Gradient Background matching splash screen -->
+        <BoxView Grid.RowSpan="2">
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- Subtle purple glow overlay - top -->
+        <BoxView Grid.RowSpan="2" Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- Subtle purple glow overlay - bottom -->
+        <BoxView Grid.RowSpan="2" Opacity="0.05" VerticalOptions="End" HeightRequest="350">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.7,0.85" Radius="0.6">
+                    <GradientStop Color="#a855f7" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
         <!-- Top Bar with Inbox Title and Notifications -->
         <Grid Grid.Row="0" Padding="20,20,20,12" ColumnDefinitions="*,Auto">
             <!-- Title -->
