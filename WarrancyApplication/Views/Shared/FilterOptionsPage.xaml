@@ -3,340 +3,388 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.FilterOptionsPage"
              Title="Advanced Filters"
+             Shell.NavBarIsVisible="False"
              NavigationPage.HasNavigationBar="False"
-             BackgroundColor="{StaticResource GradientStart}">
-    
+             BackgroundColor="#0a0e1a">
+
     <Grid RowDefinitions="Auto,*,Auto">
-        <!-- Sophisticated Blue-Purple Gradient Header -->
-        <Border Grid.Row="0"
-                StrokeThickness="0">
+
+        <!-- LAYERED BACKGROUND -->
+        <BoxView Grid.RowSpan="3">
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+        <BoxView Grid.RowSpan="3" Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+        <BoxView Grid.RowSpan="3" Opacity="0.05" VerticalOptions="End" HeightRequest="350">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.7,0.85" Radius="0.6">
+                    <GradientStop Color="#a855f7" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- GLASSMORPHISM HEADER -->
+        <Border x:Name="HeaderSection"
+                Grid.Row="0"
+                StrokeThickness="0"
+                Opacity="0">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#1e2a47" Offset="0.0" />
-                    <GradientStop Color="#253050" Offset="0.3" />
-                    <GradientStop Color="#2a3658" Offset="0.7" />
-                    <GradientStop Color="#1e2a47" Offset="1.0" />
+                    <GradientStop Color="#150e2b" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.3" />
+                    <GradientStop Color="#1e1345" Offset="0.7" />
+                    <GradientStop Color="#150e2b" Offset="1.0" />
                 </LinearGradientBrush>
             </Border.Background>
-            <StackLayout Padding="20,24,20,20" Spacing="12">
-                <StackLayout Orientation="Horizontal" Spacing="12">
-                    <!-- Filter icon -->
-                    <Path Data="M3 4a1 1 0 011-1h12a1 1 0 011 1v2.586a1 1 0 01-.293.707l-4.414 4.414A1 1 0 0012 12.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-4.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                          Fill="{StaticResource TemplateButtonStart}"
-                          WidthRequest="24"
-                          HeightRequest="24"
-                          VerticalOptions="Center" />
-                    <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                        <Label Text="Advanced Filters" 
-                               FontSize="22" 
-                               FontAttributes="Bold"
-                               TextColor="#a78bfa">
-                            <Label.Shadow>
-                                <Shadow Brush="{StaticResource ScanButtonStart}" 
-                                        Offset="0,2" 
-                                        Radius="20" 
-                                        Opacity="0.6" />
-                            </Label.Shadow>
-                        </Label>
-                        <Label Text="Customize your document view"
-                               FontSize="12" 
-                               TextColor="#94a3b8"
-                               Opacity="0.8" />
-                    </StackLayout>
-                </StackLayout>
-            </StackLayout>
-        </Border>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,4" Radius="16" Opacity="0.4" />
+            </Border.Shadow>
 
-        <!-- Scrollable Content -->
-        <ScrollView Grid.Row="1">
-            <ScrollView.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#0f1629" Offset="0.0" />
-                    <GradientStop Color="#1a2138" Offset="0.5" />
-                    <GradientStop Color="#0f1629" Offset="1.0" />
-                </LinearGradientBrush>
-            </ScrollView.Background>
-            
-            <VerticalStackLayout Spacing="16" Padding="20,20,20,20">
-                
-                <!-- Document Type Filter Section -->
-                <Border StrokeShape="RoundRectangle 16"
+            <Grid Padding="20,20,20,16" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="4">
+                <!-- Back button -->
+                <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2"
+                        WidthRequest="42" HeightRequest="42"
+                        StrokeShape="RoundRectangle 14"
                         StrokeThickness="1"
-                        Stroke="#4c5d7a"
-                        Padding="20">
+                        Stroke="#2d1f5e"
+                        VerticalOptions="Center">
+                    <Border.Background>
+                        <SolidColorBrush Color="#10ffffff" />
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackClicked" />
+                    </Border.GestureRecognizers>
+                    <Label Text="‹" FontSize="26" TextColor="#a78bfa"
+                           HorizontalOptions="Center" VerticalOptions="Center"
+                           Margin="0,-2,0,0" />
+                </Border>
+
+                <!-- Title + subtitle -->
+                <Label Grid.Row="0" Grid.Column="1"
+                       Text="Advanced Filters"
+                       FontSize="22" FontAttributes="Bold" TextColor="#e0e7ff"
+                       VerticalOptions="End">
+                    <Label.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,2" Radius="20" Opacity="0.5" />
+                    </Label.Shadow>
+                </Label>
+                <Label Grid.Row="1" Grid.Column="1"
+                       Text="Refine your document view"
+                       FontSize="12" TextColor="#94a3b8" VerticalOptions="Start" />
+
+                <!-- Active filter count badge -->
+                <Border x:Name="ActiveBadge"
+                        Grid.Row="0" Grid.Column="2" Grid.RowSpan="2"
+                        WidthRequest="38" HeightRequest="38"
+                        StrokeShape="RoundRectangle 19"
+                        StrokeThickness="0"
+                        VerticalOptions="Center"
+                        IsVisible="False">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
+                            <GradientStop Color="#8b5cf6" Offset="0.0" />
+                            <GradientStop Color="#6366f1" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        <Shadow Brush="#8b5cf6" Offset="0,2" Radius="10" Opacity="0.6" />
                     </Border.Shadow>
-                    
+                    <Label x:Name="ActiveBadgeLabel"
+                           Text="0" FontSize="14" FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- SCROLLABLE CONTENT -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="20,16,20,20">
+
+                <!-- SECTION 1: Document Type -->
+                <Border x:Name="DocTypeCard"
+                        StrokeShape="RoundRectangle 20"
+                        StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        Padding="20"
+                        Opacity="0"
+                        TranslationY="30">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#000000" Offset="0,6" Radius="18" Opacity="0.35" />
+                    </Border.Shadow>
+
                     <VerticalStackLayout Spacing="16">
-                        <StackLayout Orientation="Horizontal" Spacing="10">
-                            <!-- Folder icon -->
-                            <Path Data="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                                  Fill="{StaticResource TemplateButtonStart}"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  VerticalOptions="Center" />
-                            <Label Text="Document Type" 
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#f0f4ff"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                        
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                            <Border x:Name="WarrantiesButton"
-                                    Grid.Column="0" Grid.Row="0"
+                        <!-- Section header -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    WidthRequest="36" HeightRequest="36"
                                     StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+                                    StrokeThickness="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#8b5cf620" Offset="0.0" />
+                                        <GradientStop Color="#6366f120" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+                                      Fill="#a78bfa"
+                                      WidthRequest="18" HeightRequest="18"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Document Type"
+                                   FontSize="16" FontAttributes="Bold"
+                                   TextColor="#e0e7ff" VerticalOptions="Center" />
+                            <Label x:Name="DocTypeResetLabel"
+                                   Grid.Column="2" Text="Reset"
+                                   FontSize="12" TextColor="#6366f1" VerticalOptions="Center"
+                                   IsVisible="False">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnResetDocType" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+
+                        <!-- Type chips grid -->
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                            <Border x:Name="WarrantiesButton" Grid.Column="0" Grid.Row="0"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeWarrantiesClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="WarrantiesLabel"
-                                       Text="Warranties"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="🛡️" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="WarrantiesLabel" Text="Warranties"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="ContractsButton"
-                                    Grid.Column="1" Grid.Row="0"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="ContractsButton" Grid.Column="1" Grid.Row="0"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeContractsClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="ContractsLabel"
-                                       Text="Contracts"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="📄" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="ContractsLabel" Text="Contracts"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="InvoicesButton"
-                                    Grid.Column="0" Grid.Row="1"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="InvoicesButton" Grid.Column="2" Grid.Row="0"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeInvoicesClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="InvoicesLabel"
-                                       Text="Invoices"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="💰" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="InvoicesLabel" Text="Invoices"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="CertificatesButton"
-                                    Grid.Column="1" Grid.Row="1"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="CertificatesButton" Grid.Column="0" Grid.Row="1"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeCertificatesClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="CertificatesLabel"
-                                       Text="Certificates"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="🏅" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="CertificatesLabel" Text="Certificates"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="TemplatesButton"
-                                    Grid.Column="0" Grid.Row="2"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="TemplatesButton" Grid.Column="1" Grid.Row="1"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeTemplatesClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="TemplatesLabel"
-                                       Text="Templates"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="📋" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="TemplatesLabel" Text="Templates"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="AttachmentsButton"
-                                    Grid.Column="1" Grid.Row="2"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="14,12"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="AttachmentsButton" Grid.Column="2" Grid.Row="1"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDocTypeAttachmentsClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="AttachmentsLabel"
-                                       Text="Other"
-                                       FontSize="13"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="📎" FontSize="20" HorizontalOptions="Center" />
+                                    <Label x:Name="AttachmentsLabel" Text="Other"
+                                           FontSize="11" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Status Filter Section -->
-                <Border StrokeShape="RoundRectangle 16"
+                <!-- SECTION 2: Status Filter -->
+                <Border x:Name="StatusCard"
+                        StrokeShape="RoundRectangle 20"
                         StrokeThickness="1"
-                        Stroke="#4c5d7a"
-                        Padding="20">
+                        Stroke="#2d1f5e"
+                        Padding="20"
+                        Opacity="0"
+                        TranslationY="30">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,6" Radius="18" Opacity="0.35" />
                     </Border.Shadow>
-                    
+
                     <VerticalStackLayout Spacing="16">
-                        <StackLayout Orientation="Horizontal" Spacing="10">
-                            <!-- Status/activity icon -->
-                            <Path Data="M3 12h4l3-9 4 18 3-9h4"
-                                  Fill="Transparent"
-                                  Stroke="{StaticResource TemplateButtonStart}"
-                                  StrokeThickness="2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  VerticalOptions="Center" />
-                            <Label Text="Status Filter" 
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#f0f4ff"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                        
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-                            <Border x:Name="ActiveStatusButton"
-                                    Grid.Column="0"
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    WidthRequest="36" HeightRequest="36"
                                     StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="12,10"
-                                    Background="#1e2a3e">
+                                    StrokeThickness="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#34d39920" Offset="0.0" />
+                                        <GradientStop Color="#06b6d420" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                      Fill="Transparent" Stroke="#34d399" StrokeThickness="1.5"
+                                      StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      WidthRequest="18" HeightRequest="18"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Status"
+                                   FontSize="16" FontAttributes="Bold"
+                                   TextColor="#e0e7ff" VerticalOptions="Center" />
+                        </Grid>
+
+                        <!-- Status pills -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Border x:Name="ActiveStatusButton" Grid.Column="0"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusActiveClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="ActiveStatusLabel"
-                                       Text="Active"
-                                       FontSize="12"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <BoxView WidthRequest="10" HeightRequest="10"
+                                             CornerRadius="5" Color="#34d399"
+                                             HorizontalOptions="Center" />
+                                    <Label x:Name="ActiveStatusLabel" Text="Active"
+                                           FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="ExpiringStatusButton"
-                                    Grid.Column="1"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="12,10"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="ExpiringStatusButton" Grid.Column="1"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusExpiringClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="ExpiringStatusLabel"
-                                       Text="Expiring"
-                                       FontSize="12"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <BoxView WidthRequest="10" HeightRequest="10"
+                                             CornerRadius="5" Color="#fb923c"
+                                             HorizontalOptions="Center" />
+                                    <Label x:Name="ExpiringStatusLabel" Text="Expiring"
+                                           FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
-                            
-                            <Border x:Name="ExpiredStatusButton"
-                                    Grid.Column="2"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    Padding="12,10"
-                                    Background="#1e2a3e">
+
+                            <Border x:Name="ExpiredStatusButton" Grid.Column="2"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#2d1f5e"
+                                    Padding="0,14" BackgroundColor="#10ffffff">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnStatusExpiredClicked" />
                                 </Border.GestureRecognizers>
-                                <Label x:Name="ExpiredStatusLabel"
-                                       Text="Expired"
-                                       FontSize="12"
-                                       TextColor="#cbd5e1"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <BoxView WidthRequest="10" HeightRequest="10"
+                                             CornerRadius="5" Color="#f87171"
+                                             HorizontalOptions="Center" />
+                                    <Label x:Name="ExpiredStatusLabel" Text="Expired"
+                                           FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
                             </Border>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Category Filter Section -->
-                <Border StrokeShape="RoundRectangle 16"
+                <!-- SECTION 3: Category -->
+                <Border x:Name="CategoryCard"
+                        StrokeShape="RoundRectangle 20"
                         StrokeThickness="1"
-                        Stroke="#4c5d7a"
-                        Padding="20">
+                        Stroke="#2d1f5e"
+                        Padding="20"
+                        Opacity="0"
+                        TranslationY="30">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,6" Radius="18" Opacity="0.35" />
                     </Border.Shadow>
-                    
+
                     <VerticalStackLayout Spacing="16">
-                        <StackLayout Orientation="Horizontal" Spacing="10">
-                            <!-- Tag icon -->
-                            <Path Data="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                                  Fill="{StaticResource TemplateButtonStart}"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  VerticalOptions="Center" />
-                            <Label Text="Category" 
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#f0f4ff"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                        
-                        <Border StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                Stroke="#3d4f6a"
-                                BackgroundColor="#1e2a3e"
-                                Padding="12,8">
-                            <Picker x:Name="CategoryPicker" 
-                                    Title="Select a category"
-                                    BackgroundColor="Transparent"
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    WidthRequest="36" HeightRequest="36"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#f59e0b20" Offset="0.0" />
+                                        <GradientStop Color="#fbbf2420" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                                      Fill="#fbbf24"
+                                      WidthRequest="18" HeightRequest="18"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Category"
+                                   FontSize="16" FontAttributes="Bold"
+                                   TextColor="#e0e7ff" VerticalOptions="Center" />
+                        </Grid>
+
+                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                Stroke="#2d1f5e" BackgroundColor="#10ffffff" Padding="14,4">
+                            <Picker x:Name="CategoryPicker"
+                                    Title="All Categories"
                                     TextColor="#e0e7ff"
-                                    TitleColor="#7c8ba8"
-                                    FontSize="14">
+                                    TitleColor="#64748b"
+                                    FontSize="14"
+                                    BackgroundColor="Transparent">
                                 <Picker.Items>
                                     <x:String>All Categories</x:String>
                                 </Picker.Items>
@@ -345,53 +393,56 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Sort Options Section -->
-                <Border StrokeShape="RoundRectangle 16"
+                <!-- SECTION 4: Sort Options -->
+                <Border x:Name="SortCard"
+                        StrokeShape="RoundRectangle 20"
                         StrokeThickness="1"
-                        Stroke="#4c5d7a"
-                        Padding="20">
+                        Stroke="#2d1f5e"
+                        Padding="20"
+                        Opacity="0"
+                        TranslationY="30">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,6" Radius="18" Opacity="0.35" />
                     </Border.Shadow>
-                    
+
                     <VerticalStackLayout Spacing="16">
-                        <StackLayout Orientation="Horizontal" Spacing="10">
-                            <!-- Sort icon -->
-                            <Path Data="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
-                                  Fill="Transparent"
-                                  Stroke="{StaticResource TemplateButtonStart}"
-                                  StrokeThickness="2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  VerticalOptions="Center" />
-                            <Label Text="Sort Options" 
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#f0f4ff"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                        
-                        <Border StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                Stroke="#3d4f6a"
-                                BackgroundColor="#1e2a3e"
-                                Padding="12,8">
-                            <Picker x:Name="SortPicker" 
-                                    Title="Select sort order" 
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    WidthRequest="36" HeightRequest="36"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#6366f120" Offset="0.0" />
+                                        <GradientStop Color="#818cf820" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
+                                      Fill="Transparent" Stroke="#818cf8"
+                                      StrokeThickness="1.5" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      WidthRequest="18" HeightRequest="18"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Sort By"
+                                   FontSize="16" FontAttributes="Bold"
+                                   TextColor="#e0e7ff" VerticalOptions="Center" />
+                        </Grid>
+
+                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                Stroke="#2d1f5e" BackgroundColor="#10ffffff" Padding="14,4">
+                            <Picker x:Name="SortPicker"
+                                    Title="Select sort order"
                                     SelectedIndex="0"
-                                    BackgroundColor="Transparent"
                                     TextColor="#e0e7ff"
-                                    TitleColor="#7c8ba8"
-                                    FontSize="14">
+                                    TitleColor="#64748b"
+                                    FontSize="14"
+                                    BackgroundColor="Transparent">
                                 <Picker.Items>
                                     <x:String>Progress (Default)</x:String>
                                     <x:String>Expiration Date - Earliest First</x:String>
@@ -404,121 +455,154 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Date Filter Section -->
-                <Border StrokeShape="RoundRectangle 16"
+                <!-- SECTION 5: Date Range -->
+                <Border x:Name="DateCard"
+                        StrokeShape="RoundRectangle 20"
                         StrokeThickness="1"
-                        Stroke="#4c5d7a"
-                        Padding="20">
+                        Stroke="#2d1f5e"
+                        Padding="20"
+                        Opacity="0"
+                        TranslationY="30">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,6" Radius="18" Opacity="0.35" />
                     </Border.Shadow>
-                    
+
                     <VerticalStackLayout Spacing="16">
-                        <StackLayout Orientation="Horizontal" Spacing="10">
-                            <!-- Calendar icon -->
-                            <Path Data="M8 2v2M16 2v2M3 8h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
-                                  Fill="Transparent"
-                                  Stroke="{StaticResource TemplateButtonStart}"
-                                  StrokeThickness="2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  VerticalOptions="Center" />
-                            <Label Text="Date Range" 
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#f0f4ff"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                        
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <Border Grid.Column="0" 
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    WidthRequest="36" HeightRequest="36"
                                     StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    BackgroundColor="#1e2a3e"
-                                    Padding="12">
-                                <VerticalStackLayout Spacing="8">
-                                    <Label Text="From Date" 
-                                           FontSize="11"
-                                           TextColor="#7c8ba8" />
-                                    <DatePicker x:Name="FromDatePicker" 
-                                               BackgroundColor="Transparent"
-                                               TextColor="#e0e7ff"
-                                               Format="MMM dd, yyyy"
-                                               FontSize="13"
-                                               HorizontalOptions="Fill" />
+                                    StrokeThickness="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#ec489920" Offset="0.0" />
+                                        <GradientStop Color="#f472b620" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="M8 2v2M16 2v2M3 8h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
+                                      Fill="Transparent" Stroke="#f472b6"
+                                      StrokeThickness="1.5" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                      WidthRequest="18" HeightRequest="18"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Date Range"
+                                   FontSize="16" FontAttributes="Bold"
+                                   TextColor="#e0e7ff" VerticalOptions="Center" />
+                            <Label x:Name="DateResetLabel"
+                                   Grid.Column="2" Text="Reset"
+                                   FontSize="12" TextColor="#6366f1" VerticalOptions="Center">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnResetDatesClicked" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+
+                        <!-- Quick date chips -->
+                        <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center"
+                                    Direction="Row">
+                            <Border x:Name="QuickWeekButton"
+                                    StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                    BackgroundColor="#10ffffff" Padding="14,8" Margin="0,0,8,8">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnQuickDateWeekClicked" />
+                                </Border.GestureRecognizers>
+                                <Label x:Name="QuickWeekLabel" Text="This Week"
+                                       FontSize="12" TextColor="#94a3b8" />
+                            </Border>
+                            <Border x:Name="QuickMonthButton"
+                                    StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                    BackgroundColor="#10ffffff" Padding="14,8" Margin="0,0,8,8">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnQuickDateMonthClicked" />
+                                </Border.GestureRecognizers>
+                                <Label x:Name="QuickMonthLabel" Text="This Month"
+                                       FontSize="12" TextColor="#94a3b8" />
+                            </Border>
+                            <Border x:Name="QuickYearButton"
+                                    StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                    BackgroundColor="#10ffffff" Padding="14,8" Margin="0,0,8,8">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnQuickDateYearClicked" />
+                                </Border.GestureRecognizers>
+                                <Label x:Name="QuickYearLabel" Text="This Year"
+                                       FontSize="12" TextColor="#94a3b8" />
+                            </Border>
+                            <Border x:Name="QuickCustomButton"
+                                    StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                    BackgroundColor="#10ffffff" Padding="14,8" Margin="0,0,0,8">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnQuickDateCustomClicked" />
+                                </Border.GestureRecognizers>
+                                <Label x:Name="QuickCustomLabel" Text="Custom"
+                                       FontSize="12" TextColor="#94a3b8" />
+                            </Border>
+                        </FlexLayout>
+
+                        <!-- Custom date pickers (hidden by default) -->
+                        <Grid x:Name="CustomDateGrid" ColumnDefinitions="*,Auto,*" ColumnSpacing="10"
+                              IsVisible="False">
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                    Stroke="#2d1f5e" BackgroundColor="#10ffffff" Padding="12">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="FROM" FontSize="10" TextColor="#64748b"
+                                           FontAttributes="Bold" CharacterSpacing="1" />
+                                    <DatePicker x:Name="FromDatePicker"
+                                                TextColor="#e0e7ff" Format="MMM dd, yyyy"
+                                                FontSize="13" BackgroundColor="Transparent"
+                                                HorizontalOptions="Fill" />
                                 </VerticalStackLayout>
                             </Border>
-                            
-                            <Border Grid.Column="1" 
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="1"
-                                    Stroke="#3d4f6a"
-                                    BackgroundColor="#1e2a3e"
-                                    Padding="12">
-                                <VerticalStackLayout Spacing="8">
-                                    <Label Text="To Date" 
-                                           FontSize="11"
-                                           TextColor="#7c8ba8" />
-                                    <DatePicker x:Name="ToDatePicker" 
-                                               BackgroundColor="Transparent"
-                                               TextColor="#e0e7ff"
-                                               Format="MMM dd, yyyy"
-                                               FontSize="13"
-                                               HorizontalOptions="Fill" />
+                            <Label Grid.Column="1" Text="→" FontSize="18" TextColor="#64748b"
+                                   VerticalOptions="Center" HorizontalOptions="Center" />
+                            <Border Grid.Column="2"
+                                    StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                    Stroke="#2d1f5e" BackgroundColor="#10ffffff" Padding="12">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="TO" FontSize="10" TextColor="#64748b"
+                                           FontAttributes="Bold" CharacterSpacing="1" />
+                                    <DatePicker x:Name="ToDatePicker"
+                                                TextColor="#e0e7ff" Format="MMM dd, yyyy"
+                                                FontSize="13" BackgroundColor="Transparent"
+                                                HorizontalOptions="Fill" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
-                        
-                        <!-- Date Reset Button -->
-                        <Border StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                Stroke="#3d4f6a"
-                                BackgroundColor="Transparent"
-                                Padding="12,10">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnResetDatesClicked" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Reset Dates" 
-                                   FontSize="13"
-                                   TextColor="{StaticResource TemplateButtonStart}"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </Border>
                     </VerticalStackLayout>
                 </Border>
+
+                <!-- Bottom spacer -->
+                <BoxView HeightRequest="8" Color="Transparent" />
 
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Action Buttons -->
-        <Border Grid.Row="2"
+        <!-- BOTTOM ACTION BAR -->
+        <Border x:Name="BottomBar"
+                Grid.Row="2"
                 StrokeThickness="0"
-                Padding="20,16,20,20">
+                Opacity="0"
+                TranslationY="20">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#1e2a47" Offset="0.0" />
-                    <GradientStop Color="#253050" Offset="1.0" />
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#00150e2b" Offset="0.0" />
+                    <GradientStop Color="#150e2b" Offset="0.15" />
+                    <GradientStop Color="#1a1040" Offset="1.0" />
                 </LinearGradientBrush>
             </Border.Background>
-            <Border.Shadow>
-                <Shadow Brush="#000000" Offset="0,-4" Radius="12" Opacity="0.3" />
-            </Border.Shadow>
-            
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Border Grid.Column="0" 
-                        StrokeShape="RoundRectangle 25"
+
+            <Grid Padding="20,12,20,24" ColumnDefinitions="*,16,*">
+                <!-- Apply button -->
+                <Border Grid.Column="0"
+                        StrokeShape="RoundRectangle 16"
                         StrokeThickness="0"
-                        HeightRequest="50">
+                        HeightRequest="54">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                             <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
@@ -527,38 +611,46 @@
                     </Border.Background>
                     <Border.Shadow>
                         <Shadow Brush="{StaticResource TemplateButtonEnd}"
-                                Offset="0,4"
-                                Radius="12"
-                                Opacity="0.5" />
+                                Offset="0,6" Radius="16" Opacity="0.5" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnApplyFiltersClicked" />
                     </Border.GestureRecognizers>
-                    <Label Text="Apply Filters" 
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource White}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                    <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                        <Path Data="M5 13l4 4L19 7"
+                              Fill="Transparent" Stroke="White" StrokeThickness="2.5"
+                              StrokeLineCap="Round" StrokeLineJoin="Round"
+                              WidthRequest="16" HeightRequest="16"
+                              VerticalOptions="Center" />
+                        <Label Text="Apply Filters"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="White" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
-                
-                <Border Grid.Column="1" 
-                        StrokeShape="RoundRectangle 25"
-                        StrokeThickness="2"
-                        Stroke="#3d4f6a"
-                        BackgroundColor="Transparent"
-                        HeightRequest="50">
+
+                <!-- Clear button -->
+                <Border Grid.Column="2"
+                        StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        Stroke="#2d1f5e"
+                        BackgroundColor="#10ffffff"
+                        HeightRequest="54">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnClearFiltersClicked" />
                     </Border.GestureRecognizers>
-                    <Label Text="Clear All" 
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="#cbd5e1"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                    <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                        <Path Data="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              Fill="Transparent" Stroke="#94a3b8" StrokeThickness="1.5"
+                              StrokeLineCap="Round" StrokeLineJoin="Round"
+                              WidthRequest="16" HeightRequest="16"
+                              VerticalOptions="Center" />
+                        <Label Text="Clear All"
+                               FontSize="16" FontAttributes="Bold"
+                               TextColor="#94a3b8" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
             </Grid>
         </Border>
+
     </Grid>
 </ContentPage>

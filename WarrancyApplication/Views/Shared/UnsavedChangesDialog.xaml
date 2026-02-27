@@ -24,12 +24,12 @@
                 MaximumWidthRequest="340"
                 StrokeShape="RoundRectangle 20"
                 StrokeThickness="1"
-                Stroke="#4c5d7a"
+                Stroke="#3d2a6b"
                 Padding="0">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#1e2a3e" Offset="0.0" />
-                    <GradientStop Color="#1a2332" Offset="1.0" />
+                    <GradientStop Color="#150e2b" Offset="0.0" />
+                    <GradientStop Color="#120a24" Offset="1.0" />
                 </LinearGradientBrush>
             </Border.Background>
             <Border.Shadow>
@@ -100,12 +100,12 @@
                             HeightRequest="44"
                             StrokeShape="RoundRectangle 22"
                             StrokeThickness="1.5"
-                            Stroke="#3d4f6a"
+                            Stroke="#2d1f5e"
                             Padding="0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1a2332" Offset="0.0" />
-                                <GradientStop Color="#0f1419" Offset="1.0" />
+                                <GradientStop Color="#120a24" Offset="0.0" />
+                                <GradientStop Color="#0a0e1a" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.Shadow>

@@ -14,6 +14,35 @@ namespace WarrancyApplication
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                    fonts.AddFont("FluentSystemIcons-Regular.ttf", "FluentUI");
+                })
+                .ConfigureMauiHandlers(handlers =>
+                {
+#if IOS
+                    // Replace the default TabbedRenderer with our custom one that
+                    // fixes iOS 18+ tab bar text label displacement.
+                    handlers.AddHandler<TabbedPage, WarrancyApplication.Platforms.iOS.CustomTabbedRenderer>();
+                    
+                    // Remove native iOS Entry border/underline
+                    Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+                    {
+                        handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                    });
+
+                    // Remove native iOS Picker background/border
+                    Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+                    {
+                        handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                        handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                    });
+
+                    // Remove native iOS DatePicker background and border
+                    Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+                    {
+                        handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                        handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                    });
+#endif
                 });
 
 #if DEBUG

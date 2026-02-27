@@ -4,11 +4,43 @@
              x:Class="WarrancyApplication.Views.Settings.ProfileMenuPage"
              Shell.NavBarIsVisible="False"
              NavigationPage.HasNavigationBar="False"
-             BackgroundColor="{StaticResource GradientStart}"
+             BackgroundColor="#0a0e1a"
              Title="Profile">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="24">
+    <Grid>
+        <!-- Gradient Background matching splash screen -->
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- Subtle purple glow overlay - top -->
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- Subtle purple glow overlay - bottom -->
+        <BoxView Opacity="0.05" VerticalOptions="End" HeightRequest="350">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.7,0.85" Radius="0.6">
+                    <GradientStop Color="#a855f7" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="24">
             
             <!-- Enhanced Profile Header Section with Gradient Background -->
             <Border StrokeThickness="1"
@@ -24,10 +56,10 @@
                 </Border.Shadow>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#1e2a47" Offset="0.0" />
-                        <GradientStop Color="#253050" Offset="0.3" />
-                        <GradientStop Color="#2a3658" Offset="0.7" />
-                        <GradientStop Color="#1e2a47" Offset="1.0" />
+                        <GradientStop Color="#150e2b" Offset="0.0" />
+                        <GradientStop Color="#1a1040" Offset="0.3" />
+                        <GradientStop Color="#1e1345" Offset="0.7" />
+                        <GradientStop Color="#150e2b" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 
@@ -157,7 +189,7 @@
                                Stroke="#64748b"
                                Margin="0,4,0,0"
                                IsVisible="{Binding IsNotPremium}"
-                               BackgroundColor="#801e293b">
+                               BackgroundColor="#80150e2b">
                             <Label Text="Free Plan" 
                                    FontSize="12" 
                                    FontAttributes="Bold"
@@ -169,7 +201,7 @@
 
             <!-- Premium Subscription Section - Only visible for NON-premium users -->
             <Border StrokeThickness="1"
-                    Stroke="#3b4a6b"
+                    Stroke="#2d1f5e"
                     BackgroundColor="#18ffffff"
                     StrokeShape="RoundRectangle 20"
                     Padding="20"
@@ -182,8 +214,8 @@
                 </Border.Shadow>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#1e2a3e" Offset="0.0" />
-                        <GradientStop Color="#1a2332" Offset="1.0" />
+                        <GradientStop Color="#150e2b" Offset="0.0" />
+                        <GradientStop Color="#120a24" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.GestureRecognizers>
@@ -310,7 +342,7 @@
                 
                 <!-- Membership - Only visible for Premium users -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0"
@@ -323,8 +355,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -351,7 +383,7 @@
                 
                 <!-- Account Settings -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -363,8 +395,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -391,7 +423,7 @@
                 
                 <!-- Security & Privacy -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -403,8 +435,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -431,7 +463,7 @@
 
                 <!-- Notifications -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -443,8 +475,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -471,7 +503,7 @@
 
                 <!-- Theme -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -483,8 +515,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -511,7 +543,7 @@
 
                 <!-- Language -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -523,8 +555,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -551,7 +583,7 @@
 
                 <!-- Storage -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b4a6b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -563,8 +595,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -599,7 +631,7 @@
                 
                 <!-- Help Center -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b6a9b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -611,8 +643,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -639,7 +671,7 @@
 
                 <!-- Contact Support -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b6a9b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -651,8 +683,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -679,7 +711,7 @@
 
                 <!-- About -->
                 <Border StrokeThickness="1"
-                        Stroke="#3b6a9b"
+                        Stroke="#2d1f5e"
                         BackgroundColor="#18ffffff"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
@@ -691,8 +723,8 @@
                     </Border.Shadow>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e2a3e" Offset="0.0" />
-                            <GradientStop Color="#1a2332" Offset="1.0" />
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.GestureRecognizers>
@@ -725,23 +757,23 @@
                     Margin="0,8,0,0">
                 <Border.Stroke>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#3b4a6b" Offset="0.0" />
-                        <GradientStop Color="#5d6e8a" Offset="0.5" />
-                        <GradientStop Color="#7c8ba8" Offset="1.0" />
+                        <GradientStop Color="#2d1f5e" Offset="0.0" />
+                        <GradientStop Color="#4c1d95" Offset="0.5" />
+                        <GradientStop Color="#6d28d9" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Stroke>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#1e2a47" Offset="0.0" />
-                        <GradientStop Color="#253050" Offset="0.2" />
-                        <GradientStop Color="#2a3658" Offset="0.4" />
-                        <GradientStop Color="#324166" Offset="0.6" />
-                        <GradientStop Color="#3a4a73" Offset="0.8" />
-                        <GradientStop Color="#4c5d7a" Offset="1.0" />
+                        <GradientStop Color="#150e2b" Offset="0.0" />
+                        <GradientStop Color="#1a1040" Offset="0.2" />
+                        <GradientStop Color="#1e1345" Offset="0.4" />
+                        <GradientStop Color="#2d1f5e" Offset="0.6" />
+                        <GradientStop Color="#3d1f6b" Offset="0.8" />
+                        <GradientStop Color="#3d2a6b" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#1a1f3a" 
+                    <Shadow Brush="#150e2b" 
                             Offset="0,8" 
                             Radius="24" 
                             Opacity="0.8" />
@@ -759,7 +791,7 @@
                        HorizontalOptions="Center"
                        VerticalOptions="Center">
                     <Label.Shadow>
-                        <Shadow Brush="#0f1629" 
+                        <Shadow Brush="#0a0e1a" 
                                 Offset="0,2" 
                                 Radius="8" 
                                 Opacity="0.7" />
@@ -782,4 +814,5 @@
 
         </VerticalStackLayout>
     </ScrollView>
+    </Grid>
 </ContentPage>

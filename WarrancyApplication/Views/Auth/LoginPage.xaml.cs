@@ -22,6 +22,20 @@ public partial class LoginPage : ContentPage
         await SignInWithEntra();
     }
 
+    private async void OnGoogleSignInClicked(object sender, EventArgs e)
+    {
+        // Google sign-in goes through Microsoft Entra's federated identity
+        // The user will be redirected to Google's sign-in page via Entra
+        await SignInWithEntra("google.com");
+    }
+
+    private async void OnAppleSignInClicked(object sender, EventArgs e)
+    {
+        // Apple sign-in goes through Microsoft Entra's federated identity
+        // The user will be redirected to Apple's sign-in page via Entra
+        await SignInWithEntra("apple.com");
+    }
+
     /// <summary>
     /// Clear MSAL cache to resolve keychain access group issues
     /// </summary>
@@ -69,7 +83,7 @@ public partial class LoginPage : ContentPage
         }
     }
 
-    private async Task SignInWithEntra()
+    private async Task SignInWithEntra(string? domainHint = null)
     {
         try
         {
@@ -107,27 +121,37 @@ public partial class LoginPage : ContentPage
             // If silent auth didn't work, do interactive auth
             if (authResult == null)
             {
-                Debug.WriteLine("[LoginPage] Starting interactive authentication...");
+                Debug.WriteLine($"[LoginPage] Starting interactive authentication (domainHint={domainHint ?? "none"})...");
                 
+                var extraParams = new Dictionary<string, string>();
+                if (!string.IsNullOrEmpty(domainHint))
+                    extraParams["domain_hint"] = domainHint;
+
 #if ANDROID
-                authResult = await publicClientApp
+                var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
                     .WithParentActivityOrWindow(EntraConfig.ParentWindow)
-                    .WithPrompt(Prompt.SelectAccount) // Let user choose account
-                    .ExecuteAsync();
+                    .WithPrompt(Prompt.SelectAccount);
+                if (extraParams.Count > 0)
+                    builder = builder.WithExtraQueryParameters(extraParams);
+                authResult = await builder.ExecuteAsync();
 #elif IOS || MACCATALYST
                 // For iOS, use system browser (Safari View Controller) instead of embedded web view
                 // This complies with Google's "Use secure browsers" policy
-                authResult = await publicClientApp
+                var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
-                    .WithUseEmbeddedWebView(false) // Use system browser, not embedded web view
-                    .WithPrompt(Prompt.SelectAccount)
-                    .ExecuteAsync();
+                    .WithUseEmbeddedWebView(false)
+                    .WithPrompt(Prompt.SelectAccount);
+                if (extraParams.Count > 0)
+                    builder = builder.WithExtraQueryParameters(extraParams);
+                authResult = await builder.ExecuteAsync();
 #else
-                authResult = await publicClientApp
+                var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
-                    .WithPrompt(Prompt.SelectAccount)
-                    .ExecuteAsync();
+                    .WithPrompt(Prompt.SelectAccount);
+                if (extraParams.Count > 0)
+                    builder = builder.WithExtraQueryParameters(extraParams);
+                authResult = await builder.ExecuteAsync();
 #endif
             }
 

@@ -14,18 +14,14 @@
 	<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">iossimulator-arm64</RuntimeIdentifier>
 
 		<!-- iOS configuration for both Simulator and Device -->
-		<!-- Simulator builds should not require a paid developer account / signing identity -->
-		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'">-</CodesignKey>
-		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'"></CodesignProvision>
-		<!-- Device builds: set DevelopmentTeam + CodesignKey once you have an Apple Developer account -->
+		<!-- All iOS builds (including simulator) need Team ID for keychain entitlements to work -->
+		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'">Apple Development</CodesignKey>
+		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' == 'True'">Automatic</CodesignProvision>
+		<!-- Device builds -->
 		<CodesignKey Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True'">iPhone Developer</CodesignKey>
 		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True'">Automatic</CodesignProvision>
-		<!--
-			Device signing needs a Team ID. Once you have an Apple Developer account, set it via:
-			- environment variable: export APPLE_TEAM_ID="YOURTEAMID"
-			- or replace $(APPLE_TEAM_ID) with your Team ID directly.
-		-->
-		<CodesignTeamId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True' And '$(APPLE_TEAM_ID)' != ''">$(APPLE_TEAM_ID)</CodesignTeamId>
+		<!-- Team ID is required for ALL iOS builds (simulator + device) so $(AppIdentifierPrefix) resolves correctly for keychain -->
+		<CodesignTeamId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">S2J2N93Z5J</CodesignTeamId>
 		<CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms/iOS/Entitlements.plist</CodesignEntitlements>
 		
 		<!-- Disable AOT compilation for Release builds to avoid compilation issues -->
@@ -54,7 +50,7 @@
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>21</ApplicationVersion>
+		<ApplicationVersion>28</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -95,14 +91,25 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\Images\logo\iconmark.png" Color="#0a0e1a" ForegroundScale="1.1" />
 
 		<!-- Splash Screen - Minimal native splash, custom animated one will show immediately -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0f172a" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0a0e1a" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
 		<MauiImage Include="Resources\Images\Home_page\*" />
+		<MauiImage Include="Resources\Images\logo\*" />
+		<MauiImage Include="Resources\Images\All_Items_page\*" />
+		<MauiImage Include="Resources\Images\Add_Document_Page\*" />
+		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
+
+		<!-- Tab bar icons: set BaseSize so MAUI scales them to ~25pt (correct tab icon size) -->
+		<MauiImage Update="Resources\Images\Home_page\home.png" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\Home_page\documents.png" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\Home_page\mail.png" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\Home_page\settings.png" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\Home_page\user.png" BaseSize="25,25" />
 
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />

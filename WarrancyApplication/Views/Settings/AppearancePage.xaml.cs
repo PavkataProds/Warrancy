@@ -10,6 +10,11 @@ public partial class AppearancePage : ContentPage
         InitializeSettings();
     }
 
+    private async void OnBackClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
+    }
+
     private void InitializeSettings()
     {
         // Set default selections

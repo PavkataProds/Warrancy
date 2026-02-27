@@ -50,18 +50,16 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
 
     private async void OnPageLoaded(object? sender, EventArgs e)
     {
-        // Start modal off-screen (below)
         if (MenuBorder != null)
         {
-            MenuBorder.TranslationY = 400;
             MenuBorder.Opacity = 0;
-            MenuBorder.Scale = 0.9;
-            
-            // Slide up with fade in and scale
+            MenuBorder.Scale = 0.88;
+            MenuBorder.TranslationY = 20;
+
             await Task.WhenAll(
-                MenuBorder.TranslateTo(0, 0, 350, Easing.CubicOut),
-                MenuBorder.FadeTo(1, 300, Easing.CubicIn),
-                MenuBorder.ScaleTo(1.0, 350, Easing.SpringOut)
+                MenuBorder.FadeTo(1, 260, Easing.CubicIn),
+                MenuBorder.ScaleTo(1.0, 300, Easing.SpringOut),
+                MenuBorder.TranslateTo(0, 0, 300, Easing.CubicOut)
             );
         }
     }
@@ -104,17 +102,16 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
 
     private async Task CloseModalWithAnimation()
     {
-        // Slide down and fade out with scale
         if (MenuBorder != null)
         {
             await Task.WhenAll(
-                MenuBorder.TranslateTo(0, 400, 300, Easing.CubicIn),
-                MenuBorder.FadeTo(0, 250, Easing.CubicIn),
-                MenuBorder.ScaleTo(0.9, 300, Easing.CubicIn)
+                MenuBorder.FadeTo(0, 220, Easing.CubicIn),
+                MenuBorder.ScaleTo(0.88, 220, Easing.CubicIn),
+                MenuBorder.TranslateTo(0, 16, 220, Easing.CubicIn)
             );
         }
-        
-        await Navigation.PopModalAsync(false); // false to skip default animation
+
+        await Navigation.PopModalAsync(false);
     }
 
     public new event PropertyChangedEventHandler? PropertyChanged;

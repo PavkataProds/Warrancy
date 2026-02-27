@@ -21,6 +21,8 @@ public abstract class BaseApiClient
         protected readonly string _baseUrl = "https://10.0.2.2:7292"; // Android Emulator special IP for local development
     #elif WINDOWS
         protected readonly string _baseUrl = "https://localhost:7292"; // Windows local development
+    #elif IOS || MACCATALYST
+        protected readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Mac: always use Azure
     #else
         protected readonly string _baseUrl = "https://localhost:7292"; // Default for other platforms
     #endif

@@ -62,27 +62,48 @@ public partial class SplashScreenPage : ContentPage
             // Show main content immediately
             MainContent.Opacity = 1;
 
-            // Animate logo with scale and bounce effect (faster)
-            await LogoContainer.ScaleTo(1.2, 400, Easing.CubicOut);
-            await LogoContainer.ScaleTo(1.0, 150, Easing.CubicIn);
+            // Phase 1: Logo entrance with glow
+            // Fade in glow ring first
+            _ = GlowRing.FadeTo(0.5, 600, Easing.CubicOut);
 
-            // Fade in app name with slide up effect (parallel for speed)
+            // Logo scales up from small with a bounce
             await Task.WhenAll(
-                AppName.FadeTo(1, 300, Easing.CubicOut),
-                AppName.TranslateTo(0, 0, 300, Easing.CubicOut),
-                AppTagline.FadeTo(1, 300, Easing.CubicOut),
-                AppTagline.TranslateTo(0, 0, 300, Easing.CubicOut)
+                LogoContainer.FadeTo(1, 400, Easing.CubicOut),
+                LogoContainer.ScaleTo(1.15, 500, Easing.CubicOut)
+            );
+            await LogoContainer.ScaleTo(1.0, 200, Easing.CubicIn);
+
+            // Phase 2: Pulse ring expands outward
+            _ = AnimatePulseRingAsync();
+
+            // Phase 3: Fade in app name with slide up effect
+            await Task.WhenAll(
+                AppName.FadeTo(1, 400, Easing.CubicOut),
+                AppName.TranslateTo(0, 0, 400, Easing.CubicOut)
             );
 
-            // Show loading indicator and other elements
+            // Slight delay then tagline
+            await Task.Delay(100);
             await Task.WhenAll(
-                LoadingContainer.FadeTo(1, 200, Easing.CubicOut),
-                StatusLabel.FadeTo(1, 200, Easing.CubicOut),
-                VersionLabel.FadeTo(1, 200, Easing.CubicOut)
+                AppTagline.FadeTo(1, 350, Easing.CubicOut),
+                AppTagline.TranslateTo(0, 0, 350, Easing.CubicOut)
+            );
+
+            // Phase 4: Show loading indicator and other elements
+            await Task.WhenAll(
+                LoadingContainer.FadeTo(1, 250, Easing.CubicOut),
+                StatusLabel.FadeTo(1, 250, Easing.CubicOut),
+                VersionLabel.FadeTo(1, 250, Easing.CubicOut)
             );
 
             // Start spinning animation for loading ring
             _ = SpinLoadingIndicatorAsync();
+
+            // Start continuous logo glow pulsing
+            _ = AnimateGlowPulseAsync();
+
+            // Start logo gentle breathing pulse
+            _ = AnimateLogoPulseAsync();
 
             // Ensure minimum splash duration for smooth experience
             await Task.Delay(MINIMUM_SPLASH_DURATION);
@@ -90,6 +111,82 @@ public partial class SplashScreenPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[SplashScreen] Animation error: {ex.Message}");
+        }
+    }
+
+    private async Task AnimatePulseRingAsync()
+    {
+        try
+        {
+            while (_isAnimating)
+            {
+                if (!_isAnimating || Navigation.NavigationStack.LastOrDefault() != this)
+                    break;
+
+                // Reset both pulse rings at different phases for depth
+                PulseRing.Scale = 0.85;
+                PulseRing.Opacity = 0.7;
+                PulseRing2.Scale = 0.75;
+                PulseRing2.Opacity = 0.5;
+
+                // Expand PulseRing
+                _ = Task.WhenAll(
+                    PulseRing.ScaleTo(1.35, 1600, Easing.CubicOut),
+                    PulseRing.FadeTo(0, 1600, Easing.CubicIn)
+                );
+
+                // PulseRing2 starts slightly delayed for layered effect
+                await Task.Delay(300);
+                _ = Task.WhenAll(
+                    PulseRing2.ScaleTo(1.45, 1400, Easing.CubicOut),
+                    PulseRing2.FadeTo(0, 1400, Easing.CubicIn)
+                );
+
+                await Task.Delay(1000);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SplashScreen] Pulse ring animation error: {ex.Message}");
+        }
+    }
+
+    private async Task AnimateLogoPulseAsync()
+    {
+        try
+        {
+            while (_isAnimating)
+            {
+                if (!_isAnimating || Navigation.NavigationStack.LastOrDefault() != this)
+                    break;
+
+                // Gentle breathing pulse on the logo
+                await LogoContainer.ScaleTo(1.07, 1000, Easing.SinInOut);
+                await LogoContainer.ScaleTo(1.0, 1000, Easing.SinInOut);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SplashScreen] Logo pulse animation error: {ex.Message}");
+        }
+    }
+
+    private async Task AnimateGlowPulseAsync()
+    {
+        try
+        {
+            while (_isAnimating)
+            {
+                if (!_isAnimating || Navigation.NavigationStack.LastOrDefault() != this)
+                    break;
+
+                await GlowRing.FadeTo(0.7, 1200, Easing.SinInOut);
+                await GlowRing.FadeTo(0.3, 1200, Easing.SinInOut);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SplashScreen] Glow pulse animation error: {ex.Message}");
         }
     }
 
@@ -106,12 +203,14 @@ public partial class SplashScreenPage : ContentPage
 
                 await Task.WhenAll(
                     Circle1.ScaleTo(1.2, 2000, Easing.SinInOut),
-                    Circle2.ScaleTo(1.3, 2500, Easing.SinInOut)
+                    Circle2.ScaleTo(1.3, 2500, Easing.SinInOut),
+                    Circle3.ScaleTo(1.4, 3000, Easing.SinInOut)
                 );
 
                 await Task.WhenAll(
                     Circle1.ScaleTo(1.0, 2000, Easing.SinInOut),
-                    Circle2.ScaleTo(1.0, 2500, Easing.SinInOut)
+                    Circle2.ScaleTo(1.0, 2500, Easing.SinInOut),
+                    Circle3.ScaleTo(1.0, 3000, Easing.SinInOut)
                 );
             }
         }
@@ -125,19 +224,31 @@ public partial class SplashScreenPage : ContentPage
     {
         try
         {
+            var dots = new[] { Dot1, Dot2, Dot3 };
+
             while (_isAnimating)
             {
-                // Check if still on this page
                 if (!_isAnimating || Navigation.NavigationStack.LastOrDefault() != this)
                     break;
 
-                // Rotate the loading ring
-                await LoadingRing.RotateTo(360, 1200, Easing.Linear);
-                LoadingRing.Rotation = 0;
+                for (int i = 0; i < dots.Length; i++)
+                {
+                    if (!_isAnimating) break;
 
-                // Animate the dot around the ring
-                await LoadingDot.RotateTo(360, 1200, Easing.Linear);
-                LoadingDot.Rotation = 0;
+                    var dot = dots[i];
+
+                    // Pulse up: scale + brighten
+                    _ = dot.FadeTo(1.0, 300, Easing.CubicOut);
+                    _ = dot.ScaleTo(1.4, 300, Easing.CubicOut);
+
+                    await Task.Delay(300);
+
+                    // Pulse down: scale + dim
+                    _ = dot.FadeTo(0.3, 300, Easing.CubicIn);
+                    _ = dot.ScaleTo(1.0, 300, Easing.CubicIn);
+                }
+
+                await Task.Delay(200); // pause before next cycle
             }
         }
         catch (Exception ex)
@@ -247,8 +358,14 @@ public partial class SplashScreenPage : ContentPage
                 this.AbortAnimation("BackgroundCircles");
                 Circle1?.CancelAnimations();
                 Circle2?.CancelAnimations();
-                LoadingRing?.CancelAnimations();
-                LoadingDot?.CancelAnimations();
+                Circle3?.CancelAnimations();
+                GlowRing?.CancelAnimations();
+                PulseRing?.CancelAnimations();
+                PulseRing2?.CancelAnimations();
+                LogoContainer?.CancelAnimations();
+                Dot1?.CancelAnimations();
+                Dot2?.CancelAnimations();
+                Dot3?.CancelAnimations();
                 MainContent?.CancelAnimations();
                 VersionLabel?.CancelAnimations();
             }
