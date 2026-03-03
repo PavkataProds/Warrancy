@@ -19,6 +19,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private Guid? _userId;
 
     private CancellationTokenSource? _healthPollingCts;
+    private CancellationTokenSource? _fabAnimationCts;
 
     private readonly SemaphoreSlim _loadGate = new(1, 1);
 
@@ -275,62 +276,109 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private void StartAddButtonAnimation()
     {
-        var pulseRing = FindByName("AddButtonPulseRing") as Border;
-        var glowRing = FindByName("AddButtonGlowRing") as Border;
-        var addButton = FindByName("AddButton") as Border;
-        
-        if (pulseRing != null)
+        _fabAnimationCts?.Cancel();
+        _fabAnimationCts = new CancellationTokenSource();
+        _ = RunFabAnimationAsync(_fabAnimationCts.Token);
+    }
+
+    private async Task RunFabAnimationAsync(CancellationToken token)
+    {
+        var ring      = FindByName("AddButtonPulseRing") as Border;
+        var glowRing  = FindByName("AddButtonGlowRing")  as Border;
+        var addButton = FindByName("AddButton")           as Border;
+
+        // Deterministic initial state
+        if (ring      != null) { ring.Scale = 1.0;      ring.Opacity = 0; }
+        if (glowRing  != null) { glowRing.Scale = 1.0;  glowRing.Opacity = 0.35; }
+        if (addButton != null) { addButton.Scale = 1.0; }
+
+        const uint breatheMs = 1100;  // inhale / exhale duration
+        const uint ringMs    = 2200;  // ring expands across full inhale+exhale
+        const int  pauseMs   = 600;   // rest between cycles
+
+        try
         {
-            // Pulsing ring animation - scales out and fades
-            var pulseAnimation = new Animation(v => 
+            while (!token.IsCancellationRequested)
             {
-                pulseRing.Scale = 1.0 + (v * 0.3); // Scale from 1.0 to 1.3
-                pulseRing.Opacity = 0.4 - (v * 0.4); // Fade from 0.4 to 0
-            }, 0.0, 1.0);
-            
-            pulseAnimation.Commit(
-                this, 
-                "AddButtonPulse", 
-                length: 2000,
-                easing: Easing.CubicOut,
-                repeat: () => true
-            );
+                // ── Reset ring while invisible, then kick everything off together ──
+                if (ring != null) { ring.Scale = 1.0; ring.Opacity = 0.70; }
+
+                // Phase 1 – Inhale: button + glow grow, ring starts expanding
+                var inhale = new List<Task>();
+                if (addButton != null) inhale.Add(addButton.ScaleTo(1.06, breatheMs, Easing.SinInOut));
+                if (glowRing  != null) inhale.Add(glowRing.FadeTo(0.60,  breatheMs, Easing.SinInOut));
+                // Ring runs for the full inhale+exhale cycle — launched but not awaited here
+                Task? ringTask = null;
+                if (ring != null)
+                    ringTask = Task.WhenAll(
+                        ring.ScaleTo(1.38, ringMs, Easing.CubicOut),
+                        ring.FadeTo(0,    ringMs, Easing.CubicOut)
+                    );
+
+                await Task.WhenAll(inhale);
+                if (token.IsCancellationRequested) break;
+
+                // Phase 2 – Exhale: button + glow return to rest
+                var exhale = new List<Task>();
+                if (addButton != null) exhale.Add(addButton.ScaleTo(1.0, breatheMs, Easing.SinInOut));
+                if (glowRing  != null) exhale.Add(glowRing.FadeTo(0.35, breatheMs, Easing.SinInOut));
+                await Task.WhenAll(exhale);
+                if (token.IsCancellationRequested) break;
+
+                // Wait for ring to finish (it runs concurrently with both phases)
+                if (ringTask != null) await ringTask;
+                if (token.IsCancellationRequested) break;
+
+                await Task.Delay(pauseMs, token);
+            }
         }
-        
-        if (glowRing != null)
+        catch (TaskCanceledException) { }
+    }
+
+    // (kept for potential reuse — no longer called)
+    private static async Task RippleLoopAsync(Border? ring, int initialDelayMs, CancellationToken token)
+    {
+        if (ring == null) return;
+        try
         {
-            // Gentle breathing animation for the glow
-            var glowAnimation = new Animation(v => 
+            if (initialDelayMs > 0)
+                await Task.Delay(initialDelayMs, token);
+
+            while (!token.IsCancellationRequested)
             {
-                glowRing.Opacity = 0.2 + (v * 0.15); // Breathe between 0.2 and 0.35
-                glowRing.Scale = 1.0 + (v * 0.05); // Subtle scale change
-            }, 0.0, 1.0);
-            
-            glowAnimation.Commit(
-                this, 
-                "AddButtonGlow", 
-                length: 1500,
-                easing: Easing.SinInOut,
-                repeat: () => true
-            );
+                ring.Scale   = 1.0;
+                ring.Opacity = 0.70;
+                await Task.WhenAll(
+                    ring.ScaleTo(1.38, 2600, Easing.CubicOut),
+                    ring.FadeTo(0,    2600, Easing.CubicOut)
+                );
+                if (token.IsCancellationRequested) break;
+                await Task.Delay(400, token);
+            }
         }
-        
-        if (addButton != null)
+        catch (TaskCanceledException) { }
+    }
+
+    // (kept for potential reuse — no longer called)
+    private static async Task BreatheLoopAsync(Border? button, Border? glow, CancellationToken token)
+    {
+        try
         {
-            // Subtle hover effect - slight scale pulsing
-            var hoverAnimation = new Animation(v => 
+            while (!token.IsCancellationRequested)
             {
-                addButton.Scale = 1.0 + (v * 0.03); // Very subtle scale from 1.0 to 1.03
-            }, 0.0, 1.0);
-            
-            hoverAnimation.Commit(
-                this, 
-                "AddButtonHover", 
-                length: 1800,
-                easing: Easing.SinInOut,
-                repeat: () => true
-            );
+                var up = new List<Task>();
+                if (button != null) up.Add(button.ScaleTo(1.06, 1100, Easing.SinInOut));
+                if (glow   != null) up.Add(glow.FadeTo(0.60,   1100, Easing.SinInOut));
+                await Task.WhenAll(up);
+                if (token.IsCancellationRequested) break;
+
+                var down = new List<Task>();
+                if (button != null) down.Add(button.ScaleTo(1.0, 1100, Easing.SinInOut));
+                if (glow   != null) down.Add(glow.FadeTo(0.30,  1100, Easing.SinInOut));
+                await Task.WhenAll(down);
+            }
         }
+        catch (TaskCanceledException) { }
     }
 
     private void LoadFilterUsageStats()
@@ -2231,6 +2279,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         base.OnDisappearing();
         _healthPollingCts?.Cancel();
         _healthPollingCts = null;
+        _fabAnimationCts?.Cancel();
+        _fabAnimationCts = null;
     }
 
     private void StartServerHealthPolling()

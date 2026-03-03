@@ -42,77 +42,75 @@
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="24">
             
-            <!-- Enhanced Profile Header Section with Gradient Background -->
+            <!-- Enhanced Profile Header Section -->
             <Border StrokeThickness="1"
-                    Stroke="{StaticResource AddButtonStart}"
-                    BackgroundColor="#20ffffff"
+                    Stroke="#2d1f5e"
+                    BackgroundColor="#150e2b"
                     StrokeShape="RoundRectangle 24"
                     Padding="24,28">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Accent}" 
-                            Offset="0,10" 
-                            Radius="28" 
-                            Opacity="0.5" />
+                    <Shadow Brush="#4c1d95" 
+                            Offset="0,6" 
+                            Radius="18" 
+                            Opacity="0.3" />
                 </Border.Shadow>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#150e2b" Offset="0.0" />
-                        <GradientStop Color="#1a1040" Offset="0.3" />
-                        <GradientStop Color="#1e1345" Offset="0.7" />
-                        <GradientStop Color="#150e2b" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
                 
                 <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
                     <!-- Profile Avatar with Edit Button -->
                     <Grid Grid.Row="0" HorizontalOptions="Center">
-                        <!-- Large Profile Avatar with gradient -->
+                        <!-- Large Profile Avatar -->
                         <Border WidthRequest="100" HeightRequest="100" 
                                 StrokeShape="RoundRectangle 50"
-                                StrokeThickness="0">
-                            <Border.Background>
-                                <RadialGradientBrush Center="0.5,0.3" Radius="1">
-                                    <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                                    <GradientStop Color="#1a1a2e" Offset="1.0" />
-                                </RadialGradientBrush>
-                            </Border.Background>
+                                StrokeThickness="1.5"
+                                Stroke="#3d2a6b"
+                                BackgroundColor="#1a1040">
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                <Shadow Brush="#7c3aed" 
                                         Offset="0,4" 
                                         Radius="20" 
-                                        Opacity="0.6" />
+                                        Opacity="0.4" />
                             </Border.Shadow>
-                            <Label Text="👤" 
-                                   FontSize="50" 
-                                   HorizontalOptions="Center" 
-                                   VerticalOptions="Center" />
+                            <Grid>
+                                <!-- Subtle inner glow -->
+                                <BoxView Opacity="0.15">
+                                    <BoxView.Background>
+                                        <RadialGradientBrush Center="0.5,0.35" Radius="0.7">
+                                            <GradientStop Color="#7c3aed" Offset="0.0" />
+                                            <GradientStop Color="Transparent" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </BoxView.Background>
+                                </BoxView>
+                                <Image Source="user.png"
+                                       WidthRequest="48"
+                                       HeightRequest="48"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       Opacity="0.9" />
+                            </Grid>
                         </Border>
                         
                         <!-- Modern Edit Button -->
-                        <Border WidthRequest="32" HeightRequest="32" 
-                                StrokeShape="RoundRectangle 16"
-                                StrokeThickness="0"
+                        <Border WidthRequest="40" HeightRequest="40" 
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="1"
+                                Stroke="#3d2a6b"
+                                BackgroundColor="#1e1448"
                                 HorizontalOptions="End"
                                 VerticalOptions="Start"
-                                Margin="0,0,-2,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
-                                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
+                                Margin="0,0,-4,0">
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource TemplateButtonEnd}" 
+                                <Shadow Brush="#6535e0" 
                                         Offset="0,2" 
-                                        Radius="8" 
-                                        Opacity="0.5" />
+                                        Radius="10" 
+                                        Opacity="0.45" />
                             </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnEditProfileClicked" />
                             </Border.GestureRecognizers>
-                            <Label Text="✏️" 
-                                   FontSize="14" 
-                                   HorizontalOptions="Center" 
+                            <Image Source="edit.png"
+                                   WidthRequest="22"
+                                   HeightRequest="22"
+                                   HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
                         
@@ -120,16 +118,11 @@
                         <Border WidthRequest="28" HeightRequest="28" 
                                 StrokeShape="RoundRectangle 14"
                                 StrokeThickness="0"
+                                BackgroundColor="#f59e0b"
                                 HorizontalOptions="End"
                                 VerticalOptions="End"
                                 Margin="0,0,4,4"
                                 IsVisible="{Binding IsPremium}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#f59e0b" Offset="0.0" />
-                                    <GradientStop Color="#d97706" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
                             <Border.Shadow>
                                 <Shadow Brush="#f59e0b" Offset="0,2" Radius="8" Opacity="0.6" />
                             </Border.Shadow>
@@ -145,13 +138,13 @@
                         <Label Text="{Binding UserName}" 
                                FontSize="28" 
                                FontAttributes="Bold"
-                               TextColor="#a78bfa"
+                               TextColor="White"
                                HorizontalOptions="Center">
                             <Label.Shadow>
-                                <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                <Shadow Brush="#7c3aed" 
                                         Offset="0,2" 
                                         Radius="20" 
-                                        Opacity="0.7" />
+                                        Opacity="0.6" />
                             </Label.Shadow>
                         </Label>
                         <Label Text="{Binding UserEmail}" 
@@ -200,29 +193,52 @@
             </Border>
 
             <!-- Premium Subscription Section - Only visible for NON-premium users -->
-            <Border StrokeThickness="1"
-                    Stroke="#2d1f5e"
-                    BackgroundColor="#18ffffff"
+            <Border StrokeThickness="1.5"
+                    Stroke="#d4a017"
+                    BackgroundColor="#150e2b"
                     StrokeShape="RoundRectangle 20"
-                    Padding="20"
+                    Padding="0"
                     IsVisible="{Binding IsNotPremium}">
                 <Border.Shadow>
-                    <Shadow Brush="{StaticResource Black}" 
+                    <Shadow Brush="#f59e0b" 
                             Offset="0,6" 
-                            Radius="18" 
-                            Opacity="0.3" />
+                            Radius="22" 
+                            Opacity="0.35" />
                 </Border.Shadow>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#150e2b" Offset="0.0" />
-                        <GradientStop Color="#120a24" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSubscriptionClicked" />
                 </Border.GestureRecognizers>
                 
-                <VerticalStackLayout Spacing="16">
+                <Grid>
+                    <!-- VIP Shine overlay - top highlight -->
+                    <Border StrokeShape="RoundRectangle 20,20,0,0"
+                            StrokeThickness="0"
+                            HeightRequest="80"
+                            VerticalOptions="Start"
+                            Opacity="0.12">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#fbbf24" Offset="0.0" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    
+                    <!-- Corner sparkle glow -->
+                    <BoxView Opacity="0.08"
+                             VerticalOptions="Start"
+                             HorizontalOptions="End"
+                             WidthRequest="120"
+                             HeightRequest="120">
+                        <BoxView.Background>
+                            <RadialGradientBrush Center="0.9,0.1" Radius="0.8">
+                                <GradientStop Color="#f59e0b" Offset="0.0" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+
+                    <VerticalStackLayout Spacing="16" Padding="20">
                     <!-- Section Header -->
                     <HorizontalStackLayout Spacing="12">
                         <Border WidthRequest="36" HeightRequest="36" 
@@ -324,6 +340,9 @@
                                 <GradientStop Color="#d97706" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#f59e0b" Offset="0,3" Radius="12" Opacity="0.5" />
+                        </Border.Shadow>
                         <Label Text="Upgrade Now" 
                                FontSize="14" 
                                FontAttributes="Bold"
@@ -331,6 +350,7 @@
                                HorizontalOptions="Center" />
                     </Border>
                 </VerticalStackLayout>
+                </Grid>
             </Border>
 
             <!-- Settings Section -->
@@ -338,12 +358,16 @@
                 <Label Text="Settings" 
                        FontSize="20" 
                        FontAttributes="Bold"
-                       TextColor="#e0e7ff" />
+                       TextColor="White">
+                    <Label.Shadow>
+                        <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                    </Label.Shadow>
+                </Label>
                 
                 <!-- Membership - Only visible for Premium users -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0"
                         IsVisible="{Binding IsPremium}">
@@ -353,12 +377,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSubscriptionClicked" />
                     </Border.GestureRecognizers>
@@ -384,7 +402,7 @@
                 <!-- Account Settings -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -393,12 +411,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnAccountSettingsClicked" />
                     </Border.GestureRecognizers>
@@ -424,7 +436,7 @@
                 <!-- Security & Privacy -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -433,12 +445,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSecurityClicked" />
                     </Border.GestureRecognizers>
@@ -464,7 +470,7 @@
                 <!-- Notifications -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -473,12 +479,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNotificationsClicked" />
                     </Border.GestureRecognizers>
@@ -504,7 +504,7 @@
                 <!-- Theme -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -513,12 +513,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnThemeClicked" />
                     </Border.GestureRecognizers>
@@ -544,7 +538,7 @@
                 <!-- Language -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -553,12 +547,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnLanguageClicked" />
                     </Border.GestureRecognizers>
@@ -584,7 +572,7 @@
                 <!-- Storage -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        BackgroundColor="#150e2b"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
@@ -593,12 +581,6 @@
                                 Radius="12" 
                                 Opacity="0.3" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnStorageClicked" />
                     </Border.GestureRecognizers>
@@ -627,26 +609,24 @@
                 <Label Text="Help and Support" 
                        FontSize="20" 
                        FontAttributes="Bold"
-                       TextColor="#e0e7ff" />
+                       TextColor="White">
+                    <Label.Shadow>
+                        <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                    </Label.Shadow>
+                </Label>
                 
                 <!-- Help Center -->
                 <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        Stroke="#5b3fa0"
+                        BackgroundColor="#1c1045"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
+                        <Shadow Brush="#7c3aed" 
                                 Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
+                                Radius="14" 
+                                Opacity="0.25" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnHelpClicked" />
                     </Border.GestureRecognizers>
@@ -671,22 +651,16 @@
 
                 <!-- Contact Support -->
                 <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        Stroke="#5b3fa0"
+                        BackgroundColor="#1c1045"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
+                        <Shadow Brush="#7c3aed" 
                                 Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
+                                Radius="14" 
+                                Opacity="0.25" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnContactClicked" />
                     </Border.GestureRecognizers>
@@ -711,22 +685,16 @@
 
                 <!-- About -->
                 <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#18ffffff"
+                        Stroke="#5b3fa0"
+                        BackgroundColor="#1c1045"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">
                     <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
+                        <Shadow Brush="#7c3aed" 
                                 Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
+                                Radius="14" 
+                                Opacity="0.25" />
                     </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnAboutClicked" />
                     </Border.GestureRecognizers>
@@ -750,53 +718,50 @@
                 </Border>
             </VerticalStackLayout>
 
-            <!-- Sign Out Button with Dark Blue & Purple Gradient & Sophisticated Design -->
+            <!-- Sign Out Button -->
             <Border StrokeShape="RoundRectangle 16"
                     Padding="0"
-                    StrokeThickness="2"
+                    StrokeThickness="1"
+                    Stroke="#6535e0"
                     Margin="0,8,0,0">
-                <Border.Stroke>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#2d1f5e" Offset="0.0" />
-                        <GradientStop Color="#4c1d95" Offset="0.5" />
-                        <GradientStop Color="#6d28d9" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Stroke>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#150e2b" Offset="0.0" />
-                        <GradientStop Color="#1a1040" Offset="0.2" />
-                        <GradientStop Color="#1e1345" Offset="0.4" />
-                        <GradientStop Color="#2d1f5e" Offset="0.6" />
-                        <GradientStop Color="#3d1f6b" Offset="0.8" />
-                        <GradientStop Color="#3d2a6b" Offset="1.0" />
+                        <GradientStop Color="#2a1660" Offset="0.0" />
+                        <GradientStop Color="#1e1050" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#150e2b" 
-                            Offset="0,8" 
-                            Radius="24" 
-                            Opacity="0.8" />
+                    <Shadow Brush="#6535e0" 
+                            Offset="0,5" 
+                            Radius="18" 
+                            Opacity="0.4" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignOutClicked" />
                 </Border.GestureRecognizers>
                 
-                <!-- Button content -->
-                <Label Text="Sign Out" 
-                       FontSize="18"
-                       FontAttributes="Bold"
-                       TextColor="#e0e7ff"
-                       Padding="20,18"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center">
-                    <Label.Shadow>
-                        <Shadow Brush="#0a0e1a" 
-                                Offset="0,2" 
-                                Radius="8" 
-                                Opacity="0.7" />
-                    </Label.Shadow>
-                </Label>
+                <Grid>
+                    <!-- Shine overlay -->
+                    <Border StrokeShape="RoundRectangle 16,16,0,0"
+                            StrokeThickness="0"
+                            HeightRequest="28"
+                            VerticalOptions="Start"
+                            Opacity="0.18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#ffffff" Offset="0.0" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Label Text="Sign Out"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#c4b5fd"
+                           Padding="20,18"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Grid>
             </Border>
             
             <!-- Version Info -->

@@ -50,7 +50,7 @@
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>28</ApplicationVersion>
+		<ApplicationVersion>29</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -101,6 +101,7 @@
 		<MauiImage Include="Resources\Images\Home_page\*" />
 		<MauiImage Include="Resources\Images\logo\*" />
 		<MauiImage Include="Resources\Images\All_Items_page\*" />
+		<MauiImage Include="Resources\Images\other\*" />
 		<MauiImage Include="Resources\Images\Add_Document_Page\*" />
 		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
 
