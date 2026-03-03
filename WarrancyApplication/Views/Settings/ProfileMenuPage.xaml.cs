@@ -8,11 +8,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService;
     private readonly UserApiClient _userApiClient;
+    private readonly SubscriptionApiClient _subscriptionApiClient;
     private UserInfo? _currentUser;
     private string _userName = "Loading...";
     private string _userEmail = "Loading...";
     private string _appVersion = "1.0.0";
-    private bool _isPremium = false; // Changed to false - users start as non-premium
+    private bool _isPremium = false;
     
     public string UserName
     {
@@ -51,7 +52,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         {
             _isPremium = value;
             OnPropertyChanged(nameof(IsPremium));
-            OnPropertyChanged(nameof(IsNotPremium)); // Notify inverse property
+            OnPropertyChanged(nameof(IsNotPremium));
         }
     }
 
@@ -63,8 +64,17 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         InitializeComponent();
         _authService = AuthenticationService.Instance;
         _userApiClient = new UserApiClient();
+        _subscriptionApiClient = new SubscriptionApiClient();
         BindingContext = this;
         LoadUserProfile();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        // Refresh subscription status every time the page appears
+        // (e.g., returning from SubscriptionTestPage after granting/removing PRO)
+        await LoadSubscriptionStatusAsync();
     }
 
     private async void LoadUserProfile()
@@ -129,9 +139,8 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 }
             }
             
-            // TODO: Load premium status from backend/SecureStorage
-            // For now, all users start as non-premium (false)
-            IsPremium = false;
+            // Load premium status from subscription API
+            await LoadSubscriptionStatusAsync();
             
             AppVersion = "1.0.0";
         }
@@ -380,6 +389,35 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     }
 
     #endregion
+
+    /// <summary>
+    /// Loads the current subscription status from the backend API
+    /// </summary>
+    private async Task LoadSubscriptionStatusAsync()
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Loading subscription status...");
+            var status = await _subscriptionApiClient.GetSubscriptionStatusAsync();
+
+            if (status != null)
+            {
+                var isPremium = status.SubscriptionTier != "Free" && status.IsActive;
+                System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Subscription tier: {status.SubscriptionTier}, Active: {status.IsActive}, IsPremium: {isPremium}");
+                IsPremium = isPremium;
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Could not load subscription status, defaulting to free");
+                IsPremium = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error loading subscription status: {ex.Message}");
+            IsPremium = false;
+        }
+    }
 
     #region Subscription Management
 
@@ -632,6 +670,19 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     #endregion
 
     #region Support
+
+    private async void OnSubscriptionTestClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            await Navigation.PushAsync(new SubscriptionTestPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to SubscriptionTestPage: {ex.Message}");
+            await DisplayAlert("Error", "Could not open Subscription Test Panel.", "OK");
+        }
+    }
 
     private async void OnHelpClicked(object sender, EventArgs e)
     {

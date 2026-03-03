@@ -1268,7 +1268,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 ContractRepository.LoadUserContractsAsync(_userId.Value),
                 InvoiceRepository.LoadUserInvoicesAsync(_userId.Value),
                 CertificateRepository.LoadUserCertificatesAsync(_userId.Value),
-                SimpleFileDocumentRepository.LoadUserFileDocumentsAsync(_userId.Value)
+                SimpleFileDocumentRepository.LoadUserFileDocumentsAsync(_userId.Value),
+                TemplatedDocumentRepository.LoadUserTemplatedDocumentsAsync(_userId.Value)
             );
 
             if (!ConnectivityStatusHelper.IsInternetAvailable())
@@ -1397,6 +1398,24 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 });
             }
 
+            // Add templated documents with template icon
+            foreach (var templatedDoc in TemplatedDocumentRepository.TemplatedDocuments.ToList())
+            {
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = templatedDoc.Id,
+                    Title = templatedDoc.Title,
+                    Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                    DocumentType = "TemplatedDocument",
+                    ExpirationDate = DateTime.MaxValue,
+                    Status = "Custom",
+                    Icon = "T",
+                    IconBackgroundColor = GetIconBackgroundColor("TemplatedDocument"),
+                    ImageUrl = null,
+                    OriginalDocument = templatedDoc
+                });
+            }
+
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Built {newDocuments.Count} total documents");
 
             // ---- CRITICAL: Update UI-bound ObservableCollections on the main thread ----
@@ -1487,7 +1506,17 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         // Apply document type filters (if any selected)
         if (_selectedDocumentTypeFilters.Count > 0)
         {
-            filtered = filtered.Where(d => _selectedDocumentTypeFilters.Contains(d.DocumentType));
+            filtered = filtered.Where(d =>
+            {
+                // Map chip labels to actual DocumentType values
+                if (_selectedDocumentTypeFilters.Contains(d.DocumentType))
+                    return true;
+                if (_selectedDocumentTypeFilters.Contains("Template") && d.DocumentType == "TemplatedDocument")
+                    return true;
+                if (_selectedDocumentTypeFilters.Contains("Attachment") && d.DocumentType == "SimpleFileDocument")
+                    return true;
+                return false;
+            });
         }
 
         // Apply advanced filters if they exist
@@ -1921,6 +1950,23 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                         await Navigation.PushAsync(editCertificatePage);
                     }
                     break;
+
+                case "TemplatedDocument":
+                    var templatedDoc = document.OriginalDocument as WarrancyApplication.Models.Types.TemplatedDocument;
+                    if (templatedDoc != null)
+                    {
+                        var editTemplatedPage = new EditTemplatedDocumentPage(templatedDoc, async (updatedDoc) =>
+                        {
+                            var success = await TemplatedDocumentRepository.UpdateTemplatedDocumentAsync(updatedDoc);
+                            if (success)
+                            {
+                                await LoadAllDocumentData();
+                            }
+                            return success;
+                        });
+                        await Navigation.PushAsync(editTemplatedPage);
+                    }
+                    break;
             }
         }
         catch (Exception ex)
@@ -1960,6 +2006,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                 case "Certificate":
                     success = await CertificateRepository.DeleteCertificateAsync(document.Id);
+                    break;
+                case "TemplatedDocument":
+                    success = await TemplatedDocumentRepository.DeleteTemplatedDocumentAsync(document.Id);
                     break;
             }
 
@@ -2089,7 +2138,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
-                    await DisplayAlert("Custom Template", "Custom template feature is available for PRO users. Upgrade to unlock!", "OK");
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to TemplateListPage");
+                    await Navigation.PushAsync(new Views.Templates.TemplateListPage());
                     break;
             }
         }
@@ -2186,6 +2236,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             "Invoice" => Color.FromArgb("#7c3aed"), // Vibrant Purple - matches InvoiceChartStart
             "Certificate" => Color.FromArgb("#8b5cf6"), // Light Purple - matches CertificateChartStart
             "SimpleFileDocument" => Color.FromArgb("#6366f1"), // Indigo blue for files
+            "TemplatedDocument" => Color.FromArgb("#10b981"), // Green/teal for custom templates
             _ => Color.FromArgb("#4b5563") // Fallback grey
         };
     }
@@ -2682,11 +2733,22 @@ public class DocumentViewModel
     // Determine if we should show image or icon
     public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 
-    public string ExpirationText => $"Expires: {ExpirationDate:MMM dd, yyyy}";
+    public string ExpirationText
+    {
+        get
+        {
+            if (ExpirationDate == DateTime.MaxValue || DocumentType == "TemplatedDocument")
+                return "No expiration";
+            return $"Expires: {ExpirationDate:MMM dd, yyyy}";
+        }
+    }
+
     public string DaysLeftText
     {
         get
         {
+            if (ExpirationDate == DateTime.MaxValue || DocumentType == "TemplatedDocument")
+                return "Custom";
             var days = (ExpirationDate - DateTime.Now).Days;
             if (days < 0)
                 return $"{Math.Abs(days)} days overdue";
@@ -2709,6 +2771,7 @@ public class DocumentViewModel
                 "active" => Color.FromArgb("#10b981"),      // Green
                 "expiring" or "due soon" => Color.FromArgb("#f59e0b"), // Orange
                 "expired" or "overdue" => Color.FromArgb("#ef4444"),   // Red
+                "custom" => Color.FromArgb("#10b981"),      // Teal/green for custom
                 _ => Color.FromArgb("#64748b") // Grey
             };
         }
@@ -2728,6 +2791,7 @@ public class DocumentViewModel
                 "active" => Color.FromArgb("#0d1f16"),          // Very dark green tint
                 "expiring" or "due soon" => Color.FromArgb("#1f1402"), // Very dark amber tint
                 "expired" or "overdue" => Color.FromArgb("#1f0a0a"),   // Very dark red tint
+                "custom" => Color.FromArgb("#0d1f16"),          // Very dark green tint for custom
                 _ => Color.FromArgb("#141b26") // Dark grey
             };
         }

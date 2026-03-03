@@ -614,6 +614,49 @@
                         <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
                     </Label.Shadow>
                 </Label>
+
+                <!-- 🧪 DEV ONLY: Subscription Test Panel -->
+                <Border StrokeThickness="2"
+                        Stroke="#f59e0b"
+                        BackgroundColor="#18ffffff"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#f59e0b" 
+                                Offset="0,4" 
+                                Radius="16" 
+                                Opacity="0.4" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#2a1f0d" Offset="0.0" />
+                            <GradientStop Color="#1e170a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSubscriptionTestClicked" />
+                    </Border.GestureRecognizers>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="🧪" FontSize="18" VerticalOptions="Center" />
+                                <Label Text="Subscription Test Panel" 
+                                       FontSize="17" 
+                                       FontAttributes="Bold"
+                                       TextColor="#f59e0b" />
+                            </HorizontalStackLayout>
+                            <Label Text="Grant/remove PRO for testing (Dev only)" 
+                                   FontSize="13" 
+                                   TextColor="#fbbf24" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#f59e0b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
                 
                 <!-- Help Center -->
                 <Border StrokeThickness="1"

@@ -53,7 +53,8 @@ public abstract class BaseApiClient
             PropertyNameCaseInsensitive = true,
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             WriteIndented = false,
-            TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
+            TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } // Serialize enums as strings
         };
         
         Debug.WriteLine($"[Frontend] {GetType().Name} initialized with base URL: {_baseUrl}");

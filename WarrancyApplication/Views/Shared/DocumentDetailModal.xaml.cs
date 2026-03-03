@@ -528,6 +528,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 "Invoice" => "InvoiceIconTemplate",
                 "Certificate" => "CertificateIconTemplate",
                 "SimpleFileDocument" => "SimpleFileDocumentIconTemplate",
+                "TemplatedDocument" => "TemplatedDocumentIconTemplate",
                 _ => null
             };
 
@@ -611,6 +612,58 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 if (!string.IsNullOrEmpty(certificate.Description))
                     AddSummaryField(container, "Description", certificate.Description);
                 break;
+
+            case TemplatedDocument templatedDoc:
+                // Hide status/expiration since custom documents don't have these
+                StatusExpirationGrid.IsVisible = false;
+
+                AddSummaryField(container, "Template", templatedDoc.TemplateName);
+                AddSummaryField(container, "Created", templatedDoc.CreatedAt.ToString("MMM dd, yyyy"));
+
+                if (templatedDoc.FieldValues != null && templatedDoc.FieldValues.Count > 0)
+                {
+                    // Try to resolve field labels from the cached template
+                    DocumentTemplate? template = null;
+                    if (templatedDoc.TemplateId.HasValue)
+                    {
+                        template = TemplateRepository.Templates
+                            .FirstOrDefault(t => t.Id == templatedDoc.TemplateId.Value);
+                    }
+
+                    foreach (var kvp in templatedDoc.FieldValues)
+                    {
+                        var fieldLabel = kvp.Key;
+                        FieldType? fieldType = null;
+
+                        // Resolve the Guid key to a human-readable label if we have the template
+                        if (template != null && Guid.TryParse(kvp.Key, out var fieldId))
+                        {
+                            var field = template.Fields.FirstOrDefault(f => f.Id == fieldId);
+                            if (field != null)
+                            {
+                                fieldLabel = field.FieldLabel;
+                                fieldType = field.Type;
+                            }
+                        }
+
+                        var fieldValue = kvp.Value?.ToString() ?? "N/A";
+
+                        // Check if this is an Image or File field and render accordingly
+                        if (fieldType == FieldType.Image && IsUrl(fieldValue))
+                        {
+                            AddImageSummaryField(container, fieldLabel, fieldValue);
+                        }
+                        else if (fieldType == FieldType.File && IsUrl(fieldValue))
+                        {
+                            AddFileSummaryField(container, fieldLabel, fieldValue);
+                        }
+                        else
+                        {
+                            AddSummaryField(container, fieldLabel, fieldValue);
+                        }
+                    }
+                }
+                break;
         }
     }
 
@@ -679,6 +732,204 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
         grid.Add(labelView, 0, 0);
         grid.Add(valueView, 1, 0);
+
+        fieldCard.Content = grid;
+        container.Children.Add(fieldCard);
+    }
+
+    private static bool IsUrl(string value)
+    {
+        return !string.IsNullOrEmpty(value) &&
+               (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                value.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void AddImageSummaryField(StackLayout container, string label, string imageUrl)
+    {
+        var fieldCard = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            StrokeThickness = 1.5,
+            Stroke = Color.FromArgb("#2d1f5e"),
+            Padding = new Thickness(16, 14),
+            Margin = new Thickness(0)
+        };
+
+        fieldCard.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#140c2e"), Offset = 1.0f }
+            }
+        };
+
+        fieldCard.Shadow = new Shadow
+        {
+            Brush = Colors.Black,
+            Offset = new Point(0, 3),
+            Radius = 10,
+            Opacity = 0.4f
+        };
+
+        var stack = new StackLayout { Spacing = 8 };
+
+        stack.Children.Add(new Label
+        {
+            Text = label,
+            FontSize = 11,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#94a3b8")
+        });
+
+        var imageBorder = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = 0,
+            HeightRequest = 180,
+            BackgroundColor = Color.FromArgb("#0d0a1a")
+        };
+
+        var image = new Image
+        {
+            Source = imageUrl,
+            Aspect = Aspect.AspectFit,
+            HeightRequest = 180
+        };
+
+        imageBorder.Content = image;
+
+        var tapGesture = new TapGestureRecognizer();
+        tapGesture.Tapped += async (s, e) => await OpenImageFullscreen(imageUrl);
+        imageBorder.GestureRecognizers.Add(tapGesture);
+
+        stack.Children.Add(imageBorder);
+
+        fieldCard.Content = stack;
+        container.Children.Add(fieldCard);
+    }
+
+    private void AddFileSummaryField(StackLayout container, string label, string fileUrl)
+    {
+        var fieldCard = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            StrokeThickness = 1.5,
+            Stroke = Color.FromArgb("#2d1f5e"),
+            Padding = new Thickness(16, 14),
+            Margin = new Thickness(0)
+        };
+
+        fieldCard.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#140c2e"), Offset = 1.0f }
+            }
+        };
+
+        fieldCard.Shadow = new Shadow
+        {
+            Brush = Colors.Black,
+            Offset = new Point(0, 3),
+            Radius = 10,
+            Opacity = 0.4f
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitionCollection
+            {
+                new ColumnDefinition { Width = GridLength.Star },
+                new ColumnDefinition { Width = GridLength.Auto }
+            },
+            RowDefinitions = new RowDefinitionCollection
+            {
+                new RowDefinition { Height = GridLength.Auto },
+                new RowDefinition { Height = GridLength.Auto }
+            },
+            RowSpacing = 6,
+            ColumnSpacing = 12
+        };
+
+        grid.Add(new Label
+        {
+            Text = label,
+            FontSize = 11,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#94a3b8")
+        }, 0, 0);
+
+        // Extract file name from URL
+        var fileName = "Attached file";
+        try
+        {
+            fileName = System.IO.Path.GetFileName(new Uri(fileUrl).LocalPath);
+            // Remove the GUID prefix if present (format: guid_filename)
+            var underscoreIndex = fileName.IndexOf('_');
+            if (underscoreIndex > 30)
+                fileName = fileName[(underscoreIndex + 1)..];
+        }
+        catch { }
+
+        grid.Add(new Label
+        {
+            Text = fileName,
+            FontSize = 14,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#e0e7ff"),
+            LineBreakMode = LineBreakMode.TailTruncation,
+            VerticalOptions = LayoutOptions.Center
+        }, 0, 1);
+
+        // Download button
+        var downloadButton = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = 0,
+            Padding = new Thickness(12, 8),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Center
+        };
+
+        downloadButton.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 0),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#206366f1"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#304f46e5"), Offset = 1.0f }
+            }
+        };
+
+        var downloadIcon = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"),
+            Stroke = Colors.White,
+            StrokeThickness = 2,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 14,
+            WidthRequest = 14
+        };
+
+        downloadButton.Content = downloadIcon;
+
+        var tapGesture = new TapGestureRecognizer();
+        tapGesture.Tapped += async (s, e) => await DownloadDocument(fileName, fileUrl, downloadButton);
+        downloadButton.GestureRecognizers.Add(tapGesture);
+
+        Grid.SetRowSpan(downloadButton, 2);
+        grid.Add(downloadButton, 1, 0);
 
         fieldCard.Content = grid;
         container.Children.Add(fieldCard);
@@ -966,6 +1217,11 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 // Matches SimpleFileDocumentIconTemplate: #1e1b4b → #4338ca → #312e81
                 IconGradientStart = Color.FromArgb("#6366f1");
                 IconGradientEnd = Color.FromArgb("#312e81");
+                break;
+            case "TemplatedDocument":
+                // Green/teal for custom templates
+                IconGradientStart = Color.FromArgb("#10b981");
+                IconGradientEnd = Color.FromArgb("#065f46");
                 break;
             default:
                 IconGradientStart = Color.FromArgb("#4b5563");

@@ -187,7 +187,8 @@
                         </StackLayout>
                         
                         <!-- Status and Expiration Cards with enhanced design -->
-                        <Grid ColumnDefinitions="*,*" 
+                        <Grid x:Name="StatusExpirationGrid"
+                              ColumnDefinitions="*,*" 
                               ColumnSpacing="10" 
                               Padding="16,0,16,12">
                             <!-- Status Card -->

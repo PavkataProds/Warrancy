@@ -62,8 +62,10 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
 // Register repository and service implementations for DI
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
+builder.Services.AddScoped<ITemplateRepository, TemplateRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<TemplateService>();
 builder.Services.AddScoped<IBlobStorageService, BlobStorageService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
@@ -282,7 +284,7 @@ var app = builder.Build();
 // Optional: Auto-apply migrations on startup in production
 // ⚠️ Uncomment this ONLY for initial deployment or if you want automatic migrations
 // ⚠️ Can cause deployment delays if migrations are slow
-/*
+
 if (app.Environment.IsProduction())
 {
     try
@@ -300,7 +302,7 @@ if (app.Environment.IsProduction())
         // Don't crash the app if migrations fail
     }
 }
-*/
+
 
 if (app.Environment.IsDevelopment())
 {

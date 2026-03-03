@@ -28,6 +28,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private List<Invoice> _invoices = new();
     private List<Certificate> _certificates = new();
     private List<SimpleFileDocument> _fileDocuments = new();
+    private List<WarrancyApplication.Models.Types.TemplatedDocument> _templatedDocuments = new();
 
     // UI properties
     private string _greetingMessage = "Good Morning!";
@@ -432,7 +433,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 LoadContracts(),
                 LoadInvoices(),
                 LoadCertificates(),
-                LoadFileDocuments()
+                LoadFileDocuments(),
+                LoadTemplatedDocuments()
             );
 
             if (!ConnectivityStatusHelper.IsInternetAvailable())
@@ -549,6 +551,19 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async Task LoadTemplatedDocuments()
+    {
+        try
+        {
+            await TemplatedDocumentRepository.LoadUserTemplatedDocumentsAsync(_userId);
+            _templatedDocuments = TemplatedDocumentRepository.TemplatedDocuments.ToList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error loading templated documents: {ex.Message}");
+        }
+    }
+
     private void UpdateStatistics()
     {
         var now = DateTime.Now;
@@ -560,11 +575,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var invoicesCount = _invoices.Count;
         var certificatesCount = _certificates.Count;
         var fileDocumentsCount = _fileDocuments.Count;
+        var templatedDocumentsCount = _templatedDocuments.Count;
 
-        System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics - W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount} Files:{fileDocumentsCount}");
+        System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics - W:{warrantiesCount} C:{contractsCount} I:{invoicesCount} Cert:{certificatesCount} Files:{fileDocumentsCount} Custom:{templatedDocumentsCount}");
 
         // Total documents
-        var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount + fileDocumentsCount;
+        var totalDocs = warrantiesCount + contractsCount + invoicesCount + certificatesCount + fileDocumentsCount + templatedDocumentsCount;
         TotalDocumentsCount = totalDocs.ToString();
 
         // Created this month
@@ -572,7 +588,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                            _contracts.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
                            _invoices.Where(i => i.CreatedAt >= oneMonthAgo).Count() +
                            _certificates.Where(c => c.CreatedAt >= oneMonthAgo).Count() +
-                           _fileDocuments.Where(f => f.CreatedAt >= oneMonthAgo).Count();
+                           _fileDocuments.Where(f => f.CreatedAt >= oneMonthAgo).Count() +
+                           _templatedDocuments.Where(t => t.CreatedAt >= oneMonthAgo).Count();
         ThisMonthCount = thisMonthDocs.ToString();
 
         // Active documents (warranties and contracts with future expiry dates)
@@ -595,8 +612,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         InvoicesCount = invoicesCount.ToString();
         CertificatesCount = certificatesCount.ToString();
         FilesCount = fileDocumentsCount.ToString();
-        CustomCount = "0"; // Custom is a PRO feature, no data yet
-        var customCount = 0;
+        CustomCount = templatedDocumentsCount.ToString();
+        var customCount = templatedDocumentsCount;
 
         // Update donut chart
         try
@@ -723,6 +740,21 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             });
         }
 
+        // Recent templated documents
+        foreach (var templatedDoc in _templatedDocuments.OrderByDescending(t => t.CreatedAt).Take(3))
+        {
+            recentItems.Add(new DocumentItem
+            {
+                Icon = "??",
+                Title = templatedDoc.Title,
+                Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                Date = GetTimeAgo(templatedDoc.CreatedAt),
+                ImageUrl = null,
+                DocumentType = "TemplatedDocument",
+                Status = "Active"
+            });
+        }
+
         // Add sorted by date
         foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
         {
@@ -816,13 +848,15 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                                       _contracts.Count(c => c.Elements?.Any() == true) +
                                       _invoices.Count(i => i.Elements?.Any() == true) +
                                       _certificates.Count(c => c.Elements?.Any() == true) +
-                                      _fileDocuments.Count(f => f.Elements?.Any() == true);
+                                      _fileDocuments.Count(f => f.Elements?.Any() == true) +
+                                      _templatedDocuments.Count(t => t.Elements?.Any() == true);
         
         var documentsWithoutAttachments = _warranties.Count(w => w.Elements?.Any() != true) +
                                          _contracts.Count(c => c.Elements?.Any() != true) +
                                          _invoices.Count(i => i.Elements?.Any() != true) +
                                          _certificates.Count(c => c.Elements?.Any() != true) +
-                                         _fileDocuments.Count(f => f.Elements?.Any() != true);
+                                         _fileDocuments.Count(f => f.Elements?.Any() != true) +
+                                         _templatedDocuments.Count(t => t.Elements?.Any() != true);
         
         return (documentsWithAttachments * 2.0) + (documentsWithoutAttachments * 0.1);
     }
@@ -991,9 +1025,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
-                    await DisplayAlert("Custom Template", 
-                        "? PRO Feature\n\nCreate custom document templates with your own fields!\n\nThis feature allows you to:\n? Define custom field types\n? Choose which fields you need\n? Create reusable templates\n\nUpgrade to PRO to unlock custom templates!", 
-                        "OK");
+                    System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to TemplateListPage");
+                    await Navigation.PushAsync(new Views.Templates.TemplateListPage());
                     break;
             }
         }
@@ -1048,7 +1081,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
     private async void OnTemplateClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Templates", "Template feature coming soon!", "OK");
+        System.Diagnostics.Debug.WriteLine("[HomePage] Template button clicked - navigating to TemplateListPage");
+        await Navigation.PushAsync(new Views.Templates.TemplateListPage());
     }
 
     private async Task TakePhotoAsync()
