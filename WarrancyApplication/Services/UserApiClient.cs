@@ -58,6 +58,43 @@ public class UserApiClient : BaseApiClient
         }
     }
 
+    public async Task<UserInfo?> GetUserByIdAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Getting user by ID: {userId}");
+            await EnsureAuthenticatedAsync();
+
+            var response = await _client.GetAsync($"api/users/{userId}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var user = JsonSerializer.Deserialize<UserInfo>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[Frontend] Successfully retrieved user: {user?.Name} ({user?.Email})");
+                return user;
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                Debug.WriteLine("[Frontend] Authentication required - 401 Unauthorized");
+                return null;
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Error getting user: {response.StatusCode}");
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetUserByIdAsync: {ex.Message}");
+            Debug.WriteLine($"[Frontend] Stack trace: {ex.StackTrace}");
+            return null;
+        }
+    }
+
     public async Task<bool> UpdateUserAsync(UserInfo user)
     {
         try

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.SubscriptionTestPage"
+             Title="Subscription Test"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource GradientStart}">
+    
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Header -->
+        <Border Grid.Row="0"
+                StrokeThickness="0"
+                Padding="20,24,20,20">
+            <StackLayout Spacing="16">
+                <Border StrokeShape="RoundRectangle 20"
+                        StrokeThickness="0"
+                        Padding="20">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#2a3658" Offset="0.0" />
+                            <GradientStop Color="#1e2a47" Offset="0.5" />
+                            <GradientStop Color="#253050" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#000000" Offset="0,4" Radius="16" Opacity="0.4" />
+                    </Border.Shadow>
+                    
+                    <StackLayout Spacing="12">
+                        <StackLayout Orientation="Horizontal" Spacing="12">
+                            <Border WidthRequest="40" HeightRequest="40"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="1"
+                                    Stroke="#4c5d7a"
+                                    BackgroundColor="#1a2332"
+                                    VerticalOptions="Center">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnBackClicked" />
+                                </Border.GestureRecognizers>
+                                <Label Text="?" 
+                                       FontSize="20"
+                                       TextColor="#cbd5e1"
+                                       HorizontalOptions="Center" 
+                                       VerticalOptions="Center" />
+                            </Border>
+                            
+                            <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
+                                <Label Text="?? Subscription Test Panel" 
+                                       FontSize="22" 
+                                       FontAttributes="Bold"
+                                       TextColor="#a78bfa">
+                                    <Label.Shadow>
+                                        <Shadow Brush="{StaticResource ScanButtonStart}" 
+                                                Offset="0,2" 
+                                                Radius="20" 
+                                                Opacity="0.6" />
+                                    </Label.Shadow>
+                                </Label>
+                                <Label Text="For testing PRO features during development" 
+                                       FontSize="12" 
+                                       TextColor="#94a3b8"
+                                       Opacity="0.8" />
+                            </StackLayout>
+                        </StackLayout>
+                    </StackLayout>
+                </Border>
+            </StackLayout>
+        </Border>
+
+        <!-- Content -->
+        <ScrollView Grid.Row="1" Padding="20,0,20,20">
+            <StackLayout Spacing="20">
+                
+                <!-- Current Status Card -->
+                <Border StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        Stroke="#4c5d7a"
+                        Padding="20">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#2a3951" Offset="0.0" />
+                            <GradientStop Color="#1f2d3f" Offset="0.5" />
+                            <GradientStop Color="#1a2634" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackLayout Spacing="14">
+                        <Label Text="?? Current Subscription Status" 
+                               FontSize="16" 
+                               FontAttributes="Bold"
+                               TextColor="#f0f4ff" />
+                        
+                        <StackLayout Spacing="8">
+                            <StackLayout Orientation="Horizontal" Spacing="10">
+                                <Label Text="Tier:" FontSize="14" TextColor="#cbd5e1" WidthRequest="150" />
+                                <Label x:Name="TierLabel" Text="Loading..." FontSize="14" FontAttributes="Bold" TextColor="#10b981" />
+                            </StackLayout>
+                            
+                            <StackLayout Orientation="Horizontal" Spacing="10">
+                                <Label Text="Status:" FontSize="14" TextColor="#cbd5e1" WidthRequest="150" />
+                                <Label x:Name="StatusLabel" Text="Loading..." FontSize="14" FontAttributes="Bold" TextColor="#10b981" />
+                            </StackLayout>
+                            
+                            <StackLayout Orientation="Horizontal" Spacing="10">
+                                <Label Text="Expires:" FontSize="14" TextColor="#cbd5e1" WidthRequest="150" />
+                                <Label x:Name="ExpiresLabel" Text="Loading..." FontSize="14" TextColor="#a0aec0" />
+                            </StackLayout>
+                            
+                            <StackLayout Orientation="Horizontal" Spacing="10">
+                                <Label Text="Custom Templates:" FontSize="14" TextColor="#cbd5e1" WidthRequest="150" />
+                                <Label x:Name="CustomTemplatesLabel" Text="Loading..." FontSize="14" FontAttributes="Bold" TextColor="#10b981" />
+                            </StackLayout>
+                            
+                            <StackLayout Orientation="Horizontal" Spacing="10">
+                                <Label Text="Document Limit:" FontSize="14" TextColor="#cbd5e1" WidthRequest="150" />
+                                <Label x:Name="DocumentLimitLabel" Text="Loading..." FontSize="14" TextColor="#a0aec0" />
+                            </StackLayout>
+                        </StackLayout>
+                        
+                        <!-- Refresh Button -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                Stroke="#4c5d7a"
+                                Padding="12,8"
+                                BackgroundColor="#1a2332"
+                                HorizontalOptions="End">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRefreshClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="?? Refresh Status" 
+                                   FontSize="13"
+                                   TextColor="#cbd5e1" />
+                        </Border>
+                    </StackLayout>
+                </Border>
+                
+                <!-- Test Actions Card -->
+                <Border StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        Stroke="#4c5d7a"
+                        Padding="20">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#2a3951" Offset="0.0" />
+                            <GradientStop Color="#1f2d3f" Offset="0.5" />
+                            <GradientStop Color="#1a2634" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackLayout Spacing="14">
+                        <Label Text="?? Test Actions" 
+                               FontSize="16" 
+                               FontAttributes="Bold"
+                               TextColor="#f0f4ff" />
+                        
+                        <Label Text="These buttons modify your subscription status for testing purposes only."
+                               FontSize="12"
+                               TextColor="#94a3b8"
+                               Margin="0,0,0,10" />
+                        
+                        <!-- Grant PRO Button -->
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="0"
+                                Padding="0"
+                                HeightRequest="50"
+                                Margin="0,5">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#10b981" Offset="0.0" />
+                                    <GradientStop Color="#059669" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#10b981" Offset="0,4" Radius="16" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGrantProClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Orientation="Horizontal" Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="?" FontSize="20" VerticalOptions="Center" />
+                                <Label Text="Grant PRO (1 Month)" 
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="White"
+                                       VerticalOptions="Center" />
+                            </StackLayout>
+                        </Border>
+                        
+                        <!-- Remove Subscription Button -->
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="2"
+                                Stroke="#ef4444"
+                                Padding="0"
+                                HeightRequest="50"
+                                BackgroundColor="#1a2332"
+                                Margin="0,5">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRemoveSubscriptionClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Orientation="Horizontal" Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="??" FontSize="20" VerticalOptions="Center" />
+                                <Label Text="Remove Subscription (Free Tier)" 
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#ef4444"
+                                       VerticalOptions="Center" />
+                            </StackLayout>
+                        </Border>
+                        
+                        <!-- Test Custom Templates Button -->
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="2"
+                                Stroke="#6366f1"
+                                Padding="0"
+                                HeightRequest="50"
+                                BackgroundColor="#1a2332"
+                                Margin="0,15,0,5">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTestCustomTemplatesClicked" />
+                            </Border.GestureRecognizers>
+                            <StackLayout Orientation="Horizontal" Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="??" FontSize="20" VerticalOptions="Center" />
+                                <Label Text="Go to Custom Templates" 
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#6366f1"
+                                       VerticalOptions="Center" />
+                            </StackLayout>
+                        </Border>
+                    </StackLayout>
+                </Border>
+                
+                <!-- Warning Card -->
+                <Border StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        Stroke="#f59e0b"
+                        Padding="16"
+                        BackgroundColor="#1a1a1a">
+                    <StackLayout Orientation="Horizontal" Spacing="12">
+                        <Label Text="??" FontSize="24" VerticalOptions="Start" />
+                        <StackLayout Spacing="4" HorizontalOptions="FillAndExpand">
+                            <Label Text="Development Only" 
+                                   FontSize="14" 
+                                   FontAttributes="Bold"
+                                   TextColor="#f59e0b" />
+                            <Label Text="These test buttons should be removed before production deployment. They directly modify subscription data without payment processing."
+                                   FontSize="12"
+                                   TextColor="#cbd5e1"
+                                   LineBreakMode="WordWrap" />
+                        </StackLayout>
+                    </StackLayout>
+                </Border>
+                
+            </StackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,5 +1,8 @@
 using WarrancyApplication.Services;
 using WarrancyApplication.Views.Auth;
+using WarrancyApplication.Views.Add;
+using WarrancyApplication.Views.Edit;
+using WarrancyApplication.Views.Templates;
 
 namespace WarrancyApplication.Views.Shared
 {
@@ -11,11 +14,26 @@ namespace WarrancyApplication.Views.Shared
         {
             InitializeComponent();
 
+            // Register routes for navigation
+            RegisterRoutes();
+
             // Reset the auth-required notification flag when a new shell is created
             // (fresh session after login, or app restart)
             BaseApiClient.ResetAuthRequiredNotification();
 
             AuthenticationService.Instance.AuthRequired += OnAuthRequired;
+        }
+
+        private void RegisterRoutes()
+        {
+            // Template routes
+            Routing.RegisterRoute("TemplateList", typeof(TemplateListPage));
+            Routing.RegisterRoute("TemplateBuilder", typeof(TemplateBuilderPage));
+            Routing.RegisterRoute("AddTemplatedDocument", typeof(AddTemplatedDocumentPage));
+            Routing.RegisterRoute("EditTemplatedDocument", typeof(EditTemplatedDocumentPage));
+            
+            // Test/Debug routes
+            Routing.RegisterRoute("SubscriptionTest", typeof(Views.Settings.SubscriptionTestPage));
         }
 
         private async void OnAuthRequired(object? sender, EventArgs e)

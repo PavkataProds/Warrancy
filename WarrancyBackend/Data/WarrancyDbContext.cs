@@ -3,6 +3,7 @@ using WarrancyBackend.User;
 using WarrancyBackend.Document;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Document.Element;
+using WarrancyBackend.Document.Template;
 
 namespace WarrancyBackend.Data
 {
@@ -29,6 +30,10 @@ namespace WarrancyBackend.Data
 
         // Document elements
         public DbSet<DocumentElement> DocumentElements { get; set; } = null!;
+        
+        // Templates
+        public DbSet<DocumentTemplate> Templates { get; set; } = null!;
+        public DbSet<TemplateField> TemplateFields { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -178,6 +183,56 @@ namespace WarrancyBackend.Data
             {
                 entity.Property(f => f.FileUrl).IsRequired().HasMaxLength(500);
                 entity.Property(f => f.FileName).IsRequired().HasMaxLength(255);
+            });
+
+            // Configure DocumentTemplate entity
+            modelBuilder.Entity<DocumentTemplate>(entity =>
+            {
+                entity.HasKey(t => t.Id);
+                entity.Property(t => t.Name).IsRequired().HasMaxLength(200);
+                entity.Property(t => t.Description).HasMaxLength(500);
+                entity.Property(t => t.OwnerId).IsRequired();
+                entity.Property(t => t.CreatedAt).IsRequired();
+                entity.Property(t => t.UpdatedAt).IsRequired();
+                entity.Property(t => t.IsShared).IsRequired().HasDefaultValue(false);
+                
+                // Template owns many TemplateFields (cascade delete)
+                entity.HasMany(t => t.Fields)
+                    .WithOne()
+                    .HasForeignKey(f => f.TemplateId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure TemplateField entity
+            modelBuilder.Entity<TemplateField>(entity =>
+            {
+                entity.HasKey(f => f.Id);
+                entity.Property(f => f.FieldName).IsRequired().HasMaxLength(100);
+                entity.Property(f => f.FieldLabel).IsRequired().HasMaxLength(200);
+                entity.Property(f => f.Type).IsRequired();
+                entity.Property(f => f.IsRequired).IsRequired();
+                entity.Property(f => f.Order).IsRequired();
+                entity.Property(f => f.DefaultValue).HasMaxLength(500);
+                entity.Property(f => f.TemplateId).IsRequired();
+                
+                // Store FieldOptions as JSON
+                entity.OwnsOne(f => f.Options, options =>
+                {
+                    options.ToJson();
+                });
+            });
+
+            // Configure TemplatedDocument-specific properties
+            modelBuilder.Entity<TemplatedDocument>(entity =>
+            {
+                entity.Property(t => t.TemplateName).IsRequired().HasMaxLength(200);
+                entity.Property(t => t.TemplateId).IsRequired(false);
+                
+                // Optional relationship to DocumentTemplate
+                entity.HasOne<DocumentTemplate>()
+                    .WithMany()
+                    .HasForeignKey(t => t.TemplateId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
     }
