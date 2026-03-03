@@ -86,6 +86,82 @@ namespace WarrancyBackend.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("WarrancyBackend.Document.Template.DocumentTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsShared")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Templates");
+                });
+
+            modelBuilder.Entity("WarrancyBackend.Document.Template.TemplateField", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DefaultValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("FieldLabel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("FieldName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ValidationRules")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId");
+
+                    b.ToTable("TemplateFields");
+                });
+
             modelBuilder.Entity("WarrancyBackend.User.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -367,9 +443,18 @@ namespace WarrancyBackend.Migrations
                 {
                     b.HasBaseType("WarrancyBackend.Document.Document");
 
+                    b.Property<string>("FieldValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("TemplateId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("TemplateName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasIndex("TemplateId");
 
                     b.HasDiscriminator().HasValue("TemplatedDocument");
                 });
@@ -467,9 +552,66 @@ namespace WarrancyBackend.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("WarrancyBackend.Document.Template.TemplateField", b =>
+                {
+                    b.HasOne("WarrancyBackend.Document.Template.DocumentTemplate", null)
+                        .WithMany("Fields")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("WarrancyBackend.Document.Template.FieldOptions", "Options", b1 =>
+                        {
+                            b1.Property<Guid>("TemplateFieldId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.PrimitiveCollection<string>("DropdownValues")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<int?>("MaxLength")
+                                .HasColumnType("int");
+
+                            b1.Property<decimal?>("MaxValue")
+                                .HasColumnType("decimal(18,2)");
+
+                            b1.Property<int?>("MinLength")
+                                .HasColumnType("int");
+
+                            b1.Property<decimal?>("MinValue")
+                                .HasColumnType("decimal(18,2)");
+
+                            b1.Property<string>("Placeholder")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("TemplateFieldId");
+
+                            b1.ToTable("TemplateFields");
+
+                            b1.ToJson("Options");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TemplateFieldId");
+                        });
+
+                    b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("WarrancyBackend.Document.Type.TemplatedDocument", b =>
+                {
+                    b.HasOne("WarrancyBackend.Document.Template.DocumentTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("WarrancyBackend.Document.Document", b =>
                 {
                     b.Navigation("Elements");
+                });
+
+            modelBuilder.Entity("WarrancyBackend.Document.Template.DocumentTemplate", b =>
+                {
+                    b.Navigation("Fields");
                 });
 
             modelBuilder.Entity("WarrancyBackend.User.User", b =>
