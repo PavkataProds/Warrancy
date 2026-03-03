@@ -75,16 +75,16 @@
 
             <!-- Logo Container with glow effect -->
             <Grid x:Name="LogoContainer"
-                  WidthRequest="280"
-                  HeightRequest="280"
+                  WidthRequest="340"
+                  HeightRequest="340"
                   HorizontalOptions="Center"
                   Scale="0.3"
                   Opacity="0">
 
                 <!-- Outer glow ring -->
                 <Ellipse x:Name="GlowRing"
-                         WidthRequest="280" 
-                         HeightRequest="280"
+                         WidthRequest="340" 
+                         HeightRequest="340"
                          Opacity="0">
                     <Ellipse.Fill>
                         <RadialGradientBrush>
@@ -97,8 +97,8 @@
 
                 <!-- Pulse ring -->
                 <Ellipse x:Name="PulseRing"
-                         WidthRequest="260" 
-                         HeightRequest="260"
+                         WidthRequest="320" 
+                         HeightRequest="320"
                          HorizontalOptions="Center"
                          VerticalOptions="Center"
                          StrokeThickness="2.5"
@@ -108,8 +108,8 @@
 
                 <!-- Secondary pulse ring -->
                 <Ellipse x:Name="PulseRing2"
-                         WidthRequest="240" 
-                         HeightRequest="240"
+                         WidthRequest="300" 
+                         HeightRequest="300"
                          HorizontalOptions="Center"
                          VerticalOptions="Center"
                          StrokeThickness="1.5"
@@ -119,27 +119,43 @@
 
                 <!-- The actual logo image -->
                 <Image Source="shield_logo.png"
-                       WidthRequest="210"
-                       HeightRequest="210"
+                       WidthRequest="260"
+                       HeightRequest="260"
                        Aspect="AspectFit"
                        HorizontalOptions="Center"
                        VerticalOptions="Center" />
             </Grid>
 
-            <!-- App Name -->
+            <!-- App Name (letter-by-letter) -->
             <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Label x:Name="AppName"
-                       Text="Warrancy"
-                       FontSize="46"
-                       FontAttributes="Bold"
-                       TextColor="White"
-                       HorizontalOptions="Center"
-                       TranslationY="20"
-                       Opacity="0">
-                    <Label.Shadow>
-                        <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
-                    </Label.Shadow>
-                </Label>
+                <HorizontalStackLayout x:Name="AppNameContainer"
+                                       HorizontalOptions="Center"
+                                       TranslationY="20">
+                    <Label x:Name="Letter0" Text="W" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter1" Text="a" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter2" Text="r" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter3" Text="r" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter4" Text="a" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter5" Text="n" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter6" Text="c" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter7" Text="y" FontSize="46" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="White" Opacity="0" Scale="0.5">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                </HorizontalStackLayout>
 
                 <Label x:Name="AppTagline"
                        Text="Protect What Matters"

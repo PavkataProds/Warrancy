@@ -321,7 +321,7 @@
                                            TextColor="#818cf8"
                                            VerticalOptions="Center" />
                                     <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                                        <StackLayout x:Name="DocTypeFiltersContainer" Orientation="Horizontal" Spacing="8">
+                                        <StackLayout x:Name="DocTypeFiltersContainer" Orientation="Horizontal" Spacing="14">
                                             <!-- Warranties -->
                                             <Border x:Name="WarrantyFilter"
                                                     Background="#20ffffff" 
@@ -511,9 +511,12 @@
                                     ItemsUpdatingScrollMode="KeepScrollOffset"
                                     RemainingItemsThreshold="5"
                                     Margin="16,0,16,0">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="14" />
+                        </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                            <Grid Margin="0,8,0,8">
+                            <Grid>
                                 <!-- Remove selection visual feedback at Grid level -->
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup Name="CommonStates">
@@ -849,25 +852,18 @@
               VerticalOptions="End"
               Margin="20,0,20,80">
             
-            <!-- Animated pulsing ring -->
+            <!-- Animated pulsing ring 1 -->
             <Border x:Name="AddButtonPulseRing"
                     WidthRequest="80"
                     HeightRequest="80"
                     StrokeShape="RoundRectangle 40"
-                    StrokeThickness="1.5"
-                    Stroke="#6d5a9e"
+                    StrokeThickness="2"
+                    Stroke="#9070d8"
                     BackgroundColor="Transparent"
                     HorizontalOptions="Center"
                     VerticalOptions="Center"
-                    Opacity="0.3"
-                    Scale="1.0">
-                <Border.Shadow>
-                    <Shadow Brush="#4a3880"
-                            Offset="0,0"
-                            Radius="16"
-                            Opacity="0.35" />
-                </Border.Shadow>
-            </Border>
+                    Opacity="0"
+                    Scale="1.0" />
             
             <!-- Secondary glow ring -->
             <Border x:Name="AddButtonGlowRing"
@@ -877,11 +873,11 @@
                     StrokeThickness="0"
                     HorizontalOptions="Center"
                     VerticalOptions="Center"
-                    Opacity="0.15">
+                    Opacity="0.45">
                 <Border.Background>
-                    <RadialGradientBrush Center="0.5,0.5" Radius="0.8">
-                        <GradientStop Color="#5b3fa0" Offset="0.0" />
-                        <GradientStop Color="#3d2a6b" Offset="0.5" />
+                    <RadialGradientBrush Center="0.5,0.5" Radius="0.9">
+                        <GradientStop Color="#9b6cff" Offset="0.0" />
+                        <GradientStop Color="#6637cc" Offset="0.5" />
                         <GradientStop Color="Transparent" Offset="1.0" />
                     </RadialGradientBrush>
                 </Border.Background>
@@ -892,21 +888,22 @@
                     WidthRequest="64"
                     HeightRequest="64"
                     StrokeShape="RoundRectangle 32"
-                    StrokeThickness="1"
-                    Stroke="#4a3880"
+                    StrokeThickness="1.5"
+                    Stroke="#a882f0"
                     HorizontalOptions="Center"
                     VerticalOptions="Center">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#2d1f5e" Offset="0.0" />
-                        <GradientStop Color="#1e1645" Offset="1.0" />
+                        <GradientStop Color="#6535e0" Offset="0.0" />
+                        <GradientStop Color="#4a1fbb" Offset="0.55" />
+                        <GradientStop Color="#311496" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#3d2a6b"
-                            Offset="0,4"
-                            Radius="14"
-                            Opacity="0.4" />
+                    <Shadow Brush="#6535e0"
+                            Offset="0,5"
+                            Radius="20"
+                            Opacity="0.65" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnAddButtonClicked" />
@@ -919,7 +916,7 @@
                             WidthRequest="64"
                             HeightRequest="32"
                             VerticalOptions="Start"
-                            Opacity="0.12">
+                            Opacity="0.32">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#ffffff" Offset="0.0" />

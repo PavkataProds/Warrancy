@@ -30,8 +30,9 @@
                         StrokeThickness="0"
                         HorizontalOptions="Center"
                         StrokeShape="RoundRectangle 28">
-                    <Label Text="🔒"
-                           FontSize="28"
+                    <Image Source="lock.png"
+                           WidthRequest="30"
+                           HeightRequest="30"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"/>
                 </Border>

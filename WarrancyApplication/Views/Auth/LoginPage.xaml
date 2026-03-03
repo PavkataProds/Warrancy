@@ -37,13 +37,13 @@
                 <VerticalStackLayout Spacing="16" Margin="0,10,0,0">
 
                     <!-- Big logo with glow -->
-                    <Grid WidthRequest="220"
-                          HeightRequest="220"
+                    <Grid WidthRequest="300"
+                          HeightRequest="300"
                           HorizontalOptions="Center">
 
                         <!-- Glow behind logo -->
-                        <Ellipse WidthRequest="220"
-                                 HeightRequest="220"
+                        <Ellipse WidthRequest="300"
+                                 HeightRequest="300"
                                  Opacity="0.3">
                             <Ellipse.Fill>
                                 <RadialGradientBrush>
@@ -56,8 +56,8 @@
 
                         <!-- Shield logo - large -->
                         <Image Source="shield_logo.png"
-                               WidthRequest="180"
-                               HeightRequest="180"
+                               WidthRequest="250"
+                               HeightRequest="250"
                                Aspect="AspectFit"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
@@ -67,6 +67,7 @@
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Warrancy"
                                FontSize="48"
+                               FontFamily="OpenSansSemibold"
                                FontAttributes="Bold"
                                TextColor="White"
                                HorizontalOptions="Center">

@@ -10,6 +10,7 @@ public partial class SplashScreenPage : ContentPage
     private const int MINIMUM_SPLASH_DURATION = 1500; // Minimum 1.5 seconds for smooth animations
     private bool _isAnimating = false;
     private bool _dataLoaded = false;
+    private Label[] _letterLabels = Array.Empty<Label>();
 
     public SplashScreenPage()
     {
@@ -56,6 +57,9 @@ public partial class SplashScreenPage : ContentPage
     {
         try
         {
+            // Cache letter labels
+            _letterLabels = new[] { Letter0, Letter1, Letter2, Letter3, Letter4, Letter5, Letter6, Letter7 };
+
             // Start background circle animations (continuous)
             _ = AnimateBackgroundCirclesAsync();
 
@@ -76,11 +80,15 @@ public partial class SplashScreenPage : ContentPage
             // Phase 2: Pulse ring expands outward
             _ = AnimatePulseRingAsync();
 
-            // Phase 3: Fade in app name with slide up effect
-            await Task.WhenAll(
-                AppName.FadeTo(1, 400, Easing.CubicOut),
-                AppName.TranslateTo(0, 0, 400, Easing.CubicOut)
-            );
+            // Phase 3: Letter-by-letter typewriter animation for "Warrancy"
+            // Slide the container up while letters appear
+            _ = AppNameContainer.TranslateTo(0, 0, 600, Easing.CubicOut);
+            foreach (var letter in _letterLabels)
+            {
+                _ = letter.FadeTo(1, 300, Easing.CubicOut);
+                _ = letter.ScaleTo(1.0, 300, Easing.CubicOut);
+                await Task.Delay(150); // delay between each letter
+            }
 
             // Slight delay then tagline
             await Task.Delay(100);
@@ -363,6 +371,8 @@ public partial class SplashScreenPage : ContentPage
                 PulseRing?.CancelAnimations();
                 PulseRing2?.CancelAnimations();
                 LogoContainer?.CancelAnimations();
+                AppNameContainer?.CancelAnimations();
+                foreach (var lbl in _letterLabels) lbl?.CancelAnimations();
                 Dot1?.CancelAnimations();
                 Dot2?.CancelAnimations();
                 Dot3?.CancelAnimations();
