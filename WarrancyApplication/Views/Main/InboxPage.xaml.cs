@@ -1,21 +1,42 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows.Input;
+using WarrancyApplication.Models;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Main;
 
 public partial class InboxPage : ContentPage, INotifyPropertyChanged
 {
-    private bool _isRefreshing;
+    private readonly NotificationApiClient _notificationApi = new();
+    private readonly AuthenticationService _authService = AuthenticationService.Instance;
 
+    private List<AppNotification> _allNotifications = new();
+    private string _activeFilter = "All";
+
+    private bool _isRefreshing;
     public bool IsRefreshing
     {
         get => _isRefreshing;
+        set { _isRefreshing = value; OnPropertyChanged(nameof(IsRefreshing)); }
+    }
+
+    private int _unreadCount;
+    public int UnreadCount
+    {
+        get => _unreadCount;
         set
         {
-            _isRefreshing = value;
-            OnPropertyChanged(nameof(IsRefreshing));
+            _unreadCount = value;
+            OnPropertyChanged(nameof(UnreadCount));
+            OnPropertyChanged(nameof(UnreadCountText));
+            OnPropertyChanged(nameof(HasUnread));
         }
     }
+
+    public string UnreadCountText => _unreadCount > 99 ? "99+" : _unreadCount.ToString();
+    public bool HasUnread => _unreadCount > 0;
 
     public ICommand RefreshCommand { get; }
 
@@ -26,108 +47,320 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         BindingContext = this;
     }
 
+    #region Data Loading
+
+    private async Task LoadNotificationsAsync()
+    {
+        try
+        {
+            var userId = await _authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                Debug.WriteLine("[InboxPage] No user ID available");
+                ShowEmptyState();
+                return;
+            }
+
+            LoadingSection.IsVisible = true;
+            EmptyState.IsVisible = false;
+            NotificationsList.IsVisible = false;
+
+            _allNotifications = await _notificationApi.GetUserNotificationsAsync(userId.Value);
+            UnreadCount = await _notificationApi.GetUnreadCountAsync(userId.Value);
+
+            LoadingSection.IsVisible = false;
+            ApplyFilter();
+
+            Debug.WriteLine($"[InboxPage] Loaded {_allNotifications.Count} notifications, {UnreadCount} unread");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[InboxPage] Error loading notifications: {ex.Message}");
+            LoadingSection.IsVisible = false;
+            ShowEmptyState();
+        }
+    }
+
     private async Task RefreshDataAsync()
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Refreshing data...");
-            
-            // Simulate loading data from server
-            await Task.Delay(1500);
-            
-            // TODO: Implement actual data refresh logic
-            // - Reload notifications
-            // - Reload messages/conversations
-            // - Update unread counts
-            
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Refresh completed");
+            Debug.WriteLine("[InboxPage] Refreshing data...");
+            await LoadNotificationsAsync();
+            Debug.WriteLine("[InboxPage] Refresh completed");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error refreshing data: {ex.Message}");
+            Debug.WriteLine($"[InboxPage] Error refreshing data: {ex.Message}");
         }
         finally
         {
-            // Always stop the refresh animation
             IsRefreshing = false;
         }
     }
 
+    #endregion
+
+    #region Filtering
+
+    private void ApplyFilter()
+    {
+        var filtered = _activeFilter switch
+        {
+            "Unread" => _allNotifications.Where(n => !n.IsRead).ToList(),
+            "Expiring" => _allNotifications.Where(n =>
+                n.Type is NotificationType.WarrantyExpiring or
+                    NotificationType.CertificateExpiring or
+                    NotificationType.ContractEnding or
+                    NotificationType.InvoiceDue or
+                    NotificationType.SubscriptionExpiring).ToList(),
+            _ => _allNotifications
+        };
+
+        RenderNotifications(filtered);
+    }
+
+    private void UpdateFilterTabStyles()
+    {
+        // Reset all tabs
+        FilterAllTab.BackgroundColor = (Color)Application.Current!.Resources["DarkCard"];
+        FilterAllTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
+        FilterUnreadTab.BackgroundColor = (Color)Application.Current.Resources["DarkCard"];
+        FilterUnreadTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
+        FilterExpiringTab.BackgroundColor = (Color)Application.Current.Resources["DarkCard"];
+        FilterExpiringTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
+
+        var activeColor = (Color)Application.Current.Resources["AccentDark"];
+        var whiteColor = (Color)Application.Current.Resources["White"];
+        var grayColor = (Color)Application.Current.Resources["Gray400"];
+
+        // Set labels to gray
+        ((Label)FilterAllTab.Content).TextColor = grayColor;
+        ((Label)FilterUnreadTab.Content).TextColor = grayColor;
+        ((Label)FilterExpiringTab.Content).TextColor = grayColor;
+
+        // Highlight active tab
+        var activeTab = _activeFilter switch
+        {
+            "Unread" => FilterUnreadTab,
+            "Expiring" => FilterExpiringTab,
+            _ => FilterAllTab
+        };
+        activeTab.BackgroundColor = activeColor;
+        activeTab.Stroke = Brush.Transparent;
+        ((Label)activeTab.Content).TextColor = whiteColor;
+    }
+
+    private void OnFilterAllClicked(object sender, EventArgs e)
+    {
+        _activeFilter = "All";
+        UpdateFilterTabStyles();
+        ApplyFilter();
+    }
+
+    private void OnFilterUnreadClicked(object sender, EventArgs e)
+    {
+        _activeFilter = "Unread";
+        UpdateFilterTabStyles();
+        ApplyFilter();
+    }
+
+    private void OnFilterExpiringClicked(object sender, EventArgs e)
+    {
+        _activeFilter = "Expiring";
+        UpdateFilterTabStyles();
+        ApplyFilter();
+    }
+
+    #endregion
+
+    #region Rendering
+
+    private void RenderNotifications(List<AppNotification> notifications)
+    {
+        NotificationsList.Children.Clear();
+
+        if (notifications.Count == 0)
+        {
+            ShowEmptyState();
+            return;
+        }
+
+        EmptyState.IsVisible = false;
+        NotificationsList.IsVisible = true;
+        ActionButtons.IsVisible = notifications.Any(n => !n.IsRead);
+
+        foreach (var notification in notifications)
+        {
+            NotificationsList.Children.Add(CreateNotificationCard(notification));
+        }
+    }
+
+    private Border CreateNotificationCard(AppNotification notification)
+    {
+        var accentColor = notification.AccentColor;
+        var strokeColor = notification.IsRead
+            ? (Color)Application.Current!.Resources["Gray700"]
+            : accentColor;
+
+        var card = new Border
+        {
+            BackgroundColor = (Color)Application.Current!.Resources["DarkCard"],
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 },
+            Stroke = new SolidColorBrush(strokeColor),
+            StrokeThickness = 1,
+            Padding = 16,
+            Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Colors.Black),
+                Offset = new Point(0, 2),
+                Radius = 8,
+                Opacity = 0.15f
+            },
+            Opacity = notification.IsRead ? 0.7 : 1.0
+        };
+
+        var tapGesture = new TapGestureRecognizer();
+        tapGesture.Tapped += async (s, e) => await OnNotificationTapped(notification);
+        card.GestureRecognizers.Add(tapGesture);
+
+        var grid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
+            },
+            ColumnSpacing = 14
+        };
+
+        // Icon
+        var iconBorder = new Border
+        {
+            WidthRequest = 50,
+            HeightRequest = 50,
+            BackgroundColor = accentColor,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+            VerticalOptions = LayoutOptions.Start,
+            Content = new Label
+            {
+                Text = notification.Icon,
+                FontSize = 26,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            }
+        };
+        Grid.SetColumn(iconBorder, 0);
+        grid.Children.Add(iconBorder);
+
+        // Content
+        var content = new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center };
+        content.Children.Add(new Label
+        {
+            Text = notification.Title,
+            FontSize = 15,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = (Color)Application.Current.Resources["Gray100"]
+        });
+        content.Children.Add(new Label
+        {
+            Text = notification.Message,
+            FontSize = 13,
+            TextColor = (Color)Application.Current.Resources["Gray300"],
+            LineBreakMode = LineBreakMode.WordWrap,
+            MaxLines = 2
+        });
+        content.Children.Add(new Label
+        {
+            Text = notification.TimeAgo,
+            FontSize = 11,
+            TextColor = (Color)Application.Current.Resources["Gray500"]
+        });
+        Grid.SetColumn(content, 1);
+        grid.Children.Add(content);
+
+        // Unread dot
+        if (!notification.IsRead)
+        {
+            var dot = new Border
+            {
+                WidthRequest = 10,
+                HeightRequest = 10,
+                BackgroundColor = accentColor,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
+                VerticalOptions = LayoutOptions.Start,
+                Margin = new Thickness(0, 4, 0, 0)
+            };
+            Grid.SetColumn(dot, 2);
+            grid.Children.Add(dot);
+        }
+
+        card.Content = grid;
+        return card;
+    }
+
+    private void ShowEmptyState()
+    {
+        NotificationsList.IsVisible = false;
+        ActionButtons.IsVisible = false;
+        EmptyState.IsVisible = true;
+    }
+
+    #endregion
+
     #region Notification Actions
 
-    private void OnShowNotificationsClicked(object sender, EventArgs e)
+    private async Task OnNotificationTapped(AppNotification notification)
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Show Notifications clicked");
-            
-            // Toggle notifications section visibility
-            NotificationsSection.IsVisible = !NotificationsSection.IsVisible;
-            
-            // Scroll to top to show notifications
-            if (NotificationsSection.IsVisible)
-            {
-                MainScrollView.ScrollToAsync(0, 0, true);
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnShowNotificationsClicked: {ex.Message}");
-        }
-    }
+            Debug.WriteLine($"[InboxPage] Notification tapped: {notification.Id} - {notification.Title}");
 
-    private void OnHideNotificationsClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Hide Notifications clicked");
-            NotificationsSection.IsVisible = false;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnHideNotificationsClicked: {ex.Message}");
-        }
-    }
-
-    private async void OnNotificationItemClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Notification item clicked");
-            
             var action = await DisplayActionSheet(
-                "Notification Actions", 
-                "Cancel", 
+                notification.Title,
+                "Cancel",
                 null,
-                "Mark as Read",
-                "View Details", 
-                "Delete",
-                "Mute Similar"
+                notification.IsRead ? "Mark as Unread" : "Mark as Read",
+                "Delete"
             );
 
             switch (action)
             {
                 case "Mark as Read":
-                    await DisplayAlert("Marked as Read", "Notification marked as read.", "OK");
-                    break;
-                case "View Details":
-                    await DisplayAlert("Notification Details", "Detailed notification view functionality coming soon!\n\nYou'll be able to see full notification information and take relevant actions.", "OK");
-                    break;
-                case "Delete":
-                    bool confirm = await DisplayAlert("Delete", "Are you sure you want to delete this notification?", "Yes", "No");
-                    if (confirm)
+                    var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
+                    if (readSuccess)
                     {
-                        await DisplayAlert("Deleted", "Notification has been deleted.", "OK");
+                        notification.IsRead = true;
+                        notification.ReadAt = DateTime.UtcNow;
+                        UnreadCount = Math.Max(0, UnreadCount - 1);
+                        ApplyFilter();
                     }
                     break;
-                case "Mute Similar":
-                    await DisplayAlert("Muted", "You won't receive similar notifications anymore.", "OK");
+
+                case "Mark as Unread":
+                    // Backend doesn't have an "unread" endpoint yet, just refresh
+                    await LoadNotificationsAsync();
+                    break;
+
+                case "Delete":
+                    bool confirm = await DisplayAlert("Delete", "Delete this notification?", "Yes", "No");
+                    if (confirm)
+                    {
+                        var deleteSuccess = await _notificationApi.DeleteNotificationAsync(notification.Id);
+                        if (deleteSuccess)
+                        {
+                            _allNotifications.Remove(notification);
+                            if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
+                            ApplyFilter();
+                        }
+                    }
                     break;
             }
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnNotificationItemClicked: {ex.Message}");
+            Debug.WriteLine($"[InboxPage] Error in OnNotificationTapped: {ex.Message}");
             await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
         }
     }
@@ -136,95 +369,37 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Mark All Read clicked");
-            
+            if (UnreadCount == 0)
+            {
+                await DisplayAlert("All Caught Up", "You have no unread notifications.", "OK");
+                return;
+            }
+
             bool confirm = await DisplayAlert(
-                "Mark All as Read", 
-                "Mark all notifications as read?", 
-                "Yes", 
+                "Mark All as Read",
+                $"Mark all {UnreadCount} notifications as read?",
+                "Yes",
                 "No"
             );
-            
+
             if (confirm)
             {
-                await DisplayAlert("Success", "All notifications marked as read.", "OK");
-                // TODO: Update notification badge count
-                NotificationsSection.IsVisible = false;
+                var userId = await _authService.GetUserIdAsync();
+                if (userId.HasValue)
+                {
+                    var success = await _notificationApi.MarkAllAsReadAsync(userId.Value);
+                    if (success)
+                    {
+                        foreach (var n in _allNotifications) { n.IsRead = true; n.ReadAt = DateTime.UtcNow; }
+                        UnreadCount = 0;
+                        ApplyFilter();
+                    }
+                }
             }
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnMarkAllReadClicked: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
-        }
-    }
-
-    #endregion
-
-    #region Document Actions
-
-    private async void OnAddDocumentClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Add Document clicked");
-            
-            var action = await DisplayActionSheet(
-                "Add Document", 
-                "Cancel", 
-                null,
-                "Upload Warranty",
-                "Upload Invoice", 
-                "Upload Certificate",
-                "Share Existing Document",
-                "Take Photo"
-            );
-
-            switch (action)
-            {
-                case "Upload Warranty":
-                    await DisplayAlert("Upload Warranty", "Warranty upload functionality coming soon!\n\nYou'll be able to upload warranty documents from your device.", "OK");
-                    break;
-                case "Upload Invoice":
-                    await DisplayAlert("Upload Invoice", "Invoice upload functionality coming soon!\n\nUpload purchase receipts and invoices.", "OK");
-                    break;
-                case "Upload Certificate":
-                    await DisplayAlert("Upload Certificate", "Certificate upload functionality coming soon!\n\nUpload authenticity certificates and related documents.", "OK");
-                    break;
-                case "Share Existing Document":
-                    await DisplayAlert("Share Document", "Document sharing functionality coming soon!\n\nShare your existing documents with contacts, service centers, or insurance companies.", "OK");
-                    break;
-                case "Take Photo":
-                    await DisplayAlert("Take Photo", "Camera functionality coming soon!\n\nTake photos of your documents directly from the app.", "OK");
-                    break;
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnAddDocumentClicked: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
-        }
-    }
-
-    #endregion
-
-    #region Chat Actions
-
-    private async void OnChatClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            System.Diagnostics.Debug.WriteLine("[InboxPage] Chat clicked");
-            
-            await DisplayAlert(
-                "Open Chat", 
-                "Chat conversation view coming soon!\n\nYou'll be able to:\n• View full conversation history\n• Send messages and files\n• Mark messages as read/unread\n• Archive conversations", 
-                "OK"
-            );
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[InboxPage] Error in OnChatClicked: {ex.Message}");
+            Debug.WriteLine($"[InboxPage] Error in OnMarkAllReadClicked: {ex.Message}");
             await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
         }
     }
@@ -233,14 +408,11 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
     #region Page Lifecycle
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        // Hide notifications section when page appears
-        if (NotificationsSection != null)
-        {
-            NotificationsSection.IsVisible = false;
-        }
+        UpdateFilterTabStyles();
+        await LoadNotificationsAsync();
     }
 
     #endregion
@@ -248,7 +420,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     #region INotifyPropertyChanged
 
     public new event PropertyChangedEventHandler? PropertyChanged;
-    
+
     protected new virtual void OnPropertyChanged(string propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

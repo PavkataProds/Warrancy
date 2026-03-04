@@ -1,4 +1,4 @@
-﻿using WarrancyBackend.Repositories;
+using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
 using WarrancyBackend.Data;
 using WarrancyBackend.Middleware;
@@ -67,6 +67,9 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<TemplateService>();
 builder.Services.AddScoped<IBlobStorageService, BlobStorageService>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddHostedService<NotificationSchedulerService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
 var clientId = builder.Configuration["AzureAdB2C:ClientId"];
@@ -112,8 +115,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 "00000003-0000-0000-c000-000000000000"  // Microsoft Graph (for backward compatibility)
             },
             ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,  // ✅ FULL SIGNATURE VALIDATION ENABLED
-            RequireSignedTokens = true,       // ✅ REQUIRE SIGNED TOKENS
+            ValidateIssuerSigningKey = true,  // ? FULL SIGNATURE VALIDATION ENABLED
+            RequireSignedTokens = true,       // ? REQUIRE SIGNED TOKENS
             ClockSkew = TimeSpan.FromMinutes(5),
             NameClaimType = "name",
             RoleClaimType = "roles"
@@ -123,7 +126,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.RefreshInterval = TimeSpan.FromMinutes(30);
         options.SaveToken = true;  // Save token for debugging
         
-        Console.WriteLine($"[Auth] ✅ Full security enabled: Signature validation ON, Signed tokens required");
+        Console.WriteLine($"[Auth] ? Full security enabled: Signature validation ON, Signed tokens required");
         Console.WriteLine($"[Auth] Configured to download CIAM signing keys");
 
         // Event handlers for debugging
@@ -131,7 +134,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             OnAuthenticationFailed = context =>
             {
-                Console.WriteLine($"[Auth] ❌ Authentication failed: {context.Exception.Message}");
+                Console.WriteLine($"[Auth] ? Authentication failed: {context.Exception.Message}");
                 Console.WriteLine($"[Auth] Exception Type: {context.Exception.GetType().Name}");
                 
                 if (context.Exception is SecurityTokenInvalidSignatureException)
@@ -164,7 +167,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
                 else if (context.Exception.Message.Contains("No security keys"))
                 {
-                    Console.WriteLine($"[Auth] ⚠️ CRITICAL: No signing keys downloaded!");
+                    Console.WriteLine($"[Auth] ?? CRITICAL: No signing keys downloaded!");
                     Console.WriteLine($"[Auth] Check metadata endpoint: {context.Options.MetadataAddress}");
                 }
                 
@@ -184,7 +187,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var appId = claims?.FirstOrDefault(c => c.Type == "appid" || c.Type == "azp")?.Value ?? "Unknown";
                 var sub = claims?.FirstOrDefault(c => c.Type == "sub")?.Value ?? "Unknown";
                 
-                Console.WriteLine($"[Auth] ✅ Token validated successfully!");
+                Console.WriteLine($"[Auth] ? Token validated successfully!");
                 Console.WriteLine($"[Auth] User: {name} ({email})");
                 Console.WriteLine($"[Auth] Subject (sub): {sub}");
                 Console.WriteLine($"[Auth] Issuer: {issuer}");
@@ -195,7 +198,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             },
             OnChallenge = context =>
             {
-                Console.WriteLine($"[Auth] ⚠️ Challenge: Error='{context.Error}', Description='{context.ErrorDescription}'");
+                Console.WriteLine($"[Auth] ?? Challenge: Error='{context.Error}', Description='{context.ErrorDescription}'");
                 return Task.CompletedTask;
             },
             OnMessageReceived = context =>
@@ -209,7 +212,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     if (parts.Length == 2 && parts[0] == "Bearer")
                     {
                         var token = parts[1];
-                        Console.WriteLine($"[Auth] 📨 Received Bearer token (length: {token.Length})");
+                        Console.WriteLine($"[Auth] ?? Received Bearer token (length: {token.Length})");
                         
                         // Decode token header
                         try
@@ -248,12 +251,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     }
                     else
                     {
-                        Console.WriteLine($"[Auth] ⚠️ Authorization header format invalid: '{authHeader}'");
+                        Console.WriteLine($"[Auth] ?? Authorization header format invalid: '{authHeader}'");
                     }
                 }
                 else
                 {
-                    Console.WriteLine($"[Auth] ⚠️ No Authorization header present");
+                    Console.WriteLine($"[Auth] ?? No Authorization header present");
                 }
                 return Task.CompletedTask;
             }
@@ -282,8 +285,8 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Optional: Auto-apply migrations on startup in production
-// ⚠️ Uncomment this ONLY for initial deployment or if you want automatic migrations
-// ⚠️ Can cause deployment delays if migrations are slow
+// ?? Uncomment this ONLY for initial deployment or if you want automatic migrations
+// ?? Can cause deployment delays if migrations are slow
 
 if (app.Environment.IsProduction())
 {
@@ -294,11 +297,11 @@ if (app.Environment.IsProduction())
         
         Console.WriteLine("[Database] Applying pending migrations...");
         dbContext.Database.Migrate();
-        Console.WriteLine("[Database] ✅ Migrations applied successfully");
+        Console.WriteLine("[Database] ? Migrations applied successfully");
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"[Database] ❌ Error applying migrations: {ex.Message}");
+        Console.WriteLine($"[Database] ? Error applying migrations: {ex.Message}");
         // Don't crash the app if migrations fail
     }
 }
@@ -318,7 +321,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 Console.WriteLine("[App] Application started successfully");
-Console.WriteLine("[Auth] 🔒 Running with FULL SECURITY - Signature validation enabled");
+Console.WriteLine("[Auth] ?? Running with FULL SECURITY - Signature validation enabled");
 Console.WriteLine("[Auth] Ready to validate API tokens from Azure AD");
 Console.WriteLine("[Database] Using connection: " + (builder.Environment.IsDevelopment() ? "LocalDB" : "Azure SQL"));
 

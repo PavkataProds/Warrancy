@@ -32,6 +32,9 @@ namespace WarrancyApplication.Views.Shared
             Routing.RegisterRoute("AddTemplatedDocument", typeof(AddTemplatedDocumentPage));
             Routing.RegisterRoute("EditTemplatedDocument", typeof(EditTemplatedDocumentPage));
             
+            // Settings routes
+            Routing.RegisterRoute("NotificationPreferences", typeof(Views.Settings.NotificationPreferencesPage));
+            
             // Test/Debug routes
             Routing.RegisterRoute("SubscriptionTest", typeof(Views.Settings.SubscriptionTestPage));
         }
