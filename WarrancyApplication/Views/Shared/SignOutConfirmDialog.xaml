@@ -131,9 +131,9 @@
                             Padding="0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#3d2a6b" Offset="0.0" />
-                                <GradientStop Color="#5d6e8a" Offset="0.5" />
-                                <GradientStop Color="#3a4a73" Offset="1.0" />
+                                <GradientStop Color="#7c3aed" Offset="0.0" />
+                                <GradientStop Color="#6d28d9" Offset="0.5" />
+                                <GradientStop Color="#5b21b6" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.Shadow>

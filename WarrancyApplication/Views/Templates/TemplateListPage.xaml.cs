@@ -14,7 +14,7 @@ public partial class TemplateListPage : ContentPage
     private ObservableCollection<DocumentTemplate> _allTemplates = new();
     private ObservableCollection<DocumentTemplate> _filteredTemplates = new();
     private bool _isRefreshing;
-    
+    private bool _hasLoadedOnce;
     public ObservableCollection<DocumentTemplate> FilteredTemplates => _filteredTemplates;
     
     public bool IsRefreshing
@@ -39,8 +39,18 @@ public partial class TemplateListPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        Debug.WriteLine("[TemplateListPage] OnAppearing - Loading templates");
-        await LoadTemplatesAsync();
+        
+        if (!_hasLoadedOnce)
+        {
+            Debug.WriteLine("[TemplateListPage] OnAppearing - Initial load");
+            _hasLoadedOnce = true;
+            await LoadTemplatesAsync();
+        }
+        else
+        {
+            Debug.WriteLine("[TemplateListPage] OnAppearing - Already loaded, refreshing filtered list only");
+            RefreshFilteredTemplates();
+        }
         
         // Start pulsing animation
         StartPulsingAnimation();
@@ -136,6 +146,8 @@ public partial class TemplateListPage : ContentPage
         await Navigation.PopAsync();
     }
 
+
+
     private async void OnCreateTemplateClicked(object sender, EventArgs e)
     {
         Debug.WriteLine("[TemplateListPage] Create template button clicked");
@@ -166,55 +178,124 @@ public partial class TemplateListPage : ContentPage
         }
     }
 
+    private DocumentTemplate? _menuTemplate;
+
     private async void OnTemplateMenuTapped(object sender, EventArgs e)
     {
         if (sender is Border border && border.BindingContext is DocumentTemplate template)
         {
             Debug.WriteLine($"[TemplateListPage] Menu tapped for template: {template.Name}");
+            _menuTemplate = template;
             
-            var action = await DisplayActionSheet(
-                $"Manage '{template.Name}'",
-                "Cancel",
-                "Delete",
-                "Edit Template",
-                "Duplicate",
-                "Create Document");
+            // Set title
+            MenuTitleLabel.Text = template.Name;
+            MenuSubtitleLabel.Text = "Choose an action";
+            
+            // Show overlay with animation
+            MenuOverlay.IsVisible = true;
+            MenuOverlay.Opacity = 0;
+            MenuCard.Opacity = 0;
+            MenuCard.TranslationY = 40;
+            
+            await Task.WhenAll(
+                MenuOverlay.FadeTo(1, 200, Easing.CubicOut),
+                MenuCard.FadeTo(1, 250, Easing.CubicOut),
+                MenuCard.TranslateTo(0, 0, 250, Easing.CubicOut)
+            );
+        }
+    }
 
-            try
+    private async Task HideMenuOverlay()
+    {
+        await Task.WhenAll(
+            MenuOverlay.FadeTo(0, 150, Easing.CubicIn),
+            MenuCard.FadeTo(0, 150, Easing.CubicIn),
+            MenuCard.TranslateTo(0, 20, 150, Easing.CubicIn)
+        );
+        MenuOverlay.IsVisible = false;
+        _menuTemplate = null;
+    }
+
+    private async void OnMenuOverlayDismiss(object sender, EventArgs e)
+    {
+        await HideMenuOverlay();
+    }
+
+    private async void OnMenuEditTapped(object sender, EventArgs e)
+    {
+        var template = _menuTemplate;
+        await HideMenuOverlay();
+        if (template == null) return;
+        
+        try
+        {
+            await Navigation.PushAsync(new TemplateBuilderPage(template.Id));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[TemplateListPage] Error editing template: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnMenuDuplicateTapped(object sender, EventArgs e)
+    {
+        var template = _menuTemplate;
+        await HideMenuOverlay();
+        if (template == null) return;
+        
+        try
+        {
+            var authService = Services.AuthenticationService.Instance;
+            var userId = await authService.GetUserIdAsync();
+            if (!userId.HasValue) return;
+            await DuplicateTemplateAsync(template, userId.Value);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[TemplateListPage] Error duplicating template: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnMenuCreateDocTapped(object sender, EventArgs e)
+    {
+        var template = _menuTemplate;
+        await HideMenuOverlay();
+        if (template == null) return;
+        
+        try
+        {
+            await Navigation.PushAsync(new AddTemplatedDocumentPage(template, async (doc) =>
             {
-                var authService = Services.AuthenticationService.Instance;
-                var userId = await authService.GetUserIdAsync();
-                if (!userId.HasValue) return;
+                var success = await TemplatedDocumentRepository.AddTemplatedDocumentAsync(doc);
+                return success;
+            }));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[TemplateListPage] Error creating document: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
 
-                switch (action)
-                {
-                    case "Edit Template":
-                        // TODO: Pass templateId via constructor or property when implemented
-                        await Navigation.PushAsync(new TemplateBuilderPage());
-                        break;
-
-                    case "Duplicate":
-                        await DuplicateTemplateAsync(template, userId.Value);
-                        break;
-
-                    case "Create Document":
-                        await Navigation.PushAsync(new AddTemplatedDocumentPage(template, async (doc) =>
-                        {
-                            var success = await TemplatedDocumentRepository.AddTemplatedDocumentAsync(doc);
-                            return success;
-                        }));
-                        break;
-
-                    case "Delete":
-                        await DeleteTemplateAsync(template, userId.Value);
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[TemplateListPage] Error handling menu action: {ex.Message}");
-                await DisplayAlert("Error", ex.Message, "OK");
-            }
+    private async void OnMenuDeleteTapped(object sender, EventArgs e)
+    {
+        var template = _menuTemplate;
+        await HideMenuOverlay();
+        if (template == null) return;
+        
+        try
+        {
+            var authService = Services.AuthenticationService.Instance;
+            var userId = await authService.GetUserIdAsync();
+            if (!userId.HasValue) return;
+            await DeleteTemplateAsync(template, userId.Value);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[TemplateListPage] Error deleting template: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
         }
     }
 

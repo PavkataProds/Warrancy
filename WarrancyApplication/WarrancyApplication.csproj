@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<!--
@@ -103,6 +103,7 @@
 		<MauiImage Include="Resources\Images\All_Items_page\*" />
 		<MauiImage Include="Resources\Images\other\*" />
 		<MauiImage Include="Resources\Images\Add_Document_Page\*" />
+		<MauiImage Include="Resources\Images\Templates_page\*" />
 		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
 
 		<!-- Tab bar icons: set BaseSize so MAUI scales them to ~25pt (correct tab icon size) -->
