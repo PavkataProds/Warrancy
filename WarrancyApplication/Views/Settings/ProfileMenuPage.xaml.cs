@@ -606,15 +606,15 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnNotificationsClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Notifications", 
-            "Notification settings coming soon!\n\n" +
-            "Features in development:\n" +
-            "• Expiration reminders\n" +
-            "• Document updates\n" +
-            "• Push notifications\n" +
-            "• Email preferences\n" +
-            "• Alert frequency", 
-            "OK");
+        try
+        {
+            await Navigation.PushAsync(new NotificationPreferencesPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to NotificationPreferencesPage: {ex.Message}");
+            await DisplayAlert("Error", "Could not open notification preferences.", "OK");
+        }
     }
 
     #endregion

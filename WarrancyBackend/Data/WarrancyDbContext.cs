@@ -4,6 +4,7 @@ using WarrancyBackend.Document;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Document.Element;
 using WarrancyBackend.Document.Template;
+using WarrancyBackend.Notification;
 
 namespace WarrancyBackend.Data
 {
@@ -34,6 +35,10 @@ namespace WarrancyBackend.Data
         // Templates
         public DbSet<DocumentTemplate> Templates { get; set; } = null!;
         public DbSet<TemplateField> TemplateFields { get; set; } = null!;
+
+        // Notifications
+        public DbSet<Notification.Notification> Notifications { get; set; } = null!;
+        public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -233,6 +238,48 @@ namespace WarrancyBackend.Data
                     .WithMany()
                     .HasForeignKey(t => t.TemplateId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Configure Notification entity
+            modelBuilder.Entity<Notification.Notification>(entity =>
+            {
+                entity.HasKey(n => n.Id);
+                entity.Property(n => n.UserId).IsRequired();
+                entity.Property(n => n.Type).IsRequired();
+                entity.Property(n => n.Priority).IsRequired().HasDefaultValue(NotificationPriority.Normal);
+                entity.Property(n => n.Title).IsRequired().HasMaxLength(255);
+                entity.Property(n => n.Message).IsRequired().HasMaxLength(1000);
+                entity.Property(n => n.IsRead).IsRequired().HasDefaultValue(false);
+                entity.Property(n => n.CreatedAt).IsRequired();
+                entity.Property(n => n.ReadAt).IsRequired(false);
+                entity.Property(n => n.ExpiresAt).IsRequired(false);
+                entity.Property(n => n.RelatedDocumentId).IsRequired(false);
+
+                entity.HasIndex(n => new { n.UserId, n.IsRead });
+                entity.HasIndex(n => n.CreatedAt);
+
+                entity.HasOne<User.User>()
+                    .WithMany()
+                    .HasForeignKey(n => n.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure NotificationPreference entity
+            modelBuilder.Entity<NotificationPreference>(entity =>
+            {
+                entity.HasKey(p => p.Id);
+                entity.Property(p => p.UserId).IsRequired();
+                entity.Property(p => p.NotificationType).IsRequired();
+                entity.Property(p => p.IsEnabled).IsRequired().HasDefaultValue(true);
+                entity.Property(p => p.ReminderDays).HasMaxLength(100).HasDefaultValue("30,14,1");
+                entity.Property(p => p.PushEnabled).IsRequired().HasDefaultValue(true);
+
+                entity.HasIndex(p => p.UserId);
+
+                entity.HasOne<User.User>()
+                    .WithMany()
+                    .HasForeignKey(p => p.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
