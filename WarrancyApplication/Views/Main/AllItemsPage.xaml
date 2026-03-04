@@ -447,22 +447,12 @@
                     </Border.Shadow>
 
                     <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="12" RowSpacing="8">
-                        <Border Grid.RowSpan="2" Grid.Column="0"
-                                WidthRequest="44" HeightRequest="44"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 14"
-                                BackgroundColor="#25ffffff"
-                                HorizontalOptions="Start"
-                                VerticalOptions="Start">
-                            <Grid>
-                                <Path Data="M 12,20 L 22,20 M 12,14 L 22,14 M 12,26 L 18,26"
-                                      Stroke="#c4b5fd"
-                                      StrokeThickness="2.5"
-                                      StrokeLineCap="Round"
-                                      HorizontalOptions="Center"
-                                      VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
+                        <Image Grid.RowSpan="2" Grid.Column="0"
+                               Source="server_not_available.png"
+                               WidthRequest="44" HeightRequest="44"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Start"
+                               VerticalOptions="Start" />
 
                         <Label Grid.Row="0" Grid.Column="1"
                                Text="{Binding OutageTitle}"

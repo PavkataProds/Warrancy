@@ -20,12 +20,20 @@ public partial class TemplateBuilderPage : ContentPage
         InitializeComponent();
     }
 
+    public TemplateBuilderPage(Guid templateId) : this()
+    {
+        _templateId = templateId;
+        _isEditMode = true;
+    }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         
-        // TODO: If editing existing template, _templateId should be set via constructor
-        // For now, we only support creating new templates when navigating without Shell
+        if (_isEditMode && _templateId.HasValue)
+        {
+            await LoadTemplateForEditingAsync(_templateId.Value);
+        }
         
         UpdateEmptyState();
     }
@@ -59,7 +67,7 @@ public partial class TemplateBuilderPage : ContentPage
                 // Render all fields
                 foreach (var field in _fields)
                 {
-                    AddFieldCard(field);
+                    AddInlineFieldCard(field);
                 }
                 
                 UpdateFieldCount();
@@ -73,271 +81,307 @@ public partial class TemplateBuilderPage : ContentPage
         }
     }
 
-    private async void OnAddFieldClicked(object sender, EventArgs e)
+    private static readonly List<string> _fieldTypeDisplayNames = new()
     {
-        var fieldName = await DisplayPromptAsync(
-            "New Field",
-            "Enter field name:",
-            placeholder: "e.g., Serial Number");
+        "Text", "Text Area", "Number", "Date", "Yes/No",
+        "Dropdown", "Email", "Phone", "URL", "Currency",
+        "Image Upload", "File Upload"
+    };
 
-        if (string.IsNullOrWhiteSpace(fieldName))
-            return;
-
-        // Check for duplicate names
-        if (_fields.Any(f => f.FieldName.Equals(fieldName, StringComparison.OrdinalIgnoreCase)))
-        {
-            await DisplayAlert("Duplicate Field", "A field with this name already exists.", "OK");
-            return;
-        }
-
-        var fieldLabel = await DisplayPromptAsync(
-            "Field Label",
-            "Enter display label:",
-            initialValue: fieldName,
-            placeholder: "What users will see");
-
-        if (string.IsNullOrWhiteSpace(fieldLabel))
-            fieldLabel = fieldName;
-
-        var fieldType = await DisplayActionSheet(
-            "Select Field Type",
-            "Cancel",
-            null,
-            "Text",
-            "Text Area",
-            "Number",
-            "Date",
-            "Boolean (Yes/No)",
-            "Dropdown",
-            "Email",
-            "Phone",
-            "URL",
-            "Currency",
-            "Image Upload",
-            "File Upload");
-
-        if (fieldType == "Cancel" || string.IsNullOrEmpty(fieldType))
-            return;
-
-        var isRequired = await DisplayAlert(
-            "Required Field",
-            "Is this field required?",
-            "Yes",
-            "No");
-
-        var newField = new TemplateField
+    private void OnAddFieldClicked(object sender, EventArgs e)
+    {
+        var field = new TemplateField
         {
             Id = Guid.NewGuid(),
-            FieldName = fieldName,
-            FieldLabel = fieldLabel,
-            Type = ParseFieldType(fieldType),
-            IsRequired = isRequired,
+            FieldName = $"field_{_fields.Count + 1}",
+            FieldLabel = $"Field {_fields.Count + 1}",
+            Type = FieldType.Text,
+            IsRequired = false,
             Order = _fields.Count
         };
 
-        // Handle dropdown options
-        if (newField.Type == FieldType.Dropdown)
-        {
-            var options = await DisplayPromptAsync(
-                "Dropdown Options",
-                "Enter options separated by commas:",
-                placeholder: "Option 1, Option 2, Option 3");
-
-            if (!string.IsNullOrWhiteSpace(options))
-            {
-                newField.Options = new FieldOptions
-                {
-                    DropdownValues = options.Split(',').Select(o => o.Trim()).ToList()
-                };
-            }
-        }
-
-        _fields.Add(newField);
-        AddFieldCard(newField);
+        _fields.Add(field);
+        AddInlineFieldCard(field);
         UpdateFieldCount();
         UpdateEmptyState();
     }
 
-    private void AddFieldCard(TemplateField field)
+    private void AddInlineFieldCard(TemplateField field)
     {
         var card = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#3d4f6a"),
-            Padding = new Thickness(14),
+            Padding = new Thickness(16, 14),
             Margin = new Thickness(0, 4),
-            BackgroundColor = Color.FromArgb("#1a2332")
+            Stroke = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new GradientStop(Color.FromArgb("#35c9a84c"), 0),
+                    new GradientStop(Color.FromArgb("#20e8d5a0"), 0.5f),
+                    new GradientStop(Color.FromArgb("#35c9a84c"), 1)
+                }, new Point(0, 0), new Point(1, 1)
+            ),
+            Background = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new GradientStop(Color.FromArgb("#C01a1040"), 0),
+                    new GradientStop(Color.FromArgb("#B0180e35"), 0.5f),
+                    new GradientStop(Color.FromArgb("#C01a1040"), 1)
+                }, new Point(0, 0), new Point(1, 1)
+            )
         };
 
-        var grid = new Grid
+        var mainStack = new StackLayout { Spacing = 10 };
+
+        // ── Header row: field number badge + delete button ──
+        var headerGrid = new Grid
         {
             ColumnDefinitions =
             {
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                new ColumnDefinition { Width = GridLength.Auto },
-                new ColumnDefinition { Width = GridLength.Auto }
-            },
-            ColumnSpacing = 10
-        };
-
-        // Field info
-        var infoStack = new StackLayout
-        {
-            Spacing = 4
-        };
-
-        var nameLabel = new Label
-        {
-            Text = field.FieldLabel,
-            FontSize = 15,
-            FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#f0f4ff")
-        };
-
-        var detailsLabel = new Label
-        {
-            TextColor = Color.FromArgb("#a0aec0"),
-            FontSize = 12
-        };
-        detailsLabel.FormattedText = new FormattedString();
-        detailsLabel.FormattedText.Spans.Add(new Span
-        {
-            Text = $"{GetFieldTypeDisplay(field.Type)}",
-            TextColor = Color.FromArgb("#10b981"),
-            FontAttributes = FontAttributes.Bold
-        });
-        detailsLabel.FormattedText.Spans.Add(new Span
-        {
-            Text = field.IsRequired ? " � Required" : " � Optional",
-            TextColor = Color.FromArgb("#a0aec0")
-        });
-
-        infoStack.Children.Add(nameLabel);
-        infoStack.Children.Add(detailsLabel);
-
-        Grid.SetColumn(infoStack, 0);
-        grid.Children.Add(infoStack);
-
-        // Edit button
-        var editButton = new Border
-        {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            StrokeThickness = 1,
-            Stroke = Color.FromArgb("#4c5d7a"),
-            BackgroundColor = Color.FromArgb("#2a3648"),
-            WidthRequest = 36,
-            HeightRequest = 36,
-            Content = new Label
-            {
-                Text = "??",
-                FontSize = 16,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
             }
         };
-        editButton.GestureRecognizers.Add(new TapGestureRecognizer
-        {
-            Command = new Command(async () => await OnEditFieldClicked(field))
-        });
-        Grid.SetColumn(editButton, 1);
-        grid.Children.Add(editButton);
 
-        // Delete button
+        var fieldNumberLabel = new Label
+        {
+            Text = $"Field #{_fields.IndexOf(field) + 1}",
+            FontSize = 13,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#c9a84c"),
+            VerticalOptions = LayoutOptions.Center
+        };
+        Grid.SetColumn(fieldNumberLabel, 0);
+
         var deleteButton = new Border
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#dc2626"),
-            BackgroundColor = Color.FromArgb("#7f1d1d"),
-            WidthRequest = 36,
-            HeightRequest = 36,
+            Stroke = Color.FromArgb("#40c97070"),
+            BackgroundColor = Color.FromArgb("#18c97070"),
+            WidthRequest = 30,
+            HeightRequest = 30,
             Content = new Label
             {
-                Text = "???",
-                FontSize = 16,
+                Text = "✕",
+                FontSize = 13,
+                TextColor = Color.FromArgb("#c97070"),
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center
             }
         };
         deleteButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await OnDeleteFieldClicked(field, card))
+            Command = new Command(() => OnDeleteFieldInline(field, card))
         });
-        Grid.SetColumn(deleteButton, 2);
-        grid.Children.Add(deleteButton);
+        Grid.SetColumn(deleteButton, 1);
 
-        card.Content = grid;
+        headerGrid.Children.Add(fieldNumberLabel);
+        headerGrid.Children.Add(deleteButton);
+        mainStack.Children.Add(headerGrid);
+
+        // ── Gold shimmer separator ──
+        mainStack.Children.Add(new Border
+        {
+            HeightRequest = 1,
+            StrokeThickness = 0,
+            Margin = new Thickness(0, 2),
+            Background = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new GradientStop(Colors.Transparent, 0),
+                    new GradientStop(Color.FromArgb("#8a7340"), 0.15f),
+                    new GradientStop(Color.FromArgb("#e8d5a0"), 0.5f),
+                    new GradientStop(Color.FromArgb("#8a7340"), 0.85f),
+                    new GradientStop(Colors.Transparent, 1)
+                }, new Point(0, 0), new Point(1, 0)
+            )
+        });
+
+        // ── Field Label entry ──
+        mainStack.Children.Add(new Label
+        {
+            Text = "Label",
+            FontSize = 12,
+            TextColor = Color.FromArgb("#8a7d5a")
+        });
+
+        var labelEntry = new Entry
+        {
+            Text = field.FieldLabel,
+            Placeholder = "Enter field label...",
+            BackgroundColor = Colors.Transparent,
+            TextColor = Color.FromArgb("#e8d5a0"),
+            PlaceholderColor = Color.FromArgb("#8a7d5a"),
+            FontSize = 14
+        };
+        labelEntry.TextChanged += (s, e) =>
+        {
+            if (!string.IsNullOrWhiteSpace(e.NewTextValue))
+            {
+                field.FieldLabel = e.NewTextValue;
+                field.FieldName = e.NewTextValue.ToLower().Replace(" ", "_");
+            }
+        };
+        var labelEntryBorder = CreateGoldInputBorder();
+        labelEntryBorder.Content = labelEntry;
+        mainStack.Children.Add(labelEntryBorder);
+
+        // ── Type picker + Required switch row ──
+        var typeRequiredGrid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(new GridLength(1, GridUnitType.Star)),
+                new ColumnDefinition(GridLength.Auto)
+            },
+            ColumnSpacing = 12
+        };
+
+        // Type picker
+        var typeStack = new StackLayout { Spacing = 4 };
+        typeStack.Children.Add(new Label
+        {
+            Text = "Type",
+            FontSize = 12,
+            TextColor = Color.FromArgb("#8a7d5a")
+        });
+
+        var typePicker = new Picker
+        {
+            ItemsSource = _fieldTypeDisplayNames,
+            SelectedItem = GetFieldTypeDisplay(field.Type),
+            TextColor = Color.FromArgb("#e8d5a0"),
+            BackgroundColor = Colors.Transparent,
+            FontSize = 14,
+            TitleColor = Color.FromArgb("#8a7d5a"),
+            Title = "Select type"
+        };
+
+        // Dropdown options container (conditionally visible)
+        var dropdownOptionsStack = new StackLayout
+        {
+            Spacing = 4,
+            IsVisible = field.Type == FieldType.Dropdown
+        };
+        dropdownOptionsStack.Children.Add(new Label
+        {
+            Text = "Options (comma-separated)",
+            FontSize = 12,
+            TextColor = Color.FromArgb("#8a7d5a")
+        });
+        var dropdownEntry = new Entry
+        {
+            Text = field.Options?.DropdownValues != null
+                ? string.Join(", ", field.Options.DropdownValues)
+                : "",
+            Placeholder = "Option 1, Option 2, Option 3",
+            BackgroundColor = Colors.Transparent,
+            TextColor = Color.FromArgb("#e8d5a0"),
+            PlaceholderColor = Color.FromArgb("#8a7d5a"),
+            FontSize = 13
+        };
+        dropdownEntry.TextChanged += (s, e) =>
+        {
+            field.Options ??= new FieldOptions();
+            field.Options.DropdownValues = (e.NewTextValue ?? "")
+                .Split(',')
+                .Select(o => o.Trim())
+                .Where(o => !string.IsNullOrEmpty(o))
+                .ToList();
+        };
+        var dropdownEntryBorder = CreateGoldInputBorder();
+        dropdownEntryBorder.Content = dropdownEntry;
+        dropdownOptionsStack.Children.Add(dropdownEntryBorder);
+
+        typePicker.SelectedIndexChanged += (s, e) =>
+        {
+            if (typePicker.SelectedIndex >= 0)
+            {
+                field.Type = ParseFieldType(_fieldTypeDisplayNames[typePicker.SelectedIndex]);
+                dropdownOptionsStack.IsVisible = field.Type == FieldType.Dropdown;
+
+                if (field.Type == FieldType.Dropdown && field.Options == null)
+                {
+                    field.Options = new FieldOptions { DropdownValues = new List<string>() };
+                }
+            }
+        };
+
+        var typePickerBorder = CreateGoldInputBorder();
+        typePickerBorder.Padding = new Thickness(6, 0);
+        typePickerBorder.Content = typePicker;
+        typeStack.Children.Add(typePickerBorder);
+        Grid.SetColumn(typeStack, 0);
+
+        // Required switch
+        var requiredStack = new StackLayout { Spacing = 4, VerticalOptions = LayoutOptions.End };
+        requiredStack.Children.Add(new Label
+        {
+            Text = "Required",
+            FontSize = 12,
+            TextColor = Color.FromArgb("#8a7d5a"),
+            HorizontalOptions = LayoutOptions.Center
+        });
+        var requiredSwitch = new Microsoft.Maui.Controls.Switch
+        {
+            IsToggled = field.IsRequired,
+            ThumbColor = Color.FromArgb("#c9a84c"),
+            OnColor = Color.FromArgb("#40c9a84c"),
+            HorizontalOptions = LayoutOptions.Center
+        };
+        requiredSwitch.Toggled += (s, e) => field.IsRequired = e.Value;
+        requiredStack.Children.Add(requiredSwitch);
+        Grid.SetColumn(requiredStack, 1);
+
+        typeRequiredGrid.Children.Add(typeStack);
+        typeRequiredGrid.Children.Add(requiredStack);
+        mainStack.Children.Add(typeRequiredGrid);
+
+        // ── Dropdown options (shown conditionally) ──
+        mainStack.Children.Add(dropdownOptionsStack);
+
+        card.Content = mainStack;
         FieldsContainer.Children.Add(card);
     }
 
-    private async Task OnEditFieldClicked(TemplateField field)
+    /// <summary>
+    /// Creates a reusable gold-bordered input container.
+    /// </summary>
+    private Border CreateGoldInputBorder()
     {
-        var action = await DisplayActionSheet(
-            $"Edit '{field.FieldLabel}'",
-            "Cancel",
-            null,
-            "Change Label",
-            "Toggle Required",
-            field.Type == FieldType.Dropdown ? "Edit Options" : null);
-
-        switch (action)
+        return new Border
         {
-            case "Change Label":
-                var newLabel = await DisplayPromptAsync(
-                    "Edit Label",
-                    "Enter new label:",
-                    initialValue: field.FieldLabel);
-                if (!string.IsNullOrWhiteSpace(newLabel))
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = 1,
+            Stroke = Color.FromArgb("#30c9a84c"),
+            Background = new LinearGradientBrush(
+                new GradientStopCollection
                 {
-                    field.FieldLabel = newLabel;
-                    RefreshFieldCards();
-                }
-                break;
-
-            case "Toggle Required":
-                field.IsRequired = !field.IsRequired;
-                RefreshFieldCards();
-                break;
-
-            case "Edit Options":
-                if (field.Type == FieldType.Dropdown && field.Options != null)
-                {
-                    var currentOptions = string.Join(", ", field.Options.DropdownValues ?? new List<string>());
-                    var newOptions = await DisplayPromptAsync(
-                        "Edit Options",
-                        "Enter options separated by commas:",
-                        initialValue: currentOptions);
-                    if (!string.IsNullOrWhiteSpace(newOptions))
-                    {
-                        field.Options.DropdownValues = newOptions.Split(',').Select(o => o.Trim()).ToList();
-                    }
-                }
-                break;
-        }
+                    new GradientStop(Color.FromArgb("#15100a20"), 0),
+                    new GradientStop(Color.FromArgb("#10181438"), 1)
+                }, new Point(0, 0), new Point(1, 1)
+            ),
+            Padding = new Thickness(10, 4)
+        };
     }
 
-    private async Task OnDeleteFieldClicked(TemplateField field, Border card)
+    private void OnDeleteFieldInline(TemplateField field, Border card)
     {
-        var confirm = await DisplayAlert(
-            "Delete Field",
-            $"Remove '{field.FieldLabel}' from template?",
-            "Delete",
-            "Cancel");
+        _fields.Remove(field);
+        FieldsContainer.Children.Remove(card);
+        UpdateFieldCount();
+        UpdateEmptyState();
 
-        if (confirm)
+        // Reorder remaining fields
+        for (int i = 0; i < _fields.Count; i++)
         {
-            _fields.Remove(field);
-            FieldsContainer.Children.Remove(card);
-            UpdateFieldCount();
-            UpdateEmptyState();
-            
-            // Reorder remaining fields
-            for (int i = 0; i < _fields.Count; i++)
-            {
-                _fields[i].Order = i;
-            }
+            _fields[i].Order = i;
         }
+
+        // Refresh to update field numbers
+        RefreshFieldCards();
     }
 
     private void RefreshFieldCards()
@@ -345,7 +389,7 @@ public partial class TemplateBuilderPage : ContentPage
         FieldsContainer.Children.Clear();
         foreach (var field in _fields.OrderBy(f => f.Order))
         {
-            AddFieldCard(field);
+            AddInlineFieldCard(field);
         }
     }
 

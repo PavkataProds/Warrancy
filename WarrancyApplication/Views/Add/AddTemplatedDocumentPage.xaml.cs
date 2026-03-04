@@ -42,16 +42,16 @@ public partial class AddTemplatedDocumentPage : ContentPage
             {
                 Text = labelText,
                 FontSize = 13,
-                TextColor = Color.FromArgb("#cbd5e1")
+                TextColor = Color.FromArgb("#c9a84c")
             });
 
             var inputBorder = new Border
             {
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
                 StrokeThickness = 1,
-                Stroke = Color.FromArgb("#4c5d7a"),
+                Stroke = Color.FromArgb("#40c9a84c"),
                 Padding = new Thickness(12, 8),
-                BackgroundColor = Color.FromArgb("#1a2332")
+                BackgroundColor = Color.FromArgb("#15100a20")
             };
 
             View control = field.Type switch
@@ -91,7 +91,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
             {
                 Text = "This template has no fields defined.",
                 FontSize = 14,
-                TextColor = Color.FromArgb("#94a3b8"),
+                TextColor = Color.FromArgb("#8a7d5a"),
                 HorizontalOptions = LayoutOptions.Center,
                 Margin = new Thickness(0, 20)
             });
@@ -112,8 +112,8 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Placeholder = field.Options?.Placeholder ?? field.FieldLabel,
             BackgroundColor = Colors.Transparent,
-            PlaceholderColor = Color.FromArgb("#64748b"),
-            TextColor = Color.FromArgb("#e0e7ff"),
+            PlaceholderColor = Color.FromArgb("#8a7d5a"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             FontSize = 14,
             Keyboard = keyboard,
             Text = field.DefaultValue ?? ""
@@ -126,8 +126,8 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Placeholder = field.Options?.Placeholder ?? field.FieldLabel,
             BackgroundColor = Colors.Transparent,
-            PlaceholderColor = Color.FromArgb("#64748b"),
-            TextColor = Color.FromArgb("#e0e7ff"),
+            PlaceholderColor = Color.FromArgb("#8a7d5a"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             FontSize = 14,
             HeightRequest = 80,
             AutoSize = EditorAutoSizeOption.TextChanges,
@@ -141,8 +141,8 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Placeholder = field.Options?.Placeholder ?? field.FieldLabel,
             BackgroundColor = Colors.Transparent,
-            PlaceholderColor = Color.FromArgb("#64748b"),
-            TextColor = Color.FromArgb("#e0e7ff"),
+            PlaceholderColor = Color.FromArgb("#8a7d5a"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             FontSize = 14,
             Keyboard = Keyboard.Numeric,
             Text = field.DefaultValue ?? ""
@@ -153,7 +153,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
     {
         return new DatePicker
         {
-            TextColor = Color.FromArgb("#e0e7ff"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             BackgroundColor = Colors.Transparent,
             FontSize = 14,
             Date = DateTime.TryParse(field.DefaultValue, out var d) ? d : DateTime.Today
@@ -169,8 +169,8 @@ public partial class AddTemplatedDocumentPage : ContentPage
         };
         var sw = new Switch
         {
-            OnColor = Color.FromArgb("#10b981"),
-            ThumbColor = Color.FromArgb("#e0e7ff"),
+            OnColor = Color.FromArgb("#c9a84c"),
+            ThumbColor = Color.FromArgb("#e8d5a0"),
             IsToggled = bool.TryParse(field.DefaultValue, out var b) && b
         };
         row.Children.Add(sw);
@@ -178,7 +178,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Text = field.FieldLabel,
             FontSize = 14,
-            TextColor = Color.FromArgb("#e0e7ff"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             VerticalOptions = LayoutOptions.Center
         });
 
@@ -191,7 +191,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
     {
         var picker = new Picker
         {
-            TextColor = Color.FromArgb("#e0e7ff"),
+            TextColor = Color.FromArgb("#e8d5a0"),
             FontSize = 14,
             Title = field.Options?.Placeholder ?? "Select..."
         };
@@ -345,7 +345,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Text = "No image selected",
             FontSize = 12,
-            TextColor = Color.FromArgb("#94a3b8"),
+            TextColor = Color.FromArgb("#8a7d5a"),
             HorizontalOptions = LayoutOptions.Center
         };
         container.Children.Add(statusLabel);
@@ -356,10 +356,10 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
+            Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Pick Image", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
+            BackgroundColor = Color.FromArgb("#18c9a84c"),
+            Content = new Label { Text = "Pick Image", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         pickButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -371,10 +371,10 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
+            Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Camera", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
+            BackgroundColor = Color.FromArgb("#18c9a84c"),
+            Content = new Label { Text = "Camera", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         cameraButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -386,11 +386,11 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#ef4444"),
+            Stroke = Color.FromArgb("#c97070"),
             Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#15ef4444"),
+            BackgroundColor = Color.FromArgb("#18c97070"),
             IsVisible = false,
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#ef4444"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -412,7 +412,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             Text = "No file selected",
             FontSize = 12,
-            TextColor = Color.FromArgb("#94a3b8"),
+            TextColor = Color.FromArgb("#8a7d5a"),
             HorizontalOptions = LayoutOptions.Center
         };
         container.Children.Add(statusLabel);
@@ -423,10 +423,10 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
+            Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Pick File", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
+            BackgroundColor = Color.FromArgb("#18c9a84c"),
+            Content = new Label { Text = "Pick File", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         pickButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -438,11 +438,11 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#ef4444"),
+            Stroke = Color.FromArgb("#c97070"),
             Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#15ef4444"),
+            BackgroundColor = Color.FromArgb("#18c97070"),
             IsVisible = false,
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#ef4444"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
