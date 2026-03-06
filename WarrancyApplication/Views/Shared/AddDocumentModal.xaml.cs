@@ -42,7 +42,7 @@ public partial class AddDocumentModal : ContentPage
         AddPointerInteraction(CustomBorder, CustomIconBorder);
     }
 
-    private void AddPointerInteraction(Border cardBorder, Border iconBorder)
+    private void AddPointerInteraction(Border cardBorder, View iconBorder)
     {
         var pointerGesture = new PointerGestureRecognizer();
         
@@ -110,7 +110,7 @@ public partial class AddDocumentModal : ContentPage
         }
     }
 
-    private async Task AnimateIconEntrance(Border iconBorder, int delay)
+    private async Task AnimateIconEntrance(View iconBorder, int delay)
     {
         if (iconBorder == null) return;
         
@@ -213,58 +213,11 @@ public partial class AddDocumentModal : ContentPage
     private async void OnCustomTapped(object sender, TappedEventArgs e)
     {
         await AnimateSelection(CustomBorder, CustomIconBorder);
-        
-        // Check subscription status before allowing access
-        try
-        {
-            var subscriptionClient = new Services.SubscriptionApiClient();
-            var status = await subscriptionClient.GetSubscriptionStatusAsync();
-            
-            if (status != null && status.Features.CanUseCustomTemplates)
-            {
-                // User has PRO - allow access to templates
-                SelectedType = DocumentTypeSelection.Custom;
-                await CloseModalWithAnimation();
-            }
-            else
-            {
-                // User is on Free tier - show upgrade prompt
-                await CloseModalWithAnimation();
-                await Task.Delay(300); // Wait for modal to close
-                
-                var upgrade = await Application.Current!.MainPage!.DisplayAlert(
-                    "?? Premium Feature",
-                    "Custom Templates are a PRO feature.\n\nUpgrade to PRO to:\n• Create unlimited custom templates\n• Design your own document types\n• Add custom fields and validation\n\nWould you like to test PRO features now?",
-                    "Go to Test Panel",
-                    "Maybe Later");
-                
-                if (upgrade)
-                {
-                    // Navigate to subscription test page using NavigationPage
-                    if (Application.Current?.MainPage is NavigationPage navPage)
-                    {
-                        await navPage.Navigation.PushAsync(new Views.Settings.SubscriptionTestPage());
-                    }
-                    else if (Application.Current?.MainPage is TabbedPage tabbedPage && tabbedPage.CurrentPage is NavigationPage currentNav)
-                    {
-                        await currentNav.Navigation.PushAsync(new Views.Settings.SubscriptionTestPage());
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AddDocumentModal] Error checking subscription: {ex.Message}");
-            // On error, still show the feature but with warning
-            await CloseModalWithAnimation();
-            await Task.Delay(300);
-            
-            await Application.Current!.MainPage!.DisplayAlert(
-                "Connection Error",
-                "Could not verify subscription status. This feature requires PRO membership.",
-                "OK");
-        }
+        SelectedType = DocumentTypeSelection.Custom;
+        await CloseModalWithAnimation();
+        // Navigation to TemplateListPage is handled by the calling page after the modal closes
     }
+
 
     private async void OnBackgroundTapped(object sender, TappedEventArgs e)
     {
@@ -272,7 +225,7 @@ public partial class AddDocumentModal : ContentPage
         await CloseModalWithAnimation();
     }
 
-    private async Task AnimateSelection(Border? cardBorder, Border? iconBorder)
+    private async Task AnimateSelection(Border? cardBorder, View? iconBorder)
     {
         if (cardBorder == null || iconBorder == null) return;
 

@@ -12,25 +12,29 @@ namespace WarrancyApplication.Models
         public required string Title { get; set; }
         public required string Message { get; set; }
         public Guid? RelatedDocumentId { get; set; }
+        public string? DocumentImageUrl { get; set; }
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ReadAt { get; set; }
         public DateTime? ExpiresAt { get; set; }
 
+        /// <summary>
+        /// Returns the DocumentIcons.xaml ControlTemplate resource key for the type-appropriate icon,
+        /// or null for SystemAnnouncement (which uses bell.png).
+        /// </summary>
         [JsonIgnore]
-        public string Icon => Type switch
+        public string? DocumentIconTemplateKey => Type switch
         {
-            NotificationType.WarrantyExpiring => "??",
-            NotificationType.WarrantyExpired => "?",
-            NotificationType.CertificateExpiring => "??",
-            NotificationType.CertificateExpired => "?",
-            NotificationType.ContractEnding => "??",
-            NotificationType.ContractExpired => "?",
-            NotificationType.InvoiceDue => "??",
-            NotificationType.DocumentUploaded => "?",
-            NotificationType.SubscriptionExpiring => "?",
-            NotificationType.SystemAnnouncement => "??",
-            _ => "??"
+            NotificationType.WarrantyExpiring or
+            NotificationType.WarrantyExpired          => "WarrantyIconTemplate",
+            NotificationType.CertificateExpiring or
+            NotificationType.CertificateExpired       => "CertificateIconTemplate",
+            NotificationType.ContractEnding or
+            NotificationType.ContractExpired          => "ContractIconTemplate",
+            NotificationType.InvoiceDue               => "InvoiceIconTemplate",
+            NotificationType.DocumentUploaded or
+            NotificationType.SubscriptionExpiring     => "SimpleFileDocumentIconTemplate",
+            _                                         => null   // SystemAnnouncement
         };
 
         [JsonIgnore]

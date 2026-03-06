@@ -52,8 +52,16 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         {
             _documentType = value;
             OnPropertyChanged(nameof(DocumentType));
+            OnPropertyChanged(nameof(DocumentTypeDisplay));
         }
     }
+
+    public string DocumentTypeDisplay => DocumentType switch
+    {
+        "TemplatedDocument" => "Custom",
+        "SimpleFileDocument" => "File",
+        _ => DocumentType
+    };
 
     private string _status = "";
     public string Status
@@ -630,6 +638,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                             .FirstOrDefault(t => t.Id == templatedDoc.TemplateId.Value);
                     }
 
+                    int imageCount = 0, fileCount = 0;
                     foreach (var kvp in templatedDoc.FieldValues)
                     {
                         var fieldLabel = kvp.Key;
@@ -648,12 +657,29 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
                         var fieldValue = kvp.Value?.ToString() ?? "N/A";
 
-                        // Check if this is an Image or File field and render accordingly
-                        if (fieldType == FieldType.Image && IsUrl(fieldValue))
+                        // When the template isn't cached, the key is a raw GUID — give it a
+                        // friendlier fallback label based on what the URL suggests.
+                        if (fieldLabel == kvp.Key && Guid.TryParse(kvp.Key, out _))
+                        {
+                            if (IsImageUrl(fieldValue))
+                                fieldLabel = imageCount++ == 0 ? "Image" : $"Image {imageCount}";
+                            else if (IsFileUrl(fieldValue))
+                                fieldLabel = fileCount++ == 0 ? "File" : $"File {fileCount}";
+                        }
+
+                        // Check if this is an Image or File field and render accordingly.
+                        // When fieldType is null (template not yet loaded into cache), fall back
+                        // to heuristics based on the blob storage container name in the URL.
+                        var isImageField = fieldType == FieldType.Image
+                            || (fieldType == null && IsImageUrl(fieldValue));
+                        var isFileField = fieldType == FieldType.File
+                            || (fieldType == null && IsFileUrl(fieldValue));
+
+                        if (isImageField && IsUrl(fieldValue))
                         {
                             AddImageSummaryField(container, fieldLabel, fieldValue);
                         }
-                        else if (fieldType == FieldType.File && IsUrl(fieldValue))
+                        else if (isFileField && IsUrl(fieldValue))
                         {
                             AddFileSummaryField(container, fieldLabel, fieldValue);
                         }
@@ -743,6 +769,19 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 value.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
     }
+
+    // Heuristic: blob container "warrancy-images" or common image extensions
+    private static bool IsImageUrl(string value) =>
+        IsUrl(value) && (value.Contains("/warrancy-images/", StringComparison.OrdinalIgnoreCase) ||
+                         value.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                         value.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                         value.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                         value.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                         value.EndsWith(".webp", StringComparison.OrdinalIgnoreCase));
+
+    // Heuristic: blob container "warrancy-files"
+    private static bool IsFileUrl(string value) =>
+        IsUrl(value) && value.Contains("/warrancy-files/", StringComparison.OrdinalIgnoreCase);
 
     private void AddImageSummaryField(StackLayout container, string label, string imageUrl)
     {
@@ -1219,9 +1258,9 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 IconGradientEnd = Color.FromArgb("#312e81");
                 break;
             case "TemplatedDocument":
-                // Green/teal for custom templates
-                IconGradientStart = Color.FromArgb("#10b981");
-                IconGradientEnd = Color.FromArgb("#065f46");
+                // Rich gold → deep purple for premium feel
+                IconGradientStart = Color.FromArgb("#d4a843");
+                IconGradientEnd = Color.FromArgb("#7a4f10");
                 break;
             default:
                 IconGradientStart = Color.FromArgb("#4b5563");

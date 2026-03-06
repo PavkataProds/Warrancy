@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.EditProfileSheet"
+             BackgroundColor="Transparent">
+
+    <!-- Semi-transparent dark background overlay -->
+    <Grid BackgroundColor="#90000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+
+        <!-- Centered compact menu card -->
+        <Border x:Name="MenuBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                WidthRequest="320"
+                Margin="28"
+                StrokeShape="RoundRectangle 22"
+                StrokeThickness="1"
+                Stroke="#2d1f5e"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1a1040" Offset="0.0" />
+                    <GradientStop Color="#120a24" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource Black}"
+                        Offset="0,10"
+                        Radius="40"
+                        Opacity="0.7" />
+            </Border.Shadow>
+
+            <StackLayout Spacing="0">
+
+                <!-- Header -->
+                <StackLayout Spacing="5" Padding="24,20,24,16">
+                    <Label Text="Edit Profile"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           TextColor="#FFFFFF"
+                           HorizontalTextAlignment="Center" />
+                    <!-- Purple shimmer line -->
+                    <Border HeightRequest="2" Margin="0,6,0,0" StrokeThickness="0" Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#503d2a6b" Offset="0.15" />
+                                <GradientStop Color="#907c3aed" Offset="0.5" />
+                                <GradientStop Color="#503d2a6b" Offset="0.85" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </StackLayout>
+
+                <!-- Action rows -->
+                <StackLayout Spacing="8" Padding="16,0,16,8">
+
+                    <!-- Change Display Name -->
+                    <Border x:Name="ChangeNameButton"
+                            StrokeShape="RoundRectangle 50"
+                            StrokeThickness="1"
+                            Padding="0,13"
+                            BackgroundColor="Transparent">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#40ffffff" Offset="0.0" />
+                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
+                                <GradientStop Color="#40ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnChangeNameTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Change Display Name"
+                               FontSize="15"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                    <!-- Change Profile Photo -->
+                    <Border x:Name="ChangePhotoButton"
+                            StrokeShape="RoundRectangle 50"
+                            StrokeThickness="1"
+                            Padding="0,13"
+                            BackgroundColor="Transparent">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#40ffffff" Offset="0.0" />
+                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
+                                <GradientStop Color="#40ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnChangePhotoTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Change Profile Photo"
+                               FontSize="15"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                    <!-- Delete Account -->
+                    <Border x:Name="DeleteAccountButton"
+                            StrokeShape="RoundRectangle 50"
+                            StrokeThickness="1"
+                            Padding="0,13"
+                            BackgroundColor="Transparent">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#40ffffff" Offset="0.0" />
+                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
+                                <GradientStop Color="#40ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDeleteAccountTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Delete Account"
+                               FontSize="15"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                </StackLayout>
+
+                <!-- Cancel -->
+                <Border x:Name="CancelButton"
+                        StrokeShape="RoundRectangle 50"
+                        StrokeThickness="2"
+                        Padding="0,13"
+                        BackgroundColor="Transparent"
+                        Margin="16,14,16,16">
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#60ffffff" Offset="0.0" />
+                            <GradientStop Color="#90c0b8ff" Offset="0.5" />
+                            <GradientStop Color="#60ffffff" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCancelTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Cancel"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#94a3b8"
+                           HorizontalOptions="Center" />
+                </Border>
+
+            </StackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

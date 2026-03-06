@@ -7,10 +7,14 @@
              NavigationPage.HasNavigationBar="False"
              BackgroundColor="#0a0e1a">
     
-    <Grid RowDefinitions="Auto,*">
+    <Grid>
         
-        <!-- Gradient Background matching splash screen -->
-        <BoxView Grid.RowSpan="2">
+        <!-- ═══════════════════════════════════════════════ -->
+        <!--         AMBIENT BACKGROUND LAYERS              -->
+        <!-- ═══════════════════════════════════════════════ -->
+        
+        <!-- Gradient Background -->
+        <BoxView>
             <BoxView.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="#0a0e1a" Offset="0.0" />
@@ -21,7 +25,7 @@
         </BoxView>
 
         <!-- Subtle purple glow overlay - top -->
-        <BoxView Grid.RowSpan="2" Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
             <BoxView.Background>
                 <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
                     <GradientStop Color="#7c3aed" Offset="0.0" />
@@ -31,7 +35,7 @@
         </BoxView>
 
         <!-- Subtle purple glow overlay - bottom -->
-        <BoxView Grid.RowSpan="2" Opacity="0.05" VerticalOptions="End" HeightRequest="350">
+        <BoxView Opacity="0.05" VerticalOptions="End" HeightRequest="350">
             <BoxView.Background>
                 <RadialGradientBrush Center="0.7,0.85" Radius="0.6">
                     <GradientStop Color="#a855f7" Offset="0.0" />
@@ -40,98 +44,152 @@
             </BoxView.Background>
         </BoxView>
 
-        <!-- Top Bar with Inbox Title and Notifications -->
-        <Grid Grid.Row="0" Padding="20,20,20,12" ColumnDefinitions="*,Auto">
-            <!-- Title -->
-            <StackLayout Grid.Column="0" Orientation="Horizontal" Spacing="12">
-                <Label Text="📬" 
-                       FontSize="32" 
-                       VerticalOptions="Center" />
-                <StackLayout VerticalOptions="Center">
-                    <Label Text="Notifications" 
-                           FontSize="28" 
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource Gray100}" />
-                    <Label Text="Alerts &amp; reminders" 
-                           FontSize="13" 
-                           TextColor="{StaticResource Gray400}" />
-                </StackLayout>
-            </StackLayout>
-            
-            <!-- Notification Badge Button -->
-            <Grid Grid.Column="1" 
-                  WidthRequest="56" HeightRequest="56"
-                  VerticalOptions="Center"
-                  Padding="4">
-                <Border x:Name="NotificationButton"
-                        WidthRequest="48" HeightRequest="48" 
-                        BackgroundColor="{StaticResource DarkCard}"
-                        StrokeShape="RoundRectangle 14"
-                        Stroke="{StaticResource Gray700}"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnMarkAllReadClicked" />
-                    </Border.GestureRecognizers>
-                    <Label Text="✓" 
-                           FontSize="22" 
-                           TextColor="{StaticResource AccentLight}"
-                           HorizontalOptions="Center" 
-                           VerticalOptions="Center" />
-                </Border>
-                
-                <!-- Unread Badge -->
-                <Border x:Name="UnreadBadge"
-                        WidthRequest="20" HeightRequest="20" 
-                        BackgroundColor="{StaticResource Error}"
-                        StrokeShape="Ellipse"
-                        Stroke="{StaticResource DarkBackground}"
-                        StrokeThickness="2"
-                        HorizontalOptions="End"
-                        VerticalOptions="Start"
-                        IsVisible="{Binding HasUnread}">
-                    <Label x:Name="UnreadBadgeLabel"
-                           Text="{Binding UnreadCountText}" 
-                           FontSize="11" 
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource White}"
-                           HorizontalOptions="Center" 
-                           VerticalOptions="Center" />
-                </Border>
-            </Grid>
-        </Grid>
-
         <!-- Main Content with Pull-to-Refresh -->
-        <RefreshView Grid.Row="1" 
-                     x:Name="RefreshViewControl"
+        <RefreshView x:Name="RefreshViewControl"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding RefreshCommand}"
                      RefreshColor="{StaticResource AccentLight}">
             <ScrollView x:Name="MainScrollView">
-                <StackLayout Padding="20,8,20,20" Spacing="16">
+                <VerticalStackLayout Padding="20" Spacing="20">
 
-                    <!-- Filter Tabs -->
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--         PREMIUM HEADER CARD            -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <Border StrokeThickness="1"
+                            Stroke="#2d1f5e"
+                            StrokeShape="RoundRectangle 24"
+                            Padding="24,24">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#150e2b" Offset="0.0" />
+                                <GradientStop Color="#1a1040" Offset="0.4" />
+                                <GradientStop Color="#1e1345" Offset="0.7" />
+                                <GradientStop Color="#150e2b" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#7c3aed" 
+                                    Offset="0,10" 
+                                    Radius="28" 
+                                    Opacity="0.35" />
+                        </Border.Shadow>
+                        
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <!-- Title Area -->
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                                <Label Text="Inbox" 
+                                       FontSize="30" 
+                                       FontAttributes="Bold"
+                                       TextColor="White"
+                                       LineHeight="1.1">
+                                    <Label.Shadow>
+                                        <Shadow Brush="#7c3aed" 
+                                                Offset="0,2" 
+                                                Radius="20" 
+                                                Opacity="0.6" />
+                                    </Label.Shadow>
+                                </Label>
+                                <Label Text="Stay on top of your alerts" 
+                                       FontSize="13" 
+                                       FontAttributes="Italic"
+                                       TextColor="#a78bfa" 
+                                       Opacity="0.9" />
+                            </VerticalStackLayout>
+
+                            <!-- Bell / Mark All Read Button with Badge -->
+                            <Grid Grid.Column="1" VerticalOptions="Center"
+                                  WidthRequest="56" HeightRequest="56">
+                                <Border x:Name="NotificationButton"
+                                        WidthRequest="48" HeightRequest="48" 
+                                        StrokeShape="RoundRectangle 14"
+                                        Stroke="#4338ca"
+                                        StrokeThickness="1"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                            <GradientStop Color="#312e81" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnMarkAllReadClicked" />
+                                    </Border.GestureRecognizers>
+                                    <Image Source="bell.png"
+                                           WidthRequest="22" HeightRequest="22"
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                                
+                                <!-- Unread Badge -->
+                                <Border x:Name="UnreadBadge"
+                                        WidthRequest="22" HeightRequest="22" 
+                                        StrokeShape="Ellipse"
+                                        StrokeThickness="2"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="Start"
+                                        Margin="0,-2,-2,0"
+                                        IsVisible="{Binding HasUnread}">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#ef4444" Offset="0.0" />
+                                            <GradientStop Color="#dc2626" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Stroke>
+                                        <SolidColorBrush Color="#0a0e1a" />
+                                    </Border.Stroke>
+                                    <Label x:Name="UnreadBadgeLabel"
+                                           Text="{Binding UnreadCountText}" 
+                                           FontSize="10" 
+                                           FontAttributes="Bold"
+                                           TextColor="White"
+                                           HorizontalOptions="Center" 
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--         GLASS-MORPHISM FILTER TABS     -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <!-- Total Tab (active by default) -->
                         <Border x:Name="FilterAllTab"
-                                BackgroundColor="{StaticResource AccentDark}"
-                                StrokeShape="RoundRectangle 10"
-                                Stroke="Transparent"
-                                Padding="10,8">
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                Padding="12,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#4f46e5" Offset="0.0" />
+                                    <GradientStop Color="#4338ca" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Stroke>
+                                <SolidColorBrush Color="#6366f1" />
+                            </Border.Stroke>
+                            <Border.Shadow>
+                                <Shadow Brush="#4f46e5" Offset="0,3" Radius="10" Opacity="0.3" />
+                            </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnFilterAllClicked" />
                             </Border.GestureRecognizers>
                             <Label Text="All" 
                                    FontSize="13" 
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource White}"
+                                   TextColor="White"
                                    HorizontalOptions="Center" />
                         </Border>
+
+                        <!-- Unread Tab -->
                         <Border x:Name="FilterUnreadTab"
                                 Grid.Column="1"
                                 BackgroundColor="{StaticResource DarkCard}"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 12"
                                 Stroke="{StaticResource Gray700}"
-                                Padding="10,8">
+                                StrokeThickness="1"
+                                Padding="12,10">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnFilterUnreadClicked" />
                             </Border.GestureRecognizers>
@@ -141,12 +199,15 @@
                                    TextColor="{StaticResource Gray400}"
                                    HorizontalOptions="Center" />
                         </Border>
+
+                        <!-- Expiring Tab -->
                         <Border x:Name="FilterExpiringTab"
                                 Grid.Column="2"
                                 BackgroundColor="{StaticResource DarkCard}"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 12"
                                 Stroke="{StaticResource Gray700}"
-                                Padding="10,8">
+                                StrokeThickness="1"
+                                Padding="12,10">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnFilterExpiringClicked" />
                             </Border.GestureRecognizers>
@@ -158,64 +219,148 @@
                         </Border>
                     </Grid>
 
-                    <!-- Loading Indicator -->
-                    <StackLayout x:Name="LoadingSection" IsVisible="False" 
-                                 HorizontalOptions="Center" Spacing="10" Padding="0,40">
-                        <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}" />
-                        <Label Text="Loading notifications..." 
-                               FontSize="14" 
-                               TextColor="{StaticResource Gray400}"
-                               HorizontalOptions="Center" />
-                    </StackLayout>
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--         LOADING STATE (Premium)        -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <Border x:Name="LoadingSection" IsVisible="False"
+                            StrokeShape="RoundRectangle 20"
+                            Stroke="#2d1f5e"
+                            StrokeThickness="1"
+                            Padding="24,50">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#150e2b" Offset="0.0" />
+                                <GradientStop Color="#1a1040" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="16">
+                            <ActivityIndicator IsRunning="True" 
+                                               Color="{StaticResource AccentLight}"
+                                               WidthRequest="40"
+                                               HeightRequest="40" />
+                            <Label Text="Fetching your notifications..." 
+                                   FontSize="15" 
+                                   TextColor="{StaticResource Gray300}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="This won't take long" 
+                                   FontSize="12" 
+                                   TextColor="{StaticResource Gray500}"
+                                   HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
 
-                    <!-- Empty State -->
-                    <StackLayout x:Name="EmptyState" IsVisible="False" 
-                                 HorizontalOptions="Center" Spacing="12" Padding="0,60">
-                        <Label Text="🔔" 
-                               FontSize="56" 
-                               HorizontalOptions="Center" />
-                        <Label Text="No notifications yet" 
-                               FontSize="20" 
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--         EMPTY STATE (Premium)          -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <Border x:Name="EmptyState" IsVisible="False"
+                            StrokeShape="RoundRectangle 24"
+                            Stroke="#2d1f5e"
+                            StrokeThickness="1"
+                            Padding="32,50">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#150e2b" Offset="0.0" />
+                                <GradientStop Color="#1a1040" Offset="0.5" />
+                                <GradientStop Color="#150e2b" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#7c3aed" Offset="0,6" Radius="20" Opacity="0.2" />
+                        </Border.Shadow>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="16">
+                            <!-- Layered icon with glow -->
+                            <Grid HorizontalOptions="Center" 
+                                  WidthRequest="90" HeightRequest="90">
+                                <!-- Outer glow ring -->
+                                <Border WidthRequest="90" HeightRequest="90"
+                                        StrokeShape="RoundRectangle 28"
+                                        Stroke="Transparent"
+                                        Opacity="0.15"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                                    <Border.Background>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#7c3aed" Offset="0.3" />
+                                            <GradientStop Color="Transparent" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <!-- Icon container -->
+                                <Border WidthRequest="70" HeightRequest="70"
+                                        StrokeShape="RoundRectangle 22"
+                                        Stroke="#4338ca"
+                                        StrokeThickness="1.5"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#312e81" Offset="0.0" />
+                                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Image Source="notification.png" 
+                                           WidthRequest="34" HeightRequest="34"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           Opacity="0.9" />
+                                </Border>
+                            </Grid>
+                            
+                            <Label Text="All caught up!" 
+                                   FontSize="22" 
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Gray100}"
+                                   HorizontalOptions="Center">
+                                <Label.Shadow>
+                                    <Shadow Brush="#7c3aed" Offset="0,1" Radius="12" Opacity="0.4" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label Text="When your warranties, certificates, or contracts&#10;are about to expire, you'll see alerts here." 
+                                   FontSize="14" 
+                                   TextColor="{StaticResource Gray400}"
+                                   HorizontalOptions="Center"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.4" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--         NOTIFICATIONS LIST             -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <StackLayout x:Name="NotificationsList" Spacing="12" />
+
+                    <!-- ═══════════════════════════════════════ -->
+                    <!--   MARK ALL AS READ ACTION BUTTON       -->
+                    <!-- ═══════════════════════════════════════ -->
+                    <Border x:Name="ActionButtons" IsVisible="False"
+                            StrokeShape="RoundRectangle 16"
+                            Stroke="#4338ca"
+                            StrokeThickness="1"
+                            Padding="18,14"
+                            Margin="0,4,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#312e81" Offset="0.0" />
+                                <GradientStop Color="#4338ca" Offset="0.5" />
+                                <GradientStop Color="#312e81" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow>
+                            <Shadow Brush="#4338ca" Offset="0,4" Radius="14" Opacity="0.3" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMarkAllReadClicked" />
+                        </Border.GestureRecognizers>
+                        
+                        <Label Text="Mark all as read" 
+                               FontSize="15"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Gray300}"
+                               TextColor="White"
                                HorizontalOptions="Center" />
-                        <Label Text="When your warranties, certificates, or contracts&#10;are about to expire, you'll see alerts here." 
-                               FontSize="14" 
-                               TextColor="{StaticResource Gray500}"
-                               HorizontalOptions="Center"
-                               HorizontalTextAlignment="Center"
-                               LineBreakMode="WordWrap" />
-                    </StackLayout>
+                    </Border>
 
-                    <!-- Notifications List (data-driven) -->
-                    <StackLayout x:Name="NotificationsList" Spacing="10" />
-
-                    <!-- Mark All as Read / Clear All Buttons -->
-                    <StackLayout x:Name="ActionButtons" IsVisible="False" Spacing="8" Margin="0,4,0,0">
-                        <Border BackgroundColor="{StaticResource DarkCard}" 
-                                StrokeShape="RoundRectangle 12"
-                                Stroke="{StaticResource Gray700}"
-                                Padding="16,12">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMarkAllReadClicked" />
-                            </Border.GestureRecognizers>
-                            <StackLayout Orientation="Horizontal" 
-                                         Spacing="10" 
-                                         HorizontalOptions="Center">
-                                <Label Text="Mark All as Read" 
-                                       FontSize="15"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource AccentLight}"
-                                       VerticalOptions="Center" />
-                                <Label Text="✓" 
-                                       FontSize="18" 
-                                       TextColor="{StaticResource AccentLight}"
-                                       VerticalOptions="Center" />
-                            </StackLayout>
-                        </Border>
-                    </StackLayout>
-
-                </StackLayout>
+                </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
     </Grid>

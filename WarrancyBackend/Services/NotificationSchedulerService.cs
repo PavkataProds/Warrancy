@@ -248,7 +248,7 @@ namespace WarrancyBackend.Services
                             Type = expiringType,
                             Priority = days <= 1 ? NotificationPriority.Urgent : days <= 7 ? NotificationPriority.High : NotificationPriority.Normal,
                             Title = $"{char.ToUpper(itemType[0])}{itemType.Substring(1)} Expiring in {days} Day{(days == 1 ? "" : "s")}",
-                            Message = $"Your {itemType} for \"{itemName}\" expires in {days} day{(days == 1 ? "" : "s")}. Consider renewal options.",
+                            Message = $"Your {itemType} for \"{itemName}\" expires in {days} day{(days == 1 ? "" : "s")}.",
                             RelatedDocumentId = documentId,
                             ExpiresAt = DateTime.UtcNow.AddDays(30)
                         });

@@ -80,17 +80,13 @@ public partial class AddCertificatePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
-        var dialog = new UnsavedChangesDialog();
-        await Navigation.PushModalAsync(dialog, animated: false);
-        
-        var shouldSave = await dialog.ShowAsync();
-        await Navigation.PopModalAsync(animated: false);
-        
-        if (shouldSave)
-        {
-            await AddCertificateAsync();
-        }
-        else
+        var discard = await DisplayAlert(
+            "Discard Changes",
+            "Are you sure you want to discard your changes?",
+            "Discard",
+            "Continue Editing");
+
+        if (discard)
         {
             // Cleanup uploaded image if discarding
             if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -195,7 +191,7 @@ public partial class AddCertificatePage : ContentPage
             var result = await MediaPicker.Default.CapturePhotoAsync();
             if (result != null)
             {
-                await ProcessSelectedImage(result);
+                await ProcessSelectedImage(result, fromCamera: true);
             }
         }
         catch (Exception ex)
@@ -220,7 +216,7 @@ public partial class AddCertificatePage : ContentPage
         }
     }
 
-    private async Task ProcessSelectedImage(FileResult photo)
+    private async Task ProcessSelectedImage(FileResult photo, bool fromCamera = false)
     {
         try
         {
@@ -278,7 +274,7 @@ public partial class AddCertificatePage : ContentPage
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
-            TakePhotoButton.Text = "Retake Photo";
+            if (fromCamera) TakePhotoButton.Text = "Retake Photo";
             PickPhotoButton.Text = "Change Image";
         }
         catch (UnauthorizedAccessException authEx)
@@ -310,7 +306,7 @@ public partial class AddCertificatePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Take Photo";
+            TakePhotoButton.Text = "Camera";
             PickPhotoButton.Text = "Gallery";
         }
         catch (Exception ex)

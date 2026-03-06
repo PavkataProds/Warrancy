@@ -1,4 +1,6 @@
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -77,8 +79,8 @@ public partial class EditTemplatedDocumentPage : ContentPage
             fieldContainer.Children.Add(new Label
             {
                 Text = labelText,
-                FontSize = 13,
-                TextColor = Color.FromArgb("#cbd5e1")
+                FontSize = 12,
+                TextColor = Color.FromArgb("#94a3b8")
             });
 
             // Get existing value
@@ -90,11 +92,21 @@ public partial class EditTemplatedDocumentPage : ContentPage
 
             var inputBorder = new Border
             {
-                StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
                 StrokeThickness = 1,
-                Stroke = Color.FromArgb("#4c5d7a"),
-                Padding = new Thickness(12, 8),
-                BackgroundColor = Color.FromArgb("#1a2332")
+                Stroke = Color.FromArgb("#3d2a6b"),
+                Padding = field.Type == FieldType.TextArea ? new Thickness(16, 10) : new Thickness(16, 0),
+                HeightRequest = field.Type == FieldType.TextArea ? -1 : 48,
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 1),
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop { Color = Color.FromArgb("#12ffffff"), Offset = 0.0f },
+                        new GradientStop { Color = Color.FromArgb("#08ffffff"), Offset = 1.0f }
+                    }
+                }
             };
 
             View control = field.Type switch
@@ -155,17 +167,27 @@ public partial class EditTemplatedDocumentPage : ContentPage
             fieldContainer.Children.Add(new Label
             {
                 Text = kvp.Key,
-                FontSize = 13,
-                TextColor = Color.FromArgb("#cbd5e1")
+                FontSize = 12,
+                TextColor = Color.FromArgb("#94a3b8")
             });
 
             var inputBorder = new Border
             {
-                StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
                 StrokeThickness = 1,
-                Stroke = Color.FromArgb("#4c5d7a"),
-                Padding = new Thickness(12, 8),
-                BackgroundColor = Color.FromArgb("#1a2332")
+                Stroke = Color.FromArgb("#3d2a6b"),
+                Padding = new Thickness(16, 0),
+                HeightRequest = 48,
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 1),
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop { Color = Color.FromArgb("#12ffffff"), Offset = 0.0f },
+                        new GradientStop { Color = Color.FromArgb("#08ffffff"), Offset = 1.0f }
+                    }
+                }
             };
 
             var entry = new Entry
@@ -370,15 +392,21 @@ public partial class EditTemplatedDocumentPage : ContentPage
 
     private StackLayout CreateImageUpload(TemplateField field, string? existingValue)
     {
-        var container = new StackLayout { Spacing = 8 };
+        var container = new StackLayout { Spacing = 10 };
 
-        var previewImage = new Image
+        // Preview image
+        var previewBorder = new Border
         {
-            HeightRequest = 150,
-            Aspect = Aspect.AspectFit,
+            StrokeShape = new RoundRectangle { CornerRadius = 16 },
+            StrokeThickness = 1,
+            Stroke = Color.FromArgb("#2d1f5e"),
+            HeightRequest = 180,
+            BackgroundColor = Color.FromArgb("#0a0e1a"),
             IsVisible = false
         };
-        container.Children.Add(previewImage);
+        var previewImage = new Image { Aspect = Aspect.AspectFill };
+        previewBorder.Content = previewImage;
+        container.Children.Add(previewBorder);
 
         var statusLabel = new Label
         {
@@ -395,59 +423,101 @@ public partial class EditTemplatedDocumentPage : ContentPage
             _uploadedUrls[field.Id] = existingValue;
             _originalUrls[field.Id] = existingValue;
             previewImage.Source = ImageSource.FromUri(new Uri(existingValue));
-            previewImage.IsVisible = true;
+            previewBorder.IsVisible = true;
             statusLabel.Text = "Current image";
         }
 
-        var buttonsRow = new StackLayout { Orientation = StackOrientation.Horizontal, Spacing = 8, HorizontalOptions = LayoutOptions.Center };
-
-        var pickButton = new Border
+        // Camera + Gallery buttons in 2-column grid
+        var buttonsGrid = new Grid
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
-            Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Pick Image", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
+            ColumnDefinitions = new ColumnDefinitionCollection
+            {
+                new ColumnDefinition { Width = GridLength.Star },
+                new ColumnDefinition { Width = GridLength.Star }
+            },
+            ColumnSpacing = 8
         };
-        pickButton.GestureRecognizers.Add(new TapGestureRecognizer
-        {
-            Command = new Command(async () => await PickImageForField(field, previewImage, statusLabel))
-        });
-        buttonsRow.Children.Add(pickButton);
 
-        var cameraButton = new Border
-        {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
-            Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Camera", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
-        };
+        Border MakeActionButton(string icon, string label, string gradientStart, string gradientEnd) =>
+            new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
+                StrokeThickness = 1,
+                Stroke = Color.FromArgb("#3d2a6b"),
+                Padding = Thickness.Zero,
+                HeightRequest = 60,
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 1),
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop { Color = Color.FromArgb(gradientStart), Offset = 0.0f },
+                        new GradientStop { Color = Color.FromArgb(gradientEnd), Offset = 1.0f }
+                    }
+                },
+                Shadow = new Shadow { Brush = new SolidColorBrush(Color.FromArgb(gradientStart)), Offset = new Point(0, 4), Radius = 10, Opacity = 0.4f },
+                Content = new VerticalStackLayout
+                {
+                    HorizontalOptions = LayoutOptions.Center,
+                    VerticalOptions = LayoutOptions.Center,
+                    Spacing = 4,
+                    Children =
+                    {
+                        new Image { Source = icon, WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center },
+                        new Label { Text = label, FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, HorizontalOptions = LayoutOptions.Center }
+                    }
+                }
+            };
+
+        var cameraButton = MakeActionButton("camera.png", "Camera", "#4f46e5", "#312e81");
         cameraButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await CaptureImageForField(field, previewImage, statusLabel))
+            Command = new Command(async () => await CaptureImageForField(field, previewImage, previewBorder, statusLabel))
         });
-        buttonsRow.Children.Add(cameraButton);
 
+        var galleryButton = MakeActionButton("photo.png", "Gallery", "#4f46e5", "#312e81");
+        galleryButton.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = new Command(async () => await PickImageForField(field, previewImage, previewBorder, statusLabel))
+        });
+
+        buttonsGrid.Add(cameraButton, 0, 0);
+        buttonsGrid.Add(galleryButton, 1, 0);
+        container.Children.Add(buttonsGrid);
+
+        // Loading indicator
+        var loadingStack = new VerticalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.Center, IsVisible = false };
+        loadingStack.Children.Add(new ActivityIndicator { IsRunning = true, Color = Color.FromArgb("#818cf8"), HeightRequest = 30, WidthRequest = 30 });
+        loadingStack.Children.Add(new Label { Text = "Uploading image...", FontSize = 12, TextColor = Color.FromArgb("#94a3b8"), HorizontalOptions = LayoutOptions.Center });
+        container.Children.Add(loadingStack);
+
+        // Remove button
         var removeButton = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeShape = new RoundRectangle { CornerRadius = 22 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#ef4444"),
-            Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#15ef4444"),
+            Stroke = Color.FromArgb("#4a1f1f"),
+            Padding = Thickness.Zero,
+            HeightRequest = 48,
             IsVisible = !string.IsNullOrEmpty(existingValue),
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#ef4444"), HorizontalOptions = LayoutOptions.Center }
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#2d1515"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#1a0d0d"), Offset = 1.0f }
+                }
+            },
+            Content = new Label { Text = "Remove Image", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#f87171"), HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await RemoveUploadForField(field, previewImage, statusLabel, removeButton, "No image selected"))
+            Command = new Command(async () => await RemoveUploadForField(field, previewImage, previewBorder, statusLabel, removeButton, "No image selected"))
         });
-        buttonsRow.Children.Add(removeButton);
-
-        container.Children.Add(buttonsRow);
+        container.Children.Add(removeButton);
 
         _fieldControls[field.Id] = container;
         return container;
@@ -455,7 +525,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
 
     private StackLayout CreateFileUpload(TemplateField field, string? existingValue)
     {
-        var container = new StackLayout { Spacing = 8 };
+        var container = new StackLayout { Spacing = 10 };
 
         var statusLabel = new Label
         {
@@ -474,52 +544,87 @@ public partial class EditTemplatedDocumentPage : ContentPage
             statusLabel.Text = "Current file attached";
         }
 
-        var buttonsRow = new StackLayout { Orientation = StackOrientation.Horizontal, Spacing = 8, HorizontalOptions = LayoutOptions.Center };
-
+        // Pick File button (full width)
         var pickButton = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeShape = new RoundRectangle { CornerRadius = 22 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#10b981"),
-            Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#1510b981"),
-            Content = new Label { Text = "Pick File", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#10b981"), HorizontalOptions = LayoutOptions.Center }
+            Stroke = Color.FromArgb("#3d2a6b"),
+            Padding = Thickness.Zero,
+            HeightRequest = 60,
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#4f46e5"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 1.0f }
+                }
+            },
+            Shadow = new Shadow { Brush = new SolidColorBrush(Color.FromArgb("#4f46e5")), Offset = new Point(0, 4), Radius = 10, Opacity = 0.4f },
+            Content = new VerticalStackLayout
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                Spacing = 4,
+                Children =
+                {
+                    new Image { Source = "attachment.png", WidthRequest = 22, HeightRequest = 22, HorizontalOptions = LayoutOptions.Center },
+                    new Label { Text = "Pick File", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, HorizontalOptions = LayoutOptions.Center }
+                }
+            }
         };
         pickButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
             Command = new Command(async () => await PickFileForField(field, statusLabel))
         });
-        buttonsRow.Children.Add(pickButton);
+        container.Children.Add(pickButton);
 
+        // Loading indicator
+        var loadingStack = new VerticalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.Center, IsVisible = false };
+        loadingStack.Children.Add(new ActivityIndicator { IsRunning = true, Color = Color.FromArgb("#818cf8"), HeightRequest = 30, WidthRequest = 30 });
+        loadingStack.Children.Add(new Label { Text = "Uploading file...", FontSize = 12, TextColor = Color.FromArgb("#94a3b8"), HorizontalOptions = LayoutOptions.Center });
+        container.Children.Add(loadingStack);
+
+        // Remove button
         var removeButton = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeShape = new RoundRectangle { CornerRadius = 22 },
             StrokeThickness = 1,
-            Stroke = Color.FromArgb("#ef4444"),
-            Padding = new Thickness(14, 8),
-            BackgroundColor = Color.FromArgb("#15ef4444"),
+            Stroke = Color.FromArgb("#4a1f1f"),
+            Padding = Thickness.Zero,
+            HeightRequest = 48,
             IsVisible = !string.IsNullOrEmpty(existingValue),
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#ef4444"), HorizontalOptions = LayoutOptions.Center }
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#2d1515"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#1a0d0d"), Offset = 1.0f }
+                }
+            },
+            Content = new Label { Text = "Remove File", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#f87171"), HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await RemoveUploadForField(field, null, statusLabel, removeButton, "No file selected"))
+            Command = new Command(async () => await RemoveUploadForField(field, null, null, statusLabel, removeButton, "No file selected"))
         });
-        buttonsRow.Children.Add(removeButton);
-
-        container.Children.Add(buttonsRow);
+        container.Children.Add(removeButton);
 
         _fieldControls[field.Id] = container;
         return container;
     }
 
-    private async Task PickImageForField(TemplateField field, Image previewImage, Label statusLabel)
+    private async Task PickImageForField(TemplateField field, Image previewImage, Border previewBorder, Label statusLabel)
     {
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
             if (result == null) return;
-            await UploadImageForField(field, result, previewImage, statusLabel);
+            await UploadImageForField(field, result, previewImage, previewBorder, statusLabel);
         }
         catch (Exception ex)
         {
@@ -528,7 +633,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
         }
     }
 
-    private async Task CaptureImageForField(TemplateField field, Image previewImage, Label statusLabel)
+    private async Task CaptureImageForField(TemplateField field, Image previewImage, Border previewBorder, Label statusLabel)
     {
         try
         {
@@ -539,7 +644,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
             }
             var result = await MediaPicker.Default.CapturePhotoAsync();
             if (result == null) return;
-            await UploadImageForField(field, result, previewImage, statusLabel);
+            await UploadImageForField(field, result, previewImage, previewBorder, statusLabel);
         }
         catch (Exception ex)
         {
@@ -548,7 +653,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
         }
     }
 
-    private async Task UploadImageForField(TemplateField field, FileResult photo, Image previewImage, Label statusLabel)
+    private async Task UploadImageForField(TemplateField field, FileResult photo, Image previewImage, Border previewBorder, Label statusLabel)
     {
         try
         {
@@ -568,7 +673,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
             {
                 _uploadedUrls[field.Id] = url;
                 previewImage.Source = ImageSource.FromUri(new Uri(url));
-                previewImage.IsVisible = true;
+                previewBorder.IsVisible = true;
                 statusLabel.Text = photo.FileName;
                 ShowRemoveButton(field);
             }
@@ -636,7 +741,7 @@ public partial class EditTemplatedDocumentPage : ContentPage
         }
     }
 
-    private async Task RemoveUploadForField(TemplateField field, Image? previewImage, Label statusLabel, Border removeButton, string defaultText)
+    private async Task RemoveUploadForField(TemplateField field, Image? previewImage, Border? previewBorder, Label statusLabel, Border removeButton, string defaultText)
     {
         try
         {
@@ -653,7 +758,10 @@ public partial class EditTemplatedDocumentPage : ContentPage
             if (previewImage != null)
             {
                 previewImage.Source = null;
-                previewImage.IsVisible = false;
+            }
+            if (previewBorder != null)
+            {
+                previewBorder.IsVisible = false;
             }
 
             statusLabel.Text = defaultText;
@@ -669,15 +777,14 @@ public partial class EditTemplatedDocumentPage : ContentPage
     {
         if (_fieldControls.TryGetValue(field.Id, out var container) && container is StackLayout stack)
         {
+            // The remove button is a Border placed directly in the container whose
+            // Label content starts with "Remove" (e.g. "Remove Image" / "Remove File").
             foreach (var child in stack.Children)
             {
-                if (child is StackLayout row)
+                if (child is Border border && border.Content is Label lbl &&
+                    lbl.Text.StartsWith("Remove", StringComparison.Ordinal))
                 {
-                    foreach (var btn in row.Children)
-                    {
-                        if (btn is Border border && border.Content is Label lbl && lbl.Text == "Remove")
-                            border.IsVisible = true;
-                    }
+                    border.IsVisible = true;
                 }
             }
         }

@@ -167,30 +167,18 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 return;
             }
             
-            var action = await DisplayActionSheet(
-                "Edit Profile Options", 
-                "Cancel", 
-                null,
-                "Change Display Name",
-                "Change Profile Photo (Coming Soon)",
-                "Update Bio (Coming Soon)",
-                "Delete Account"
-            );
+            var action = await DisplayActionSheet("Edit Profile", "Cancel", null, "Change Display Name", "Change Profile Photo", "Delete Account");
 
             switch (action)
             {
                 case "Change Display Name":
                     await EditDisplayName();
                     break;
-                    
-                case "Change Profile Photo (Coming Soon)":
-                    await DisplayAlert("Profile Photo", "Profile photo upload functionality coming soon!\n\nYou'll be able to upload custom profile pictures.", "OK");
+
+                case "Change Profile Photo":
+                    await DisplayAlert("Profile Photo", "Profile photo upload functionality coming soon!", "OK");
                     break;
-                    
-                case "Update Bio (Coming Soon)":
-                    await DisplayAlert("Bio", "Bio update functionality coming soon!\n\nYou'll be able to add a personal bio to your profile.", "OK");
-                    break;
-                    
+
                 case "Delete Account":
                     await DeleteAccountWithConfirmation();
                     break;
@@ -421,6 +409,18 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #region Subscription Management
 
+    private async void OnUpgradeCardClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            await Navigation.PushAsync(new PremiumComparisonPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Navigation to PremiumComparisonPage failed: {ex.Message}");
+        }
+    }
+
     private async void OnSubscriptionClicked(object sender, EventArgs e)
     {
         try
@@ -444,20 +444,20 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     await DisplayAlert("Upgrade/Downgrade", 
                         "Plan management coming soon!\n\n" +
                         "You'll be able to:\n" +
-                        "• Upgrade to higher tiers\n" +
-                        "• Downgrade to lower tiers\n" +
-                        "• Compare plan features\n" +
-                        "• See pricing options", 
+                        "ï¿½ Upgrade to higher tiers\n" +
+                        "ï¿½ Downgrade to lower tiers\n" +
+                        "ï¿½ Compare plan features\n" +
+                        "ï¿½ See pricing options", 
                         "OK");
                     break;
                 case "Billing History (Coming Soon)":
                     await DisplayAlert("Billing History", 
                         "Billing history coming soon!\n\n" +
                         "You'll be able to view:\n" +
-                        "• Past invoices\n" +
-                        "• Payment methods\n" +
-                        "• Transaction history\n" +
-                        "• Download receipts", 
+                        "ï¿½ Past invoices\n" +
+                        "ï¿½ Payment methods\n" +
+                        "ï¿½ Transaction history\n" +
+                        "ï¿½ Download receipts", 
                         "OK");
                     break;
                 case "Cancel Subscription (Coming Soon)":
@@ -596,11 +596,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Security & Privacy", 
             "Security settings coming soon!\n\n" +
             "Features in development:\n" +
-            "• Two-factor authentication\n" +
-            "• Password management\n" +
-            "• Privacy controls\n" +
-            "• Data encryption settings\n" +
-            "• Login history", 
+            "ï¿½ Two-factor authentication\n" +
+            "ï¿½ Password management\n" +
+            "ï¿½ Privacy controls\n" +
+            "ï¿½ Data encryption settings\n" +
+            "ï¿½ Login history", 
             "OK");
     }
 
@@ -647,10 +647,10 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Language & Region", 
             "Language settings coming soon!\n\n" +
             "Features in development:\n" +
-            "• Multiple language support\n" +
-            "• Date format preferences\n" +
-            "• Currency settings\n" +
-            "• Time zone configuration", 
+            "ï¿½ Multiple language support\n" +
+            "ï¿½ Date format preferences\n" +
+            "ï¿½ Currency settings\n" +
+            "ï¿½ Time zone configuration", 
             "OK");
     }
 
@@ -659,11 +659,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Storage & Data", 
             "Storage management coming soon!\n\n" +
             "Features in development:\n" +
-            "• Storage usage analytics\n" +
-            "• Cache management\n" +
-            "• Automatic backup\n" +
-            "• Offline data sync\n" +
-            "• Export documents", 
+            "ï¿½ Storage usage analytics\n" +
+            "ï¿½ Cache management\n" +
+            "ï¿½ Automatic backup\n" +
+            "ï¿½ Offline data sync\n" +
+            "ï¿½ Export documents", 
             "OK");
     }
 
@@ -689,11 +689,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Help Center", 
             "Help center coming soon!\n\n" +
             "Resources in development:\n" +
-            "• Getting started guide\n" +
-            "• Video tutorials\n" +
-            "• FAQs\n" +
-            "• Troubleshooting tips\n" +
-            "• User documentation", 
+            "ï¿½ Getting started guide\n" +
+            "ï¿½ Video tutorials\n" +
+            "ï¿½ FAQs\n" +
+            "ï¿½ Troubleshooting tips\n" +
+            "ï¿½ User documentation", 
             "OK");
     }
 
@@ -702,11 +702,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Contact Support", 
             "Contact support coming soon!\n\n" +
             "Support channels in development:\n" +
-            "• Email support\n" +
-            "• Live chat\n" +
-            "• Phone support\n" +
-            "• Submit ticket\n" +
-            "• Community forum", 
+            "ï¿½ Email support\n" +
+            "ï¿½ Live chat\n" +
+            "ï¿½ Phone support\n" +
+            "ï¿½ Submit ticket\n" +
+            "ï¿½ Community forum", 
             "OK");
     }
 
@@ -717,7 +717,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             "Modern Document Management\n" +
             "Built with .NET MAUI\n" +
             "Powered by Azure Cloud\n\n" +
-            "© 2024 Warrancy Team\n\n" +
+            "ï¿½ 2024 Warrancy Team\n\n" +
             "Terms of Service\n" +
             "Privacy Policy\n" +
             "Open Source Licenses", 
@@ -730,14 +730,9 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnSignOutClicked(object sender, EventArgs e)
     {
-        // Use custom styled sign out confirmation dialog
-        var dialog = new Views.Shared.SignOutConfirmDialog();
-        await Navigation.PushModalAsync(dialog, animated: false);
-        
-        bool result = await dialog.ShowAsync();
-        await Navigation.PopModalAsync(animated: false);
-        
-        if (result)
+        var confirm = await DisplayAlert("Sign Out", "Are you sure you want to sign out?", "Sign Out", "Cancel");
+
+        if (confirm)
         {
             await _authService.SignOutAsync();
             Application.Current!.MainPage = new Views.Auth.LoginPage();

@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
@@ -34,6 +35,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     
     public ObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
     public ObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
+
+    // Counter-based suppression: each increment causes the next OnAppearing to skip
+    // LoadAllDocumentData. Using a counter (instead of a bool) correctly handles the
+    // async timing gap between context-menu dismissal and the edit-page push — both
+    // can be in-flight simultaneously, and each needs its own suppression slot.
+    private int _suppressAppearingLoadCount;
 
     public bool IsRefreshing
     {
@@ -101,7 +108,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private bool _isRefreshingData = false;
 
     // Advanced filter settings
-    private FilterOptionsPage.FilterSettings? _advancedFilters;
+    // Resolved date range set when the More sheet is applied
+    private DateTime? _sheetDateFrom;
+    private DateTime? _sheetDateTo;
 
     // ─── More-filters bottom sheet state ─────────────────────────────────────
     private bool _isMoreSheetOpen = false;
@@ -109,13 +118,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private string? _moreSheetDateFilter = null; // null,"Week","Month","Year","Custom"
 
     // chip ON colours
-    private static readonly Color ChipOnBg     = Color.FromArgb("#2a1a6b");
-    private static readonly Color ChipOnStroke  = Color.FromArgb("#6366f1");
-    private static readonly Color ChipOnText    = Color.FromArgb("#e0e7ff");
+    private static readonly Color ChipOnBg     = Color.FromArgb("#3d2580");
+    private static readonly Color ChipOnStroke  = Color.FromArgb("#7c6cf5");
+    private static readonly Color ChipOnText    = Color.FromArgb("#e8e0ff");
     // chip OFF colours
-    private static readonly Color ChipOffBg     = Color.FromArgb("#10ffffff");
-    private static readonly Color ChipOffStroke = Color.FromArgb("#25ffffff");
-    private static readonly Color ChipOffText   = Color.FromArgb("#94a3b8");
+    private static readonly Color ChipOffBg     = Color.FromArgb("#38a78bfa");
+    private static readonly Color ChipOffStroke = Color.FromArgb("#55a78bfa");
+    private static readonly Color ChipOffText   = Color.FromArgb("#c4b5fd");
 
 
     // Header animation state
@@ -193,15 +202,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             tapGesture.Tapped += OnAddButtonClicked;
             addButton.GestureRecognizers.Add(tapGesture);
         }
-        
-        // Connect collapse indicator button (the chevron/indicator button)
-        var collapseIndicatorContainer = FindByName("CollapseIndicatorContainer") as Grid;
-        if (collapseIndicatorContainer != null)
-        {
-            var tapGesture = new TapGestureRecognizer();
-            tapGesture.Tapped += OnTitleTapped;
-            collapseIndicatorContainer.GestureRecognizers.Add(tapGesture);
-        }
     }
 
     protected override async void OnAppearing()
@@ -248,6 +248,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         // LoadAllDocumentData must be marshalled to the main thread; calling without
         // Task.Run preserves the SynchronizationContext so awaited continuations
         // return to the UI thread.
+        if (_suppressAppearingLoadCount > 0)
+        {
+            _suppressAppearingLoadCount--;
+            return;
+        }
         _ = LoadAllDocumentData();
     }
     
@@ -427,12 +432,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
 
         SaveFilterUsageStats();
-        
-        // Reorder filters after a few uses to avoid constant reordering
-        if (_filterUsageCount[key] % 3 == 0)
-        {
-            ReorderFiltersByUsage();
-        }
     }
 
     private void ReorderFiltersByUsage()
@@ -441,11 +440,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         var statusContainer = FindByName("StatusFiltersContainer") as StackLayout;
         if (statusContainer != null)
         {
-            var allFilter = FindByName("AllFilter") as Border;
-            var activeFilter = FindByName("ActiveFilter") as Border;
+            var allFilter     = FindByName("AllFilter")      as Border;
+            var activeFilter  = FindByName("ActiveFilter")   as Border;
             var expiringFilter = FindByName("ExpiringFilter") as Border;
-            var dateFilter = FindByName("DateFilter") as Border; // IMPORTANT: Get Date filter
-            var moreButton = FindByName("MoreFiltersButton") as Border;
+            var overdueFilter = FindByName("OverdueFilter")   as Border;
+            var moreButton    = FindByName("MoreFiltersButton") as Border;
             
             var statusFilters = new List<(Border filter, string key, int usage)>();
             
@@ -459,6 +458,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 var usage = _filterUsageCount.TryGetValue("Status_Expiring", out var count) ? count : 0;
                 statusFilters.Add((expiringFilter, "Status_Expiring", usage));
+            }
+
+            if (overdueFilter != null)
+            {
+                var usage = _filterUsageCount.TryGetValue("Status_Expired", out var count) ? count : 0;
+                statusFilters.Add((overdueFilter, "Status_Expired", usage));
             }
             
             // Sort by usage (descending)
@@ -475,9 +480,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 statusContainer.Children.Add(filter);
             }
-            
-            // IMPORTANT: Add Date filter before More button
-            if (dateFilter != null) statusContainer.Children.Add(dateFilter);
             
             // Add "More" button last
             if (moreButton != null) statusContainer.Children.Add(moreButton);
@@ -621,44 +623,33 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private async Task AutoMinimizeFilterSection()
     {
         if (!_isFilterSectionExpanded || _isAnimatingFilterSection)
-        {
             return;
-        }
-        
+
         _isAnimatingFilterSection = true;
-        System.Diagnostics.Debug.WriteLine("[AllItemsPage] Auto-minimizing filter section");
         _isFilterSectionExpanded = false;
-        
+
         var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
-        var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
-        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
         var subtitleLabel = FindByName("SubtitleLabel") as Label;
-        
+
         try
         {
             if (collapsibleSection != null && collapsibleSection.IsVisible)
             {
-                var tasks = new List<Task>
-                {
-                    collapsibleSection.FadeTo(0, 150, Easing.CubicIn)
-                };
-                
-                if (collapseIndicator != null)
-                    tasks.Add(collapseIndicator.RotateTo(180, 250, Easing.SpringOut));
-                    
-                if (indicatorGlowRing != null)
-                    tasks.Add(indicatorGlowRing.ScaleTo(1.1, 250, Easing.SpringOut));
-                
-                await Task.WhenAll(tasks);
+                // Slide up slightly while fading out for a polished feel
+                collapsibleSection.TranslationY = 0;
+                await Task.WhenAll(
+                    collapsibleSection.FadeTo(0, 280, Easing.CubicIn),
+                    collapsibleSection.TranslateTo(0, -10, 280, Easing.CubicIn)
+                );
                 collapsibleSection.IsVisible = false;
+                collapsibleSection.TranslationY = 0;
             }
-            
-            // Update subtitle text AFTER animations - directly, no MainThread.Invoke needed
+
             if (subtitleLabel != null)
             {
                 subtitleLabel.IsVisible = true;
                 subtitleLabel.Opacity = 0.8;
-                subtitleLabel.Text = "Filters hidden · Swipe down or tap to show";
+                subtitleLabel.Text = "All your documents";
             }
         }
         catch (Exception ex)
@@ -674,45 +665,33 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     private async Task AutoExpandFilterSection()
     {
         if (_isFilterSectionExpanded || _isAnimatingFilterSection)
-        {
             return;
-        }
-        
+
         _isAnimatingFilterSection = true;
-        System.Diagnostics.Debug.WriteLine("[AllItemsPage] Auto-expanding filter section");
         _isFilterSectionExpanded = true;
-        
+
         var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
-        var collapseIndicator = FindByName("CollapseIndicator") as Microsoft.Maui.Controls.Shapes.Path;
-        var indicatorGlowRing = FindByName("IndicatorGlowRing") as Border;
         var subtitleLabel = FindByName("SubtitleLabel") as Label;
-        
+
         try
         {
-            // Update subtitle text FIRST - directly, no MainThread.Invoke needed
             if (subtitleLabel != null)
             {
                 subtitleLabel.IsVisible = true;
                 subtitleLabel.Opacity = 0.8;
-                subtitleLabel.Text = "All your documents · Swipe or tap to toggle filters";
+                subtitleLabel.Text = "All your documents";
             }
-            
+
             if (collapsibleSection != null && !collapsibleSection.IsVisible)
             {
+                // Start slightly above, then slide down while fading in
+                collapsibleSection.TranslationY = -10;
+                collapsibleSection.Opacity = 0;
                 collapsibleSection.IsVisible = true;
-                
-                var tasks = new List<Task>
-                {
-                    collapsibleSection.FadeTo(1, 200, Easing.CubicOut)
-                };
-                
-                if (collapseIndicator != null)
-                    tasks.Add(collapseIndicator.RotateTo(0, 250, Easing.SpringOut));
-                    
-                if (indicatorGlowRing != null)
-                    tasks.Add(indicatorGlowRing.ScaleTo(1.0, 250, Easing.SpringOut));
-                
-                await Task.WhenAll(tasks);
+                await Task.WhenAll(
+                    collapsibleSection.FadeTo(1, 340, Easing.CubicOut),
+                    collapsibleSection.TranslateTo(0, 0, 340, Easing.CubicOut)
+                );
             }
         }
         catch (Exception ex)
@@ -1024,42 +1003,22 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
     }
     
-    private async void OnDateFilterTapped(object sender, TappedEventArgs e)
+    private void OnOverdueFilterTapped(object sender, TappedEventArgs e)
     {
-        // Open filter page with date filter pre-configured
-        try
+        // "Overdue" maps to the "Expired" status value (documents past their expiry date)
+        if (_selectedStatusFilters.Contains("Expired"))
+            _selectedStatusFilters.Remove("Expired");
+        else
         {
-            var availableCategories = AllDocuments
-                .Where(d => d.DocumentType == "Warranty")
-                .Select(d => ExtractCategoryFromSubtitle(d.Subtitle))
-                .Where(c => !string.IsNullOrEmpty(c))
-                .Distinct()
-                .OrderBy(c => c)
-                .ToList();
-
-            var commonCategories = new[] { "Electronics", "Appliances", "Automotive", "Furniture", "Tools", "Other" };
-            foreach (var category in commonCategories)
-            {
-                if (!availableCategories.Contains(category))
-                {
-                    availableCategories.Add(category);
-                }
-            }
-
-            var filterPage = new FilterOptionsPage(
-                onFiltersApplied: OnAdvancedFiltersApplied,
-                availableCategories: availableCategories,
-                currentFilters: _advancedFilters
-            );
-
-            await Navigation.PushAsync(filterPage);
+            _selectedStatusFilters.Add("Expired");
+            TrackFilterUsage("Status", "Expired");
         }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error opening date filter: {ex.Message}");
-            await DisplayAlert("Error", "Failed to open filter options. Please try again.", "OK");
-        }
+        ApplyFilters();
+        UpdateStatusFilterButtons();
     }
+
+    private void OnMoreFiltersTapped(object sender, TappedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(async () => await ShowMoreSheet());
 
     // Document type filter tap event handlers
     private void OnWarrantyFilterTapped(object sender, TappedEventArgs e)
@@ -1162,67 +1121,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         // Electronics is a category, not a status filter
         // This should navigate to advanced filters with Electronics category pre-selected
-    }
-
-    private async void OnMoreFiltersClicked(object sender, TappedEventArgs e)
-    {
-        try
-        {
-            // Get available categories from warranties
-            var availableCategories = AllDocuments
-                .Where(d => d.DocumentType == "Warranty")
-                .Select(d => ExtractCategoryFromSubtitle(d.Subtitle))
-                .Where(c => !string.IsNullOrEmpty(c))
-                .Distinct()
-                .OrderBy(c => c)
-                .ToList();
-
-            // Add common categories if not present
-            var commonCategories = new[] { "Electronics", "Appliances", "Automotive", "Furniture", "Tools", "Other" };
-            foreach (var category in commonCategories)
-            {
-                if (!availableCategories.Contains(category))
-                {
-                    availableCategories.Add(category);
-                }
-            }
-
-            var filterPage = new FilterOptionsPage(
-                onFiltersApplied: OnAdvancedFiltersApplied,
-                availableCategories: availableCategories,
-                currentFilters: _advancedFilters
-            );
-
-            await Navigation.PushAsync(filterPage);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error opening filter page: {ex.Message}");
-            await DisplayAlert("Error", "Failed to open filter options. Please try again.", "OK");
-        }
-    }
-
-    private string ExtractCategoryFromSubtitle(string subtitle)
-    {
-        // Extract category from subtitle format like "Electronics • Serial123"
-        var parts = subtitle?.Split('•');
-        return parts?.Length > 0 ? parts[0].Trim() : "";
-    }
-
-    private void OnAdvancedFiltersApplied(FilterOptionsPage.FilterSettings filterSettings)
-    {
-        _advancedFilters = filterSettings;
-        ApplyFilters();
-        UpdateFilterIndicator();
-    }
-
-    private void UpdateFilterIndicator()
-    {
-        var filterIndicator = FindByName("FilterIndicator") as Ellipse;
-        if (filterIndicator != null)
-        {
-            filterIndicator.IsVisible = _advancedFilters?.HasActiveFilters == true;
-        }
     }
 
     private async Task LoadAllDocumentData()
@@ -1401,17 +1299,38 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add templated documents with template icon
             foreach (var templatedDoc in TemplatedDocumentRepository.TemplatedDocuments.ToList())
             {
+                // For templated documents, images are stored as blob URLs in FieldValues (keyed by field Guid).
+                // Regular field values (text, date, etc.) are never URLs, so the first https:// string is an image.
+                var imageUrl = templatedDoc.FieldValues?
+                    .Values
+                    .OfType<string>()
+                    .FirstOrDefault(v => v.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                                     || v.StartsWith("http://", StringComparison.OrdinalIgnoreCase));
+
+                // Detect a date field so we can show a real status badge.
+                // DatePicker values are stored as ISO 8601 round-trip strings ("o" format).
+                // We prefer template-based lookup, falling back to format detection.
+                var docDate = GetTemplatedDocDate(templatedDoc);
+                var templatedStatus = "";
+                var templatedExpiration = DateTime.MaxValue;
+                if (docDate.HasValue)
+                {
+                    templatedExpiration = docDate.Value;
+                    var daysLeft = (docDate.Value.Date - DateTime.Now.Date).Days;
+                    templatedStatus = daysLeft < 0 ? "Expired" : daysLeft <= 30 ? "Expiring" : "Active";
+                }
+
                 newDocuments.Add(new DocumentViewModel
                 {
                     Id = templatedDoc.Id,
                     Title = templatedDoc.Title,
                     Subtitle = $"Custom • {templatedDoc.TemplateName}",
                     DocumentType = "TemplatedDocument",
-                    ExpirationDate = DateTime.MaxValue,
-                    Status = "Custom",
+                    ExpirationDate = templatedExpiration,
+                    Status = templatedStatus,
                     Icon = "T",
                     IconBackgroundColor = GetIconBackgroundColor("TemplatedDocument"),
-                    ImageUrl = null,
+                    ImageUrl = imageUrl,
                     OriginalDocument = templatedDoc
                 });
             }
@@ -1439,7 +1358,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 // Apply initial filters (also mutates FilteredDocuments)
                 ApplyFilters();
 
-                ReorderFiltersByUsage();
                 UpdateFilterButtons();
             });
         }
@@ -1519,41 +1437,25 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             });
         }
 
-        // Apply advanced filters if they exist
-        if (_advancedFilters?.HasActiveFilters == true)
+        // Apply date range from More sheet (resolved on Apply tap)
+        if (_sheetDateFrom.HasValue && _sheetDateTo.HasValue)
         {
-            // Category filter
-            if (!string.IsNullOrEmpty(_advancedFilters.SelectedCategory))
-            {
-                filtered = filtered.Where(d => 
-                    d.Subtitle.Contains(_advancedFilters.SelectedCategory, StringComparison.OrdinalIgnoreCase));
-            }
-
-            // Date filter
-            if (_advancedFilters.DateFilterEnabled && 
-                _advancedFilters.FromDate.HasValue && 
-                _advancedFilters.ToDate.HasValue)
-            {
-                filtered = filtered.Where(d => 
-                    d.ExpirationDate >= _advancedFilters.FromDate.Value && 
-                    d.ExpirationDate <= _advancedFilters.ToDate.Value);
-            }
-
-            // Sort option
-            filtered = _advancedFilters.SortOption switch
-            {
-                1 => filtered.OrderBy(d => d.ExpirationDate), // Earliest first
-                2 => filtered.OrderByDescending(d => d.ExpirationDate), // Latest first
-                3 => filtered.OrderBy(d => d.Title), // A-Z
-                4 => filtered.OrderByDescending(d => d.Title), // Z-A
-                _ => filtered.OrderBy(d => d.ExpirationDate) // Default progress
-            };
+            filtered = filtered.Where(d =>
+                d.ExpirationDate >= _sheetDateFrom.Value &&
+                d.ExpirationDate <= _sheetDateTo.Value);
         }
-        else
+
+        // Apply sort from More sheet
+        filtered = _moreSheetSortOption switch
         {
-            // Default sorting when no advanced filters
-            filtered = filtered.OrderBy(d => d.ExpirationDate);
-        }
+            1 => filtered.OrderByDescending(d => d.ExpirationDate), // Newest expiry first
+            2 => filtered.OrderBy(d => d.ExpirationDate),           // Oldest expiry first
+            3 => filtered.OrderBy(d => d.Title),                    // A → Z
+            4 => filtered.OrderByDescending(d => d.Title),          // Z → A
+            5 => filtered.OrderBy(d => d.ExpirationDate),           // Expiry soonest
+            6 => filtered.OrderByDescending(d => d.ExpirationDate), // Expiry latest
+            _ => filtered.OrderBy(d => d.ExpirationDate)            // Default
+        };
 
         // Mutate the existing collection so the MAUI binding system
         // (which watches THIS ObservableCollection instance) sees the changes.
@@ -1567,7 +1469,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             FilteredDocuments.Add(doc);
         }
 
-        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Status: [{string.Join(", ", _selectedStatusFilters)}], Type: [{string.Join(", ", _selectedDocumentTypeFilters)}], Search: '{SearchText}', Advanced: {_advancedFilters?.HasActiveFilters == true})");
+        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Status: [{string.Join(", ", _selectedStatusFilters)}], Type: [{string.Join(", ", _selectedDocumentTypeFilters)}], Search: '{SearchText}', Sort: {_moreSheetSortOption}, Date: {_moreSheetDateFilter ?? "none"})");
     }
 
     private void UpdateStatusFilterButtons()
@@ -1575,42 +1477,28 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         System.Diagnostics.Debug.WriteLine($"[AllItemsPage] UpdateStatusFilterButtons called - Status filters: [{string.Join(", ", _selectedStatusFilters)}], Doc type filters: [{string.Join(", ", _selectedDocumentTypeFilters)}]");
         
         // Update status filter button styles based on selection
-        var allFilter = FindByName("AllFilter") as Border;
-        var activeFilter = FindByName("ActiveFilter") as Border;
+        var allFilter      = FindByName("AllFilter")      as Border;
+        var activeFilter   = FindByName("ActiveFilter")   as Border;
         var expiringFilter = FindByName("ExpiringFilter") as Border;
+        var overdueFilter  = FindByName("OverdueFilter")  as Border;
 
-        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Button references - All: {(allFilter != null ? "found" : "NULL")}, Active: {(activeFilter != null ? "found" : "NULL")}, Expiring: {(expiringFilter != null ? "found" : "NULL")}");
-
-        // Reset all filters to inactive style (grey)
+        // Reset all to inactive style
         ResetFilterButton(allFilter);
         ResetFilterButton(activeFilter);
         ResetFilterButton(expiringFilter);
+        ResetFilterButton(overdueFilter);
 
-        // Check if we should activate "All" button (when NO filters are active)
+        // "All" glows when nothing is selected
         bool hasAnyFilters = _selectedStatusFilters.Count > 0 || _selectedDocumentTypeFilters.Count > 0;
-        bool shouldActivateAllButton = !hasAnyFilters;
-
-        System.Diagnostics.Debug.WriteLine($"[AllItemsPage] hasAnyFilters: {hasAnyFilters}, shouldActivateAllButton: {shouldActivateAllButton}");
-
-        if (shouldActivateAllButton)
+        if (!hasAnyFilters)
         {
-            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating All button");
             SetActiveFilterButton(allFilter);
         }
         else
         {
-            // Activate the selected status filters
-            if (_selectedStatusFilters.Contains("Active"))
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Active button");
-                SetActiveFilterButton(activeFilter);
-            }
-            
-            if (_selectedStatusFilters.Contains("Expiring"))
-            {
-                System.Diagnostics.Debug.WriteLine("[AllItemsPage] Activating Expiring button");
-                SetActiveFilterButton(expiringFilter);
-            }
+            if (_selectedStatusFilters.Contains("Active"))   SetActiveFilterButton(activeFilter);
+            if (_selectedStatusFilters.Contains("Expiring")) SetActiveFilterButton(expiringFilter);
+            if (_selectedStatusFilters.Contains("Expired"))  SetActiveFilterButton(overdueFilter);
         }
     }
 
@@ -1691,15 +1579,15 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // BackgroundColor.  Mixing both on the same Border causes the
             // iOS MauiCALayer to hold a stale gradient-paint reference
             // whose internals become null, crashing in DrawGradientPaint.
-            border.Background = new SolidColorBrush(Color.FromArgb("#20ffffff"));
-            border.Stroke = new SolidColorBrush(Color.FromArgb("#45ffffff"));
+            border.Background = new SolidColorBrush(Color.FromArgb("#38a78bfa"));
+            border.Stroke = new SolidColorBrush(Color.FromArgb("#55a78bfa"));
             border.StrokeThickness = 1;
             border.Shadow = null; // Remove shadow for inactive state
             
             // Handle both single Label and StackLayout with Labels
             if (border.Content is Label label)
             {
-                label.TextColor = Color.FromArgb("#cbd5e1"); // Light grey text
+                label.TextColor = Color.FromArgb("#c4b5fd"); // Soft lavender text
                 label.FontAttributes = FontAttributes.None;
             }
             else if (border.Content is StackLayout stackLayout)
@@ -1708,7 +1596,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     if (child is Label childLabel)
                     {
-                        childLabel.TextColor = Color.FromArgb("#cbd5e1"); // Light grey text
+                        childLabel.TextColor = Color.FromArgb("#c4b5fd"); // Soft lavender text
                         childLabel.FontAttributes = FontAttributes.None;
                     }
                 }
@@ -1730,8 +1618,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 StartPoint = new Point(0, 0),
                 EndPoint = new Point(1, 0)
             };
-            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3730a3"), Offset = 0.0f }); // AddButtonStart
-            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 1.0f }); // AddButtonEnd
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#4838b8"), Offset = 0.0f }); // Brighter active purple
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3d2fa0"), Offset = 1.0f }); // Rich deep purple
             
             // CRITICAL: Only use the Background (Brush) property.
             // Never set BackgroundColor — mixing them causes the iOS
@@ -1743,10 +1631,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             // Add shadow for active state
             border.Shadow = new Shadow
             {
-                Brush = Color.FromArgb("#312e81"),
+                Brush = Color.FromArgb("#6366f1"),
                 Offset = new Point(0, 3),
-                Radius = 8,
-                Opacity = 0.4f
+                Radius = 10,
+                Opacity = 0.35f
             };
             
             // Handle both single Label and StackLayout with Labels
@@ -1801,6 +1689,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                         originalDocument: selectedDoc.OriginalDocument
                     );
                     
+                    _suppressAppearingLoadCount++;
                     await Navigation.PushModalAsync(detailModal);
                     
                     // Clear selection
@@ -1831,30 +1720,21 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             _isShowingContextMenu = true;
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu clicked for: {document.Title}");
 
-            // Show custom modal instead of system action sheet
-            var contextMenu = new DocumentContextMenuModal(document.Title, document.DocumentType);
-            await Navigation.PushModalAsync(contextMenu);
+            // Show native iOS action sheet
+            var action = await DisplayActionSheet(document.Title, "Cancel", "Delete Document", "Edit Document");
 
-            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Context menu pushed, waiting for dismissal...");
-
-            // Wait for the modal to be dismissed
-            while (Navigation.ModalStack.Contains(contextMenu))
-            {
-                await Task.Delay(100);
-            }
-
-            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu dismissed. Selected action: {contextMenu.SelectedAction}");
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Action sheet dismissed. Selected: {action}");
 
             // Handle the selected action
-            switch (contextMenu.SelectedAction)
+            switch (action)
             {
-                case DocumentContextMenuModal.MenuAction.Edit:
+                case "Edit Document":
                     await EditDocument(document);
                     break;
-                case DocumentContextMenuModal.MenuAction.Delete:
+                case "Delete Document":
                     await DeleteDocument(document);
                     break;
-                case DocumentContextMenuModal.MenuAction.None:
+                default:
                     // User cancelled
                     System.Diagnostics.Debug.WriteLine("[AllItemsPage] User cancelled context menu");
                     break;
@@ -1889,10 +1769,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                             var success = await WarrantyRepository.UpdateWarrantyAsync(updatedWarranty);
                             if (success)
                             {
-                                await LoadAllDocumentData(); // Refresh the list
+                                var newVm = BuildDocumentViewModel(updatedWarranty);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
                             }
                             return success;
                         });
+                        _suppressAppearingLoadCount++;
                         await Navigation.PushAsync(editWarrantyPage);
                     }
                     break;
@@ -1907,10 +1790,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                             var success = await ContractRepository.UpdateContractAsync(updatedContract);
                             if (success)
                             {
-                                await LoadAllDocumentData();
+                                var newVm = BuildDocumentViewModel(updatedContract);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
                             }
                             return success;
                         });
+                        _suppressAppearingLoadCount++;
                         await Navigation.PushAsync(editContractPage);
                     }
                     break;
@@ -1925,10 +1811,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                             var success = await InvoiceRepository.UpdateInvoiceAsync(updatedInvoice);
                             if (success)
                             {
-                                await LoadAllDocumentData();
+                                var newVm = BuildDocumentViewModel(updatedInvoice);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
                             }
                             return success;
                         });
+                        _suppressAppearingLoadCount++;
                         await Navigation.PushAsync(editInvoicePage);
                     }
                     break;
@@ -1943,10 +1832,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                             var success = await CertificateRepository.UpdateCertificateAsync(updatedCertificate);
                             if (success)
                             {
-                                await LoadAllDocumentData();
+                                var newVm = BuildDocumentViewModel(updatedCertificate);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
                             }
                             return success;
                         });
+                        _suppressAppearingLoadCount++;
                         await Navigation.PushAsync(editCertificatePage);
                     }
                     break;
@@ -1960,11 +1852,34 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                             var success = await TemplatedDocumentRepository.UpdateTemplatedDocumentAsync(updatedDoc);
                             if (success)
                             {
-                                await LoadAllDocumentData();
+                                var newVm = BuildDocumentViewModel(updatedDoc);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
                             }
                             return success;
                         });
+                        _suppressAppearingLoadCount++;
                         await Navigation.PushAsync(editTemplatedPage);
+                    }
+                    break;
+
+                case "SimpleFileDocument":
+                    var fileDoc = document.OriginalDocument as WarrancyApplication.Models.Types.SimpleFileDocument;
+                    if (fileDoc != null)
+                    {
+                        var editFilePage = new EditSimpleFilePage(fileDoc, async (updatedFile) =>
+                        {
+                            var success = await SimpleFileDocumentRepository.UpdateSimpleFileDocumentAsync(updatedFile);
+                            if (success)
+                            {
+                                var newVm = BuildDocumentViewModel(updatedFile);
+                                if (newVm != null)
+                                    await MainThread.InvokeOnMainThreadAsync(() => ReplaceDocumentInLists(document.Id, newVm));
+                            }
+                            return success;
+                        });
+                        _suppressAppearingLoadCount++;
+                        await Navigation.PushAsync(editFilePage);
                     }
                     break;
             }
@@ -2015,7 +1930,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             if (success)
             {
                 System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Successfully deleted document");
-                await LoadAllDocumentData(); // Refresh the list
+                await MainThread.InvokeOnMainThreadAsync(() => RemoveDocumentFromLists(document));
                 await DisplayAlert("Success", "Document deleted successfully.", "OK");
             }
             else
@@ -2227,6 +2142,166 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         };
     }
 
+    // ---------------------------------------------------------------
+    // In-place list helpers — used to update/remove after edits/deletes
+    // without triggering a full reload (which scrolls back to top).
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// Builds a fresh DocumentViewModel from a raw model object, mirroring
+    /// the exact logic in LoadAllDocumentData so callers get identical data.
+    /// Returns null for unsupported types.
+    /// </summary>
+    private DocumentViewModel? BuildDocumentViewModel(object doc)
+    {
+        switch (doc)
+        {
+            case Warranty warranty:
+            {
+                var imgEl = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                return new DocumentViewModel
+                {
+                    Id = warranty.Id,
+                    Title = warranty.ProductName,
+                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    DocumentType = "Warranty",
+                    ExpirationDate = warranty.ExpirationDate,
+                    Status = GetWarrantyStatus(warranty),
+                    Icon = GetCategoryIcon(warranty.Category),
+                    IconBackgroundColor = GetIconBackgroundColor("Warranty"),
+                    ImageUrl = imgEl?.ImageUrl,
+                    OriginalDocument = warranty
+                };
+            }
+
+            case Contract contract:
+            {
+                var imgEl = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                return new DocumentViewModel
+                {
+                    Id = contract.Id,
+                    Title = contract.Title,
+                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
+                    DocumentType = "Contract",
+                    ExpirationDate = contract.EndDate,
+                    Status = GetContractStatus(contract),
+                    Icon = "CT",
+                    IconBackgroundColor = GetIconBackgroundColor("Contract"),
+                    ImageUrl = imgEl?.ImageUrl,
+                    OriginalDocument = contract
+                };
+            }
+
+            case Invoice invoice:
+            {
+                var imgEl = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                return new DocumentViewModel
+                {
+                    Id = invoice.Id,
+                    Title = invoice.Title,
+                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    DocumentType = "Invoice",
+                    ExpirationDate = invoice.DueDate,
+                    Status = GetInvoiceStatus(invoice),
+                    Icon = "IN",
+                    IconBackgroundColor = GetIconBackgroundColor("Invoice"),
+                    ImageUrl = imgEl?.ImageUrl,
+                    OriginalDocument = invoice
+                };
+            }
+
+            case Certificate certificate:
+            {
+                var imgEl = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                return new DocumentViewModel
+                {
+                    Id = certificate.Id,
+                    Title = certificate.Title,
+                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
+                    DocumentType = "Certificate",
+                    ExpirationDate = certificate.ExpirationDate,
+                    Status = GetCertificateStatus(certificate),
+                    Icon = "CR",
+                    IconBackgroundColor = GetIconBackgroundColor("Certificate"),
+                    ImageUrl = imgEl?.ImageUrl,
+                    OriginalDocument = certificate
+                };
+            }
+
+            case WarrancyApplication.Models.Types.TemplatedDocument td:
+            {
+                var imageUrl = td.FieldValues?
+                    .Values
+                    .OfType<string>()
+                    .FirstOrDefault(v => v.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                                     || v.StartsWith("http://", StringComparison.OrdinalIgnoreCase));
+                var docDate = GetTemplatedDocDate(td);
+                var status = "";
+                var expiration = DateTime.MaxValue;
+                if (docDate.HasValue)
+                {
+                    expiration = docDate.Value;
+                    var daysLeft = (docDate.Value.Date - DateTime.Now.Date).Days;
+                    status = daysLeft < 0 ? "Expired" : daysLeft <= 30 ? "Expiring" : "Active";
+                }
+                return new DocumentViewModel
+                {
+                    Id = td.Id,
+                    Title = td.Title,
+                    Subtitle = $"Custom • {td.TemplateName}",
+                    DocumentType = "TemplatedDocument",
+                    ExpirationDate = expiration,
+                    Status = status,
+                    Icon = "T",
+                    IconBackgroundColor = GetIconBackgroundColor("TemplatedDocument"),
+                    ImageUrl = imageUrl,
+                    OriginalDocument = td
+                };
+            }
+
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// Replaces both AllDocuments and FilteredDocuments entries whose Id
+    /// matches <paramref name="id"/> with the new view-model, preserving
+    /// scroll position (no Clear needed).  Must be called on the main thread.
+    /// </summary>
+    private void ReplaceDocumentInLists(Guid id, DocumentViewModel newVm)
+    {
+        for (int i = 0; i < AllDocuments.Count; i++)
+        {
+            if (AllDocuments[i].Id == id)
+            {
+                AllDocuments[i] = newVm;
+                break;
+            }
+        }
+
+        for (int i = 0; i < FilteredDocuments.Count; i++)
+        {
+            if (FilteredDocuments[i].Id == id)
+            {
+                FilteredDocuments[i] = newVm;
+                break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Removes <paramref name="doc"/> from both lists without a Clear,
+    /// so scroll position is maintained.  Must be called on the main thread.
+    /// </summary>
+    private void RemoveDocumentFromLists(DocumentViewModel doc)
+    {
+        AllDocuments.Remove(doc);
+        FilteredDocuments.Remove(doc);
+    }
+
+    // ---------------------------------------------------------------
+
     private Color GetIconBackgroundColor(string documentType)
     {
         return documentType switch
@@ -2236,9 +2311,51 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             "Invoice" => Color.FromArgb("#7c3aed"), // Vibrant Purple - matches InvoiceChartStart
             "Certificate" => Color.FromArgb("#8b5cf6"), // Light Purple - matches CertificateChartStart
             "SimpleFileDocument" => Color.FromArgb("#6366f1"), // Indigo blue for files
-            "TemplatedDocument" => Color.FromArgb("#10b981"), // Green/teal for custom templates
+            "TemplatedDocument" => Color.FromArgb("#c9a84c"), // Metallic gold for custom templates
             _ => Color.FromArgb("#4b5563") // Fallback grey
         };
+    }
+
+    /// <summary>
+    /// Finds the first Date-type field value in a TemplatedDocument's FieldValues.
+    /// Prefers template-based lookup (exact FieldType.Date match); falls back to
+    /// ISO 8601 round-trip detection for values stored by DatePicker.Date.ToString("o").
+    /// Returns null when no date field has been filled in.
+    /// </summary>
+    private static DateTime? GetTemplatedDocDate(TemplatedDocument doc)
+    {
+        if (doc.FieldValues == null || doc.FieldValues.Count == 0)
+            return null;
+
+        DocumentTemplate? template = doc.TemplateId.HasValue
+            ? TemplateRepository.Templates.FirstOrDefault(t => t.Id == doc.TemplateId.Value)
+            : null;
+
+        foreach (var kvp in doc.FieldValues)
+        {
+            var strVal = kvp.Value?.ToString();
+            if (string.IsNullOrEmpty(strVal)) continue;
+            // Skip blob URLs (images/files)
+            if (strVal.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+
+            // If the template is cached, only consider FieldType.Date fields
+            if (template != null && Guid.TryParse(kvp.Key, out var fid))
+            {
+                var field = template.Fields.FirstOrDefault(f => f.Id == fid);
+                if (field == null || field.Type != FieldType.Date) continue;
+                if (DateTime.TryParse(strVal, out var templatedDate))
+                    return templatedDate;
+            }
+            else
+            {
+                // No template — only trust ISO 8601 round-trip strings produced by DatePicker
+                if (DateTime.TryParseExact(strVal, "o", CultureInfo.InvariantCulture,
+                        DateTimeStyles.RoundtripKind, out var isoDate))
+                    return isoDate;
+            }
+        }
+
+        return null;
     }
 
     public new event PropertyChangedEventHandler? PropertyChanged;
@@ -2398,9 +2515,6 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // More Filters sheet – show / hide
     // ─────────────────────────────────────────────────────────────────────────
 
-    private void OnMoreFilterTapped(object sender, TappedEventArgs e)
-        => MainThread.BeginInvokeOnMainThread(async () => await ShowMoreSheet());
-
     private void OnMoreSheetBackdropTapped(object sender, TappedEventArgs e)
         => MainThread.BeginInvokeOnMainThread(async () => await HideMoreSheet());
 
@@ -2415,12 +2529,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         SyncSheetToCurrentState();
 
         var overlay = FindByName("MoreFiltersOverlay") as Grid;
-        var sheet   = FindByName("MoreFiltersSheet") as Border;
+        var sheet   = FindByName("MoreFiltersSheet")   as Border;
         if (overlay == null || sheet == null) return;
 
-        overlay.IsVisible = true;
-        overlay.Opacity   = 0;
-        sheet.TranslationY = 500;
+        // Make interactive before animating (no IsVisible toggle = no blur)
+        overlay.InputTransparent = false;
 
         await Task.WhenAll(
             overlay.FadeTo(1, 200, Easing.CubicOut),
@@ -2433,16 +2546,61 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         if (!_isMoreSheetOpen) return;
 
         var overlay = FindByName("MoreFiltersOverlay") as Grid;
-        var sheet   = FindByName("MoreFiltersSheet") as Border;
+        var sheet   = FindByName("MoreFiltersSheet")   as Border;
         if (overlay == null || sheet == null) return;
 
         await Task.WhenAll(
             overlay.FadeTo(0, 220, Easing.CubicIn),
-            sheet.TranslateTo(0, 500, 260, Easing.CubicIn)
+            sheet.TranslateTo(0, 900, 260, Easing.CubicIn)
         );
 
-        overlay.IsVisible = false;
-        _isMoreSheetOpen  = false;
+        overlay.InputTransparent = true;
+        _isMoreSheetOpen = false;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Swipe-down to dismiss (matches AddDocumentModal pattern)
+    // ─────────────────────────────────────────────────────────────────────────
+    private double _sheetPanStartY;
+
+    private void OnMoreSheetPanUpdated(object sender, PanUpdatedEventArgs e)
+    {
+        var sheet = FindByName("MoreFiltersSheet") as Border;
+        if (sheet == null || !_isMoreSheetOpen) return;
+
+        switch (e.StatusType)
+        {
+            case GestureStatus.Started:
+                _sheetPanStartY = sheet.TranslationY;
+                break;
+
+            case GestureStatus.Running:
+                var newY = _sheetPanStartY + e.TotalY;
+                if (newY > 0)
+                {
+                    sheet.TranslationY = newY;
+                    var overlay = FindByName("MoreFiltersOverlay") as Grid;
+                    if (overlay != null)
+                        overlay.Opacity = Math.Max(0.1, 1.0 - newY / 600.0);
+                }
+                break;
+
+            case GestureStatus.Completed:
+                if (sheet.TranslationY > 120)
+                {
+                    _ = HideMoreSheet();
+                }
+                else
+                {
+                    // Snap back
+                    var overlay = FindByName("MoreFiltersOverlay") as Grid;
+                    _ = Task.WhenAll(
+                        sheet.TranslateTo(0, 0, 280, Easing.SpringOut),
+                        overlay != null ? overlay.FadeTo(1, 200, Easing.CubicOut) : Task.CompletedTask
+                    );
+                }
+                break;
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -2663,9 +2821,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         _selectedStatusFilters.Clear();
         _selectedDocumentTypeFilters.Clear();
-        _moreSheetSortOption  = 0;
-        _moreSheetDateFilter  = null;
-        _advancedFilters = null;
+        _moreSheetSortOption = 0;
+        _moreSheetDateFilter = null;
+        _sheetDateFrom       = null;
+        _sheetDateTo         = null;
         SyncSheetToCurrentState();
         ApplyFilters();
         UpdateFilterButtons();
@@ -2674,38 +2833,19 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     private async void OnMoreSheetApplyTapped(object s, TappedEventArgs e)
     {
-        // Build date filter state into advancedFilters
-        bool dateActive = _moreSheetDateFilter != null;
-        DateTime? from = null, to = null;
-        if (dateActive)
+        // Resolve date range from pickers when a date preset or custom range is active
+        if (_moreSheetDateFilter != null)
         {
             var fromPicker = FindByName("SheetFromDatePicker") as DatePicker;
             var toPicker   = FindByName("SheetToDatePicker")   as DatePicker;
-            from = fromPicker?.Date;
-            to   = toPicker?.Date;
+            _sheetDateFrom = fromPicker?.Date;
+            _sheetDateTo   = toPicker?.Date;
         }
-
-        // Map _moreSheetSortOption to the existing SortOption convention
-        // 0=expiry default, 1=expiry soonest, 2=expiry latest, 3=A-Z, 4=Z-A
-        // new mapping: 5=newest(desc expiry)→2, 6=latest(asc expiry)→1
-        int sortOption = _moreSheetSortOption switch {
-            1 => 2, // Newest → descending expiry
-            2 => 1, // Oldest → ascending expiry
-            3 => 3, // A→Z
-            4 => 4, // Z→A
-            5 => 1, // Expiry Soonest → ascending expiry
-            6 => 2, // Expiry Latest  → descending expiry
-            _ => 0
-        };
-
-        _advancedFilters = new FilterOptionsPage.FilterSettings
+        else
         {
-            SortOption        = sortOption,
-            DateFilterEnabled = dateActive,
-            FromDate          = from,
-            ToDate            = to,
-            QuickDateFilter   = _moreSheetDateFilter
-        };
+            _sheetDateFrom = null;
+            _sheetDateTo   = null;
+        }
 
         ApplyFilters();
         UpdateFilterButtons();
@@ -2737,7 +2877,7 @@ public class DocumentViewModel
     {
         get
         {
-            if (ExpirationDate == DateTime.MaxValue || DocumentType == "TemplatedDocument")
+            if (ExpirationDate == DateTime.MaxValue)
                 return "No expiration";
             return $"Expires: {ExpirationDate:MMM dd, yyyy}";
         }
@@ -2747,8 +2887,8 @@ public class DocumentViewModel
     {
         get
         {
-            if (ExpirationDate == DateTime.MaxValue || DocumentType == "TemplatedDocument")
-                return "Custom";
+            if (ExpirationDate == DateTime.MaxValue)
+                return "";
             var days = (ExpirationDate - DateTime.Now).Days;
             if (days < 0)
                 return $"{Math.Abs(days)} days overdue";
@@ -2771,7 +2911,6 @@ public class DocumentViewModel
                 "active" => Color.FromArgb("#10b981"),      // Green
                 "expiring" or "due soon" => Color.FromArgb("#f59e0b"), // Orange
                 "expired" or "overdue" => Color.FromArgb("#ef4444"),   // Red
-                "custom" => Color.FromArgb("#10b981"),      // Teal/green for custom
                 _ => Color.FromArgb("#64748b") // Grey
             };
         }
@@ -2791,9 +2930,14 @@ public class DocumentViewModel
                 "active" => Color.FromArgb("#0d1f16"),          // Very dark green tint
                 "expiring" or "due soon" => Color.FromArgb("#1f1402"), // Very dark amber tint
                 "expired" or "overdue" => Color.FromArgb("#1f0a0a"),   // Very dark red tint
-                "custom" => Color.FromArgb("#0d1f16"),          // Very dark green tint for custom
                 _ => Color.FromArgb("#141b26") // Dark grey
             };
         }
     }
+
+    /// <summary>
+    /// True when the status badge should be shown.
+    /// Hidden for TemplatedDocuments that have no date field filled in.
+    /// </summary>
+    public bool ShowStatusBadge => !string.IsNullOrEmpty(Status);
 }
