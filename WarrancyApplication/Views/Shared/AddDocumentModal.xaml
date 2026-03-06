@@ -35,12 +35,12 @@
             
             <StackLayout Spacing="0" Padding="28,36,28,44">
                 <!-- Drag Handle -->
-                <BoxView Color="#3d2a6b"
-                         WidthRequest="42"
-                         HeightRequest="4"
-                         CornerRadius="2"
-                         HorizontalOptions="Center"
-                         Margin="0,0,0,24" />
+                <Image Source="drag_handle.png"
+                       WidthRequest="36"
+                       HeightRequest="36"
+                       Aspect="AspectFit"
+                       HorizontalOptions="Center"
+                       Margin="0,-12,0,12" />
                 
                 <!-- Header without icon -->
                 <StackLayout Spacing="8" Margin="0,0,0,32">
@@ -458,45 +458,10 @@
                             <StackLayout Padding="18" Spacing="12" HorizontalOptions="Center">
                                 <!-- Sparkle/Custom Icon -->
                                 <Grid WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
-                                    <Border StrokeShape="RoundRectangle 14"
-                                            StrokeThickness="0"
-                                            x:Name="CustomIconBorder">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#78350f" Offset="0.0" />
-                                                <GradientStop Color="#f59e0b" Offset="0.5" />
-                                                <GradientStop Color="#92400e" Offset="1.0" />
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.Shadow>
-                                            <Shadow Brush="#f59e0b" Offset="0,4" Radius="16" Opacity="0.55" />
-                                        </Border.Shadow>
-                                        <Grid>
-                                            <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Opacity="0.2">
-                                                <Border.Background>
-                                                    <RadialGradientBrush Center="0.5,0.2" Radius="0.8">
-                                                        <GradientStop Color="#fef3c7" Offset="0.0" />
-                                                        <GradientStop Color="Transparent" Offset="1.0" />
-                                                    </RadialGradientBrush>
-                                                </Border.Background>
-                                            </Border>
-                                            <!-- Magic wand / Sparkle -->
-                                            <Path Data="M 12,26 L 26,12 M 24,10 L 28,10 L 28,14 M 10,24 L 10,28 L 14,28
-                                                      M 19,7 L 19,11 M 17,9 L 21,9
-                                                      M 9,17 L 9,21 M 7,19 L 11,19
-                                                      M 27,23 L 27,27 M 25,25 L 29,25"
-                                                  Stroke="#1c0a00"
-                                                  StrokeThickness="2"
-                                                  StrokeLineCap="Round"
-                                                  StrokeLineJoin="Round"
-                                                  Fill="Transparent"
-                                                  HorizontalOptions="Center"
-                                                  VerticalOptions="Center"
-                                                  Aspect="Uniform"
-                                                  HeightRequest="26"
-                                                  WidthRequest="26" />
-                                        </Grid>
-                                    </Border>
+                                    <ContentView x:Name="CustomIconBorder"
+                                                 ControlTemplate="{StaticResource TemplatedDocumentIconTemplate}"
+                                                 WidthRequest="60"
+                                                 HeightRequest="60" />
                                 </Grid>
                                 
                                 <!-- Text -->

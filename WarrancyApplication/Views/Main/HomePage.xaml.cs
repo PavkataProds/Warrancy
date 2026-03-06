@@ -251,7 +251,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         {
             case ConnectivityStatusHelper.OutageKind.NoInternet:
                 OutageTitle = "No internet connection";
-                OutageMessage = "Check Wi?Fi or mobile data, then try again.";
+                OutageMessage = "Check Wi-Fi or mobile data, then try again.";
                 IsOutageVisible = true;
                 break;
             case ConnectivityStatusHelper.OutageKind.ServerUnreachable:

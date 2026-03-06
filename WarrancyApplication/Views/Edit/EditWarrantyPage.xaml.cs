@@ -112,22 +112,14 @@ public partial class EditWarrantyPage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
-        var dialog = new UnsavedChangesDialog();
-        await Navigation.PushModalAsync(dialog, animated: false);
-        
-        var shouldSave = await dialog.ShowAsync();
-        await Navigation.PopModalAsync(animated: false);
-        
-        if (shouldSave)
-        {
-            // User wants to save
-            await SaveChanges();
-        }
-        else
-        {
-            // User wants to discard
+        var discard = await DisplayAlert(
+            "Discard Changes",
+            "Are you sure you want to discard your changes?",
+            "Discard",
+            "Continue Editing");
+
+        if (discard)
             await DiscardChanges();
-        }
     }
 
     private async Task SaveChanges()

@@ -12,23 +12,31 @@
 
             <!-- Header -->
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,8,0,0">
-                <Border Grid.Column="0" WidthRequest="48" HeightRequest="48"
-                        StrokeShape="RoundRectangle 24" StrokeThickness="1"
-                        Stroke="#3d2a6b" VerticalOptions="Center">
+                <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                        StrokeShape="RoundRectangle 22" StrokeThickness="2"
+                        Stroke="#55ffffff" VerticalOptions="Center">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e1548" Offset="0.0" />
-                            <GradientStop Color="#150e2b" Offset="1.0" />
+                            <GradientStop Color="#30ffffff" Offset="0.0" />
+                            <GradientStop Color="#20ffffff" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#6366f1" Offset="0,2" Radius="10" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,4" Radius="14" Opacity="0.5" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnBackButtonClicked" />
                     </Border.GestureRecognizers>
-                    <Image Source="left_arrow.png" WidthRequest="28" HeightRequest="28"
-                           HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Path Data="M 12,4 L 4,12 L 12,20"
+                          Stroke="White" StrokeThickness="2.5"
+                          StrokeLineCap="Round" StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          Aspect="Uniform" HeightRequest="14" WidthRequest="14">
+                        <Path.Shadow>
+                            <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.6" />
+                        </Path.Shadow>
+                    </Path>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                     <Label Text="Create Invoice" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
@@ -462,12 +470,12 @@
                                 StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                                    <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
+                                    <GradientStop Color="{StaticResource TemplateButtonStart}" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource TemplateButtonEnd}" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="{StaticResource AddButtonStart}" Offset="0,4" Radius="10" Opacity="0.4" />
+                                <Shadow Brush="{StaticResource TemplateButtonStart}" Offset="0,4" Radius="10" Opacity="0.4" />
                             </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnPickDocumentClicked" />

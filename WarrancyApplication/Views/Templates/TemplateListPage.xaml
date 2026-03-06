@@ -59,7 +59,7 @@
         </Border>
 
         <!-- Background image (on top of gradients, behind content) -->
-        <Image Source="image_sharpen"
+        <Image Source="gold_dots"
                Aspect="AspectFill"
                Opacity="0.25"
                HorizontalOptions="Fill"
@@ -111,26 +111,31 @@
                                 <StackLayout x:Name="TitleSection" Spacing="8">
                                     <StackLayout Orientation="Horizontal" Spacing="10">
                                         <!-- Back Button -->
-                                        <Border WidthRequest="40" HeightRequest="40"
-                                                StrokeShape="RoundRectangle 12"
-                                                StrokeThickness="1"
-                                                Stroke="#40c9a84c"
-                                                BackgroundColor="#12ffffff"
-                                                VerticalOptions="Center">
+                                        <Border WidthRequest="44" HeightRequest="44"
+                                                StrokeShape="RoundRectangle 22" StrokeThickness="2"
+                                                Stroke="#c9a84c" VerticalOptions="Center">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#30ffffff" Offset="0.0" />
+                                                    <GradientStop Color="#20ffffff" Offset="1.0" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Shadow>
+                                                <Shadow Brush="#c9a84c" Offset="0,4" Radius="14" Opacity="0.4" />
+                                            </Border.Shadow>
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnBackClicked" />
                                             </Border.GestureRecognizers>
-                                            <Border.Shadow>
-                                                <Shadow Brush="#c9a84c" 
-                                                        Offset="0,2" 
-                                                        Radius="10" 
-                                                        Opacity="0.15" />
-                                            </Border.Shadow>
-                                            <Label Text="←" 
-                                                   FontSize="20"
-                                                   TextColor="#b8976b"
-                                                   HorizontalOptions="Center" 
-                                                   VerticalOptions="Center" />
+                                            <Path Data="M 12,4 L 4,12 L 12,20"
+                                                  Stroke="#c9a84c" StrokeThickness="2.5"
+                                                  StrokeLineCap="Round" StrokeLineJoin="Round"
+                                                  Fill="Transparent"
+                                                  HorizontalOptions="Center" VerticalOptions="Center"
+                                                  Aspect="Uniform" HeightRequest="14" WidthRequest="14">
+                                                <Path.Shadow>
+                                                    <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.6" />
+                                                </Path.Shadow>
+                                            </Path>
                                         </Border>
                                         
                                         <Label x:Name="TitleLabel" 
@@ -438,19 +443,72 @@
                                          VerticalOptions="Center"
                                          Spacing="24"
                                          Padding="40">
-                                <!-- Empty State Icon with gold glow -->
-                                <Border WidthRequest="100" HeightRequest="100" 
+                                <!-- Empty State Icon - golden document stack -->
+                                <Border WidthRequest="100" HeightRequest="100"
                                         StrokeShape="RoundRectangle 50"
                                         StrokeThickness="0"
                                         BackgroundColor="Transparent">
-                                    <Border.Shadow>
-                                        <Shadow Brush="#f59e0b" Offset="0,0" Radius="30" Opacity="0.25" />
-                                    </Border.Shadow>
-                                    <Label Text="📋" 
-                                           FontSize="64"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"
-                                           Opacity="0.5" />
+                                    <Grid>
+                                        <!-- Back document (rotated left) -->
+                                        <Border WidthRequest="60" HeightRequest="70"
+                                                StrokeShape="RoundRectangle 8"
+                                                Stroke="#6b4a1b"
+                                                StrokeThickness="3"
+                                                BackgroundColor="Transparent"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                Rotation="-10"
+                                                Opacity="0.3">
+                                            <Border.Shadow>
+                                                <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                                            </Border.Shadow>
+                                        </Border>
+                                        <!-- Middle document (rotated right) -->
+                                        <Border WidthRequest="60" HeightRequest="70"
+                                                StrokeShape="RoundRectangle 8"
+                                                Stroke="#8a6a2a"
+                                                StrokeThickness="3"
+                                                BackgroundColor="Transparent"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                Rotation="5"
+                                                Opacity="0.5">
+                                            <Border.Shadow>
+                                                <Shadow Brush="#000000" Offset="0,4" Radius="12" Opacity="0.4" />
+                                            </Border.Shadow>
+                                        </Border>
+                                        <!-- Front document with lines -->
+                                        <Border WidthRequest="60" HeightRequest="70"
+                                                StrokeShape="RoundRectangle 8"
+                                                Stroke="#c9a84c"
+                                                StrokeThickness="3"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center">
+                                            <Border.Background>
+                                                <RadialGradientBrush Center="0.5,0.3" Radius="1">
+                                                    <GradientStop Color="#1a1206" Offset="0.0" />
+                                                    <GradientStop Color="#130d04" Offset="1.0" />
+                                                </RadialGradientBrush>
+                                            </Border.Background>
+                                            <!-- Document lines -->
+                                            <VerticalStackLayout Spacing="4"
+                                                                 HorizontalOptions="Center"
+                                                                 VerticalOptions="Center">
+                                                <BoxView Color="#c9a84c"
+                                                         WidthRequest="35"
+                                                         HeightRequest="2"
+                                                         CornerRadius="1" />
+                                                <BoxView Color="#c9a84c"
+                                                         WidthRequest="35"
+                                                         HeightRequest="2"
+                                                         CornerRadius="1" />
+                                                <BoxView Color="#c9a84c"
+                                                         WidthRequest="25"
+                                                         HeightRequest="2"
+                                                         CornerRadius="1" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </Grid>
                                 </Border>
                                 
                                 <Label Text="No templates yet" 

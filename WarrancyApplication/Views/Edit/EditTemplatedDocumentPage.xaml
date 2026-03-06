@@ -4,181 +4,148 @@
              x:Class="WarrancyApplication.Views.Edit.EditTemplatedDocumentPage"
              Title="Edit Custom Document"
              Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
              BackgroundColor="{StaticResource GradientStart}">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="20">
 
-        <!-- Header -->
-        <Border Grid.Row="0"
-                StrokeThickness="0"
-                Padding="20,24,20,20">
-            <StackLayout Spacing="16">
-                <Border StrokeShape="RoundRectangle 20"
-                        StrokeThickness="0"
-                        Padding="20">
+            <!-- Header -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,8,0,0">
+                <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                        StrokeShape="RoundRectangle 22" StrokeThickness="2"
+                        Stroke="#55ffffff" VerticalOptions="Center">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3658" Offset="0.0" />
-                            <GradientStop Color="#1e2a47" Offset="0.5" />
-                            <GradientStop Color="#253050" Offset="1.0" />
+                            <GradientStop Color="#30ffffff" Offset="0.0" />
+                            <GradientStop Color="#20ffffff" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.Shadow>
-                        <Shadow Brush="#000000" Offset="0,4" Radius="16" Opacity="0.4" />
+                        <Shadow Brush="#000000" Offset="0,4" Radius="14" Opacity="0.5" />
                     </Border.Shadow>
-                    <StackLayout Orientation="Horizontal" Spacing="12">
-                        <Border WidthRequest="40" HeightRequest="40"
-                                StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                Stroke="#4c5d7a"
-                                BackgroundColor="#1a2332"
-                                VerticalOptions="Center">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnBackClicked" />
-                            </Border.GestureRecognizers>
-                            <Label Text="?"
-                                   FontSize="20"
-                                   TextColor="#cbd5e1"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <StackLayout VerticalOptions="Center" HorizontalOptions="FillAndExpand">
-                            <Label x:Name="PageTitleLabel"
-                                   Text="Edit Custom Document"
-                                   FontSize="22"
-                                   FontAttributes="Bold"
-                                   TextColor="#10b981">
-                                <Label.Shadow>
-                                    <Shadow Brush="#10b981" Offset="0,2" Radius="20" Opacity="0.6" />
-                                </Label.Shadow>
-                            </Label>
-                            <Label x:Name="TemplateNameLabel"
-                                   Text="Update the field values below"
-                                   FontSize="12"
-                                   TextColor="#94a3b8"
-                                   Opacity="0.8" />
-                        </StackLayout>
-                    </StackLayout>
-                </Border>
-            </StackLayout>
-        </Border>
-
-        <!-- Dynamic form content -->
-        <ScrollView Grid.Row="1" Padding="20,0,20,20">
-            <StackLayout Spacing="16">
-
-                <!-- Document Title -->
-                <Border StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1.5"
-                        Stroke="#4c5d7a"
-                        Padding="20">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <StackLayout Spacing="14">
-                        <Label Text="Document Title *"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#f0f4ff" />
-                        <Border StrokeShape="RoundRectangle 12"
-                                StrokeThickness="1"
-                                Stroke="#4c5d7a"
-                                Padding="12,8"
-                                BackgroundColor="#1a2332">
-                            <Entry x:Name="TitleEntry"
-                                   Placeholder="Enter a title for this document"
-                                   BackgroundColor="Transparent"
-                                   PlaceholderColor="#64748b"
-                                   TextColor="#e0e7ff"
-                                   FontSize="14" />
-                        </Border>
-                    </StackLayout>
-                </Border>
-
-                <!-- Template Fields Container (dynamically generated) -->
-                <Border StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1.5"
-                        Stroke="#4c5d7a"
-                        Padding="20">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#2a3951" Offset="0.0" />
-                            <GradientStop Color="#1f2d3f" Offset="0.5" />
-                            <GradientStop Color="#1a2634" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <StackLayout Spacing="14">
-                        <Label Text="Template Fields"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#f0f4ff" />
-                        <StackLayout x:Name="FormContainer" Spacing="16">
-                            <!-- Dynamic fields will be added here -->
-                        </StackLayout>
-                    </StackLayout>
-                </Border>
-
-            </StackLayout>
-        </ScrollView>
-
-        <!-- Bottom Action Buttons -->
-        <Border Grid.Row="2"
-                StrokeThickness="0"
-                Padding="20,10,20,20">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="Transparent" Offset="0.0" />
-                    <GradientStop Color="#1a1e2e" Offset="0.3" />
-                    <GradientStop Color="#1a1e2e" Offset="1.0" />
-                </LinearGradientBrush>
-            </Border.Background>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 14"
-                        StrokeThickness="2"
-                        Stroke="#4c5d7a"
-                        Padding="0"
-                        HeightRequest="50"
-                        BackgroundColor="#1a2332">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnBackClicked" />
                     </Border.GestureRecognizers>
-                    <Label Text="Cancel"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="#cbd5e1"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                    <Path Data="M 12,4 L 4,12 L 12,20"
+                          Stroke="White" StrokeThickness="2.5"
+                          StrokeLineCap="Round" StrokeLineJoin="Round"
+                          Fill="Transparent"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          Aspect="Uniform" HeightRequest="14" WidthRequest="14">
+                        <Path.Shadow>
+                            <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.6" />
+                        </Path.Shadow>
+                    </Path>
                 </Border>
-                <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 14"
-                        StrokeThickness="0"
-                        Padding="0"
-                        HeightRequest="50">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#10b981" Offset="0.0" />
-                            <GradientStop Color="#059669" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Shadow>
-                        <Shadow Brush="#10b981" Offset="0,4" Radius="16" Opacity="0.5" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSaveClicked" />
-                    </Border.GestureRecognizers>
-                    <Label Text="Save Changes"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="White"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <Label x:Name="PageTitleLabel"
+                           Text="Edit Custom Document"
+                           FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                        <Label.Shadow>
+                            <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
+                        </Label.Shadow>
+                    </Label>
+                    <Label x:Name="TemplateNameLabel"
+                           Text="Update the field values below"
+                           FontSize="12" TextColor="#64748b" />
+                </VerticalStackLayout>
             </Grid>
-        </Border>
-    </Grid>
+
+            <!-- Document Title card -->
+            <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 22" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#160f30" Offset="0.0" />
+                        <GradientStop Color="#0f0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Document Title" FontSize="19" FontAttributes="Bold"
+                           TextColor="#818cf8" Margin="0,0,0,4">
+                        <Label.Shadow>
+                            <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
+                        </Label.Shadow>
+                    </Label>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Title *" FontSize="12" TextColor="#94a3b8" />
+                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
+                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#12ffffff" Offset="0.0" />
+                                    <GradientStop Color="#08ffffff" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Entry x:Name="TitleEntry"
+                                   Placeholder="Enter a title for this document"
+                                   PlaceholderColor="#4a5568" TextColor="#e0e7ff"
+                                   BackgroundColor="Transparent" VerticalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Template Fields card (dynamic fields added in code-behind) -->
+            <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 22" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#160f30" Offset="0.0" />
+                        <GradientStop Color="#0f0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Template Fields" FontSize="19" FontAttributes="Bold"
+                           TextColor="#818cf8" Margin="0,0,0,4">
+                        <Label.Shadow>
+                            <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
+                        </Label.Shadow>
+                    </Label>
+                    <StackLayout x:Name="FormContainer" Spacing="16" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Save button -->
+            <Border StrokeThickness="1.5" Stroke="#7c6fcd" StrokeShape="RoundRectangle 30"
+                    Padding="0" HeightRequest="64" Margin="0,4,0,8">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#7c3aed" Offset="0.0" />
+                        <GradientStop Color="#4f46e5" Offset="0.5" />
+                        <GradientStop Color="#312e81" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#7c3aed" Opacity="0.75" Radius="28" Offset="0,8" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSaveClicked" />
+                </Border.GestureRecognizers>
+                <Grid>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 30" Margin="0,0,0,32" Opacity="0.18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#ffffff" Offset="0.0" />
+                                <GradientStop Color="#ffffff" Offset="0.5" />
+                                <GradientStop Color="#00ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Label Text="Save Changes" FontSize="19" FontAttributes="Bold"
+                           TextColor="#FFFFFF" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#c4b5fd" Offset="0,0" Radius="14" Opacity="0.8" />
+                        </Label.Shadow>
+                    </Label>
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

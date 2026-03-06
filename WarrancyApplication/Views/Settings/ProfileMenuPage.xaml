@@ -42,12 +42,13 @@
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="24">
             
-            <!-- Enhanced Profile Header Section -->
+            <!-- Enhanced Profile Header Section - FREE -->
             <Border StrokeThickness="1"
                     Stroke="#2d1f5e"
                     BackgroundColor="#150e2b"
                     StrokeShape="RoundRectangle 24"
-                    Padding="24,28">
+                    Padding="24,28"
+                    IsVisible="{Binding IsNotPremium}">
                 <Border.Shadow>
                     <Shadow Brush="#4c1d95" 
                             Offset="0,6" 
@@ -71,7 +72,6 @@
                                         Opacity="0.4" />
                             </Border.Shadow>
                             <Grid>
-                                <!-- Subtle inner glow -->
                                 <BoxView Opacity="0.15">
                                     <BoxView.Background>
                                         <RadialGradientBrush Center="0.5,0.35" Radius="0.7">
@@ -80,113 +80,173 @@
                                         </RadialGradientBrush>
                                     </BoxView.Background>
                                 </BoxView>
-                                <Image Source="user.png"
-                                       WidthRequest="48"
-                                       HeightRequest="48"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"
-                                       Opacity="0.9" />
+                                <Image Source="user.png" WidthRequest="48" HeightRequest="48"
+                                       HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.9" />
                             </Grid>
                         </Border>
-                        
-                        <!-- Modern Edit Button -->
+                        <!-- Edit Button -->
                         <Border WidthRequest="40" HeightRequest="40" 
                                 StrokeShape="RoundRectangle 20"
-                                StrokeThickness="1"
-                                Stroke="#3d2a6b"
+                                StrokeThickness="1" Stroke="#3d2a6b"
                                 BackgroundColor="#1e1448"
-                                HorizontalOptions="End"
-                                VerticalOptions="Start"
-                                Margin="0,0,-4,0">
+                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,0,-4,0">
                             <Border.Shadow>
-                                <Shadow Brush="#6535e0" 
-                                        Offset="0,2" 
-                                        Radius="10" 
-                                        Opacity="0.45" />
+                                <Shadow Brush="#6535e0" Offset="0,2" Radius="10" Opacity="0.45" />
                             </Border.Shadow>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnEditProfileClicked" />
                             </Border.GestureRecognizers>
-                            <Image Source="edit.png"
-                                   WidthRequest="22"
-                                   HeightRequest="22"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </Border>
-                        
-                        <!-- Premium Badge Indicator - Only visible for premium users -->
-                        <Border WidthRequest="28" HeightRequest="28" 
-                                StrokeShape="RoundRectangle 14"
-                                StrokeThickness="0"
-                                BackgroundColor="#f59e0b"
-                                HorizontalOptions="End"
-                                VerticalOptions="End"
-                                Margin="0,0,4,4"
-                                IsVisible="{Binding IsPremium}">
-                            <Border.Shadow>
-                                <Shadow Brush="#f59e0b" Offset="0,2" Radius="8" Opacity="0.6" />
-                            </Border.Shadow>
-                            <Label Text="⭐" 
-                                   FontSize="16" 
-                                   HorizontalOptions="Center" 
-                                   VerticalOptions="Center" />
+                            <Image Source="edit.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                     </Grid>
-                    
                     <!-- User Information -->
                     <VerticalStackLayout Grid.Row="1" HorizontalOptions="Center" Spacing="8">
-                        <Label Text="{Binding UserName}" 
-                               FontSize="28" 
-                               FontAttributes="Bold"
-                               TextColor="White"
-                               HorizontalOptions="Center">
+                        <Label Text="{Binding UserName}" FontSize="28" FontAttributes="Bold"
+                               TextColor="White" HorizontalOptions="Center">
                             <Label.Shadow>
-                                <Shadow Brush="#7c3aed" 
-                                        Offset="0,2" 
-                                        Radius="20" 
-                                        Opacity="0.6" />
+                                <Shadow Brush="#7c3aed" Offset="0,2" Radius="20" Opacity="0.6" />
                             </Label.Shadow>
                         </Label>
-                        <Label Text="{Binding UserEmail}" 
-                               FontSize="14" 
-                               TextColor="#94a3b8"
+                        <Label Text="{Binding UserEmail}" FontSize="14" TextColor="#94a3b8"
                                HorizontalOptions="Center" />
-                        
-                        <!-- Premium Member Badge - Only visible for premium users -->
-                        <Border StrokeShape="RoundRectangle 12"
-                               Padding="12,6"
-                               HorizontalOptions="Center"
-                               StrokeThickness="0"
-                               Margin="0,4,0,0"
-                               IsVisible="{Binding IsPremium}">
+                        <!-- Free Plan Badge -->
+                        <Border StrokeShape="RoundRectangle 12" Padding="12,6"
+                               HorizontalOptions="Center" StrokeThickness="1" Stroke="#64748b"
+                               Margin="0,4,0,0" BackgroundColor="#80150e2b">
+                            <Label Text="Free Plan" FontSize="12" FontAttributes="Bold"
+                                   TextColor="#94a3b8" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Enhanced Profile Header Section - PREMIUM -->
+            <Border StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="24,28"
+                    IsVisible="{Binding IsPremium}">
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#c9a84c" Offset="0.0" />
+                        <GradientStop Color="#e8c547" Offset="0.3" />
+                        <GradientStop Color="#a0863c" Offset="0.7" />
+                        <GradientStop Color="#d4b85c" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1a150a" Offset="0.0" />
+                        <GradientStop Color="#1f180e" Offset="0.5" />
+                        <GradientStop Color="#151008" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#c9a84c" Offset="0,6" Radius="22" Opacity="0.35" />
+                </Border.Shadow>
+
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
+                    <!-- Profile Avatar with Edit Button -->
+                    <Grid Grid.Row="0" HorizontalOptions="Center">
+                        <!-- Large Profile Avatar -->
+                        <Border WidthRequest="100" HeightRequest="100" 
+                                StrokeShape="RoundRectangle 50"
+                                StrokeThickness="1.5">
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="#6b5520" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#f59e0b" Offset="0.0" />
-                                    <GradientStop Color="#d97706" Offset="1.0" />
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1f180e" Offset="0.0" />
+                                    <GradientStop Color="#151008" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="#f59e0b" Offset="0,2" Radius="8" Opacity="0.4" />
+                                <Shadow Brush="#c9a84c" Offset="0,4" Radius="20" Opacity="0.35" />
                             </Border.Shadow>
-                            <Label Text="⭐ Premium Member" 
-                                   FontSize="12" 
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource White}" />
+                            <Grid>
+                                <BoxView Opacity="0.12">
+                                    <BoxView.Background>
+                                        <RadialGradientBrush Center="0.5,0.35" Radius="0.7">
+                                            <GradientStop Color="#c9a84c" Offset="0.0" />
+                                            <GradientStop Color="Transparent" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </BoxView.Background>
+                                </BoxView>
+                                <Image Source="user.png" WidthRequest="48" HeightRequest="48"
+                                       HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.9" />
+                            </Grid>
                         </Border>
-                        
-                        <!-- Free Plan Badge - Only visible for non-premium users -->
-                        <Border StrokeShape="RoundRectangle 12"
-                               Padding="12,6"
-                               HorizontalOptions="Center"
-                               StrokeThickness="1"
-                               Stroke="#64748b"
-                               Margin="0,4,0,0"
-                               IsVisible="{Binding IsNotPremium}"
-                               BackgroundColor="#80150e2b">
-                            <Label Text="Free Plan" 
-                                   FontSize="12" 
-                                   FontAttributes="Bold"
-                                   TextColor="#94a3b8" />
+                        <!-- Edit Button -->
+                        <Border WidthRequest="40" HeightRequest="40" 
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="1"
+                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,0,-4,0">
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="#6b5520" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1c1408" Offset="0.0" />
+                                    <GradientStop Color="#120e06" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,2" Radius="10" Opacity="0.3" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnEditProfileClicked" />
+                            </Border.GestureRecognizers>
+                            <Image Source="edit.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <!-- Gold star badge -->
+                        <Border WidthRequest="28" HeightRequest="28"
+                                StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,4">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="#e8c547" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,2" Radius="8" Opacity="0.6" />
+                            </Border.Shadow>
+                            <Label Text="⭐" FontSize="16" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <!-- User Information -->
+                    <VerticalStackLayout Grid.Row="1" HorizontalOptions="Center" Spacing="8">
+                        <Label Text="{Binding UserName}" FontSize="28" FontAttributes="Bold"
+                               TextColor="#d4b85c" HorizontalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,2" Radius="20" Opacity="0.6" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label Text="{Binding UserEmail}" FontSize="14" TextColor="#a89550"
+                               HorizontalOptions="Center" />
+                        <!-- Premium Member Badge -->
+                        <Border StrokeShape="RoundRectangle 12" Padding="12,6"
+                               HorizontalOptions="Center" StrokeThickness="0" Margin="0,4,0,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#a0863c" Offset="0.0" />
+                                    <GradientStop Color="#d4b85c" Offset="0.5" />
+                                    <GradientStop Color="#a0863c" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,2" Radius="8" Opacity="0.4" />
+                            </Border.Shadow>
+                            <Label Text="⭐ Premium Member" FontSize="12" FontAttributes="Bold"
+                                   TextColor="#1a150a" />
                         </Border>
                     </VerticalStackLayout>
                 </Grid>
@@ -194,19 +254,32 @@
 
             <!-- Premium Subscription Section - Only visible for NON-premium users -->
             <Border StrokeThickness="1.5"
-                    Stroke="#d4a017"
-                    BackgroundColor="#150e2b"
                     StrokeShape="RoundRectangle 20"
                     Padding="0"
                     IsVisible="{Binding IsNotPremium}">
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#c9a84c" Offset="0.0" />
+                        <GradientStop Color="#e8c547" Offset="0.3" />
+                        <GradientStop Color="#a0863c" Offset="0.7" />
+                        <GradientStop Color="#d4b85c" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1a150a" Offset="0.0" />
+                        <GradientStop Color="#1f180e" Offset="0.5" />
+                        <GradientStop Color="#151008" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#f59e0b" 
+                    <Shadow Brush="#c9a84c" 
                             Offset="0,6" 
                             Radius="22" 
                             Opacity="0.35" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnSubscriptionClicked" />
+                    <TapGestureRecognizer Tapped="OnUpgradeCardClicked" />
                 </Border.GestureRecognizers>
                 
                 <Grid>
@@ -215,10 +288,10 @@
                             StrokeThickness="0"
                             HeightRequest="80"
                             VerticalOptions="Start"
-                            Opacity="0.12">
+                            Opacity="0.10">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#fbbf24" Offset="0.0" />
+                                <GradientStop Color="#e8d5a0" Offset="0.0" />
                                 <GradientStop Color="Transparent" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
@@ -232,7 +305,7 @@
                              HeightRequest="120">
                         <BoxView.Background>
                             <RadialGradientBrush Center="0.9,0.1" Radius="0.8">
-                                <GradientStop Color="#f59e0b" Offset="0.0" />
+                                <GradientStop Color="#c9a84c" Offset="0.0" />
                                 <GradientStop Color="Transparent" Offset="1.0" />
                             </RadialGradientBrush>
                         </BoxView.Background>
@@ -246,8 +319,8 @@
                                 StrokeThickness="0">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#f59e0b" Offset="0.0" />
-                                    <GradientStop Color="#d97706" Offset="1.0" />
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="#a0863c" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Label Text="⭐" 
@@ -259,10 +332,10 @@
                             <Label Text="Upgrade to Premium" 
                                    FontSize="18" 
                                    FontAttributes="Bold"
-                                   TextColor="#e0e7ff" />
+                                   TextColor="#d4b85c" />
                             <Label Text="Unlock all features" 
                                    FontSize="12" 
-                                   TextColor="#94a3b8" />
+                                   TextColor="#a89550" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
 
@@ -272,11 +345,11 @@
                             <Label Text="✓" 
                                    FontSize="16" 
                                    FontAttributes="Bold"
-                                   TextColor="#10b981"
+                                   TextColor="#e8c547"
                                    VerticalOptions="Center" />
-                            <Label Text="Document Scanning with OCR" 
+                            <Label Text="AI Scanning" 
                                    FontSize="14" 
-                                   TextColor="#cbd5e1"
+                                   TextColor="#c8bfa8"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         
@@ -284,11 +357,11 @@
                             <Label Text="✓" 
                                    FontSize="16" 
                                    FontAttributes="Bold"
-                                   TextColor="#10b981"
+                                   TextColor="#e8c547"
                                    VerticalOptions="Center" />
                             <Label Text="Template Library Access" 
                                    FontSize="14" 
-                                   TextColor="#cbd5e1"
+                                   TextColor="#c8bfa8"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         
@@ -296,11 +369,11 @@
                             <Label Text="✓" 
                                    FontSize="16" 
                                    FontAttributes="Bold"
-                                   TextColor="#10b981"
+                                   TextColor="#e8c547"
                                    VerticalOptions="Center" />
                             <Label Text="Unlimited Cloud Storage" 
                                    FontSize="14" 
-                                   TextColor="#cbd5e1"
+                                   TextColor="#c8bfa8"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         
@@ -308,11 +381,11 @@
                             <Label Text="✓" 
                                    FontSize="16" 
                                    FontAttributes="Bold"
-                                   TextColor="#10b981"
+                                   TextColor="#e8c547"
                                    VerticalOptions="Center" />
                             <Label Text="Ad-Free Experience" 
                                    FontSize="14" 
-                                   TextColor="#cbd5e1"
+                                   TextColor="#c8bfa8"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
@@ -320,11 +393,11 @@
                             <Label Text="✓" 
                                    FontSize="16" 
                                    FontAttributes="Bold"
-                                   TextColor="#10b981"
+                                   TextColor="#e8c547"
                                    VerticalOptions="Center" />
                             <Label Text="Priority Support" 
                                    FontSize="14" 
-                                   TextColor="#cbd5e1"
+                                   TextColor="#c8bfa8"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
@@ -336,17 +409,20 @@
                             Margin="0,8,0,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#f59e0b" Offset="0.0" />
-                                <GradientStop Color="#d97706" Offset="1.0" />
+                                <GradientStop Color="#a0863c" Offset="0.0" />
+                                <GradientStop Color="#d4b85c" Offset="0.25" />
+                                <GradientStop Color="#e8c547" Offset="0.5" />
+                                <GradientStop Color="#d4b85c" Offset="0.75" />
+                                <GradientStop Color="#a0863c" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.Shadow>
-                            <Shadow Brush="#f59e0b" Offset="0,3" Radius="12" Opacity="0.5" />
+                            <Shadow Brush="#c9a84c" Offset="0,3" Radius="12" Opacity="0.5" />
                         </Border.Shadow>
                         <Label Text="Upgrade Now" 
                                FontSize="14" 
                                FontAttributes="Bold"
-                               TextColor="{StaticResource White}"
+                               TextColor="#1a150a"
                                HorizontalOptions="Center" />
                     </Border>
                 </VerticalStackLayout>
@@ -762,49 +838,26 @@
             </VerticalStackLayout>
 
             <!-- Sign Out Button -->
-            <Border StrokeShape="RoundRectangle 16"
-                    Padding="0"
-                    StrokeThickness="1"
-                    Stroke="#6535e0"
+            <Border StrokeShape="RoundRectangle 50"
+                    StrokeThickness="2"
+                    Padding="0,13"
+                    BackgroundColor="Transparent"
                     Margin="0,8,0,0">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#2a1660" Offset="0.0" />
-                        <GradientStop Color="#1e1050" Offset="1.0" />
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#60ffffff" Offset="0.0" />
+                        <GradientStop Color="#90c0b8ff" Offset="0.5" />
+                        <GradientStop Color="#60ffffff" Offset="1.0" />
                     </LinearGradientBrush>
-                </Border.Background>
-                <Border.Shadow>
-                    <Shadow Brush="#6535e0" 
-                            Offset="0,5" 
-                            Radius="18" 
-                            Opacity="0.4" />
-                </Border.Shadow>
+                </Border.Stroke>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignOutClicked" />
                 </Border.GestureRecognizers>
-                
-                <Grid>
-                    <!-- Shine overlay -->
-                    <Border StrokeShape="RoundRectangle 16,16,0,0"
-                            StrokeThickness="0"
-                            HeightRequest="28"
-                            VerticalOptions="Start"
-                            Opacity="0.18">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#ffffff" Offset="0.0" />
-                                <GradientStop Color="Transparent" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    <Label Text="Sign Out"
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           TextColor="#c4b5fd"
-                           Padding="20,18"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Grid>
+                <Label Text="Sign Out"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#94a3b8"
+                       HorizontalOptions="Center" />
             </Border>
             
             <!-- Version Info -->

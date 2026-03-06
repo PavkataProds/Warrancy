@@ -50,7 +50,7 @@
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>29</ApplicationVersion>
+		<ApplicationVersion>31</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -104,6 +104,8 @@
 		<MauiImage Include="Resources\Images\other\*" />
 		<MauiImage Include="Resources\Images\Add_Document_Page\*" />
 		<MauiImage Include="Resources\Images\Templates_page\*" />
+		<MauiImage Include="Resources\Images\Inbox_page\*" />
+		<MauiImage Include="Resources\Images\Documents\*" />
 		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
 
 		<!-- Tab bar icons: set BaseSize so MAUI scales them to ~25pt (correct tab icon size) -->

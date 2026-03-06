@@ -5,10 +5,10 @@
             xmlns:settings="clr-namespace:WarrancyApplication.Views.Settings"
             xmlns:local="clr-namespace:WarrancyApplication"
             x:Class="WarrancyApplication.Views.Shared.MainTabbedPage"
-            BarBackgroundColor="#0a0e1a"
-            BarTextColor="#64748b"
-            SelectedTabColor="#a78bfa"
-            UnselectedTabColor="#64748b">
+            BarBackgroundColor="#1a1338"
+            BarTextColor="#8578a8"
+            SelectedTabColor="#c4b5fd"
+            UnselectedTabColor="#8578a8">
 
     <NavigationPage Title="Home" IconImageSource="home.png"
                     BarBackgroundColor="#0a0e1a" BarTextColor="White">

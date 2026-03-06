@@ -161,7 +161,7 @@
                                             Radius="6" 
                                             Opacity="0.4" />
                                 </Border.Shadow>
-                                <Label Text="{Binding DocumentType}" 
+                                <Label Text="{Binding DocumentTypeDisplay}" 
                                        FontSize="12" 
                                        FontAttributes="Bold"
                                        TextColor="#FFFFFF" />

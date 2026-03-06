@@ -35,7 +35,33 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private int _expiringCount;
+    public int ExpiringCount
+    {
+        get => _expiringCount;
+        set
+        {
+            _expiringCount = value;
+            OnPropertyChanged(nameof(ExpiringCount));
+            OnPropertyChanged(nameof(ExpiringCountText));
+        }
+    }
+
+    private int _totalCount;
+    public int TotalCount
+    {
+        get => _totalCount;
+        set
+        {
+            _totalCount = value;
+            OnPropertyChanged(nameof(TotalCount));
+            OnPropertyChanged(nameof(TotalCountText));
+        }
+    }
+
     public string UnreadCountText => _unreadCount > 99 ? "99+" : _unreadCount.ToString();
+    public string ExpiringCountText => _expiringCount > 99 ? "99+" : _expiringCount.ToString();
+    public string TotalCountText => _totalCount > 99 ? "99+" : _totalCount.ToString();
     public bool HasUnread => _unreadCount > 0;
 
     public ICommand RefreshCommand { get; }
@@ -67,6 +93,15 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
             _allNotifications = await _notificationApi.GetUserNotificationsAsync(userId.Value);
             UnreadCount = await _notificationApi.GetUnreadCountAsync(userId.Value);
+
+            // Update stats
+            ExpiringCount = _allNotifications.Count(n =>
+                n.Type is NotificationType.WarrantyExpiring or
+                    NotificationType.CertificateExpiring or
+                    NotificationType.ContractEnding or
+                    NotificationType.InvoiceDue or
+                    NotificationType.SubscriptionExpiring);
+            TotalCount = _allNotifications.Count;
 
             LoadingSection.IsVisible = false;
             ApplyFilter();
@@ -122,32 +157,53 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
     private void UpdateFilterTabStyles()
     {
-        // Reset all tabs
-        FilterAllTab.BackgroundColor = (Color)Application.Current!.Resources["DarkCard"];
-        FilterAllTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
-        FilterUnreadTab.BackgroundColor = (Color)Application.Current.Resources["DarkCard"];
-        FilterUnreadTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
-        FilterExpiringTab.BackgroundColor = (Color)Application.Current.Resources["DarkCard"];
-        FilterExpiringTab.Stroke = new SolidColorBrush((Color)Application.Current.Resources["Gray700"]);
-
-        var activeColor = (Color)Application.Current.Resources["AccentDark"];
-        var whiteColor = (Color)Application.Current.Resources["White"];
+        var darkCard = (Color)Application.Current!.Resources["DarkCard"];
+        var gray700 = (Color)Application.Current.Resources["Gray700"];
         var grayColor = (Color)Application.Current.Resources["Gray400"];
+        var whiteColor = (Color)Application.Current.Resources["White"];
 
-        // Set labels to gray
+        // Reset all tabs to inactive state
+        FilterAllTab.Background = new SolidColorBrush(darkCard);
+        FilterAllTab.Stroke = new SolidColorBrush(gray700);
+        FilterAllTab.Shadow = null;
         ((Label)FilterAllTab.Content).TextColor = grayColor;
+
+        FilterUnreadTab.Background = new SolidColorBrush(darkCard);
+        FilterUnreadTab.Stroke = new SolidColorBrush(gray700);
+        FilterUnreadTab.Shadow = null;
         ((Label)FilterUnreadTab.Content).TextColor = grayColor;
+
+        FilterExpiringTab.Background = new SolidColorBrush(darkCard);
+        FilterExpiringTab.Stroke = new SolidColorBrush(gray700);
+        FilterExpiringTab.Shadow = null;
         ((Label)FilterExpiringTab.Content).TextColor = grayColor;
 
-        // Highlight active tab
+        // Highlight active tab with gradient
         var activeTab = _activeFilter switch
         {
             "Unread" => FilterUnreadTab,
             "Expiring" => FilterExpiringTab,
             _ => FilterAllTab
         };
-        activeTab.BackgroundColor = activeColor;
-        activeTab.Stroke = Brush.Transparent;
+
+        activeTab.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#4f46e5"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#4338ca"), Offset = 1.0f }
+            }
+        };
+        activeTab.Stroke = new SolidColorBrush(Color.FromArgb("#6366f1"));
+        activeTab.Shadow = new Shadow
+        {
+            Brush = new SolidColorBrush(Color.FromArgb("#4f46e5")),
+            Offset = new Point(0, 3),
+            Radius = 10,
+            Opacity = 0.3f
+        };
         ((Label)activeTab.Content).TextColor = whiteColor;
     }
 
@@ -190,34 +246,96 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         NotificationsList.IsVisible = true;
         ActionButtons.IsVisible = notifications.Any(n => !n.IsRead);
 
-        foreach (var notification in notifications)
+        // Group notifications by date
+        var today = DateTime.UtcNow.Date;
+        var yesterday = today.AddDays(-1);
+
+        var todayItems = notifications.Where(n => n.CreatedAt.Date == today).ToList();
+        var yesterdayItems = notifications.Where(n => n.CreatedAt.Date == yesterday).ToList();
+        var earlierItems = notifications.Where(n => n.CreatedAt.Date < yesterday).ToList();
+
+        if (todayItems.Any())
         {
-            NotificationsList.Children.Add(CreateNotificationCard(notification));
+            NotificationsList.Children.Add(CreateSectionHeader("Today"));
+            foreach (var n in todayItems)
+                NotificationsList.Children.Add(CreateNotificationCard(n));
         }
+
+        if (yesterdayItems.Any())
+        {
+            NotificationsList.Children.Add(CreateSectionHeader("Yesterday"));
+            foreach (var n in yesterdayItems)
+                NotificationsList.Children.Add(CreateNotificationCard(n));
+        }
+
+        if (earlierItems.Any())
+        {
+            NotificationsList.Children.Add(CreateSectionHeader("Earlier"));
+            foreach (var n in earlierItems)
+                NotificationsList.Children.Add(CreateNotificationCard(n));
+        }
+
+        // Fallback: if no grouping matched (e.g. all items have same date as today)
+        if (!todayItems.Any() && !yesterdayItems.Any() && !earlierItems.Any())
+        {
+            foreach (var n in notifications)
+                NotificationsList.Children.Add(CreateNotificationCard(n));
+        }
+    }
+
+    private View CreateSectionHeader(string title)
+    {
+        return new Label
+        {
+            Text = title.ToUpperInvariant(),
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = (Color)Application.Current!.Resources["Gray500"],
+            Margin = new Thickness(4, 8, 0, 2),
+            CharacterSpacing = 1.5
+        };
     }
 
     private Border CreateNotificationCard(AppNotification notification)
     {
         var accentColor = notification.AccentColor;
-        var strokeColor = notification.IsRead
-            ? (Color)Application.Current!.Resources["Gray700"]
-            : accentColor;
 
+        // Premium card with gradient background
         var card = new Border
         {
-            BackgroundColor = (Color)Application.Current!.Resources["DarkCard"],
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 },
-            Stroke = new SolidColorBrush(strokeColor),
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 20 },
             StrokeThickness = 1,
-            Padding = 16,
-            Shadow = new Shadow
+            Stroke = notification.IsRead
+                ? new SolidColorBrush(Color.FromArgb("#1e1b4b"))
+                : new SolidColorBrush(accentColor.WithAlpha(0.35f)),
+            Padding = new Thickness(16, 14),
+            Opacity = notification.IsRead ? 0.72 : 1.0,
+            Background = new LinearGradientBrush
             {
-                Brush = new SolidColorBrush(Colors.Black),
-                Offset = new Point(0, 2),
-                Radius = 8,
-                Opacity = 0.15f
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#150e2b"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.6f },
+                    new GradientStop { Color = Color.FromArgb("#150e2b"), Offset = 1.0f }
+                }
             },
-            Opacity = notification.IsRead ? 0.7 : 1.0
+            Shadow = notification.IsRead
+                ? new Shadow
+                {
+                    Brush = new SolidColorBrush(Colors.Black),
+                    Offset = new Point(0, 2),
+                    Radius = 8,
+                    Opacity = 0.2f
+                }
+                : new Shadow
+                {
+                    Brush = new SolidColorBrush(accentColor),
+                    Offset = new Point(0, 4),
+                    Radius = 16,
+                    Opacity = 0.2f
+                }
         };
 
         var tapGesture = new TapGestureRecognizer();
@@ -235,65 +353,188 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             ColumnSpacing = 14
         };
 
-        // Icon
+        // Icon: user's uploaded image → round-clipped photo.
+        //        No image + document type → matching ControlTemplate (same as AllItemsPage).
+        //        SystemAnnouncement → bell.png.
+        View iconContent;
+        if (!string.IsNullOrEmpty(notification.DocumentImageUrl))
+        {
+            var img = new Image
+            {
+                Source = ImageSource.FromUri(new Uri(notification.DocumentImageUrl!)),
+                WidthRequest = 50,
+                HeightRequest = 50,
+                Aspect = Aspect.AspectFill
+            };
+            img.Clip = new Microsoft.Maui.Controls.Shapes.RoundRectangleGeometry
+            {
+                Rect = new Rect(0, 0, 50, 50),
+                CornerRadius = new CornerRadius(14)
+            };
+            iconContent = img;
+        }
+        else if (notification.DocumentIconTemplateKey is string templateKey
+            && Application.Current!.Resources.TryGetValue(templateKey, out var templateObj)
+            && templateObj is ControlTemplate controlTemplate)
+        {
+            iconContent = new ContentView
+            {
+                ControlTemplate = controlTemplate,
+                WidthRequest = 44,
+                HeightRequest = 44,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
+        else
+        {
+            // SystemAnnouncement
+            iconContent = new Image
+            {
+                Source = ImageSource.FromFile("bell.png"),
+                WidthRequest = 26,
+                HeightRequest = 26,
+                Aspect = Aspect.AspectFit,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
+
         var iconBorder = new Border
         {
             WidthRequest = 50,
             HeightRequest = 50,
-            BackgroundColor = accentColor,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 },
+            Stroke = new SolidColorBrush(accentColor.WithAlpha(0.3f)),
+            StrokeThickness = 1,
             VerticalOptions = LayoutOptions.Start,
-            Content = new Label
+            Background = new LinearGradientBrush
             {
-                Text = notification.Icon,
-                FontSize = 26,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
-            }
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = accentColor.WithAlpha(0.2f), Offset = 0.0f },
+                    new GradientStop { Color = accentColor.WithAlpha(0.05f), Offset = 1.0f }
+                }
+            },
+            Content = iconContent
         };
         Grid.SetColumn(iconBorder, 0);
         grid.Children.Add(iconBorder);
 
-        // Content
-        var content = new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center };
-        content.Children.Add(new Label
+        // Content column
+        var content = new VerticalStackLayout { Spacing = 5, VerticalOptions = LayoutOptions.Center };
+
+        var titleLabel = new Label
         {
             Text = notification.Title,
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
-            TextColor = (Color)Application.Current.Resources["Gray100"]
-        });
+            TextColor = notification.IsRead
+                ? (Color)Application.Current!.Resources["Gray300"]
+                : (Color)Application.Current!.Resources["Gray100"]
+        };
+        if (!notification.IsRead)
+        {
+            titleLabel.Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Colors.White),
+                Offset = new Point(0, 0),
+                Radius = 4,
+                Opacity = 0.08f
+            };
+        }
+        content.Children.Add(titleLabel);
+
         content.Children.Add(new Label
         {
-            Text = notification.Message,
+            Text = notification.Message?.Replace(". Consider renewal options.", "").Replace(" Consider renewal options.", "") ?? "",
             FontSize = 13,
-            TextColor = (Color)Application.Current.Resources["Gray300"],
+            TextColor = (Color)Application.Current!.Resources["Gray400"],
             LineBreakMode = LineBreakMode.WordWrap,
-            MaxLines = 2
+            MaxLines = 2,
+            LineHeight = 1.3
         });
-        content.Children.Add(new Label
+
+        // Time + Priority badge row
+        var timeRow = new HorizontalStackLayout { Spacing = 8 };
+        timeRow.Children.Add(new Label
         {
             Text = notification.TimeAgo,
             FontSize = 11,
-            TextColor = (Color)Application.Current.Resources["Gray500"]
+            TextColor = (Color)Application.Current.Resources["Gray500"],
+            VerticalOptions = LayoutOptions.Center
         });
+
+        // Priority badge for high/urgent
+        if (notification.Priority is NotificationPriority.High or NotificationPriority.Urgent)
+        {
+            var priorityColor = notification.Priority == NotificationPriority.Urgent
+                ? Color.FromArgb("#ef4444")
+                : Color.FromArgb("#f97316");
+
+            var priorityBadge = new Border
+            {
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 },
+                BackgroundColor = priorityColor.WithAlpha(0.15f),
+                Stroke = new SolidColorBrush(priorityColor.WithAlpha(0.3f)),
+                StrokeThickness = 0.5,
+                Padding = new Thickness(8, 2),
+                VerticalOptions = LayoutOptions.Center,
+                Content = new Label
+                {
+                    Text = notification.Priority == NotificationPriority.Urgent ? "URGENT" : "HIGH",
+                    FontSize = 9,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = priorityColor,
+                    VerticalOptions = LayoutOptions.Center
+                }
+            };
+            timeRow.Children.Add(priorityBadge);
+        }
+
+        content.Children.Add(timeRow);
         Grid.SetColumn(content, 1);
         grid.Children.Add(content);
 
-        // Unread dot
+        // Unread indicator (glowing dot)
         if (!notification.IsRead)
         {
-            var dot = new Border
+            var dotContainer = new Grid
             {
-                WidthRequest = 10,
-                HeightRequest = 10,
+                WidthRequest = 14,
+                HeightRequest = 14,
+                VerticalOptions = LayoutOptions.Start,
+                Margin = new Thickness(0, 6, 0, 0)
+            };
+
+            // Outer glow
+            dotContainer.Children.Add(new Border
+            {
+                WidthRequest = 14,
+                HeightRequest = 14,
+                BackgroundColor = accentColor.WithAlpha(0.3f),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
+                Stroke = Brush.Transparent,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            });
+
+            // Core dot
+            dotContainer.Children.Add(new Border
+            {
+                WidthRequest = 8,
+                HeightRequest = 8,
                 BackgroundColor = accentColor,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
-                VerticalOptions = LayoutOptions.Start,
-                Margin = new Thickness(0, 4, 0, 0)
-            };
-            Grid.SetColumn(dot, 2);
-            grid.Children.Add(dot);
+                Stroke = Brush.Transparent,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            });
+
+            Grid.SetColumn(dotContainer, 2);
+            grid.Children.Add(dotContainer);
         }
 
         card.Content = grid;
@@ -352,6 +593,13 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
                         {
                             _allNotifications.Remove(notification);
                             if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
+                            TotalCount = _allNotifications.Count;
+                            ExpiringCount = _allNotifications.Count(n =>
+                                n.Type is NotificationType.WarrantyExpiring or
+                                    NotificationType.CertificateExpiring or
+                                    NotificationType.ContractEnding or
+                                    NotificationType.InvoiceDue or
+                                    NotificationType.SubscriptionExpiring);
                             ApplyFilter();
                         }
                     }
