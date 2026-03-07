@@ -481,51 +481,33 @@
                   HorizontalOptions="Center" />
 
            <!-- ═══ Save Button ═══ -->
-           <Border StrokeThickness="1.5"
-                   Stroke="#7c6fcd"
-                   StrokeShape="RoundRectangle 30"
-                   Padding="0"
-                   HeightRequest="64"
+           <Border StrokeShape="RoundRectangle 100"
+                   StrokeThickness="1.5"
+                   HeightRequest="54"
                    Margin="0,4,0,8">
                <Border.Background>
-                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                       <GradientStop Color="#7c3aed" Offset="0.0" />
-                       <GradientStop Color="#4f46e5" Offset="0.5" />
-                       <GradientStop Color="#312e81" Offset="1.0" />
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#1e1b4b" Offset="0.0" />
+                       <GradientStop Color="#1e1a3a" Offset="1.0" />
                    </LinearGradientBrush>
                </Border.Background>
+               <Border.Stroke>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                       <GradientStop Color="#4f46e5" Offset="0.0" />
+                       <GradientStop Color="#7c3aed" Offset="0.5" />
+                       <GradientStop Color="#4f46e5" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Stroke>
                <Border.Shadow>
-                   <Shadow Brush="#7c3aed" Opacity="0.75" Radius="28" Offset="0,8" />
+                   <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
                </Border.Shadow>
                <Border.GestureRecognizers>
                    <TapGestureRecognizer Tapped="OnAddClicked" />
                </Border.GestureRecognizers>
-               <!-- Shine overlay inside button -->
-               <Grid>
-                   <!-- Top shine highlight -->
-                   <Border StrokeThickness="0"
-                           StrokeShape="RoundRectangle 30"
-                           Margin="0,0,0,32"
-                           Opacity="0.18">
-                       <Border.Background>
-                           <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                               <GradientStop Color="#ffffff" Offset="0.0" />
-                               <GradientStop Color="#ffffff" Offset="0.5" />
-                               <GradientStop Color="#00ffffff" Offset="1.0" />
-                           </LinearGradientBrush>
-                       </Border.Background>
-                   </Border>
-                   <Label Text="Save Warranty"
-                          FontSize="19"
-                          FontAttributes="Bold"
-                          TextColor="#FFFFFF"
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center">
-                       <Label.Shadow>
-                           <Shadow Brush="#c4b5fd" Offset="0,0" Radius="14" Opacity="0.8" />
-                       </Label.Shadow>
-                   </Label>
-               </Grid>
+               <Label Text="Save Warranty"
+                      FontSize="16" FontAttributes="Bold"
+                      TextColor="#a5b4fc"
+                      HorizontalOptions="Center" VerticalOptions="Center" />
            </Border>
        </VerticalStackLayout>  
    </ScrollView>  

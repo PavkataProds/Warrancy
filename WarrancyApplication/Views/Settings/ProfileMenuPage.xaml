@@ -80,8 +80,9 @@
                                         </RadialGradientBrush>
                                     </BoxView.Background>
                                 </BoxView>
-                                <Image Source="user.png" WidthRequest="48" HeightRequest="48"
-                                       HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.9" />
+                                <Image Source="{Binding UserAvatar}"
+                                       HorizontalOptions="Fill" VerticalOptions="Fill"
+                                       Aspect="AspectFill" />
                             </Grid>
                         </Border>
                         <!-- Edit Button -->
@@ -176,8 +177,9 @@
                                         </RadialGradientBrush>
                                     </BoxView.Background>
                                 </BoxView>
-                                <Image Source="user.png" WidthRequest="48" HeightRequest="48"
-                                       HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.9" />
+                                <Image Source="{Binding UserAvatar}"
+                                       HorizontalOptions="Fill" VerticalOptions="Fill"
+                                       Aspect="AspectFill" />
                             </Grid>
                         </Border>
                         <!-- Edit Button -->
@@ -475,74 +477,6 @@
                     </Grid>
                 </Border>
                 
-                <!-- Account Settings -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#150e2b"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="0">
-                    <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
-                                Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnAccountSettingsClicked" />
-                    </Border.GestureRecognizers>
-                    
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Account Settings" 
-                                   FontSize="17" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e0e7ff" />
-                            <Label Text="Manage your profile and preferences" 
-                                   FontSize="13" 
-                                   TextColor="#94a3b8" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Text="›" 
-                               FontSize="32" 
-                               TextColor="#64748b"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-                
-                <!-- Security & Privacy -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#150e2b"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="0">
-                    <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
-                                Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSecurityClicked" />
-                    </Border.GestureRecognizers>
-                    
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Security and Privacy" 
-                                   FontSize="17" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e0e7ff" />
-                            <Label Text="Password, 2FA, and privacy controls" 
-                                   FontSize="13" 
-                                   TextColor="#94a3b8" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Text="›" 
-                               FontSize="32" 
-                               TextColor="#64748b"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-
                 <!-- Notifications -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
@@ -566,40 +500,6 @@
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
                             <Label Text="Manage alerts and reminders" 
-                                   FontSize="13" 
-                                   TextColor="#94a3b8" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Text="›" 
-                               FontSize="32" 
-                               TextColor="#64748b"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-
-                <!-- Theme -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        BackgroundColor="#150e2b"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="0">
-                    <Border.Shadow>
-                        <Shadow Brush="{StaticResource Black}" 
-                                Offset="0,4" 
-                                Radius="12" 
-                                Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnThemeClicked" />
-                    </Border.GestureRecognizers>
-                    
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Appearance" 
-                                   FontSize="17" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e0e7ff" />
-                            <Label Text="Dark mode and visual preferences" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -838,25 +738,33 @@
             </VerticalStackLayout>
 
             <!-- Sign Out Button -->
-            <Border StrokeShape="RoundRectangle 50"
-                    StrokeThickness="2"
-                    Padding="0,13"
-                    BackgroundColor="Transparent"
+            <Border StrokeShape="RoundRectangle 100"
+                    StrokeThickness="1.5"
+                    Padding="0,15"
                     Margin="0,8,0,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1e1b4b" Offset="0.0" />
+                        <GradientStop Color="#1e1a3a" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Border.Stroke>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#60ffffff" Offset="0.0" />
-                        <GradientStop Color="#90c0b8ff" Offset="0.5" />
-                        <GradientStop Color="#60ffffff" Offset="1.0" />
+                        <GradientStop Color="#4f46e5" Offset="0.0" />
+                        <GradientStop Color="#7c3aed" Offset="0.5" />
+                        <GradientStop Color="#4f46e5" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Stroke>
+                <Border.Shadow>
+                    <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignOutClicked" />
                 </Border.GestureRecognizers>
                 <Label Text="Sign Out"
-                       FontSize="16"
+                       FontSize="15"
                        FontAttributes="Bold"
-                       TextColor="#94a3b8"
+                       TextColor="#a5b4fc"
                        HorizontalOptions="Center" />
             </Border>
             

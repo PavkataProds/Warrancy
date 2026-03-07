@@ -254,6 +254,7 @@ namespace WarrancyBackend.Data
                 entity.Property(n => n.ReadAt).IsRequired(false);
                 entity.Property(n => n.ExpiresAt).IsRequired(false);
                 entity.Property(n => n.RelatedDocumentId).IsRequired(false);
+                entity.Property(n => n.DocumentImageUrl).HasMaxLength(500).IsRequired(false);
 
                 entity.HasIndex(n => new { n.UserId, n.IsRead });
                 entity.HasIndex(n => n.CreatedAt);

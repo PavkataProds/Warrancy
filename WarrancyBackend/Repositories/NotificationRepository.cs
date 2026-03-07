@@ -112,6 +112,20 @@ namespace WarrancyBackend.Repositories
                 n.Message.Contains($"{reminderDays} day"));
         }
 
+        public async Task BackfillDocumentImageUrlAsync(Guid relatedDocumentId, string? imageUrl)
+        {
+            var toUpdate = await _context.Notifications
+                .Where(n => n.RelatedDocumentId == relatedDocumentId && n.DocumentImageUrl == null)
+                .ToListAsync();
+
+            if (toUpdate.Count == 0) return;
+
+            foreach (var n in toUpdate)
+                n.DocumentImageUrl = imageUrl;
+
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<NotificationPreference>> GetPreferencesAsync(Guid userId)
         {
             return await _context.NotificationPreferences
