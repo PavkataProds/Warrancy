@@ -1,6 +1,7 @@
 namespace WarrancyBackend.Notification
 {
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class Notification
     {
@@ -11,6 +12,8 @@ namespace WarrancyBackend.Notification
         public required string Title { get; set; }
         public required string Message { get; set; }
         public Guid? RelatedDocumentId { get; set; }
+        /// <summary>Enriched at query time from the related document — never stored in or read from the DB.</summary>
+        [NotMapped]
         public string? DocumentImageUrl { get; set; }
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

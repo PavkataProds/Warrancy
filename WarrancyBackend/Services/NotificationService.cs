@@ -28,30 +28,49 @@ namespace WarrancyBackend.Services
 
         public async Task<IEnumerable<NotificationModel>> GetUserNotificationsAsync(Guid userId, int skip = 0, int take = 50)
         {
-            var notifications = (await _notificationRepository.GetByUserIdAsync(userId, skip, take)).ToList();
-
-            // Enrich DocumentImageUrl live from the document's elements.
-            // This ensures every notification shows the correct uploaded image
-            // even if the DB column was never populated (e.g. pre-existing rows).
-            var docIds = notifications
-                .Where(n => n.RelatedDocumentId.HasValue)
-                .Select(n => n.RelatedDocumentId!.Value)
-                .Distinct()
-                .ToList();
-
-            if (docIds.Count > 0)
+            List<NotificationModel> notifications;
+            try
             {
-                // Build a lookup: documentId → first ImageElement URL
-                var imageUrlByDocId = new Dictionary<Guid, string?>();
+                notifications = (await _notificationRepository.GetByUserIdAsync(userId, skip, take)).ToList();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[NotificationService] Failed to fetch notifications for user {userId}: {ex.Message}");
+                return Enumerable.Empty<NotificationModel>();
+            }
+
+            // Enrich DocumentImageUrl live from the document's elements so existing
+            // DB rows (which have DocumentImageUrl = NULL) show the correct photo.
+            // Each document is wrapped individually so one failure never affects others.
+            try
+            {
+                var docIds = notifications
+                    .Where(n => n.RelatedDocumentId.HasValue)
+                    .Select(n => n.RelatedDocumentId!.Value)
+                    .Distinct()
+                    .ToList();
+
                 foreach (var docId in docIds)
                 {
-                    var doc = await _documentRepository.GetByIdAsync(docId);
-                    var imageUrl = doc?.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
-                    imageUrlByDocId[docId] = imageUrl;
+                    try
+                    {
+                        var doc = await _documentRepository.GetByIdAsync(docId);
+                        var imageUrl = doc?.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
+                        if (imageUrl != null)
+                        {
+                            foreach (var n in notifications.Where(n => n.RelatedDocumentId == docId))
+                                n.DocumentImageUrl = imageUrl;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[NotificationService] Could not enrich image for doc {docId}: {ex.Message}");
+                    }
                 }
-
-                foreach (var n in notifications.Where(n => n.RelatedDocumentId.HasValue))
-                    n.DocumentImageUrl = imageUrlByDocId.GetValueOrDefault(n.RelatedDocumentId!.Value);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[NotificationService] Image enrichment failed, returning notifications without images: {ex.Message}");
             }
 
             return notifications;
