@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
+using WarrancyBackend.Document.Element;
 using WarrancyBackend.Notification;
 using WarrancyBackend.Repositories;
 using NotificationModel = WarrancyBackend.Notification.Notification;
@@ -11,10 +13,12 @@ namespace WarrancyBackend.Services
     public class NotificationService : INotificationService
     {
         private readonly INotificationRepository _notificationRepository;
+        private readonly IDocumentRepository _documentRepository;
 
-        public NotificationService(INotificationRepository notificationRepository)
+        public NotificationService(INotificationRepository notificationRepository, IDocumentRepository documentRepository)
         {
             _notificationRepository = notificationRepository;
+            _documentRepository = documentRepository;
         }
 
         public async Task<NotificationModel?> GetNotificationAsync(Guid id)
@@ -24,7 +28,33 @@ namespace WarrancyBackend.Services
 
         public async Task<IEnumerable<NotificationModel>> GetUserNotificationsAsync(Guid userId, int skip = 0, int take = 50)
         {
-            return await _notificationRepository.GetByUserIdAsync(userId, skip, take);
+            var notifications = (await _notificationRepository.GetByUserIdAsync(userId, skip, take)).ToList();
+
+            // Enrich DocumentImageUrl live from the document's elements.
+            // This ensures every notification shows the correct uploaded image
+            // even if the DB column was never populated (e.g. pre-existing rows).
+            var docIds = notifications
+                .Where(n => n.RelatedDocumentId.HasValue)
+                .Select(n => n.RelatedDocumentId!.Value)
+                .Distinct()
+                .ToList();
+
+            if (docIds.Count > 0)
+            {
+                // Build a lookup: documentId → first ImageElement URL
+                var imageUrlByDocId = new Dictionary<Guid, string?>();
+                foreach (var docId in docIds)
+                {
+                    var doc = await _documentRepository.GetByIdAsync(docId);
+                    var imageUrl = doc?.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
+                    imageUrlByDocId[docId] = imageUrl;
+                }
+
+                foreach (var n in notifications.Where(n => n.RelatedDocumentId.HasValue))
+                    n.DocumentImageUrl = imageUrlByDocId.GetValueOrDefault(n.RelatedDocumentId!.Value);
+            }
+
+            return notifications;
         }
 
         public async Task<int> GetUnreadCountAsync(Guid userId)

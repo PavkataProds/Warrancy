@@ -1270,41 +1270,32 @@
 
                     <!-- ── Apply button ── -->
                     <Border Grid.Row="2"
-                            StrokeThickness="1.5" Stroke="#7c6fcd"
-                            StrokeShape="RoundRectangle 20"
-                            Margin="20,12,20,24" Padding="0" HeightRequest="54">
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1.5"
+                            Margin="20,12,20,24" HeightRequest="54">
                         <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#7c3aed" Offset="0.0" />
-                                <GradientStop Color="#4f46e5" Offset="0.5" />
-                                <GradientStop Color="#312e81" Offset="1.0" />
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                <GradientStop Color="#1e1a3a" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#4f46e5" Offset="0.0" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4f46e5" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
                         <Border.Shadow>
-                            <Shadow Brush="#7c3aed" Opacity="0.7" Radius="20" Offset="0,6" />
+                            <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
                         </Border.Shadow>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMoreSheetApplyTapped" />
                         </Border.GestureRecognizers>
-                        <Grid>
-                            <!-- shine highlight -->
-                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 20"
-                                    Margin="0,0,0,28" Opacity="0.16">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#ffffff" Offset="0.0" />
-                                        <GradientStop Color="Transparent" Offset="1.0" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-                            <Label Text="Apply Filters"
-                                   FontSize="17" FontAttributes="Bold" TextColor="#FFFFFF"
-                                   HorizontalOptions="Center" VerticalOptions="Center">
-                                <Label.Shadow>
-                                    <Shadow Brush="#c4b5fd" Offset="0,0" Radius="12" Opacity="0.7" />
-                                </Label.Shadow>
-                            </Label>
-                        </Grid>
+                        <Label Text="Apply Filters"
+                               FontSize="15" FontAttributes="Bold"
+                               TextColor="#a5b4fc"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
 
                 </Grid>

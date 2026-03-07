@@ -106,6 +106,7 @@
 		<MauiImage Include="Resources\Images\Templates_page\*" />
 		<MauiImage Include="Resources\Images\Inbox_page\*" />
 		<MauiImage Include="Resources\Images\Documents\*" />
+		<MauiImage Include="Resources\Images\avatars\*" />
 		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
 
 		<!-- Tab bar icons: set BaseSize so MAUI scales them to ~25pt (correct tab icon size) -->

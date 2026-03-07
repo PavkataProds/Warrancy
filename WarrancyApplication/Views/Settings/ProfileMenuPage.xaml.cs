@@ -59,6 +59,17 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     // Inverse property for binding
     public bool IsNotPremium => !IsPremium;
 
+    private string _userAvatar = "user.png";
+    public string UserAvatar
+    {
+        get => _userAvatar;
+        set
+        {
+            _userAvatar = value;
+            OnPropertyChanged(nameof(UserAvatar));
+        }
+    }
+
     public ProfileMenuPage()
     {
         InitializeComponent();
@@ -81,6 +92,9 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+            // Restore persisted avatar immediately
+            UserAvatar = Preferences.Get("user_avatar", "user.png");
+
             System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Loading user profile...");
             
             // Get email from SecureStorage first (this is the authoritative source from login)
@@ -114,6 +128,15 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 
                 UserName = _currentUser.Name;
                 UserEmail = _currentUser.Email;
+
+                // Sync avatar from backend (source of truth) and cache locally
+                if (!string.IsNullOrEmpty(_currentUser.ProfilePictureUrl))
+                {
+                    UserAvatar = _currentUser.ProfilePictureUrl;
+                    Preferences.Set("user_avatar", _currentUser.ProfilePictureUrl);
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Avatar loaded from API: {_currentUser.ProfilePictureUrl}");
+                }
+
                 System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Final display: {UserName} ({UserEmail})");
             }
             else
@@ -176,7 +199,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     break;
 
                 case "Change Profile Photo":
-                    await DisplayAlert("Profile Photo", "Profile photo upload functionality coming soon!", "OK");
+                    await OpenAvatarPicker();
                     break;
 
                 case "Delete Account":
@@ -188,6 +211,38 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error in OnEditProfileClicked: {ex.Message}");
             await DisplayAlert("Error", "An error occurred while editing profile.", "OK");
+        }
+    }
+
+    private async Task OpenAvatarPicker()
+    {
+        var picker = new AvatarPickerPage(UserAvatar);
+        await Navigation.PushModalAsync(picker, animated: false);
+
+        while (Navigation.ModalStack.Contains(picker))
+            await Task.Delay(50);
+
+        if (picker.SelectedAvatar != null)
+        {
+            UserAvatar = picker.SelectedAvatar;
+            Preferences.Set("user_avatar", UserAvatar);
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Avatar saved locally: {UserAvatar}");
+
+            // Persist to database
+            if (_currentUser != null)
+            {
+                try
+                {
+                    _currentUser.ProfilePictureUrl = UserAvatar;
+                    await _userApiClient.UpdateUserAsync(_currentUser);
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Avatar saved to backend: {UserAvatar}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Failed to save avatar to backend: {ex.Message}");
+                    // Local preference already saved – avatar still persists offline
+                }
+            }
         }
     }
 
@@ -514,96 +569,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await DisplayAlert("Plan Details", planInfo, "OK");
     }
 
-    #endregion
-
-    #region Account Management
-
-    private async void OnAccountSettingsClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var action = await DisplayActionSheet(
-                "Account Settings", 
-                "Cancel", 
-                null,
-                "Edit Profile",
-                "Remove Cached Account",
-                "Data & Storage", 
-                "Linked Accounts (Coming Soon)",
-                "Subscription Management"
-            );
-
-            switch (action)
-            {
-                case "Edit Profile":
-                    OnEditProfileClicked(sender, e);
-                    break;
-                case "Remove Cached Account":
-                    await RemoveCachedAccountWithConfirmation();
-                    break;
-                case "Data & Storage":
-                    OnStorageClicked(sender, e);
-                    break;
-                case "Linked Accounts (Coming Soon)":
-                    await DisplayAlert("Linked Accounts", "Coming soon!", "OK");
-                    break;
-                case "Subscription Management":
-                    OnSubscriptionClicked(sender, e);
-                    break;
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred.", "OK");
-        }
-    }
-
-    private async Task RemoveCachedAccountWithConfirmation()
-    {
-        try
-        {
-            var userEmail = _currentUser?.Email ?? await _authService.GetUserEmailAsync() ?? "current account";
-
-            var confirm = await DisplayAlert(
-                "Remove Cached Account",
-                $"Remove '{userEmail}' from device cache?\n\nAccount will still exist in Microsoft Entra.",
-                "Remove",
-                "Cancel"
-            );
-
-            if (!confirm)
-                return;
-
-            var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
-            foreach (var account in accounts)
-                await EntraConfig.PublicClientApp.RemoveAsync(account);
-
-            await _authService.ClearAuthenticationAsync();
-
-            await DisplayAlert("Success", "Cached account removed.", "OK");
-            Application.Current!.MainPage = new Views.Auth.LoginPage();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error: {ex.Message}");
-            await DisplayAlert("Error", $"Failed: {ex.Message}", "OK");
-        }
-    }
-
-    private async void OnSecurityClicked(object sender, EventArgs e)
-    {
-        await DisplayAlert("Security & Privacy", 
-            "Security settings coming soon!\n\n" +
-            "Features in development:\n" +
-            "� Two-factor authentication\n" +
-            "� Password management\n" +
-            "� Privacy controls\n" +
-            "� Data encryption settings\n" +
-            "� Login history", 
-            "OK");
-    }
-
     private async void OnNotificationsClicked(object sender, EventArgs e)
     {
         try
@@ -620,27 +585,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     #endregion
 
     #region App Settings
-
-    private async void OnThemeClicked(object sender, EventArgs e)
-    {
-        var action = await DisplayActionSheet("Theme & Appearance", "Cancel", null, "Light", "Dark", "System Default");
-        
-        if (action == "Light") 
-        {
-            Application.Current!.UserAppTheme = AppTheme.Light;
-            await DisplayAlert("Theme Changed", "Light theme applied", "OK");
-        }
-        else if (action == "Dark") 
-        {
-            Application.Current!.UserAppTheme = AppTheme.Dark;
-            await DisplayAlert("Theme Changed", "Dark theme applied", "OK");
-        }
-        else if (action == "System Default") 
-        {
-            Application.Current!.UserAppTheme = AppTheme.Unspecified;
-            await DisplayAlert("Theme Changed", "Following system theme", "OK");
-        }
-    }
 
     private async void OnLanguageClicked(object sender, EventArgs e)
     {

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using WarrancyBackend.Document.Element;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Notification;
 using WarrancyBackend.Repositories;
@@ -85,12 +86,14 @@ namespace WarrancyBackend.Services
 
                         foreach (var warranty in warranties)
                         {
+                            var imageUrl = warranty.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
                             var notifications = await CreateExpirationNotifications(
                                 notificationRepo, user.Id, warranty.Id, warranty.ProductName,
                                 warranty.ExpirationDate, reminderDays,
                                 NotificationType.WarrantyExpiring, NotificationType.WarrantyExpired,
-                                "warranty");
+                                "warranty", imageUrl);
                             newNotifications.AddRange(notifications);
+                            await notificationRepo.BackfillDocumentImageUrlAsync(warranty.Id, imageUrl);
                         }
                     }
 
@@ -103,12 +106,14 @@ namespace WarrancyBackend.Services
 
                         foreach (var cert in certificates)
                         {
+                            var imageUrl = cert.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
                             var notifications = await CreateExpirationNotifications(
                                 notificationRepo, user.Id, cert.Id, cert.Title,
                                 cert.ExpirationDate, reminderDays,
                                 NotificationType.CertificateExpiring, NotificationType.CertificateExpired,
-                                "certificate");
+                                "certificate", imageUrl);
                             newNotifications.AddRange(notifications);
+                            await notificationRepo.BackfillDocumentImageUrlAsync(cert.Id, imageUrl);
                         }
                     }
 
@@ -121,12 +126,14 @@ namespace WarrancyBackend.Services
 
                         foreach (var contract in contracts)
                         {
+                            var imageUrl = contract.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
                             var notifications = await CreateExpirationNotifications(
                                 notificationRepo, user.Id, contract.Id, contract.Title,
                                 contract.EndDate, reminderDays,
                                 NotificationType.ContractEnding, NotificationType.ContractExpired,
-                                "contract");
+                                "contract", imageUrl);
                             newNotifications.AddRange(notifications);
+                            await notificationRepo.BackfillDocumentImageUrlAsync(contract.Id, imageUrl);
                         }
                     }
 
@@ -139,6 +146,8 @@ namespace WarrancyBackend.Services
 
                         foreach (var invoice in invoices)
                         {
+                            var imageUrl = invoice.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
+                            await notificationRepo.BackfillDocumentImageUrlAsync(invoice.Id, imageUrl);
                             foreach (var days in reminderDays)
                             {
                                 var daysUntilDue = (invoice.DueDate - DateTime.UtcNow).TotalDays;
@@ -156,6 +165,7 @@ namespace WarrancyBackend.Services
                                             Title = $"Invoice Due in {days} Day{(days == 1 ? "" : "s")}",
                                             Message = $"Invoice \"{invoice.Title}\" ({invoice.InvoiceNumber}) is due in {days} day{(days == 1 ? "" : "s")}. Amount: {invoice.TotalAmount:C} {invoice.Currency}.",
                                             RelatedDocumentId = invoice.Id,
+                                            DocumentImageUrl = imageUrl,
                                             ExpiresAt = DateTime.UtcNow.AddDays(30)
                                         });
                                     }
@@ -210,7 +220,7 @@ namespace WarrancyBackend.Services
             INotificationRepository notificationRepo,
             Guid userId, Guid documentId, string itemName, DateTime expirationDate,
             List<int> reminderDays, NotificationType expiringType, NotificationType expiredType,
-            string itemType)
+            string itemType, string? imageUrl = null)
         {
             var notifications = new List<Notification.Notification>();
             var daysUntilExpiry = (expirationDate - DateTime.UtcNow).TotalDays;
@@ -229,6 +239,7 @@ namespace WarrancyBackend.Services
                         Title = $"{char.ToUpper(itemType[0])}{itemType.Substring(1)} Expired",
                         Message = $"Your {itemType} for \"{itemName}\" has expired.",
                         RelatedDocumentId = documentId,
+                        DocumentImageUrl = imageUrl,
                         ExpiresAt = DateTime.UtcNow.AddDays(30)
                     });
                 }
@@ -250,6 +261,7 @@ namespace WarrancyBackend.Services
                             Title = $"{char.ToUpper(itemType[0])}{itemType.Substring(1)} Expiring in {days} Day{(days == 1 ? "" : "s")}",
                             Message = $"Your {itemType} for \"{itemName}\" expires in {days} day{(days == 1 ? "" : "s")}.",
                             RelatedDocumentId = documentId,
+                            DocumentImageUrl = imageUrl,
                             ExpiresAt = DateTime.UtcNow.AddDays(30)
                         });
                     }

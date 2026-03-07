@@ -29,32 +29,44 @@
         </BoxView>
 
         <!-- Top Bar -->
-        <Grid Grid.Row="0" Padding="12,16,20,12" ColumnDefinitions="Auto,*">
-            <Border Grid.Column="0"
-                    WidthRequest="44" HeightRequest="44"
-                    BackgroundColor="{StaticResource DarkCard}"
-                    StrokeShape="RoundRectangle 12"
-                    Stroke="{StaticResource Gray700}"
-                    HorizontalOptions="Start"
-                    VerticalOptions="Center">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12"
+              Padding="20,20,20,12" Margin="0,8,0,0">
+            <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                    StrokeShape="RoundRectangle 22" StrokeThickness="2"
+                    Stroke="#55ffffff" VerticalOptions="Center">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#30ffffff" Offset="0.0" />
+                        <GradientStop Color="#20ffffff" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,4" Radius="14" Opacity="0.5" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnBackClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="?"
-                       FontSize="22"
-                       TextColor="{StaticResource Gray200}"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
+                <Path Data="M 12,4 L 4,12 L 12,20"
+                      Stroke="White" StrokeThickness="2.5"
+                      StrokeLineCap="Round" StrokeLineJoin="Round"
+                      Fill="Transparent"
+                      HorizontalOptions="Center" VerticalOptions="Center"
+                      Aspect="Uniform" HeightRequest="14" WidthRequest="14">
+                    <Path.Shadow>
+                        <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.6" />
+                    </Path.Shadow>
+                </Path>
             </Border>
-            <StackLayout Grid.Column="1" VerticalOptions="Center" Padding="12,0,0,0">
-                <Label Text="Notification Preferences"
-                       FontSize="22"
-                       FontAttributes="Bold"
-                       TextColor="{StaticResource Gray100}" />
-                <Label Text="Choose what alerts you receive"
-                       FontSize="13"
-                       TextColor="{StaticResource Gray400}" />
-            </StackLayout>
+            <Label Grid.Column="1"
+                   Text="Notification Preferences"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="#c4b5fd"
+                   VerticalOptions="Center">
+                <Label.Shadow>
+                    <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
+                </Label.Shadow>
+            </Label>
         </Grid>
 
         <!-- Content -->
@@ -78,10 +90,7 @@
                            FontSize="18"
                            FontAttributes="Bold"
                            TextColor="{StaticResource Gray100}" />
-                    <Label Text="Get notified before your documents expire"
-                           FontSize="13"
-                           TextColor="{StaticResource Gray500}"
-                           Margin="0,-12,0,0" />
+
 
                     <!-- Warranty Expiring -->
                     <Border BackgroundColor="{StaticResource DarkCard}"
@@ -89,9 +98,8 @@
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
                         <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <Label Text="??" FontSize="24" VerticalOptions="Center" />
-                                <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout VerticalOptions="Center" Spacing="2">
                                     <Label Text="Warranty Expiring"
                                            FontSize="15" FontAttributes="Bold"
                                            TextColor="{StaticResource Gray100}" />
@@ -99,7 +107,7 @@
                                            FontSize="12" TextColor="{StaticResource Gray400}" />
                                 </StackLayout>
                                 <Switch x:Name="WarrantyExpiringSwitch"
-                                        Grid.Column="2"
+                                        Grid.Column="1"
                                         OnColor="{StaticResource AccentLight}"
                                         ThumbColor="{StaticResource White}"
                                         IsToggled="True"
@@ -160,9 +168,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="??" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="Certificate Expiring"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -170,7 +177,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="CertificateExpiringSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="True"
@@ -183,9 +190,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="??" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="Contract Ending"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -193,7 +199,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="ContractEndingSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="True"
@@ -206,9 +212,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="??" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="Invoice Due Date"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -216,7 +221,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="InvoiceDueSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="False"
@@ -236,9 +241,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="?" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="Document Uploaded"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -246,7 +250,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="DocumentUploadedSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="True"
@@ -259,9 +263,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="?" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="Subscription Expiring"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -269,7 +272,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="SubscriptionExpiringSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="True"
@@ -282,9 +285,8 @@
                             StrokeShape="RoundRectangle 16"
                             Stroke="{StaticResource Gray700}"
                             Padding="16">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <Label Text="??" FontSize="24" VerticalOptions="Center" />
-                            <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout VerticalOptions="Center" Spacing="2">
                                 <Label Text="System Announcements"
                                        FontSize="15" FontAttributes="Bold"
                                        TextColor="{StaticResource Gray100}" />
@@ -292,7 +294,7 @@
                                        FontSize="12" TextColor="{StaticResource Gray400}" />
                             </StackLayout>
                             <Switch x:Name="SystemAnnouncementSwitch"
-                                    Grid.Column="2"
+                                    Grid.Column="1"
                                     OnColor="{StaticResource AccentLight}"
                                     ThumbColor="{StaticResource White}"
                                     IsToggled="True"

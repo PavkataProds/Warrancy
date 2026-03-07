@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.AvatarPickerPage"
+             BackgroundColor="Transparent">
+
+    <Grid BackgroundColor="#B0000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+
+        <Border x:Name="CardBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Margin="28"
+                MaximumWidthRequest="360"
+                StrokeShape="RoundRectangle 26"
+                StrokeThickness="1"
+                Stroke="#3d2a6b"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#150e2b" Offset="0.0" />
+                    <GradientStop Color="#120a24" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,14" Radius="44" Opacity="0.85" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="0">
+
+                <!-- Header -->
+                <Border StrokeShape="RoundRectangle 26,26,0,0"
+                        StrokeThickness="0"
+                        Padding="0,18,0,16">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#312e81" Offset="0.0" />
+                            <GradientStop Color="#4338ca" Offset="0.6" />
+                            <GradientStop Color="#6366f1" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Label Text="Choose Avatar"
+                           FontSize="18" FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#000000" Offset="0,2" Radius="6" Opacity="0.5" />
+                        </Label.Shadow>
+                    </Label>
+                </Border>
+
+                <!-- Row 1 -->
+                <Grid ColumnDefinitions="*,*,*,*,*"
+                      ColumnSpacing="12"
+                      Padding="20,20,20,10">
+                    <Border x:Name="AvatarAstronaut" Grid.Column="0"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="astronaut.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="astronaut.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarBear" Grid.Column="1"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="bear.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="bear.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarCat" Grid.Column="2"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="cat.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="cat.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarChicken" Grid.Column="3"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="chicken.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="chicken.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarDog" Grid.Column="4"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="dog.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="dog.png" Aspect="AspectFit" />
+                    </Border>
+                </Grid>
+
+                <!-- Row 2 -->
+                <Grid ColumnDefinitions="*,*,*,*,*"
+                      ColumnSpacing="12"
+                      Padding="20,0,20,20">
+                    <Border x:Name="AvatarGorilla" Grid.Column="0"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="gorilla.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="gorilla.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarMeerkat" Grid.Column="1"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="meerkat.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="meerkat.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarPanda" Grid.Column="2"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="panda.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="panda.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarPenguin" Grid.Column="3"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="penguin.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="penguin.png" Aspect="AspectFit" />
+                    </Border>
+
+                    <Border x:Name="AvatarRabbit" Grid.Column="4"
+                            HeightRequest="52" StrokeShape="RoundRectangle 26"
+                            StrokeThickness="2.5" Stroke="#3d2a6b"
+                            BackgroundColor="#1a1040" Padding="8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAvatarTapped"
+                                                  CommandParameter="rabbit.png" />
+                        </Border.GestureRecognizers>
+                        <Image Source="rabbit.png" Aspect="AspectFit" />
+                    </Border>
+                </Grid>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
