@@ -26,10 +26,18 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserNotifications(Guid userId, [FromQuery] int skip = 0, [FromQuery] int take = 50)
         {
             Debug.WriteLine($"[Backend] GET /api/notifications/user/{userId}?skip={skip}&take={take}");
-            var notifications = await _notificationService.GetUserNotificationsAsync(userId, skip, take);
-            var list = notifications.ToList();
-            Debug.WriteLine($"[Backend] Found {list.Count} notifications for user: {userId}");
-            return Ok(list);
+            try
+            {
+                var notifications = await _notificationService.GetUserNotificationsAsync(userId, skip, take);
+                var list = notifications.ToList();
+                Debug.WriteLine($"[Backend] Found {list.Count} notifications for user: {userId}");
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error fetching notifications for user {userId}: {ex.Message}");
+                return Ok(new List<object>());
+            }
         }
 
         [HttpGet("user/{userId}/unread-count")]
