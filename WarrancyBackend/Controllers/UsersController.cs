@@ -170,6 +170,59 @@ namespace WarrancyBackend.Controllers
             }
         }
 
+        /// <summary>
+        /// Allows fixing the email for the current user when it's still a placeholder
+        /// Entra internal email (e.g., {guid}@warrancy.onmicrosoft.com).
+        /// This is needed because Google federated users' real emails may not appear
+        /// in the access token claims, but the frontend (MSAL ID token) has them.
+        /// </summary>
+        [HttpPatch("me/email")]
+        public async Task<IActionResult> FixMyEmail([FromBody] FixEmailDto dto)
+        {
+            try
+            {
+                var userId = User.FindFirst("oid")?.Value ??
+                             User.FindFirst("sub")?.Value ??
+                             User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+
+                if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
+                {
+                    return Unauthorized("User ID not found in token");
+                }
+
+                var existingUser = await _userService.GetUserAsync(userGuid);
+                if (existingUser == null)
+                {
+                    return NotFound("User not found");
+                }
+
+                // Only allow fixing if the current email is a placeholder Entra internal email
+                if (!existingUser.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    Debug.WriteLine($"[Backend] Email fix rejected - current email is not a placeholder: {existingUser.Email}");
+                    return BadRequest("Email can only be fixed when it is a placeholder Entra internal email");
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.Email) || !dto.Email.Contains('@') || dto.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest("A valid external email address is required");
+                }
+
+                Debug.WriteLine($"[Backend] Fixing email for user {userGuid}: {existingUser.Email} -> {dto.Email}");
+                existingUser.Email = dto.Email.Trim();
+                existingUser.UpdatedAt = DateTime.UtcNow;
+                await _userService.UpdateUserAsync(existingUser);
+
+                Debug.WriteLine($"[Backend] Email fixed successfully for user {userGuid}");
+                return Ok(new { email = existingUser.Email });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error fixing email: {ex.Message}");
+                return StatusCode(500, new { error = "Email update failed", message = ex.Message });
+            }
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(Guid id)
         {

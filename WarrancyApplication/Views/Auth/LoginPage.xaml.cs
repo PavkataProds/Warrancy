@@ -301,11 +301,31 @@ public partial class LoginPage : ContentPage
                     {
                         Debug.WriteLine($"[LoginPage] Found existing user in database: {existingUser.Name}");
                         Debug.WriteLine($"[LoginPage] Database name: '{existingUser.Name}' vs Token name: '{userName}'");
+                        Debug.WriteLine($"[LoginPage] Database email: '{existingUser.Email}' vs Token email: '{userEmail}'");
+                        
+                        // Fix placeholder email: if the backend has an Entra internal email
+                        // but we have the real email from MSAL, send it to the backend
+                        if (existingUser.Email.EndsWith("@warrancy.onmicrosoft.com") &&
+                            !string.IsNullOrEmpty(userEmail) &&
+                            !userEmail.EndsWith("@warrancy.onmicrosoft.com"))
+                        {
+                            Debug.WriteLine($"[LoginPage] Backend has placeholder email, fixing: {existingUser.Email} -> {userEmail}");
+                            var emailFixed = await _userApiClient.FixEmailAsync(userEmail);
+                            if (emailFixed)
+                            {
+                                Debug.WriteLine($"[LoginPage] Email fixed successfully in backend");
+                                existingUser.Email = userEmail;
+                            }
+                            else
+                            {
+                                Debug.WriteLine("[LoginPage] Warning: Could not fix email in backend");
+                            }
+                        }
                         
                         // Use the name from database instead of token (this preserves user's updates)
                         if (!string.IsNullOrEmpty(existingUser.Name) && existingUser.Name != userName)
                         {
-                            Debug.WriteLine($"[LoginPage] ? Using updated name from database: {existingUser.Name}");
+                            Debug.WriteLine($"[LoginPage] Using updated name from database: {existingUser.Name}");
                             userName = existingUser.Name;
                             
                             // Update SecureStorage with the database name
