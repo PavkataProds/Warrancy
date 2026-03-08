@@ -11,6 +11,12 @@ using WarrancyBackend.Middleware;
 
 namespace WarrancyBackend.Controllers
 {
+    public class RegisterMeDto
+    {
+        public string? Name { get; set; }
+        public string? Email { get; set; }
+        public string? Provider { get; set; }
+    }
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
@@ -76,6 +82,91 @@ namespace WarrancyBackend.Controllers
             {
                 Debug.WriteLine($"[Backend] Error getting current user: {ex.Message}");
                 return StatusCode(500, "Error retrieving user information");
+            }
+        }
+
+        /// <summary>
+        /// Explicitly registers (or returns) the current authenticated user in the database.
+        /// Called by the mobile app after a successful MSAL login, passing the user info
+        /// collected from the MSAL ID token (name, email, provider) as a fallback when those
+        /// claims are absent or wrong in the access token (common with Apple Sign In).
+        /// This is an upsert: safe to call on every login.
+        /// </summary>
+        [HttpPost("me")]
+        public async Task<IActionResult> RegisterCurrentUser([FromBody] RegisterMeDto dto)
+        {
+            try
+            {
+                var userGuid = HttpContext.GetResolvedUserId();
+                if (userGuid == null)
+                    return Unauthorized("User ID not found in token");
+
+                Debug.WriteLine($"[Backend] POST /api/users/me - explicit register for {userGuid}");
+
+                // Check if user already exists (by resolved ID)
+                var existing = await _userService.GetUserAsync(userGuid.Value);
+                if (existing != null)
+                {
+                    Debug.WriteLine($"[Backend] User already exists: {existing.Name} ({existing.Email})");
+
+                    // Fix placeholder email if we now have the real one from the mobile app
+                    if (existing.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrWhiteSpace(dto.Email)
+                        && !dto.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                    {
+                        existing.Email = dto.Email.Trim();
+                        existing.UpdatedAt = DateTime.UtcNow;
+                        await _userService.UpdateUserAsync(existing);
+                        Debug.WriteLine($"[Backend] Fixed placeholder email -> {existing.Email}");
+                    }
+
+                    return Ok(existing);
+                }
+
+                // Also check by email to handle cross-provider duplicate accounts
+                UserModel? existingByEmail = null;
+                if (!string.IsNullOrWhiteSpace(dto.Email)
+                    && !dto.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    existingByEmail = await _userService.GetUserByEmailAsync(dto.Email.Trim());
+                }
+
+                if (existingByEmail != null)
+                {
+                    Debug.WriteLine($"[Backend] Found existing user by email: {existingByEmail.Id} ({existingByEmail.Name})");
+                    existingByEmail.ExternalProvider = dto.Provider;
+                    existingByEmail.UpdatedAt = DateTime.UtcNow;
+                    await _userService.UpdateUserAsync(existingByEmail);
+                    return Ok(existingByEmail);
+                }
+
+                // Create new user — use data from request body (MSAL has richer claims than access token)
+                var email = !string.IsNullOrWhiteSpace(dto.Email)
+                    ? dto.Email.Trim()
+                    : $"{userGuid}@warrancy.onmicrosoft.com";
+
+                var name = !string.IsNullOrWhiteSpace(dto.Name) ? dto.Name.Trim() : "User";
+
+                var newUser = new UserModel
+                {
+                    Id = userGuid.Value,
+                    Name = name,
+                    Email = email,
+                    ExternalProvider = dto.Provider,
+                    ExternalProviderId = userGuid.Value.ToString(),
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                await _userService.AddUserAsync(newUser);
+                Debug.WriteLine($"[Backend] Created user via explicit register: {name} ({email}) [{dto.Provider}]");
+                return Ok(newUser);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Backend] Error in RegisterCurrentUser: {ex.Message}");
+                Debug.WriteLine($"[Backend] Inner: {ex.InnerException?.Message}");
+                return StatusCode(500, new { error = ex.Message, inner = ex.InnerException?.Message });
             }
         }
 
