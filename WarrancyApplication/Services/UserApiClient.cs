@@ -239,6 +239,33 @@ public class UserApiClient : BaseApiClient
             throw new Exception($"An unexpected error occurred: {ex.Message}", ex);
         }
     }
+
+    /// <summary>
+    /// Fixes the user's email in the backend when it's a placeholder Entra internal email.
+    /// This is needed for Google federated users whose real email isn't in the access token.
+    /// </summary>
+    public async Task<bool> FixEmailAsync(string realEmail)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Fixing email to: {realEmail}");
+            await EnsureAuthenticatedAsync();
+
+            var dto = new { email = realEmail };
+            var response = await _client.PatchAsync("api/users/me/email",
+                JsonContent.Create(dto, options: _jsonOptions));
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] FixEmail Response Status: {response.StatusCode}");
+            Debug.WriteLine($"[Frontend] FixEmail Response Content: {responseContent}");
+
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in FixEmailAsync: {ex.Message}");
+            return false;
+        }
+    }
 }
 
 /// <summary>
