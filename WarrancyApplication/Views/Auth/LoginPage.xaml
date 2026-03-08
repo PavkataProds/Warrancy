@@ -155,115 +155,62 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Sign In Buttons -->
+                <!-- Sign In Button -->
                 <VerticalStackLayout Spacing="14">
 
-                    <!-- Continue with Google -->
-                    <Border BackgroundColor="White"
+                    <!-- Sign In / Register -->
+                    <Border BackgroundColor="#7c3aed"
                             StrokeThickness="0"
-                            HeightRequest="56"
+                            HeightRequest="58"
                             StrokeShape="RoundRectangle 16">
                         <Border.Shadow>
-                            <Shadow Brush="Black"
-                                    Opacity="0.15"
-                                    Radius="12"
-                                    Offset="0,4" />
+                            <Shadow Brush="#7c3aed"
+                                    Opacity="0.35"
+                                    Radius="16"
+                                    Offset="0,6" />
                         </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnGoogleSignInClicked" />
-                        </Border.GestureRecognizers>
-                        <HorizontalStackLayout HorizontalOptions="Center"
-                                               VerticalOptions="Center"
-                                               Spacing="12">
-                            <!-- Google "G" multicolor approximation -->
-                            <Grid WidthRequest="24" HeightRequest="24">
-                                <Label Text="G"
-                                       FontSize="20"
-                                       FontAttributes="Bold"
-                                       TextColor="#4285F4"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
-                            </Grid>
-                            <Label Text="Continue with Google"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#1f1f1f"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-
-                    <!-- Continue with Apple -->
-                    <Border BackgroundColor="#000000"
-                            StrokeThickness="0"
-                            HeightRequest="56"
-                            StrokeShape="RoundRectangle 16">
-                        <Border.Shadow>
-                            <Shadow Brush="Black"
-                                    Opacity="0.3"
-                                    Radius="12"
-                                    Offset="0,4" />
-                        </Border.Shadow>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnAppleSignInClicked" />
-                        </Border.GestureRecognizers>
-                        <HorizontalStackLayout HorizontalOptions="Center"
-                                               VerticalOptions="Center"
-                                               Spacing="12">
-                            <!-- Apple logo using SF symbol unicode -->
-                            <Label Text="&#xf8ff;"
-                                   FontSize="22"
-                                   TextColor="White"
-                                   VerticalOptions="Center" />
-                            <Label Text="Continue with Apple"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="White"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-
-                    <!-- Divider -->
-                    <Grid ColumnDefinitions="*,Auto,*"
-                          Margin="0,2">
-                        <BoxView Grid.Column="0"
-                                 HeightRequest="1"
-                                 Color="#2d1f5e"
-                                 VerticalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="or"
-                               FontSize="12"
-                               TextColor="#6d28d9"
-                               Margin="16,0"
-                               VerticalOptions="Center" />
-                        <BoxView Grid.Column="2"
-                                 HeightRequest="1"
-                                 Color="#2d1f5e"
-                                 VerticalOptions="Center" />
-                    </Grid>
-
-                    <!-- Continue with Email / Microsoft -->
-                    <Border BackgroundColor="#150e2b"
-                            StrokeThickness="1"
-                            Stroke="#2d1f5e"
-                            HeightRequest="56"
-                            StrokeShape="RoundRectangle 16">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSignInClicked" />
                         </Border.GestureRecognizers>
-                        <HorizontalStackLayout HorizontalOptions="Center"
-                                               VerticalOptions="Center"
-                                               Spacing="12">
-                            <Label Text="&#xf4eb;"
-                                   FontFamily="FluentUI"
-                                   FontSize="20"
-                                   TextColor="#a78bfa"
-                                   VerticalOptions="Center" />
-                            <Label Text="Continue with Email"
-                                   FontSize="16"
+                        <Grid ColumnDefinitions="Auto,Auto" 
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center"
+                              ColumnSpacing="14">
+                            <!-- Provider icons -->
+                            <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                                <!-- Google G -->
+                                <Border BackgroundColor="#ffffff"
+                                        WidthRequest="28"
+                                        HeightRequest="28"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8">
+                                    <Label Text="G"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="#4285F4"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <!-- Apple logo -->
+                                <Border BackgroundColor="#000000"
+                                        WidthRequest="28"
+                                        HeightRequest="28"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8">
+                                    <Label Text="&#xf8ff;"
+                                           FontSize="16"
+                                           TextColor="White"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label Grid.Column="1"
+                                   Text="Sign In / Register"
+                                   FontSize="17"
                                    FontAttributes="Bold"
-                                   TextColor="#c4b5fd"
+                                   TextColor="White"
                                    VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                        </Grid>
                     </Border>
                 </VerticalStackLayout>
 

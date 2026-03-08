@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using UserModel = WarrancyBackend.User.User;
 using WarrancyBackend.Services;
 using WarrancyBackend.DTOs;
+using WarrancyBackend.Middleware;
 
 namespace WarrancyBackend.Controllers
 {
@@ -52,23 +53,15 @@ namespace WarrancyBackend.Controllers
         {
             try
             {
-                var userId = User.FindFirst("oid")?.Value ?? 
-                            User.FindFirst("sub")?.Value ??
-                            User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+                var userGuid = HttpContext.GetResolvedUserId();
                 
-                if (string.IsNullOrEmpty(userId))
+                if (userGuid == null)
                 {
                     Debug.WriteLine("[Backend] No user ID found in claims");
                     return Unauthorized("User ID not found in token");
                 }
 
-                if (!Guid.TryParse(userId, out var userGuid))
-                {
-                    Debug.WriteLine($"[Backend] Invalid user ID format: {userId}");
-                    return BadRequest("Invalid user ID format");
-                }
-
-                var user = await _userService.GetUserAsync(userGuid);
+                var user = await _userService.GetUserAsync(userGuid.Value);
                 
                 if (user == null)
                 {
@@ -76,7 +69,7 @@ namespace WarrancyBackend.Controllers
                     return NotFound($"User {userGuid} not found in database");
                 }
 
-                Debug.WriteLine($"[Backend] Current user: {user.Name} ({user.Email})");
+                Debug.WriteLine($"[Backend] Current user: {user.Name} ({user.Email}) [resolved from {userGuid}]");
                 return Ok(user);
             }
             catch (Exception ex)
@@ -181,16 +174,14 @@ namespace WarrancyBackend.Controllers
         {
             try
             {
-                var userId = User.FindFirst("oid")?.Value ??
-                             User.FindFirst("sub")?.Value ??
-                             User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+                var userGuid = HttpContext.GetResolvedUserId();
 
-                if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
+                if (userGuid == null)
                 {
                     return Unauthorized("User ID not found in token");
                 }
 
-                var existingUser = await _userService.GetUserAsync(userGuid);
+                var existingUser = await _userService.GetUserAsync(userGuid.Value);
                 if (existingUser == null)
                 {
                     return NotFound("User not found");
