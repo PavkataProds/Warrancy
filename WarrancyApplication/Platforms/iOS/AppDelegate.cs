@@ -40,7 +40,8 @@ namespace WarrancyApplication
         /// <summary>
         /// Called when APNs successfully assigns a device token.
         /// </summary>
-        public override void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
+        [Export("application:didRegisterForRemoteNotificationsWithDeviceToken:")]
+        public void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
         {
             var token = DeviceTokenToString(deviceToken);
             Debug.WriteLine($"[APNs] Device token received: {token[..Math.Min(20, token.Length)]}...");
@@ -61,7 +62,8 @@ namespace WarrancyApplication
         /// <summary>
         /// Called when APNs registration fails.
         /// </summary>
-        public override void FailedToRegisterForRemoteNotifications(UIApplication application, NSError error)
+        [Export("application:didFailToRegisterForRemoteNotificationsWithError:")]
+        public void FailedToRegisterForRemoteNotifications(UIApplication application, NSError error)
         {
             Debug.WriteLine($"[APNs] Failed to register: {error.LocalizedDescription}");
         }
