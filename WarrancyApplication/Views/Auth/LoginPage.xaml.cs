@@ -351,8 +351,26 @@ public partial class LoginPage : ContentPage
                     }
                     else
                     {
-                        Debug.WriteLine("[LoginPage] User not found in database (new user or sync pending)");
-                        Debug.WriteLine("[LoginPage] Using name from token");
+                        Debug.WriteLine("[LoginPage] User not found in database — explicitly registering now");
+                        // Middleware-based creation may have silently failed (e.g. access token
+                        // missing email/name claims for Apple). Explicitly register the user
+                        // using the richer data collected from the MSAL ID token.
+                        var registeredUser = await _userApiClient.RegisterMeAsync(userName, userEmail, provider);
+                        if (registeredUser != null)
+                        {
+                            Debug.WriteLine($"[LoginPage] Explicit registration succeeded: {registeredUser.Name} ({registeredUser.Email})");
+                            // If the backend returned a corrected name/email, use that
+                            if (!string.IsNullOrEmpty(registeredUser.Name) && registeredUser.Name != "User")
+                                userName = registeredUser.Name;
+                            if (!string.IsNullOrEmpty(registeredUser.Email) && !registeredUser.Email.EndsWith("@warrancy.onmicrosoft.com"))
+                                userEmail = registeredUser.Email;
+                            await _authService.SaveAuthenticationAsync(
+                                authResult.AccessToken, userGuid, userName, userEmail, provider);
+                        }
+                        else
+                        {
+                            Debug.WriteLine("[LoginPage] Warning: explicit registration also failed — user may not be in DB");
+                        }
                     }
                 }
                 catch (Exception ex)

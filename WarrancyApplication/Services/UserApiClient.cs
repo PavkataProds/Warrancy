@@ -241,6 +241,40 @@ public class UserApiClient : BaseApiClient
     }
 
     /// <summary>
+    /// Explicitly registers the current user in the database using MSAL-provided data.
+    /// Called as a fallback when GetCurrentUserAsync returns null (common with Apple Sign In
+    /// where the access token may lack email/name claims that MSAL has in the ID token).
+    /// </summary>
+    public async Task<UserInfo?> RegisterMeAsync(string name, string email, string provider)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Explicitly registering user: {name} ({email}) [{provider}]");
+            await EnsureAuthenticatedAsync();
+
+            var dto = new { name, email, provider };
+            var response = await _client.PostAsJsonAsync("api/users/me", dto, _jsonOptions);
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Debug.WriteLine($"[Frontend] RegisterMe Response: {response.StatusCode} - {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var user = JsonSerializer.Deserialize<UserInfo>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[Frontend] User registered/returned: {user?.Name} ({user?.Email})");
+                return user;
+            }
+
+            Debug.WriteLine($"[Frontend] RegisterMe failed: {response.StatusCode} - {responseContent}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in RegisterMeAsync: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Fixes the user's email in the backend when it's a placeholder Entra internal email.
     /// This is needed for Google federated users whose real email isn't in the access token.
     /// </summary>
