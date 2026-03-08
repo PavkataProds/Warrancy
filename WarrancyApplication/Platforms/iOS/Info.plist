@@ -52,5 +52,10 @@
 		<string>msauthv2</string>
 		<string>msauthv3</string>
 	</array>
+	<!-- Enable background remote notification processing -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

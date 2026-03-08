@@ -61,6 +61,8 @@ namespace WarrancyBackend.Services
             var notificationRepo = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
             var userRepo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
+            var pushService = scope.ServiceProvider.GetRequiredService<IPushNotificationService>();
+
             var users = await userRepo.GetAllAsync();
             var userList = users.ToList();
             Debug.WriteLine($"[NotificationScheduler] Checking notifications for {userList.Count} users");
@@ -207,6 +209,31 @@ namespace WarrancyBackend.Services
                     {
                         await notificationRepo.AddRangeAsync(newNotifications);
                         Debug.WriteLine($"[NotificationScheduler] Created {newNotifications.Count} notifications for user {user.Id}");
+
+                        // Send push notifications for each new notification where user has PushEnabled
+                        foreach (var notification in newNotifications)
+                        {
+                            try
+                            {
+                                var pref = preferences.FirstOrDefault(p => p.NotificationType == notification.Type);
+                                if (pref == null || pref.PushEnabled)
+                                {
+                                    await pushService.SendPushAsync(
+                                        notification.UserId,
+                                        notification.Title,
+                                        notification.Message,
+                                        new Dictionary<string, string>
+                                        {
+                                            { "notificationId", notification.Id.ToString() },
+                                            { "type", notification.Type.ToString() }
+                                        });
+                                }
+                            }
+                            catch (Exception pushEx)
+                            {
+                                Debug.WriteLine($"[NotificationScheduler] Failed to send push for notification {notification.Id}: {pushEx.Message}");
+                            }
+                        }
                     }
                 }
                 catch (Exception ex)

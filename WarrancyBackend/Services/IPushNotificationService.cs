@@ -1,0 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace WarrancyBackend.Services
+{
+    public interface IPushNotificationService
+    {
+        Task RegisterDeviceAsync(Guid userId, string platform, string pushToken);
+        Task SendPushAsync(Guid userId, string title, string body, Dictionary<string, string>? data = null);
+        Task UnregisterDeviceAsync(Guid userId);
+    }
+}

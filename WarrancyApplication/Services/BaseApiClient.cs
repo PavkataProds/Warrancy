@@ -116,9 +116,19 @@ public abstract class BaseApiClient
     {
         if (await _authService.IsAuthenticatedAsync())
         {
-            // Best-effort silent refresh to avoid using an expired access token.
-            // If it requires UI, we'll handle it when the API responds 401 and notify the UI.
-            await _authService.TryRefreshAccessTokenSilentlyAsync();
+            // Skip the expensive MSAL silent refresh if the token was saved recently
+            // (e.g. right after login). Access tokens are valid for ~60-90 minutes,
+            // so refreshing within 4 minutes of save is wasteful. This prevents 6+
+            // redundant MSAL roundtrips when multiple repositories load in parallel.
+            var tokenAge = DateTime.UtcNow - _authService.LastTokenSaveTimeUtc;
+            if (tokenAge.TotalMinutes > 4)
+            {
+                await _authService.TryRefreshAccessTokenSilentlyAsync();
+            }
+            else
+            {
+                Debug.WriteLine($"[Frontend] Skipping silent refresh - token is only {tokenAge.TotalSeconds:F0}s old");
+            }
         }
 
         await AddAuthenticationHeaderAsync();

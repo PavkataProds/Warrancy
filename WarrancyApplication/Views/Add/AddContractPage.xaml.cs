@@ -518,6 +518,8 @@ public partial class AddContractPage : ContentPage
 
     private async Task AddContractAsync()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(PartyAEntry.Text) ||
@@ -537,6 +539,8 @@ public partial class AddContractPage : ContentPage
         try
         {
             _isSaving = true; // Mark that we're saving
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
@@ -545,6 +549,8 @@ public partial class AddContractPage : ContentPage
                 await DisplayAlert("Error", "You must be logged in to add a contract.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddContractPage] No authenticated user found");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Save Contract";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -605,6 +611,8 @@ public partial class AddContractPage : ContentPage
                 {
                     System.Diagnostics.Debug.WriteLine("[AddContractPage] Failed to add contract");
                     _isSaving = false;
+                    SaveButtonLabel.Text = "Save Contract";
+                    SaveButtonSpinner.IsVisible = false;
                     
                     // If save failed and we uploaded an image, delete it
                     if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -641,6 +649,8 @@ public partial class AddContractPage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Save Contract";
+            SaveButtonSpinner.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddContractPage] Stack trace: {ex.StackTrace}");
             

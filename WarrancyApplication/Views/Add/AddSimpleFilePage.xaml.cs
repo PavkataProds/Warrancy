@@ -488,6 +488,8 @@ public partial class AddSimpleFilePage : ContentPage
 
     private async Task AddFileDocumentAsync()
     {
+        if (_isSaving) return;
+
         // Validate required fields
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
@@ -504,6 +506,8 @@ public partial class AddSimpleFilePage : ContentPage
         try
         {
             _isSaving = true;
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
@@ -511,6 +515,8 @@ public partial class AddSimpleFilePage : ContentPage
                 await DisplayAlert("Error", "You must be logged in to add a file document.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddSimpleFilePage] No authenticated user found");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Save File";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -559,6 +565,8 @@ public partial class AddSimpleFilePage : ContentPage
                 {
                     System.Diagnostics.Debug.WriteLine("[AddSimpleFilePage] Failed to add file document");
                     _isSaving = false;
+                    SaveButtonLabel.Text = "Save File";
+                    SaveButtonSpinner.IsVisible = false;
                     
                     // Cleanup on failure
                     if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -594,6 +602,8 @@ public partial class AddSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Save File";
+            SaveButtonSpinner.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Stack trace: {ex.StackTrace}");
             

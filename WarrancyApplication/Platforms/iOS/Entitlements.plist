@@ -8,5 +8,8 @@
 		<string>$(AppIdentifierPrefix)com.warrancy.mobile</string>
 		<string>$(AppIdentifierPrefix)com.microsoft.adalcache</string>
 	</array>
+	<!-- Enable Push Notifications (change to "production" for App Store builds) -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

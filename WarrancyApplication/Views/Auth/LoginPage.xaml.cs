@@ -100,6 +100,7 @@ public partial class LoginPage : ContentPage
             AuthenticationResult? authResult = null;
 
             // Try silent auth first if we have cached accounts
+            bool sessionExpired = false;
             if (accounts.Any())
             {
                 try
@@ -111,9 +112,20 @@ public partial class LoginPage : ContentPage
                     
                     Debug.WriteLine("[LoginPage] Silent authentication successful!");
                 }
-                catch (MsalUiRequiredException)
+                catch (MsalUiRequiredException ex)
                 {
-                    Debug.WriteLine("[LoginPage] Silent authentication failed - UI required");
+                    Debug.WriteLine($"[LoginPage] Silent authentication failed - UI required: {ex.ErrorCode}");
+                    
+                    // Detect expired session (AADSTS50133) or invalid grant - these require
+                    // a full fresh login, not just re-selecting the same account.
+                    if (ex.Message.Contains("AADSTS50133", StringComparison.OrdinalIgnoreCase) ||
+                        ex.Message.Contains("AADSTS50076", StringComparison.OrdinalIgnoreCase) ||
+                        ex.Message.Contains("AADSTS50079", StringComparison.OrdinalIgnoreCase) ||
+                        ex.ErrorCode.Contains("invalid_grant", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Debug.WriteLine("[LoginPage] Session expired or invalid grant detected - will force fresh login");
+                        sessionExpired = true;
+                    }
                     // Will fall through to interactive auth
                 }
             }
@@ -121,17 +133,44 @@ public partial class LoginPage : ContentPage
             // If silent auth didn't work, do interactive auth
             if (authResult == null)
             {
-                Debug.WriteLine($"[LoginPage] Starting interactive authentication (domainHint={domainHint ?? "none"})...");
+                // When the session is expired or we're re-authenticating after a previous
+                // session, clear stale MSAL accounts first. This prevents MSAL from sending
+                // the old account's login_hint (e.g. an Entra internal username) to federated
+                // providers like Google, which causes "Parameter not allowed" error 400.
+                if (sessionExpired || accounts.Any())
+                {
+                    Debug.WriteLine("[LoginPage] Clearing stale MSAL accounts before interactive auth...");
+                    foreach (var account in accounts)
+                    {
+                        try
+                        {
+                            await publicClientApp.RemoveAsync(account);
+                            Debug.WriteLine($"[LoginPage] Removed stale account: {account.Username}");
+                        }
+                        catch (Exception removeEx)
+                        {
+                            Debug.WriteLine($"[LoginPage] Warning: Could not remove account: {removeEx.Message}");
+                        }
+                    }
+                }
+
+                Debug.WriteLine($"[LoginPage] Starting interactive authentication (domainHint={domainHint ?? "none"}, sessionExpired={sessionExpired})...");
                 
                 var extraParams = new Dictionary<string, string>();
                 if (!string.IsNullOrEmpty(domainHint))
                     extraParams["domain_hint"] = domainHint;
 
+                // Use Prompt.Login when session was expired to force fresh credentials
+                // at the identity provider level (avoids AADSTS50133 and stale cookies).
+                // Otherwise use Prompt.SelectAccount for normal first-time login.
+                var prompt = sessionExpired ? Prompt.ForceLogin : Prompt.SelectAccount;
+                Debug.WriteLine($"[LoginPage] Using prompt: {prompt}");
+
 #if ANDROID
                 var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
                     .WithParentActivityOrWindow(EntraConfig.ParentWindow)
-                    .WithPrompt(Prompt.SelectAccount);
+                    .WithPrompt(prompt);
                 if (extraParams.Count > 0)
                     builder = builder.WithExtraQueryParameters(extraParams);
                 authResult = await builder.ExecuteAsync();
@@ -141,14 +180,14 @@ public partial class LoginPage : ContentPage
                 var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
                     .WithUseEmbeddedWebView(false)
-                    .WithPrompt(Prompt.SelectAccount);
+                    .WithPrompt(prompt);
                 if (extraParams.Count > 0)
                     builder = builder.WithExtraQueryParameters(extraParams);
                 authResult = await builder.ExecuteAsync();
 #else
                 var builder = publicClientApp
                     .AcquireTokenInteractive(EntraConfig.Scopes)
-                    .WithPrompt(Prompt.SelectAccount);
+                    .WithPrompt(prompt);
                 if (extraParams.Count > 0)
                     builder = builder.WithExtraQueryParameters(extraParams);
                 authResult = await builder.ExecuteAsync();
@@ -313,6 +352,22 @@ public partial class LoginPage : ContentPage
             Debug.WriteLine("[LoginPage] User cancelled authentication");
             await DisplayAlert("Cancelled", "Sign-in was cancelled.", "OK");
         }
+        catch (MsalServiceException ex) when (
+            ex.Message.Contains("AADSTS50133", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("invalid_request", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("AADSTS50076", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("AADSTS50079", StringComparison.OrdinalIgnoreCase))
+        {
+            // Session expired or invalid request during interactive auth.
+            // Clear everything and retry automatically once.
+            Debug.WriteLine($"[LoginPage] Session/request error detected: {ex.ErrorCode} - auto-clearing cache and retrying");
+            await ClearMsalCacheAsync();
+            EntraConfig.ResetClientApp();
+            
+            await DisplayAlert("Session Expired",
+                "Your previous session has expired. Please sign in again.",
+                "OK");
+        }
         catch (MsalException ex)
         {
             Debug.WriteLine($"[LoginPage] MSAL error: {ex.ErrorCode} - {ex.Message}");
@@ -321,7 +376,7 @@ public partial class LoginPage : ContentPage
             if (ex.Message.Contains("keychain", StringComparison.OrdinalIgnoreCase) || 
                 ex.Message.Contains("entitlements", StringComparison.OrdinalIgnoreCase) ||
                 ex.ErrorCode.Contains("missing_entitlements", StringComparison.OrdinalIgnoreCase) ||
-                ex.Message.Contains("com.com", StringComparison.OrdinalIgnoreCase)) // Catch the typo case
+                ex.Message.Contains("com.com", StringComparison.OrdinalIgnoreCase))
             {
                 Debug.WriteLine("[LoginPage] Detected keychain access error - recreating MSAL client");
                 await RecreateClientAsync();
@@ -329,6 +384,18 @@ public partial class LoginPage : ContentPage
                 await DisplayAlert("Keychain Error Fixed", 
                     $"Keychain configuration has been reset. Please try signing in again.\n\nThe issue: {ex.ErrorCode}\n{ex.Message}", 
                     "Try Again");
+            }
+            else if (ex.Message.Contains("Parameter not allowed", StringComparison.OrdinalIgnoreCase) ||
+                     ex.Message.Contains("invalid_request", StringComparison.OrdinalIgnoreCase))
+            {
+                // Google rejected a parameter (e.g. login_hint from stale cache).
+                // Clear MSAL cache so the next attempt starts clean.
+                Debug.WriteLine("[LoginPage] Detected federated provider parameter error - clearing cache");
+                await ClearMsalCacheAsync();
+                
+                await DisplayAlert("Sign-In Issue",
+                    "There was a problem with the cached sign-in data. Please try again.",
+                    "OK");
             }
             else
             {

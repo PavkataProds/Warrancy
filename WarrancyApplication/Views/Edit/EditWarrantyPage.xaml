@@ -130,10 +130,10 @@
                                     <x:Array Type="{x:Type x:String}">
                                         <x:String>Electronics</x:String>
                                         <x:String>Appliances</x:String>
-                                        <x:String>Vehicles</x:String>
-                                        <x:String>Furniture</x:String>
-                                        <x:String>Tools</x:String>
-                                        <x:String>Software</x:String>
+                                        <x:String>Fashion</x:String>
+                                        <x:String>Health</x:String>
+                                        <x:String>Home</x:String>
+                                        <x:String>Sports</x:String>
                                         <x:String>Other</x:String>
                                     </x:Array>
                                 </Picker.ItemsSource>
@@ -335,10 +335,14 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSaveClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="Update Warranty"
-                       FontSize="16" FontAttributes="Bold"
-                       TextColor="#a5b4fc"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
+                <HorizontalStackLayout InputTransparent="True" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                    <ActivityIndicator x:Name="SaveButtonSpinner" IsRunning="True" IsVisible="False"
+                                       Color="#a5b4fc" HeightRequest="20" WidthRequest="20" />
+                    <Label x:Name="SaveButtonLabel" Text="Update Warranty"
+                           FontSize="16" FontAttributes="Bold"
+                           TextColor="#a5b4fc"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </Border>
 
         </VerticalStackLayout>

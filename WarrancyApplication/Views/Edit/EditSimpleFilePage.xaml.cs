@@ -467,6 +467,8 @@ public partial class EditSimpleFilePage : ContentPage
 
     private async Task OnSaveClickedInternal()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
             await ToastService.ShowWarningAsync("Please enter a title", "Validation");
@@ -476,12 +478,16 @@ public partial class EditSimpleFilePage : ContentPage
         try
         {
             _isSaving = true;
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
 
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update File";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -519,6 +525,8 @@ public partial class EditSimpleFilePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update File";
+                SaveButtonSpinner.IsVisible = false;
                 if (_imageChanged && !string.IsNullOrEmpty(_uploadedImageUrl) && _uploadedImageUrl != _originalImageUrl)
                 {
                     try { await _blobStorageService.DeleteFileAsync(_uploadedImageUrl); }
@@ -542,6 +550,8 @@ public partial class EditSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Update File";
+            SaveButtonSpinner.IsVisible = false;
             if (_imageChanged && !string.IsNullOrEmpty(_uploadedImageUrl) && _uploadedImageUrl != _originalImageUrl)
             {
                 try { await _blobStorageService.DeleteFileAsync(_uploadedImageUrl); }

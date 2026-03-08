@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "783490834811",
+    "project_id": "warrancy-d094c",
+    "storage_bucket": "warrancy-d094c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:783490834811:android:d927ac28c788cee9a3ddde",
+        "android_client_info": {
+          "package_name": "com.warrancy.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXaRGiZrxA_42uDExwZtU7IWGjyHMAXII"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

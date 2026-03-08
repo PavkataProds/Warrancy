@@ -69,6 +69,7 @@ builder.Services.AddScoped<TemplateService>();
 builder.Services.AddScoped<IBlobStorageService, BlobStorageService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
 builder.Services.AddHostedService<NotificationSchedulerService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
