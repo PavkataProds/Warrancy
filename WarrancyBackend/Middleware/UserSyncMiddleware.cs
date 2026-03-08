@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
@@ -98,36 +99,73 @@ namespace WarrancyBackend.Middleware
 
                         if (existingUser == null)
                         {
-                            _logger.LogInformation($"[UserSync] User not found, creating new user");
-                            
-                            // Create new user from claims
-                            var name = context.User.FindFirst("name")?.Value ?? 
-                                      context.User.FindFirst(ClaimTypes.Name)?.Value ?? 
-                                      "Unknown User";
-                            
-                            var provider = context.User.FindFirst("idp")?.Value ?? 
-                                          context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
-                            
-                            var profilePicture = context.User.FindFirst("picture")?.Value;
+                            // Check if a user with the same email already exists (e.g. signed in
+                            // with Google first, now signing in with Apple using the same email).
+                            // Entra assigns different oids per identity provider, so the same
+                            // person can have two oid values pointing to the same email.
+                            var existingByEmail = !string.IsNullOrEmpty(email) 
+                                ? await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email)
+                                : null;
 
-                            var newUser = new UserModel
+                            if (existingByEmail != null)
                             {
-                                Id = userGuid,
-                                Name = name,
-                                Email = email,
-                                ExternalProvider = provider,
-                                ExternalProviderId = userId,
-                                ProfilePictureUrl = profilePicture
-                            };
-
-                            dbContext.Users.Add(newUser);
-                            await dbContext.SaveChangesAsync();
+                                _logger.LogInformation($"[UserSync] User with email '{email}' already exists (ID: {existingByEmail.Id}), " +
+                                    $"current oid: {userGuid}");
+                                
+                                // Update the provider info to reflect the current sign-in method.
+                                var provider = context.User.FindFirst("idp")?.Value ?? 
+                                              context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
+                                
+                                existingByEmail.ExternalProvider = provider;
+                                existingByEmail.ExternalProviderId = userId;
+                                existingByEmail.UpdatedAt = DateTime.UtcNow;
+                                await dbContext.SaveChangesAsync();
+                                
+                                // Store the REAL database user ID so controllers can find this user
+                                // even though the JWT oid differs from the original DB primary key.
+                                context.Items["ResolvedUserId"] = existingByEmail.Id;
+                                
+                                _logger.LogInformation($"[UserSync] Mapped oid {userGuid} -> DB user {existingByEmail.Id} ({existingByEmail.Name})");
+                            }
+                            else
+                            {
+                                _logger.LogInformation($"[UserSync] User not found, creating new user");
                             
-                            _logger.LogInformation($"[UserSync] Created new user: {name} ({email}) - ID: {userGuid}");
+                                // Create new user from claims
+                                var name = context.User.FindFirst("name")?.Value ?? 
+                                          context.User.FindFirst(ClaimTypes.Name)?.Value ?? 
+                                          "Unknown User";
+                            
+                                var provider = context.User.FindFirst("idp")?.Value ?? 
+                                              context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
+                            
+                                var profilePicture = context.User.FindFirst("picture")?.Value;
+
+                                var newUser = new UserModel
+                                {
+                                    Id = userGuid,
+                                    Name = name,
+                                    Email = email,
+                                    ExternalProvider = provider,
+                                    ExternalProviderId = userId,
+                                    ProfilePictureUrl = profilePicture
+                                };
+
+                                dbContext.Users.Add(newUser);
+                                await dbContext.SaveChangesAsync();
+                            
+                                _logger.LogInformation($"[UserSync] Created new user: {name} ({email}) - ID: {userGuid}");
+                                
+                                // Store the DB user ID (same as oid for new users)
+                                context.Items["ResolvedUserId"] = userGuid;
+                            }
                         }
                         else
                         {
                             _logger.LogDebug($"[UserSync] User exists: {existingUser.Name} - ID: {userGuid}");
+                            
+                            // Store the DB user ID
+                            context.Items["ResolvedUserId"] = userGuid;
                             
                             // Fix placeholder email: if the stored email is an Entra internal UPN
                             // and we now have a real email from claims, update it
@@ -169,6 +207,33 @@ namespace WarrancyBackend.Middleware
         public static IApplicationBuilder UseUserSync(this IApplicationBuilder builder)
         {
             return builder.UseMiddleware<UserSyncMiddleware>();
+        }
+
+        /// <summary>
+        /// Gets the resolved database user ID for the current request.
+        /// The UserSyncMiddleware sets this after resolving the user (handles the case
+        /// where different identity providers produce different oids for the same user).
+        /// Falls back to parsing the oid/sub claim if the middleware didn't set it.
+        /// </summary>
+        public static Guid? GetResolvedUserId(this HttpContext context)
+        {
+            // First check if middleware resolved the ID (handles cross-provider accounts)
+            if (context.Items.TryGetValue("ResolvedUserId", out var resolved) && resolved is Guid resolvedGuid)
+            {
+                return resolvedGuid;
+            }
+
+            // Fallback: parse from JWT claims directly
+            var userId = context.User.FindFirst("oid")?.Value ??
+                         context.User.FindFirst("sub")?.Value ??
+                         context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+
+            if (!string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out var userGuid))
+            {
+                return userGuid;
+            }
+
+            return null;
         }
     }
 }

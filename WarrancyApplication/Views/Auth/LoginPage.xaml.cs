@@ -99,9 +99,15 @@ public partial class LoginPage : ContentPage
             var accounts = await publicClientApp.GetAccountsAsync();
             AuthenticationResult? authResult = null;
 
-            // Try silent auth first if we have cached accounts
+            // For federated providers (Apple, Google), always skip silent auth and force a
+            // completely fresh interactive login. This prevents MSAL from embedding a
+            // login_hint/username in the request, which Entra would forward to the external
+            // provider (Apple/Google) causing "Parameter not allowed" errors.
+            bool isFederatedProvider = !string.IsNullOrEmpty(domainHint);
+
+            // Try silent auth first if we have cached accounts (Entra-direct login only)
             bool sessionExpired = false;
-            if (accounts.Any())
+            if (accounts.Any() && !isFederatedProvider)
             {
                 try
                 {
@@ -133,11 +139,10 @@ public partial class LoginPage : ContentPage
             // If silent auth didn't work, do interactive auth
             if (authResult == null)
             {
-                // When the session is expired or we're re-authenticating after a previous
-                // session, clear stale MSAL accounts first. This prevents MSAL from sending
-                // the old account's login_hint (e.g. an Entra internal username) to federated
-                // providers like Google, which causes "Parameter not allowed" error 400.
-                if (sessionExpired || accounts.Any())
+                // Always clear stale MSAL accounts before interactive auth. This prevents
+                // MSAL from sending a login_hint to Entra, which would be forwarded to
+                // federated providers (Apple/Google) as a "username" parameter they reject.
+                if (accounts.Any())
                 {
                     Debug.WriteLine("[LoginPage] Clearing stale MSAL accounts before interactive auth...");
                     foreach (var account in accounts)
@@ -160,11 +165,11 @@ public partial class LoginPage : ContentPage
                 if (!string.IsNullOrEmpty(domainHint))
                     extraParams["domain_hint"] = domainHint;
 
-                // Use Prompt.Login when session was expired to force fresh credentials
-                // at the identity provider level (avoids AADSTS50133 and stale cookies).
-                // Otherwise use Prompt.SelectAccount for normal first-time login.
-                var prompt = sessionExpired ? Prompt.ForceLogin : Prompt.SelectAccount;
-                Debug.WriteLine($"[LoginPage] Using prompt: {prompt}");
+                // Federated providers (Apple, Google): always use ForceLogin to guarantee no
+                // login_hint/username is passed downstream to the external provider.
+                // For direct Entra login: use ForceLogin only when session expired, otherwise SelectAccount.
+                var prompt = (isFederatedProvider || sessionExpired) ? Prompt.ForceLogin : Prompt.SelectAccount;
+                Debug.WriteLine($"[LoginPage] Using prompt: {prompt} (federated={isFederatedProvider})");
 
 #if ANDROID
                 var builder = publicClientApp
@@ -408,14 +413,25 @@ public partial class LoginPage : ContentPage
             else if (ex.Message.Contains("Parameter not allowed", StringComparison.OrdinalIgnoreCase) ||
                      ex.Message.Contains("invalid_request", StringComparison.OrdinalIgnoreCase))
             {
-                // Google rejected a parameter (e.g. login_hint from stale cache).
-                // Clear MSAL cache so the next attempt starts clean.
                 Debug.WriteLine("[LoginPage] Detected federated provider parameter error - clearing cache");
                 await ClearMsalCacheAsync();
-                
-                await DisplayAlert("Sign-In Issue",
-                    "There was a problem with the cached sign-in data. Please try again.",
-                    "OK");
+
+                // Special case: user tried to sign in with Apple but their Apple ID email
+                // matches an existing Google account. Entra tries to re-verify via Google
+                // and passes "username" which Google rejects with "Parameter not allowed".
+                if (domainHint == "apple.com")
+                {
+                    await DisplayAlert("Account Already Exists",
+                        "Your Apple ID email is already linked to an existing account. " +
+                        "Please sign in with Google instead, or use an Apple ID with a different email address.",
+                        "OK");
+                }
+                else
+                {
+                    await DisplayAlert("Sign-In Issue",
+                        "There was a problem with the cached sign-in data. Please try again.",
+                        "OK");
+                }
             }
             else
             {
@@ -443,11 +459,16 @@ public partial class LoginPage : ContentPage
                 return "Google";
             if (idpClaim.Contains("facebook", StringComparison.OrdinalIgnoreCase))
                 return "Facebook";
+            if (idpClaim.Contains("apple", StringComparison.OrdinalIgnoreCase) ||
+                idpClaim.Contains("com.warrancy.mobile.signin", StringComparison.OrdinalIgnoreCase))
+                return "Apple";
         }
 
         // Fallback: check email domain
         if (email.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase))
             return "Google";
+        if (email.EndsWith("@privaterelay.appleid.com", StringComparison.OrdinalIgnoreCase))
+            return "Apple";
         
         // Default to the issuer or "Microsoft"
         return "Microsoft Entra";
