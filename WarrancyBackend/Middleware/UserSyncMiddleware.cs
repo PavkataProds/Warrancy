@@ -4,6 +4,8 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using WarrancyBackend.Data;
 using UserModel = WarrancyBackend.User.User;
@@ -25,6 +27,16 @@ namespace WarrancyBackend.Middleware
             _logger = logger;
         }
 
+        /// <summary>
+        /// Produces a stable GUID from an arbitrary string (e.g. Apple's non-GUID subject).
+        /// Uses MD5 purely for deterministic mapping — not for cryptographic security.
+        /// </summary>
+        private static Guid DeterministicGuid(string input)
+        {
+            var hash = MD5.HashData(Encoding.UTF8.GetBytes(input));
+            return new Guid(hash);
+        }
+
         public async Task InvokeAsync(HttpContext context, WarrancyDbContext dbContext)
         {
             // Log that middleware is running
@@ -41,147 +53,184 @@ namespace WarrancyBackend.Middleware
                 
                 try
                 {
-                    var userId = context.User.FindFirst("oid")?.Value ?? 
-                                 context.User.FindFirst("sub")?.Value ??
-                                 context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+                    var oidValue = context.User.FindFirst("oid")?.Value ??
+                                   context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+                    var subValue = context.User.FindFirst("sub")?.Value;
                     
-                    _logger.LogInformation($"[UserSync] User ID from claims: {userId ?? "NULL"}");
+                    // Prefer oid (always a GUID in Entra), fall back to sub.
+                    // Apple federated users may have no oid in the access token; their sub is
+                    // Apple's non-GUID subject identifier (e.g. "000108.abc123..."). In that
+                    // case we generate a deterministic GUID so the DB primary key is stable.
+                    string userId;
+                    Guid userGuid;
                     
-                    if (!string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out var userGuid))
+                    if (!string.IsNullOrEmpty(oidValue) && Guid.TryParse(oidValue, out var parsedOid))
                     {
-                        _logger.LogInformation($"[UserSync] Checking if user exists: {userGuid}");
-                        
-                        // Check if user exists
-                        var existingUser = await dbContext.Users.FindAsync(userGuid);
-                        
-                        // Extract email from claims - try multiple claim types
-                        // For Google federated users, preferred_username is often the Entra internal UPN,
-                        // so we must check dedicated email claims first and skip internal Entra emails.
-                        var email = context.User.FindFirst("email")?.Value
-                                    ?? context.User.FindFirst("emails")?.Value
-                                    ?? context.User.FindFirst(ClaimTypes.Email)?.Value
-                                    ?? context.User.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value
-                                    ?? context.User.FindFirst("signInNames.emailAddress")?.Value;
-                        
-                        // Only use preferred_username if it's a real external email (not the Entra internal UPN)
-                        if (string.IsNullOrEmpty(email))
+                        userId = oidValue;
+                        userGuid = parsedOid;
+                        _logger.LogInformation($"[UserSync] Resolved user by oid: {userGuid}");
+                    }
+                    else if (!string.IsNullOrEmpty(subValue))
+                    {
+                        userId = subValue;
+                        // sub may be a GUID (some providers) or a plain string (Apple).
+                        if (!Guid.TryParse(subValue, out userGuid))
                         {
-                            var preferredUsername = context.User.FindFirst("preferred_username")?.Value;
-                            if (!string.IsNullOrEmpty(preferredUsername) && 
-                                !preferredUsername.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
-                            {
-                                email = preferredUsername;
-                            }
-                        }
-                        
-                        // Last resort: search all claims for anything that looks like a real email
-                        if (string.IsNullOrEmpty(email))
-                        {
-                            var emailClaim = context.User.Claims
-                                .FirstOrDefault(c => !string.IsNullOrEmpty(c.Value) &&
-                                                     c.Value.Contains('@') &&
-                                                     !c.Value.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase) &&
-                                                     c.Value.Contains('.'));
-                            if (emailClaim != null)
-                            {
-                                email = emailClaim.Value;
-                                _logger.LogInformation($"[UserSync] Found real email in claim '{emailClaim.Type}': {email}");
-                            }
-                        }
-                        
-                        // Final fallback to the internal Entra email
-                        if (string.IsNullOrEmpty(email))
-                        {
-                            email = context.User.FindFirst("preferred_username")?.Value
-                                    ?? $"{userGuid}@warrancy.onmicrosoft.com";
-                            _logger.LogWarning($"[UserSync] Could not find real email, using fallback: {email}");
-                        }
-
-                        if (existingUser == null)
-                        {
-                            // Check if a user with the same email already exists (e.g. signed in
-                            // with Google first, now signing in with Apple using the same email).
-                            // Entra assigns different oids per identity provider, so the same
-                            // person can have two oid values pointing to the same email.
-                            var existingByEmail = !string.IsNullOrEmpty(email) 
-                                ? await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email)
-                                : null;
-
-                            if (existingByEmail != null)
-                            {
-                                _logger.LogInformation($"[UserSync] User with email '{email}' already exists (ID: {existingByEmail.Id}), " +
-                                    $"current oid: {userGuid}");
-                                
-                                // Update the provider info to reflect the current sign-in method.
-                                var provider = context.User.FindFirst("idp")?.Value ?? 
-                                              context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
-                                
-                                existingByEmail.ExternalProvider = provider;
-                                existingByEmail.ExternalProviderId = userId;
-                                existingByEmail.UpdatedAt = DateTime.UtcNow;
-                                await dbContext.SaveChangesAsync();
-                                
-                                // Store the REAL database user ID so controllers can find this user
-                                // even though the JWT oid differs from the original DB primary key.
-                                context.Items["ResolvedUserId"] = existingByEmail.Id;
-                                
-                                _logger.LogInformation($"[UserSync] Mapped oid {userGuid} -> DB user {existingByEmail.Id} ({existingByEmail.Name})");
-                            }
-                            else
-                            {
-                                _logger.LogInformation($"[UserSync] User not found, creating new user");
-                            
-                                // Create new user from claims
-                                var name = context.User.FindFirst("name")?.Value ?? 
-                                          context.User.FindFirst(ClaimTypes.Name)?.Value ?? 
-                                          "Unknown User";
-                            
-                                var provider = context.User.FindFirst("idp")?.Value ?? 
-                                              context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
-                            
-                                var profilePicture = context.User.FindFirst("picture")?.Value;
-
-                                var newUser = new UserModel
-                                {
-                                    Id = userGuid,
-                                    Name = name,
-                                    Email = email,
-                                    ExternalProvider = provider,
-                                    ExternalProviderId = userId,
-                                    ProfilePictureUrl = profilePicture
-                                };
-
-                                dbContext.Users.Add(newUser);
-                                await dbContext.SaveChangesAsync();
-                            
-                                _logger.LogInformation($"[UserSync] Created new user: {name} ({email}) - ID: {userGuid}");
-                                
-                                // Store the DB user ID (same as oid for new users)
-                                context.Items["ResolvedUserId"] = userGuid;
-                            }
+                            // Deterministic GUID from the sub string so the same identity
+                            // always maps to the same DB primary key across requests.
+                            userGuid = DeterministicGuid(subValue);
+                            _logger.LogInformation($"[UserSync] Non-GUID sub '{subValue}' -> deterministic GUID {userGuid}");
                         }
                         else
                         {
-                            _logger.LogDebug($"[UserSync] User exists: {existingUser.Name} - ID: {userGuid}");
-                            
-                            // Store the DB user ID
-                            context.Items["ResolvedUserId"] = userGuid;
-                            
-                            // Fix placeholder email: if the stored email is an Entra internal UPN
-                            // and we now have a real email from claims, update it
-                            if (existingUser.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase) &&
-                                !email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
-                            {
-                                _logger.LogInformation($"[UserSync] Fixing placeholder email: {existingUser.Email} -> {email}");
-                                existingUser.Email = email;
-                                existingUser.UpdatedAt = DateTime.UtcNow;
-                                await dbContext.SaveChangesAsync();
-                            }
+                            _logger.LogInformation($"[UserSync] Resolved user by sub GUID: {userGuid}");
                         }
                     }
                     else
                     {
-                        _logger.LogWarning($"[UserSync] ?? Could not extract valid user ID from claims");
+                        _logger.LogWarning($"[UserSync] No oid or sub claim found — skipping sync");
+                        await _next(context);
+                        return;
+                    }
+                    
+                    // Check if user exists
+                    var existingUser = await dbContext.Users.FindAsync(userGuid);
+                    
+                    // Also check by ExternalProviderId for providers (like Apple) that use
+                    // a non-GUID sub which we converted to a deterministic GUID above.
+                    if (existingUser == null && !string.IsNullOrEmpty(subValue) && subValue != userId)
+                    {
+                        existingUser = await dbContext.Users.FirstOrDefaultAsync(u => u.ExternalProviderId == subValue);
+                        if (existingUser != null)
+                        {
+                            _logger.LogInformation($"[UserSync] Found user by ExternalProviderId: {existingUser.Id}");
+                        }
+                    }
+                    
+                    // Extract email from claims - try multiple claim types
+                    // For Google federated users, preferred_username is often the Entra internal UPN,
+                    // so we must check dedicated email claims first and skip internal Entra emails.
+                    var email = context.User.FindFirst("email")?.Value
+                                ?? context.User.FindFirst("emails")?.Value
+                                ?? context.User.FindFirst(ClaimTypes.Email)?.Value
+                                ?? context.User.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value
+                                ?? context.User.FindFirst("signInNames.emailAddress")?.Value;
+                    
+                    // Only use preferred_username if it's a real external email (not the Entra internal UPN)
+                    if (string.IsNullOrEmpty(email))
+                    {
+                        var preferredUsername = context.User.FindFirst("preferred_username")?.Value;
+                        if (!string.IsNullOrEmpty(preferredUsername) && 
+                            !preferredUsername.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                        {
+                            email = preferredUsername;
+                        }
+                    }
+                    
+                    // Last resort: search all claims for anything that looks like a real email
+                    if (string.IsNullOrEmpty(email))
+                    {
+                        var emailClaim = context.User.Claims
+                            .FirstOrDefault(c => !string.IsNullOrEmpty(c.Value) &&
+                                                 c.Value.Contains('@') &&
+                                                 !c.Value.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase) &&
+                                                 c.Value.Contains('.'));
+                        if (emailClaim != null)
+                        {
+                            email = emailClaim.Value;
+                            _logger.LogInformation($"[UserSync] Found real email in claim '{emailClaim.Type}': {email}");
+                        }
+                    }
+                    
+                    // Final fallback to the internal Entra email
+                    if (string.IsNullOrEmpty(email))
+                    {
+                        email = context.User.FindFirst("preferred_username")?.Value
+                                ?? $"{userGuid}@warrancy.onmicrosoft.com";
+                        _logger.LogWarning($"[UserSync] Could not find real email, using fallback: {email}");
+                    }
+
+                    if (existingUser == null)
+                    {
+                        // Check if a user with the same email already exists (e.g. signed in
+                        // with Google first, now signing in with Apple using the same email).
+                        // Entra assigns different oids per identity provider, so the same
+                        // person can have two oid values pointing to the same email.
+                        var existingByEmail = !string.IsNullOrEmpty(email) 
+                            ? await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email)
+                            : null;
+
+                        if (existingByEmail != null)
+                        {
+                            _logger.LogInformation($"[UserSync] User with email '{email}' already exists (ID: {existingByEmail.Id}), " +
+                                $"current oid: {userGuid}");
+                            
+                            // Update the provider info to reflect the current sign-in method.
+                            var provider = context.User.FindFirst("idp")?.Value ?? 
+                                          context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
+                            
+                            existingByEmail.ExternalProvider = provider;
+                            existingByEmail.ExternalProviderId = userId;
+                            existingByEmail.UpdatedAt = DateTime.UtcNow;
+                            await dbContext.SaveChangesAsync();
+                            
+                            // Store the REAL database user ID so controllers can find this user
+                            // even though the JWT oid/sub differs from the original DB primary key.
+                            context.Items["ResolvedUserId"] = existingByEmail.Id;
+                            
+                            _logger.LogInformation($"[UserSync] Mapped {userGuid} -> DB user {existingByEmail.Id} ({existingByEmail.Name})");
+                        }
+                        else
+                        {
+                            _logger.LogInformation($"[UserSync] User not found, creating new user");
+                        
+                            // Create new user from claims
+                            var name = context.User.FindFirst("name")?.Value ?? 
+                                      context.User.FindFirst(ClaimTypes.Name)?.Value ?? 
+                                      "Unknown User";
+                        
+                            var provider = context.User.FindFirst("idp")?.Value ?? 
+                                          context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
+                        
+                            var profilePicture = context.User.FindFirst("picture")?.Value;
+
+                            var newUser = new UserModel
+                            {
+                                Id = userGuid,
+                                Name = name,
+                                Email = email,
+                                ExternalProvider = provider,
+                                ExternalProviderId = userId,
+                                ProfilePictureUrl = profilePicture
+                            };
+
+                            dbContext.Users.Add(newUser);
+                            await dbContext.SaveChangesAsync();
+                        
+                            _logger.LogInformation($"[UserSync] Created new user: {name} ({email}) - ID: {userGuid}");
+                            
+                            // Store the DB user ID
+                            context.Items["ResolvedUserId"] = userGuid;
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogDebug($"[UserSync] User exists: {existingUser.Name} - ID: {existingUser.Id}");
+                        
+                        // Store the DB user ID (use existingUser.Id which is the real DB key)
+                        context.Items["ResolvedUserId"] = existingUser.Id;
+                        
+                        // Fix placeholder email: if the stored email is an Entra internal UPN
+                        // and we now have a real email from claims, update it
+                        if (existingUser.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase) &&
+                            !string.IsNullOrEmpty(email) &&
+                            !email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                        {
+                            _logger.LogInformation($"[UserSync] Fixing placeholder email: {existingUser.Email} -> {email}");
+                            existingUser.Email = email;
+                            existingUser.UpdatedAt = DateTime.UtcNow;
+                            await dbContext.SaveChangesAsync();
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -223,17 +272,28 @@ namespace WarrancyBackend.Middleware
                 return resolvedGuid;
             }
 
-            // Fallback: parse from JWT claims directly
-            var userId = context.User.FindFirst("oid")?.Value ??
-                         context.User.FindFirst("sub")?.Value ??
-                         context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+            // Fallback: parse from JWT claims directly (same logic as the middleware)
+            var oidValue = context.User.FindFirst("oid")?.Value ??
+                           context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+            if (!string.IsNullOrEmpty(oidValue) && Guid.TryParse(oidValue, out var oidGuid))
+                return oidGuid;
 
-            if (!string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out var userGuid))
+            var subValue = context.User.FindFirst("sub")?.Value;
+            if (!string.IsNullOrEmpty(subValue))
             {
-                return userGuid;
+                if (Guid.TryParse(subValue, out var subGuid))
+                    return subGuid;
+                // Non-GUID sub (e.g. Apple) — return deterministic GUID
+                return MD5Guid(subValue);
             }
 
             return null;
+        }
+
+        private static Guid MD5Guid(string input)
+        {
+            var hash = MD5.HashData(Encoding.UTF8.GetBytes(input));
+            return new Guid(hash);
         }
     }
 }
