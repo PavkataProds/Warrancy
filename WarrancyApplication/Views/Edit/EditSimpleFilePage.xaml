@@ -135,13 +135,13 @@
                                     BackgroundColor="Transparent" VerticalOptions="Center">
                                 <Picker.ItemsSource>
                                     <x:Array Type="{x:Type x:String}">
-                                        <x:String>Personal</x:String>
-                                        <x:String>Finance</x:String>
-                                        <x:String>Legal</x:String>
-                                        <x:String>Medical</x:String>
-                                        <x:String>Insurance</x:String>
-                                        <x:String>Travel</x:String>
-                                        <x:String>Work</x:String>
+                                        <x:String>Document</x:String>
+                                        <x:String>Report</x:String>
+                                        <x:String>Contract</x:String>
+                                        <x:String>Receipt</x:String>
+                                        <x:String>Manual</x:String>
+                                        <x:String>Photo</x:String>
+                                        <x:String>Spreadsheet</x:String>
                                         <x:String>Other</x:String>
                                     </x:Array>
                                 </Picker.ItemsSource>
@@ -325,10 +325,14 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSaveClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="Update File"
-                       FontSize="16" FontAttributes="Bold"
-                       TextColor="#a5b4fc"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
+                <HorizontalStackLayout InputTransparent="True" HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                    <ActivityIndicator x:Name="SaveButtonSpinner" IsRunning="True" IsVisible="False"
+                                       Color="#a5b4fc" HeightRequest="20" WidthRequest="20" />
+                    <Label x:Name="SaveButtonLabel" Text="Update File"
+                           FontSize="16" FontAttributes="Bold"
+                           TextColor="#a5b4fc"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </Border>
 
         </VerticalStackLayout>

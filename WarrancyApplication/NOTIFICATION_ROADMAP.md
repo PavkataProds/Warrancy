@@ -1,6 +1,6 @@
 # Warrancy — Notification System Roadmap
 
-> **Last updated:** Phase 4 complete — Notification Preferences page shipped.
+> **Last updated:** Phase 4 complete — Push Notifications (Azure Notification Hubs) shipped.
 
 ---
 

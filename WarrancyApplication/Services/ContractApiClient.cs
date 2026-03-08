@@ -54,13 +54,6 @@ public class ContractApiClient : BaseApiClient
 
             await EnsureAuthenticatedAsync();
 
-            var connectionTest = await TestConnectionAsync();
-            if (!connectionTest)
-            {
-                Debug.WriteLine("[Frontend] Connection test failed before adding contract");
-                throw new HttpRequestException("Cannot connect to the server. Please check your internet connection.");
-            }
-
             var json = JsonSerializer.Serialize(contract, _jsonOptions);
             Debug.WriteLine($"[Frontend] Request JSON: {json}");
 

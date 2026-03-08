@@ -579,6 +579,8 @@ public partial class EditCertificatePage : ContentPage
 
     private async Task OnSaveClickedInternal()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(HolderNameEntry.Text) ||
@@ -598,12 +600,16 @@ public partial class EditCertificatePage : ContentPage
         try
         {
             _isSaving = true;
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Certificate";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -662,6 +668,8 @@ public partial class EditCertificatePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Certificate";
+                SaveButtonSpinner.IsVisible = false;
                 
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
@@ -694,6 +702,8 @@ public partial class EditCertificatePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Update Certificate";
+            SaveButtonSpinner.IsVisible = false;
             
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)

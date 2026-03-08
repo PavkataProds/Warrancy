@@ -644,6 +644,8 @@ public partial class EditInvoicePage : ContentPage
 
     private async Task OnSaveClickedInternal()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
@@ -664,12 +666,16 @@ public partial class EditInvoicePage : ContentPage
         try
         {
             _isSaving = true;
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Invoice";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -745,6 +751,8 @@ public partial class EditInvoicePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Invoice";
+                SaveButtonSpinner.IsVisible = false;
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
                 {
@@ -775,6 +783,8 @@ public partial class EditInvoicePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Update Invoice";
+            SaveButtonSpinner.IsVisible = false;
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {

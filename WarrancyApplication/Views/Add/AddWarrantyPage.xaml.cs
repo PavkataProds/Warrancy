@@ -512,6 +512,8 @@ public partial class AddWarrantyPage : ContentPage
 
     private async Task AddWarrantyAsync()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
             CategoryPicker.SelectedIndex == -1 ||
@@ -526,6 +528,8 @@ public partial class AddWarrantyPage : ContentPage
         try
         {
             _isSaving = true; // Mark that we're saving
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
@@ -534,6 +538,8 @@ public partial class AddWarrantyPage : ContentPage
                 await DisplayAlert("Error", "You must be logged in to add a warranty.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] No authenticated user found");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Save Warranty";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -585,6 +591,8 @@ public partial class AddWarrantyPage : ContentPage
                 {
                     System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Failed to add warranty");
                     _isSaving = false;
+                    SaveButtonLabel.Text = "Save Warranty";
+                    SaveButtonSpinner.IsVisible = false;
                     
                     // If save failed and we uploaded an image, delete it
                     if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -621,6 +629,8 @@ public partial class AddWarrantyPage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Save Warranty";
+            SaveButtonSpinner.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Stack trace: {ex.StackTrace}");
             

@@ -16,6 +16,12 @@ public class AuthenticationService
 
     public event EventHandler? AuthRequired;
 
+    /// <summary>
+    /// Timestamp of when the access token was last saved.
+    /// Used to skip redundant silent token refreshes right after login.
+    /// </summary>
+    public DateTime LastTokenSaveTimeUtc { get; private set; } = DateTime.MinValue;
+
     private AuthenticationService() { }
 
     public void NotifyAuthRequired()
@@ -136,7 +142,16 @@ public class AuthenticationService
             await SecureStorage.SetAsync(AuthProviderKey, provider);
             await SecureStorage.SetAsync(IsAuthenticatedKey, "true");
             
+            LastTokenSaveTimeUtc = DateTime.UtcNow;
+            
             Debug.WriteLine($"[AuthService] Authentication saved successfully for user: {userName} ({provider})");
+
+            // Register any stored push token with the backend for this user
+            _ = Task.Run(async () =>
+            {
+                try { await PushRegistrationService.Instance.RegisterWithBackendAsync(); }
+                catch (Exception pushEx) { Debug.WriteLine($"[AuthService] Push registration after login failed: {pushEx.Message}"); }
+            });
         }
         catch (Exception ex)
         {
@@ -188,6 +203,10 @@ public class AuthenticationService
         try
         {
             Debug.WriteLine("[AuthService] Starting complete sign out...");
+
+            // Unregister this device from push notifications before clearing credentials
+            try { await PushRegistrationService.Instance.UnregisterAsync(); }
+            catch (Exception pushEx) { Debug.WriteLine($"[AuthService] Push unregister on sign-out failed: {pushEx.Message}"); }
 
             // Clear SecureStorage
             await ClearAuthenticationAsync();

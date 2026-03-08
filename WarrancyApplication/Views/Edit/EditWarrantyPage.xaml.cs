@@ -569,6 +569,8 @@ public partial class EditWarrantyPage : ContentPage
 
     private async Task OnSaveClickedInternal()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(ProductNameEntry.Text) ||
             string.IsNullOrWhiteSpace(WarrantyLengthEntry.Text) ||
@@ -587,12 +589,16 @@ public partial class EditWarrantyPage : ContentPage
         try
         {
             _isSaving = true;
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Warranty";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -662,6 +668,8 @@ public partial class EditWarrantyPage : ContentPage
             if (!success)
             {
                 _isSaving = false;
+                SaveButtonLabel.Text = "Update Warranty";
+                SaveButtonSpinner.IsVisible = false;
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
                 {
@@ -693,6 +701,8 @@ public partial class EditWarrantyPage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Update Warranty";
+            SaveButtonSpinner.IsVisible = false;
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)
             {

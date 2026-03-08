@@ -498,6 +498,8 @@ public partial class AddCertificatePage : ContentPage
 
     private async Task AddCertificateAsync()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(HolderNameEntry.Text) ||
@@ -517,6 +519,8 @@ public partial class AddCertificatePage : ContentPage
         try
         {
             _isSaving = true; // Mark that we're saving
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
@@ -525,6 +529,8 @@ public partial class AddCertificatePage : ContentPage
                 await DisplayAlert("Error", "You must be logged in to add a certificate.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddCertificatePage] No authenticated user found");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Save Certificate";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -579,6 +585,8 @@ public partial class AddCertificatePage : ContentPage
                 {
                     System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Failed to add certificate");
                     _isSaving = false;
+                    SaveButtonLabel.Text = "Save Certificate";
+                    SaveButtonSpinner.IsVisible = false;
                     
                     // If save failed and we uploaded an image, delete it
                     if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -615,6 +623,8 @@ public partial class AddCertificatePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Save Certificate";
+            SaveButtonSpinner.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Stack trace: {ex.StackTrace}");
             

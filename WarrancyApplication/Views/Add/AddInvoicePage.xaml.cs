@@ -521,6 +521,8 @@ public partial class AddInvoicePage : ContentPage
 
     private async Task AddInvoiceAsync()
     {
+        if (_isSaving) return;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
@@ -541,6 +543,8 @@ public partial class AddInvoicePage : ContentPage
         try
         {
             _isSaving = true; // Mark that we're saving
+            SaveButtonLabel.Text = "Saving...";
+            SaveButtonSpinner.IsVisible = true;
             
             // Get authenticated user ID
             var userId = await _authService.GetUserIdAsync();
@@ -549,6 +553,8 @@ public partial class AddInvoicePage : ContentPage
                 await DisplayAlert("Error", "You must be logged in to add an invoice.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddInvoicePage] No authenticated user found");
                 _isSaving = false;
+                SaveButtonLabel.Text = "Save Invoice";
+                SaveButtonSpinner.IsVisible = false;
                 return;
             }
 
@@ -623,6 +629,8 @@ public partial class AddInvoicePage : ContentPage
                 {
                     System.Diagnostics.Debug.WriteLine("[AddInvoicePage] Failed to add invoice");
                     _isSaving = false;
+                    SaveButtonLabel.Text = "Save Invoice";
+                    SaveButtonSpinner.IsVisible = false;
                     
                     // If save failed and we uploaded an image, delete it
                     if (!string.IsNullOrEmpty(uploadedImageUrl))
@@ -659,6 +667,8 @@ public partial class AddInvoicePage : ContentPage
         catch (Exception ex)
         {
             _isSaving = false;
+            SaveButtonLabel.Text = "Save Invoice";
+            SaveButtonSpinner.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddInvoicePage] Stack trace: {ex.StackTrace}");
             
