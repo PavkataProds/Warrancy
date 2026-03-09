@@ -88,6 +88,13 @@ Console.WriteLine($"[Auth] CIAM Domain: {ciamDomain}");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Disable ASP.NET Core's default inbound claim type mapping.
+        // By default, standard JWT claims like "sub", "email", "name" are renamed to
+        // long XML URIs (e.g. "sub" → ClaimTypes.NameIdentifier). This breaks
+        // middleware code that looks for claims by their original JWT names — critically,
+        // Apple federated users whose access tokens may only have "sub" (no "oid").
+        options.MapInboundClaims = false;
+        
         // CIAM Authority - use tenant ID format, not user flow
         options.Authority = $"https://{ciamDomain}/{tenantId}/v2.0";
         
