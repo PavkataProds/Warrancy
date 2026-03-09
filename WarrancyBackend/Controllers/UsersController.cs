@@ -109,15 +109,36 @@ namespace WarrancyBackend.Controllers
                 {
                     Debug.WriteLine($"[Backend] User already exists: {existing.Name} ({existing.Email})");
 
+                    bool needsUpdate = false;
+
                     // Fix placeholder email if we now have the real one from the mobile app
                     if (existing.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase)
                         && !string.IsNullOrWhiteSpace(dto.Email)
                         && !dto.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
                     {
                         existing.Email = dto.Email.Trim();
+                        needsUpdate = true;
+                        Debug.WriteLine($"[Backend] Fixed placeholder email -> {existing.Email}");
+                    }
+
+                    // Fix placeholder name if we now have the real one from the mobile app.
+                    // "Unknown User" is assigned by UserSyncMiddleware when the access token
+                    // lacks a name claim (common for Entra CIAM custom API scopes).
+                    bool isPlaceholderName = existing.Name is "Unknown User" or "User";
+                    if (isPlaceholderName
+                        && !string.IsNullOrWhiteSpace(dto.Name)
+                        && dto.Name != "User"
+                        && dto.Name != "Unknown User")
+                    {
+                        existing.Name = dto.Name.Trim();
+                        needsUpdate = true;
+                        Debug.WriteLine($"[Backend] Fixed placeholder name -> {existing.Name}");
+                    }
+
+                    if (needsUpdate)
+                    {
                         existing.UpdatedAt = DateTime.UtcNow;
                         await _userService.UpdateUserAsync(existing);
-                        Debug.WriteLine($"[Backend] Fixed placeholder email -> {existing.Email}");
                     }
 
                     return Ok(existing);

@@ -184,10 +184,24 @@ namespace WarrancyBackend.Middleware
                         {
                             _logger.LogInformation($"[UserSync] User not found, creating new user");
                         
-                            // Create new user from claims
-                            var name = context.User.FindFirst("name")?.Value ?? 
-                                      context.User.FindFirst(ClaimTypes.Name)?.Value ?? 
-                                      "Unknown User";
+                            // Create new user from claims.
+                            // Entra External ID (CIAM) access tokens for custom API scopes may not
+                            // include a "name" claim. Fall back to given_name + family_name
+                            // (added as optional claims in Azure Portal → Token configuration).
+                            var givenName  = context.User.FindFirst("given_name")?.Value;
+                            var familyName = context.User.FindFirst("family_name")?.Value;
+                            var nameFromParts = (givenName, familyName) switch
+                            {
+                                ({ Length: > 0 }, { Length: > 0 }) => $"{givenName} {familyName}",
+                                ({ Length: > 0 }, _)               => givenName,
+                                (_, { Length: > 0 })               => familyName,
+                                _                                  => null
+                            };
+                            var name =
+                                context.User.FindFirst("name")?.Value ??
+                                context.User.FindFirst(ClaimTypes.Name)?.Value ??
+                                nameFromParts ??
+                                "Unknown User";
                         
                             var provider = context.User.FindFirst("idp")?.Value ?? 
                                           context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
@@ -222,12 +236,30 @@ namespace WarrancyBackend.Middleware
                         
                         // Fix placeholder email: if the stored email is an Entra internal UPN
                         // and we now have a real email from claims, update it
+                        bool middlewareNeedsUpdate = false;
+
                         if (existingUser.Email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase) &&
                             !string.IsNullOrEmpty(email) &&
                             !email.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
                         {
                             _logger.LogInformation($"[UserSync] Fixing placeholder email: {existingUser.Email} -> {email}");
                             existingUser.Email = email;
+                            middlewareNeedsUpdate = true;
+                        }
+
+                        // Fix placeholder name: "Unknown User" is written when the access token
+                        // lacks a name claim. If we now see a real name in claims, update it.
+                        bool isPlaceholderName = existingUser.Name is "Unknown User" or "User";
+                        if (isPlaceholderName && !string.IsNullOrEmpty(name) &&
+                            name != "Unknown User" && name != "User")
+                        {
+                            _logger.LogInformation($"[UserSync] Fixing placeholder name: {existingUser.Name} -> {name}");
+                            existingUser.Name = name;
+                            middlewareNeedsUpdate = true;
+                        }
+
+                        if (middlewareNeedsUpdate)
+                        {
                             existingUser.UpdatedAt = DateTime.UtcNow;
                             await dbContext.SaveChangesAsync();
                         }

@@ -207,10 +207,23 @@ public partial class LoginPage : ContentPage
                 // Extract user information
                 string userId = authResult.UniqueId ?? authResult.Account?.HomeAccountId?.Identifier ?? Guid.NewGuid().ToString();
                 
-                // Extract display name from claims - try multiple claim types
-                string userName = authResult.ClaimsPrincipal?.FindFirst("name")?.Value 
-                    ?? authResult.ClaimsPrincipal?.FindFirst("given_name")?.Value
+                // Extract display name from claims.
+                // Entra External ID (CIAM) does not emit a "name" claim in access tokens for
+                // custom API scopes. Use given_name + family_name (added as optional claims in
+                // Azure Portal → App Registrations → Token configuration) as the primary source.
+                string? givenName  = authResult.ClaimsPrincipal?.FindFirst("given_name")?.Value;
+                string? familyName = authResult.ClaimsPrincipal?.FindFirst("family_name")?.Value;
+                string? fullNameFromParts = (givenName, familyName) switch
+                {
+                    ({ Length: > 0 }, { Length: > 0 }) => $"{givenName} {familyName}",
+                    ({ Length: > 0 }, _)               => givenName,
+                    (_, { Length: > 0 })               => familyName,
+                    _                                  => null
+                };
+                string userName =
+                    authResult.ClaimsPrincipal?.FindFirst("name")?.Value
                     ?? authResult.ClaimsPrincipal?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name")?.Value
+                    ?? fullNameFromParts
                     ?? "User";
                 
                 // Extract email - try multiple claim types for external providers
@@ -327,22 +340,49 @@ public partial class LoginPage : ContentPage
                             }
                         }
                         
-                        // Use the name from database instead of token (this preserves user's updates)
-                        if (!string.IsNullOrEmpty(existingUser.Name) && existingUser.Name != userName)
+                        // Only treat the DB name as authoritative when it's a genuinely
+                        // user-edited value. "Unknown User" / "User" are backend placeholders
+                        // written by UserSyncMiddleware when the access token lacks name claims.
+                        // In that case, the MSAL ID-token name is more correct and must win.
+                        bool isPlaceholderDbName = existingUser.Name
+                            is "Unknown User" or "User" or null or "";
+
+                        if (!isPlaceholderDbName && existingUser.Name != userName)
                         {
+                            // Real user-edited name in DB → preserve it
                             Debug.WriteLine($"[LoginPage] Using updated name from database: {existingUser.Name}");
                             userName = existingUser.Name;
-                            
-                            // Update SecureStorage with the database name
+
                             await _authService.SaveAuthenticationAsync(
                                 authResult.AccessToken,
                                 userGuid,
-                                userName, // Use database name
+                                userName,
                                 userEmail,
                                 provider
                             );
-                            
+
                             Debug.WriteLine("[LoginPage] Authentication updated with database name");
+                        }
+                        else if (isPlaceholderDbName && !string.IsNullOrEmpty(userName) && userName != "User")
+                        {
+                            // DB has a middleware-written placeholder — push the real MSAL name to the backend
+                            Debug.WriteLine($"[LoginPage] DB has placeholder name '{existingUser.Name}', updating with MSAL name: {userName}");
+                            try
+                            {
+                                var updateDto = new UserInfo
+                                {
+                                    Id = existingUser.Id,
+                                    Name = userName,
+                                    Email = existingUser.Email,
+                                    ProfilePictureUrl = existingUser.ProfilePictureUrl
+                                };
+                                await _userApiClient.UpdateUserAsync(updateDto);
+                                Debug.WriteLine("[LoginPage] Placeholder name updated successfully in database");
+                            }
+                            catch (Exception nameEx)
+                            {
+                                Debug.WriteLine($"[LoginPage] Warning: Could not update placeholder name in DB: {nameEx.Message}");
+                            }
                         }
                         else
                         {
