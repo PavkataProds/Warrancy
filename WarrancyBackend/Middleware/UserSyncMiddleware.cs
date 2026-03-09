@@ -55,7 +55,10 @@ namespace WarrancyBackend.Middleware
                 {
                     var oidValue = context.User.FindFirst("oid")?.Value ??
                                    context.User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
-                    var subValue = context.User.FindFirst("sub")?.Value;
+                    var subValue = context.User.FindFirst("sub")?.Value
+                                   // Safety net: if MapInboundClaims is ever re-enabled, ASP.NET
+                                   // renames "sub" to ClaimTypes.NameIdentifier.
+                                   ?? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                     
                     // Prefer oid (always a GUID in Entra), fall back to sub.
                     // Apple federated users may have no oid in the access token; their sub is
@@ -310,7 +313,8 @@ namespace WarrancyBackend.Middleware
             if (!string.IsNullOrEmpty(oidValue) && Guid.TryParse(oidValue, out var oidGuid))
                 return oidGuid;
 
-            var subValue = context.User.FindFirst("sub")?.Value;
+            var subValue = context.User.FindFirst("sub")?.Value
+                           ?? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (!string.IsNullOrEmpty(subValue))
             {
                 if (Guid.TryParse(subValue, out var subGuid))

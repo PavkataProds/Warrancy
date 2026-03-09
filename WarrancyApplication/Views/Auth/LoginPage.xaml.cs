@@ -272,6 +272,87 @@ public partial class LoginPage : ContentPage
                     }
                 }
 
+                // ── FALLBACK: Decode the raw ID token directly ──
+                // MSAL's ClaimsPrincipal may be empty or incomplete for Apple federated
+                // users through Entra CIAM (the access token omits profile claims for
+                // custom API scopes, and the ID token parsing may differ by provider).
+                // Decoding the raw JWT guarantees we see every claim the server issued.
+                if (string.IsNullOrEmpty(userEmail) || userName == "User")
+                {
+                    Debug.WriteLine("[LoginPage] Email or name still missing — decoding raw ID token as fallback...");
+                    try
+                    {
+                        var rawIdToken = authResult.IdToken;
+                        if (!string.IsNullOrEmpty(rawIdToken))
+                        {
+                            var idClaims = DecodeJwtPayload(rawIdToken);
+
+                            Debug.WriteLine("[LoginPage] === Raw ID token claims ===");
+                            foreach (var kv in idClaims)
+                                Debug.WriteLine($"  [{kv.Key}] = {kv.Value}");
+                            Debug.WriteLine("[LoginPage] ===========================");
+
+                            // Try to recover email from the ID token
+                            if (string.IsNullOrEmpty(userEmail) || userEmail.EndsWith("@warrancy.onmicrosoft.com"))
+                            {
+                                var idEmail = idClaims.GetValueOrDefault("email")
+                                    ?? idClaims.GetValueOrDefault("emails")
+                                    ?? idClaims.GetValueOrDefault("preferred_username")
+                                    ?? idClaims.GetValueOrDefault("upn");
+
+                                if (!string.IsNullOrEmpty(idEmail) &&
+                                    !idEmail.EndsWith("@warrancy.onmicrosoft.com", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    userEmail = idEmail;
+                                    Debug.WriteLine($"[LoginPage] Recovered email from raw ID token: {userEmail}");
+                                }
+                            }
+
+                            // Try to recover display name from the ID token
+                            if (userName == "User")
+                            {
+                                var idName = idClaims.GetValueOrDefault("name");
+                                if (string.IsNullOrEmpty(idName))
+                                {
+                                    var gn = idClaims.GetValueOrDefault("given_name") ?? "";
+                                    var fn = idClaims.GetValueOrDefault("family_name") ?? "";
+                                    var combined = $"{gn} {fn}".Trim();
+                                    if (!string.IsNullOrEmpty(combined))
+                                        idName = combined;
+                                }
+                                if (!string.IsNullOrEmpty(idName) && idName != "User" && idName != "Unknown User")
+                                {
+                                    userName = idName;
+                                    Debug.WriteLine($"[LoginPage] Recovered name from raw ID token: {userName}");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            Debug.WriteLine("[LoginPage] WARNING: authResult.IdToken is null/empty — no ID token received from Entra");
+                        }
+                    }
+                    catch (Exception idEx)
+                    {
+                        Debug.WriteLine($"[LoginPage] Could not decode raw ID token: {idEx.Message}");
+                    }
+
+                    // Also try the raw ACCESS token — the backend receives this, so logging
+                    // its claims helps diagnose middleware user-creation failures.
+                    try
+                    {
+                        var accessClaims = DecodeJwtPayload(authResult.AccessToken);
+                        Debug.WriteLine("[LoginPage] === Raw ACCESS token claims (what backend sees) ===");
+                        foreach (var kv in accessClaims)
+                            Debug.WriteLine($"  [{kv.Key}] = {kv.Value}");
+                        Debug.WriteLine("[LoginPage] ================================================");
+                    }
+                    catch (Exception atEx)
+                    {
+                        Debug.WriteLine($"[LoginPage] Could not decode access token: {atEx.Message}");
+                    }
+                }
+
                 // Determine provider from email or claims
                 string provider = DetermineProvider(userEmail, authResult);
 
@@ -537,6 +618,52 @@ public partial class LoginPage : ContentPage
         using var md5 = System.Security.Cryptography.MD5.Create();
         var hash = md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input));
         return new Guid(hash);
+    }
+
+    /// <summary>
+    /// Decode the payload section of a JWT token to extract claims.
+    /// This is NOT for validation (MSAL/backend handle that) — it's a fallback for
+    /// when MSAL's ClaimsPrincipal is empty or missing claims (common with Apple federated
+    /// tokens through Entra CIAM).
+    /// </summary>
+    private static Dictionary<string, string> DecodeJwtPayload(string jwt)
+    {
+        var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var parts = jwt.Split('.');
+        if (parts.Length < 2) return dict;
+
+        var payload = parts[1]
+            .Replace('-', '+')
+            .Replace('_', '/');
+        switch (payload.Length % 4)
+        {
+            case 2: payload += "=="; break;
+            case 3: payload += "="; break;
+        }
+
+        var bytes = Convert.FromBase64String(payload);
+        var json = System.Text.Encoding.UTF8.GetString(bytes);
+
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        foreach (var prop in doc.RootElement.EnumerateObject())
+        {
+            if (prop.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                dict[prop.Name] = prop.Value.GetString() ?? "";
+            else if (prop.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                // Handle array claims like "emails": ["user@example.com"]
+                foreach (var item in prop.Value.EnumerateArray())
+                {
+                    if (item.ValueKind == System.Text.Json.JsonValueKind.String &&
+                        !string.IsNullOrEmpty(item.GetString()))
+                    {
+                        dict[prop.Name] = item.GetString()!;
+                        break;
+                    }
+                }
+            }
+        }
+        return dict;
     }
 
     private async Task ShowLoadingAsync(bool show)
