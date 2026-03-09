@@ -93,6 +93,25 @@ namespace WarrancyBackend.Middleware
                         return;
                     }
                     
+                    // Resolve display name from claims once — used in both the create-new and
+                    // fix-existing branches below.
+                    // Entra External ID (CIAM) access tokens for custom API scopes may not
+                    // include a "name" claim; fall back to given_name + family_name.
+                    var resolvedGivenName  = context.User.FindFirst("given_name")?.Value;
+                    var resolvedFamilyName = context.User.FindFirst("family_name")?.Value;
+                    var resolvedNameFromParts = (resolvedGivenName, resolvedFamilyName) switch
+                    {
+                        ({ Length: > 0 }, { Length: > 0 }) => $"{resolvedGivenName} {resolvedFamilyName}",
+                        ({ Length: > 0 }, _)               => resolvedGivenName,
+                        (_, { Length: > 0 })               => resolvedFamilyName,
+                        _                                  => null
+                    };
+                    var resolvedName =
+                        context.User.FindFirst("name")?.Value ??
+                        context.User.FindFirst(ClaimTypes.Name)?.Value ??
+                        resolvedNameFromParts ??
+                        "Unknown User";
+
                     // Check if user exists
                     var existingUser = await dbContext.Users.FindAsync(userGuid);
                     
@@ -184,25 +203,7 @@ namespace WarrancyBackend.Middleware
                         {
                             _logger.LogInformation($"[UserSync] User not found, creating new user");
                         
-                            // Create new user from claims.
-                            // Entra External ID (CIAM) access tokens for custom API scopes may not
-                            // include a "name" claim. Fall back to given_name + family_name
-                            // (added as optional claims in Azure Portal → Token configuration).
-                            var givenName  = context.User.FindFirst("given_name")?.Value;
-                            var familyName = context.User.FindFirst("family_name")?.Value;
-                            var nameFromParts = (givenName, familyName) switch
-                            {
-                                ({ Length: > 0 }, { Length: > 0 }) => $"{givenName} {familyName}",
-                                ({ Length: > 0 }, _)               => givenName,
-                                (_, { Length: > 0 })               => familyName,
-                                _                                  => null
-                            };
-                            var name =
-                                context.User.FindFirst("name")?.Value ??
-                                context.User.FindFirst(ClaimTypes.Name)?.Value ??
-                                nameFromParts ??
-                                "Unknown User";
-                        
+                            // Create new user from claims (name already resolved above).
                             var provider = context.User.FindFirst("idp")?.Value ?? 
                                           context.User.FindFirst("http://schemas.microsoft.com/identity/claims/identityprovider")?.Value;
                         
@@ -211,7 +212,7 @@ namespace WarrancyBackend.Middleware
                             var newUser = new UserModel
                             {
                                 Id = userGuid,
-                                Name = name,
+                                Name = resolvedName,
                                 Email = email,
                                 ExternalProvider = provider,
                                 ExternalProviderId = userId,
@@ -221,7 +222,7 @@ namespace WarrancyBackend.Middleware
                             dbContext.Users.Add(newUser);
                             await dbContext.SaveChangesAsync();
                         
-                            _logger.LogInformation($"[UserSync] Created new user: {name} ({email}) - ID: {userGuid}");
+                            _logger.LogInformation($"[UserSync] Created new user: {resolvedName} ({email}) - ID: {userGuid}");
                             
                             // Store the DB user ID
                             context.Items["ResolvedUserId"] = userGuid;
@@ -250,11 +251,10 @@ namespace WarrancyBackend.Middleware
                         // Fix placeholder name: "Unknown User" is written when the access token
                         // lacks a name claim. If we now see a real name in claims, update it.
                         bool isPlaceholderName = existingUser.Name is "Unknown User" or "User";
-                        if (isPlaceholderName && !string.IsNullOrEmpty(name) &&
-                            name != "Unknown User" && name != "User")
+                        if (isPlaceholderName && resolvedName != "Unknown User" && resolvedName != "User")
                         {
-                            _logger.LogInformation($"[UserSync] Fixing placeholder name: {existingUser.Name} -> {name}");
-                            existingUser.Name = name;
+                            _logger.LogInformation($"[UserSync] Fixing placeholder name: {existingUser.Name} -> {resolvedName}");
+                            existingUser.Name = resolvedName;
                             middlewareNeedsUpdate = true;
                         }
 
