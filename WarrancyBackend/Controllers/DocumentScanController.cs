@@ -72,8 +72,7 @@ namespace WarrancyBackend.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error scanning document {FileName}: {Message}", file.FileName, ex.Message);
-                // Include the real error in development to make debugging easier
-                var detail = _logger.IsEnabled(LogLevel.Debug) ? ex.Message : "An error occurred while scanning the document.";
+                var detail = ex.Message;
                 return StatusCode(500, new { error = detail });
             }
         }
