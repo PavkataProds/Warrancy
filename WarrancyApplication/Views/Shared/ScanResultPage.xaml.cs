@@ -7,7 +7,6 @@ namespace WarrancyApplication.Views.Shared;
 
 public partial class ScanResultPage : ContentPage
 {
-    private readonly Stream _imageStream;
     private readonly string _fileName;
     private readonly string _mimeType;
     private readonly string _imageFilePath;
@@ -15,10 +14,9 @@ public partial class ScanResultPage : ContentPage
     private readonly DocumentScanApiClient _scanClient = new();
     private DocumentScanResponse? _scanResult;
 
-    public ScanResultPage(Stream imageStream, string fileName, string mimeType, string imageFilePath, Func<Task> onDocumentAdded)
+    public ScanResultPage(string fileName, string mimeType, string imageFilePath, Func<Task> onDocumentAdded)
     {
         InitializeComponent();
-        _imageStream = imageStream;
         _fileName = fileName;
         _mimeType = mimeType;
         _imageFilePath = imageFilePath;
@@ -40,9 +38,15 @@ public partial class ScanResultPage : ContentPage
             ErrorSection.IsVisible = false;
             ContinueButton.IsEnabled = false;
 
-            _scanResult = await _scanClient.ScanDocumentAsync(_imageStream, _fileName, _mimeType);
+            if (!File.Exists(_imageFilePath))
+                throw new FileNotFoundException($"Image file not found at path: {_imageFilePath}");
 
-            if (_scanResult != null && !string.IsNullOrWhiteSpace(_scanResult.FullText))
+            Debug.WriteLine($"[ScanResultPage] Scanning file: {_imageFilePath} ({_mimeType})");
+
+            using var fileStream = File.OpenRead(_imageFilePath);
+            _scanResult = await _scanClient.ScanDocumentAsync(fileStream, _fileName, _mimeType);
+
+            if (!string.IsNullOrWhiteSpace(_scanResult.FullText))
             {
                 ExtractedTextEditor.Text = _scanResult.FullText;
 

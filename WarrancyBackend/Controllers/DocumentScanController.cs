@@ -71,8 +71,10 @@ namespace WarrancyBackend.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error scanning document {FileName}", file.FileName);
-                return StatusCode(500, new { error = "An error occurred while scanning the document." });
+                _logger.LogError(ex, "Error scanning document {FileName}: {Message}", file.FileName, ex.Message);
+                // Include the real error in development to make debugging easier
+                var detail = _logger.IsEnabled(LogLevel.Debug) ? ex.Message : "An error occurred while scanning the document.";
+                return StatusCode(500, new { error = detail });
             }
         }
     }
