@@ -41,6 +41,13 @@ namespace WarrancyBackend.Services
             //           2) CredentialsPath (local file path, used in development)
             //           3) GOOGLE_APPLICATION_CREDENTIALS env var (automatic fallback)
             var clientBuilder = new DocumentProcessorServiceClientBuilder();
+
+            // Google Document AI requires a region-specific endpoint for non-US processors
+            if (!string.Equals(location, "us", StringComparison.OrdinalIgnoreCase))
+            {
+                clientBuilder.Endpoint = $"{location}-documentai.googleapis.com";
+            }
+
             var credentialsJson = _configuration["GoogleCloud:CredentialsJson"];
             var credentialsPath = _configuration["GoogleCloud:CredentialsPath"];
 

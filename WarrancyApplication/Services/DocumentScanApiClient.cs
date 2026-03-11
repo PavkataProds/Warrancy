@@ -8,50 +8,40 @@ public class DocumentScanApiClient : BaseApiClient
 {
     public DocumentScanApiClient() : base()
     {
+        // Document AI can take longer than standard API calls
+        _client.Timeout = TimeSpan.FromSeconds(60);
     }
 
     /// <summary>
     /// Sends a document image to the backend for OCR scanning via Google Document AI.
+    /// Returns the scan result on success, or throws an exception with a user-readable message on failure.
     /// </summary>
-    /// <param name="imageStream">The image stream to scan</param>
-    /// <param name="fileName">The file name</param>
-    /// <param name="mimeType">The MIME type (e.g., image/jpeg)</param>
-    /// <returns>The scan result with extracted text, or null on failure</returns>
-    public async Task<DocumentScanResponse?> ScanDocumentAsync(Stream imageStream, string fileName, string mimeType)
+    public async Task<DocumentScanResponse> ScanDocumentAsync(Stream imageStream, string fileName, string mimeType)
     {
-        try
+        await EnsureAuthenticatedAsync();
+
+        using var content = new MultipartFormDataContent();
+        var streamContent = new StreamContent(imageStream);
+        streamContent.Headers.ContentType = new MediaTypeHeaderValue(mimeType);
+        content.Add(streamContent, "file", fileName);
+
+        Debug.WriteLine($"[DocumentScan] Sending scan request for {fileName} ({mimeType})");
+
+        var response = await _client.PostAsync("api/documentscan/scan", content);
+        var body = await response.Content.ReadAsStringAsync();
+
+        Debug.WriteLine($"[DocumentScan] Response {(int)response.StatusCode}: {body}");
+
+        if (!response.IsSuccessStatusCode)
         {
-            await EnsureAuthenticatedAsync();
-
-            using var content = new MultipartFormDataContent();
-            var streamContent = new StreamContent(imageStream);
-            streamContent.Headers.ContentType = new MediaTypeHeaderValue(mimeType);
-            content.Add(streamContent, "file", fileName);
-
-            Debug.WriteLine($"[DocumentScan] Sending scan request for {fileName} ({mimeType})");
-
-            var response = await _client.PostAsync("api/documentscan/scan", content);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync();
-                Debug.WriteLine($"[DocumentScan] Scan successful. Response length: {json.Length}");
-
-                var result = JsonSerializer.Deserialize<DocumentScanResponse>(json, _jsonOptions);
-                return result;
-            }
-            else
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                Debug.WriteLine($"[DocumentScan] Scan failed ({response.StatusCode}): {error}");
-                return null;
-            }
+            throw new HttpRequestException(
+                $"Scan API returned {(int)response.StatusCode}: {body}");
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[DocumentScan] Error scanning document: {ex.Message}");
-            return null;
-        }
+
+        var result = JsonSerializer.Deserialize<DocumentScanResponse>(body, _jsonOptions)
+            ?? throw new InvalidOperationException("Received empty response from scan API.");
+
+        return result;
     }
 }
 

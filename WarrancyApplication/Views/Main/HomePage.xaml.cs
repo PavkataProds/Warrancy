@@ -1128,11 +1128,26 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         try
         {
             var filePath = photo.FullPath;
-            var stream = await photo.OpenReadAsync();
-            var mimeType = photo.ContentType ?? "image/jpeg";
+
+            // Determine MIME type from file extension if ContentType is unreliable
+            // iOS MediaPicker sometimes returns just "png" instead of "image/png"
+            var ext = Path.GetExtension(filePath).ToLowerInvariant();
+            var rawType = photo.ContentType ?? string.Empty;
+            var mimeType = rawType switch
+            {
+                "image/jpeg" or "image/jpg" or "image/png" or "image/gif" or "image/webp" => rawType,
+                _ => ext switch
+                {
+                    ".png" => "image/png",
+                    ".gif" => "image/gif",
+                    ".webp" => "image/webp",
+                    _ => "image/jpeg"
+                }
+            };
+
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Scan: path={filePath}, mime={mimeType}, exists={File.Exists(filePath)}");
 
             var page = new Views.Shared.ScanResultPage(
-                stream,
                 photo.FileName,
                 mimeType,
                 filePath,
