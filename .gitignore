@@ -407,6 +407,10 @@ ASALocalRun/
 **/appsettings.json
 **/appsettings.Production.json
 !**/appsettings.Development.json
+# Google Cloud service account keys
+**/*-????????-????????????????.json
+**/service-account*.json
+**/warrancy-*-*.json
 
 #IOS Development
 iOS_Cheat_Sheet.md

@@ -1127,13 +1127,17 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            await DisplayAlert("Document Scanned", 
-                $"Photo captured: {photo.FileName}\n\nPlease select the document type to continue.", "OK");
-            
-            var page = new Views.Shared.DocumentTypeSelectionPage(async () =>
-            {
-                await LoadDashboardData();
-            });
+            var filePath = photo.FullPath;
+            var stream = await photo.OpenReadAsync();
+            var mimeType = photo.ContentType ?? "image/jpeg";
+
+            var page = new Views.Shared.ScanResultPage(
+                stream,
+                photo.FileName,
+                mimeType,
+                filePath,
+                async () => { await LoadDashboardData(); });
+
             await Navigation.PushAsync(page);
         }
         catch (Exception ex)
