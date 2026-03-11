@@ -20,12 +20,16 @@ public class DocumentScanApiClient : BaseApiClient
     {
         await EnsureAuthenticatedAsync();
 
+        // Ensure stream is at the beginning
+        if (imageStream.CanSeek)
+            imageStream.Position = 0;
+
         using var content = new MultipartFormDataContent();
         var streamContent = new StreamContent(imageStream);
         streamContent.Headers.ContentType = new MediaTypeHeaderValue(mimeType);
         content.Add(streamContent, "file", fileName);
 
-        Debug.WriteLine($"[DocumentScan] Sending scan request for {fileName} ({mimeType})");
+        Debug.WriteLine($"[DocumentScan] Sending scan request for {fileName} ({mimeType}, {imageStream.Length} bytes)");
 
         var response = await _client.PostAsync("api/documentscan/scan", content);
         var body = await response.Content.ReadAsStringAsync();
