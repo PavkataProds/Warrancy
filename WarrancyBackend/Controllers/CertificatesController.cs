@@ -74,8 +74,7 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserCertificates(Guid userId)
         {
             Debug.WriteLine($"[Backend] GET /api/certificates/user/{userId}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var certificates = documents.OfType<Certificate>().ToList();
+            var certificates = (await _documentService.GetDocumentsByOwnerAsync<Certificate>(userId)).ToList();
             Debug.WriteLine($"[Backend] Found {certificates.Count} certificates for user: {userId}");
             return Ok(certificates);
         }
@@ -84,8 +83,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserExpiringCertificates(Guid userId, [FromQuery] int daysAhead = 30)
         {
             Debug.WriteLine($"[Backend] GET /api/certificates/user/{userId}/expiring?daysAhead={daysAhead}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var expiringCertificates = documents.OfType<Certificate>()
+            var certificates = await _documentService.GetDocumentsByOwnerAsync<Certificate>(userId);
+            var expiringCertificates = certificates
                 .Where(c => c.ExpirationDate <= DateTime.UtcNow.AddDays(daysAhead) && 
                            c.ExpirationDate > DateTime.UtcNow &&
                            (string.IsNullOrEmpty(c.Status) || c.Status.ToLower() == "active"))
@@ -98,8 +97,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserCertificatesByStatus(Guid userId, string status)
         {
             Debug.WriteLine($"[Backend] GET /api/certificates/user/{userId}/by-status/{status}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var certificates = documents.OfType<Certificate>()
+            var allCertificates = await _documentService.GetDocumentsByOwnerAsync<Certificate>(userId);
+            var certificates = allCertificates
                 .Where(c => string.Equals(c.Status, status, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             Debug.WriteLine($"[Backend] Found {certificates.Count} certificates with status '{status}' for user: {userId}");
@@ -110,8 +109,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserCertificatesByType(Guid userId, string type)
         {
             Debug.WriteLine($"[Backend] GET /api/certificates/user/{userId}/by-type/{type}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var certificates = documents.OfType<Certificate>()
+            var allCertificates = await _documentService.GetDocumentsByOwnerAsync<Certificate>(userId);
+            var certificates = allCertificates
                 .Where(c => string.Equals(c.CertificateType, type, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             Debug.WriteLine($"[Backend] Found {certificates.Count} certificates of type '{type}' for user: {userId}");
@@ -122,8 +121,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserCertificatesByAuthority(Guid userId, string authority)
         {
             Debug.WriteLine($"[Backend] GET /api/certificates/user/{userId}/by-authority/{authority}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var certificates = documents.OfType<Certificate>()
+            var allCertificates = await _documentService.GetDocumentsByOwnerAsync<Certificate>(userId);
+            var certificates = allCertificates
                 .Where(c => c.IssuingAuthority.Contains(authority, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             Debug.WriteLine($"[Backend] Found {certificates.Count} certificates from authority containing '{authority}' for user: {userId}");

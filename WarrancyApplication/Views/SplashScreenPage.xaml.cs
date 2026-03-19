@@ -287,6 +287,20 @@ public partial class SplashScreenPage : ContentPage
                 // Update status
                 await MainThread.InvokeOnMainThreadAsync(() =>
                 {
+                    StatusLabel.Text = "Securing session...";
+                });
+
+                // CRITICAL: Refresh the token ONCE before any parallel data loads.
+                // Without this, all 6 parallel API calls each trigger their own
+                // MSAL AcquireTokenSilent → they serialise inside the SemaphoreSlim
+                // but still add sequential latency. Doing it once up-front means
+                // the token is fresh and every subsequent EnsureAuthenticatedAsync
+                // call is a no-op (token age < 4 min).
+                await authService.TryRefreshAccessTokenSilentlyAsync();
+
+                // Update status
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
                     StatusLabel.Text = "Loading your data...";
                 });
 
@@ -297,9 +311,6 @@ public partial class SplashScreenPage : ContentPage
                     
                     // Load all data and wait for completion
                     await LoadUserDataAsync(userId.Value);
-                    
-                    // Add extra delay to ensure repositories are populated
-                    await Task.Delay(200);
                     
                     _dataLoaded = true;
                     Debug.WriteLine("[SplashScreen] All data loaded successfully");
@@ -333,18 +344,23 @@ public partial class SplashScreenPage : ContentPage
     {
         try
         {
-            // Load all document types in parallel
+            // Load ALL document types in parallel so downstream pages
+            // (HomePage, AllItemsPage) can skip redundant API calls.
             await Task.WhenAll(
                 WarrantyRepository.LoadUserWarrantiesAsync(userId),
                 ContractRepository.LoadUserContractsAsync(userId),
                 InvoiceRepository.LoadUserInvoicesAsync(userId),
-                CertificateRepository.LoadUserCertificatesAsync(userId)
+                CertificateRepository.LoadUserCertificatesAsync(userId),
+                SimpleFileDocumentRepository.LoadUserFileDocumentsAsync(userId),
+                TemplatedDocumentRepository.LoadUserTemplatedDocumentsAsync(userId)
             );
             
             Debug.WriteLine($"[SplashScreen] Loaded warranties: {WarrantyRepository.Warranties.Count}");
             Debug.WriteLine($"[SplashScreen] Loaded contracts: {ContractRepository.Contracts.Count}");
             Debug.WriteLine($"[SplashScreen] Loaded invoices: {InvoiceRepository.Invoices.Count}");
             Debug.WriteLine($"[SplashScreen] Loaded certificates: {CertificateRepository.Certificates.Count}");
+            Debug.WriteLine($"[SplashScreen] Loaded file documents: {SimpleFileDocumentRepository.FileDocuments.Count}");
+            Debug.WriteLine($"[SplashScreen] Loaded templated documents: {TemplatedDocumentRepository.TemplatedDocuments.Count}");
         }
         catch (Exception ex)
         {

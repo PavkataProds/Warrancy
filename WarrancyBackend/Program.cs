@@ -294,26 +294,30 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Optional: Auto-apply migrations on startup in production
-// ?? Uncomment this ONLY for initial deployment or if you want automatic migrations
-// ?? Can cause deployment delays if migrations are slow
-
+// Apply pending migrations in the background so the HTTP pipeline can start
+// accepting requests immediately. This avoids 10-30s+ of cold-start delay on
+// Azure when the SQL database connection is also waking up.
+// The health endpoint (AllowAnonymous, no DB) will respond instantly, unblocking
+// the MAUI client's ServerHealthService probe.
 if (app.Environment.IsProduction())
 {
-    try
+    _ = Task.Run(async () =>
     {
-        using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
-        
-        Console.WriteLine("[Database] Applying pending migrations...");
-        dbContext.Database.Migrate();
-        Console.WriteLine("[Database] ? Migrations applied successfully");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"[Database] ? Error applying migrations: {ex.Message}");
-        // Don't crash the app if migrations fail
-    }
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
+
+            Console.WriteLine("[Database] Applying pending migrations (background)...");
+            await dbContext.Database.MigrateAsync();
+            Console.WriteLine("[Database] ✅ Migrations applied successfully");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Database] ❌ Error applying migrations: {ex.Message}");
+            // Don't crash the app if migrations fail
+        }
+    });
 }
 
 

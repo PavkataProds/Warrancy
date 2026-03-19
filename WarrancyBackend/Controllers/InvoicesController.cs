@@ -93,8 +93,7 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserInvoices(Guid userId)
         {
             Debug.WriteLine($"[Backend] GET /api/invoices/user/{userId}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var invoices = documents.OfType<Invoice>().ToList();
+            var invoices = (await _documentService.GetDocumentsByOwnerAsync<Invoice>(userId)).ToList();
             Debug.WriteLine($"[Backend] Found {invoices.Count} invoices for user: {userId}");
             return Ok(invoices);
         }
