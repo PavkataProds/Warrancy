@@ -10,6 +10,8 @@ namespace WarrancyApplication.Models.Types
         public required string ProductName { get; set; }
         public string? SerialNumber { get; set; }
         public required string Category { get; set; }
+        public string? StoreName { get; set; }
+        public string? Notes { get; set; }
 
         [JsonIgnore]
         public double Progress

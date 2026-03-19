@@ -314,7 +314,6 @@ namespace WarrancyBackend.Migrations
                     b.HasBaseType("WarrancyBackend.Document.Document");
 
                     b.Property<string>("CertificateNumber")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -330,7 +329,6 @@ namespace WarrancyBackend.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("HolderName")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -341,6 +339,10 @@ namespace WarrancyBackend.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("Scope")
                         .HasMaxLength(500)
@@ -362,7 +364,6 @@ namespace WarrancyBackend.Migrations
                     b.HasBaseType("WarrancyBackend.Document.Document");
 
                     b.Property<string>("ContractNumber")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -384,13 +385,15 @@ namespace WarrancyBackend.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("PartyA")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("PartyB")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -405,6 +408,9 @@ namespace WarrancyBackend.Migrations
                         {
                             t.Property("Description")
                                 .HasColumnName("Contract_Description");
+
+                            t.Property("Notes")
+                                .HasColumnName("Contract_Notes");
 
                             t.Property("Status")
                                 .HasColumnName("Contract_Status");
@@ -423,7 +429,6 @@ namespace WarrancyBackend.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("CustomerName")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -434,15 +439,15 @@ namespace WarrancyBackend.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("InvoiceNumber")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("IssueDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("NetAmount")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<DateTime?>("PaymentDate")
                         .HasColumnType("datetime2");
@@ -477,6 +482,9 @@ namespace WarrancyBackend.Migrations
                             t.Property("IssueDate")
                                 .HasColumnName("Invoice_IssueDate");
 
+                            t.Property("Notes")
+                                .HasColumnName("Invoice_Notes");
+
                             t.Property("Status")
                                 .HasColumnName("Invoice_Status");
                         });
@@ -491,12 +499,37 @@ namespace WarrancyBackend.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("PurchaseDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Vendor")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("Documents", t =>
+                        {
+                            t.Property("Currency")
+                                .HasColumnName("Receipt_Currency");
+
+                            t.Property("Notes")
+                                .HasColumnName("Receipt_Notes");
+
+                            t.Property("PaymentMethod")
+                                .HasColumnName("Receipt_PaymentMethod");
+                        });
 
                     b.HasDiscriminator().HasValue("Receipt");
                 });
@@ -506,7 +539,6 @@ namespace WarrancyBackend.Migrations
                     b.HasBaseType("WarrancyBackend.Document.Document");
 
                     b.Property<string>("Category")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -521,6 +553,9 @@ namespace WarrancyBackend.Migrations
 
                     b.ToTable("Documents", t =>
                         {
+                            t.Property("Category")
+                                .HasColumnName("SimpleFileDocument_Category");
+
                             t.Property("Description")
                                 .HasColumnName("SimpleFileDocument_Description");
                         });
@@ -560,6 +595,10 @@ namespace WarrancyBackend.Migrations
                     b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("ProductName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -568,6 +607,10 @@ namespace WarrancyBackend.Migrations
                     b.Property<string>("SerialNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("StoreName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTime>("WarrantyStart")
                         .HasColumnType("datetime2");
@@ -579,6 +622,9 @@ namespace WarrancyBackend.Migrations
 
                             t.Property("ExpirationDate")
                                 .HasColumnName("Warranty_ExpirationDate");
+
+                            t.Property("Notes")
+                                .HasColumnName("Warranty_Notes");
                         });
 
                     b.HasDiscriminator().HasValue("Warranty");
@@ -587,6 +633,13 @@ namespace WarrancyBackend.Migrations
             modelBuilder.Entity("WarrancyBackend.Document.Element.FileElement", b =>
                 {
                     b.HasBaseType("WarrancyBackend.Document.Element.DocumentElement");
+
+                    b.Property<string>("AttachmentCategory")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("document");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -605,10 +658,23 @@ namespace WarrancyBackend.Migrations
                 {
                     b.HasBaseType("WarrancyBackend.Document.Element.DocumentElement");
 
+                    b.Property<string>("AttachmentCategory")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("document");
+
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.ToTable("DocumentElements", t =>
+                        {
+                            t.Property("AttachmentCategory")
+                                .HasColumnName("ImageElement_AttachmentCategory");
+                        });
 
                     b.HasDiscriminator().HasValue("Image");
                 });

@@ -524,12 +524,9 @@ public partial class AddContractPage : ContentPage
         if (_isSaving) return;
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
-            string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ||
-            string.IsNullOrWhiteSpace(PartyAEntry.Text) ||
-            string.IsNullOrWhiteSpace(PartyBEntry.Text) ||
             ContractTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Contract Number, Contract Type, Party A, Party B).", "OK");
+            await DisplayAlert("Validation", "Please fill in all required fields (Title, Contract Type).", "OK");
             return;
         }
 
@@ -561,10 +558,10 @@ public partial class AddContractPage : ContentPage
             {
                 Id = Guid.Empty,
                 Title = TitleEntry.Text,
-                ContractNumber = ContractNumberEntry.Text,
+                ContractNumber = string.IsNullOrWhiteSpace(ContractNumberEntry.Text) ? null : ContractNumberEntry.Text,
                 ContractType = ContractTypePicker.SelectedItem?.ToString() ?? "Other",
-                PartyA = PartyAEntry.Text,
-                PartyB = PartyBEntry.Text,
+                PartyA = string.IsNullOrWhiteSpace(PartyAEntry.Text) ? null : PartyAEntry.Text,
+                PartyB = string.IsNullOrWhiteSpace(PartyBEntry.Text) ? null : PartyBEntry.Text,
                 StartDate = StartDatePicker.Date.Date,
                 EndDate = EndDatePicker.Date.Date,
                 Status = StatusPicker.SelectedItem?.ToString() ?? "Active",

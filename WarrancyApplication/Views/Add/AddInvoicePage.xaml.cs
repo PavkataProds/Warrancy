@@ -37,7 +37,6 @@ public partial class AddInvoicePage : ContentPage
         CustomerNameEntry.TextChanged += OnFieldChanged;
         TotalAmountEntry.TextChanged += OnFieldChanged;
         TaxAmountEntry.TextChanged += OnFieldChanged;
-        NetAmountEntry.TextChanged += OnFieldChanged;
         DescriptionEditor.TextChanged += OnFieldChanged;
         PaymentMethodPicker.SelectedIndexChanged += OnFieldChanged;
         StatusPicker.SelectedIndexChanged += OnFieldChanged;
@@ -527,13 +526,11 @@ public partial class AddInvoicePage : ContentPage
         if (_isSaving) return;
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
-            string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ||
             string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
-            string.IsNullOrWhiteSpace(CustomerNameEntry.Text) ||
             string.IsNullOrWhiteSpace(TotalAmountEntry.Text) ||
             !decimal.TryParse(TotalAmountEntry.Text, out decimal totalAmount))
         {
-            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Invoice Number, Supplier Name, Customer Name, Total Amount).", "OK");
+            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Supplier Name, Total Amount).", "OK");
             return;
         }
 
@@ -565,9 +562,9 @@ public partial class AddInvoicePage : ContentPage
             {
                 Id = Guid.Empty,
                 Title = TitleEntry.Text,
-                InvoiceNumber = InvoiceNumberEntry.Text,
+                InvoiceNumber = string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ? null : InvoiceNumberEntry.Text,
                 SupplierName = SupplierNameEntry.Text,
-                CustomerName = CustomerNameEntry.Text,
+                CustomerName = string.IsNullOrWhiteSpace(CustomerNameEntry.Text) ? null : CustomerNameEntry.Text,
                 IssueDate = IssueDatePicker.Date.Date,
                 DueDate = DueDatePicker.Date.Date,
                 TotalAmount = totalAmount,
@@ -583,13 +580,6 @@ public partial class AddInvoicePage : ContentPage
                 decimal.TryParse(TaxAmountEntry.Text, out decimal taxAmount))
             {
                 invoice.TaxAmount = taxAmount;
-            }
-
-            // Parse net amount if provided
-            if (!string.IsNullOrWhiteSpace(NetAmountEntry.Text) && 
-                decimal.TryParse(NetAmountEntry.Text, out decimal netAmount))
-            {
-                invoice.NetAmount = netAmount;
             }
 
             // Set payment date if status is paid
@@ -723,8 +713,6 @@ public partial class AddInvoicePage : ContentPage
             TotalAmountEntry.Text = total;
         if (fields.TryGetValue("TaxAmount", out var tax))
             TaxAmountEntry.Text = tax;
-        if (fields.TryGetValue("NetAmount", out var net))
-            NetAmountEntry.Text = net;
         if (fields.TryGetValue("Currency", out var currency))
             SelectPickerItem(CurrencyPicker, currency);
         if (fields.TryGetValue("IssueDate", out var issueDateStr) && DateTime.TryParse(issueDateStr, out var issueDate))

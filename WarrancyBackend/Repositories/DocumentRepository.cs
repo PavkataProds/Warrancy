@@ -72,6 +72,8 @@ namespace WarrancyBackend.Repositories
                 existingWarranty.Category = incomingWarranty.Category;
                 existingWarranty.WarrantyStart = incomingWarranty.WarrantyStart;
                 existingWarranty.ExpirationDate = incomingWarranty.ExpirationDate;
+                existingWarranty.StoreName = incomingWarranty.StoreName;
+                existingWarranty.Notes = incomingWarranty.Notes;
             }
             else if (document is WarrancyBackend.Document.Type.Contract incomingContract && 
                      existingDocument is WarrancyBackend.Document.Type.Contract existingContract)
@@ -86,6 +88,7 @@ namespace WarrancyBackend.Repositories
                 existingContract.Currency = incomingContract.Currency;
                 existingContract.Status = incomingContract.Status;
                 existingContract.Description = incomingContract.Description;
+                existingContract.Notes = incomingContract.Notes;
             }
             else if (document is WarrancyBackend.Document.Type.Invoice incomingInvoice && 
                      existingDocument is WarrancyBackend.Document.Type.Invoice existingInvoice)
@@ -97,12 +100,12 @@ namespace WarrancyBackend.Repositories
                 existingInvoice.DueDate = incomingInvoice.DueDate;
                 existingInvoice.TotalAmount = incomingInvoice.TotalAmount;
                 existingInvoice.TaxAmount = incomingInvoice.TaxAmount;
-                existingInvoice.NetAmount = incomingInvoice.NetAmount;
                 existingInvoice.Currency = incomingInvoice.Currency;
                 existingInvoice.Status = incomingInvoice.Status;
                 existingInvoice.PaymentMethod = incomingInvoice.PaymentMethod;
                 existingInvoice.PaymentDate = incomingInvoice.PaymentDate;
                 existingInvoice.Description = incomingInvoice.Description;
+                existingInvoice.Notes = incomingInvoice.Notes;
             }
             else if (document is WarrancyBackend.Document.Type.Certificate incomingCertificate && 
                      existingDocument is WarrancyBackend.Document.Type.Certificate existingCertificate)
@@ -117,6 +120,7 @@ namespace WarrancyBackend.Repositories
                 existingCertificate.Scope = incomingCertificate.Scope;
                 existingCertificate.StandardReference = incomingCertificate.StandardReference;
                 existingCertificate.Description = incomingCertificate.Description;
+                existingCertificate.Notes = incomingCertificate.Notes;
             }
             else if (document is WarrancyBackend.Document.Type.SimpleFileDocument incomingSimpleFile && 
                      existingDocument is WarrancyBackend.Document.Type.SimpleFileDocument existingSimpleFile)

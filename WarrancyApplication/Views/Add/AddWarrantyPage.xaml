@@ -188,6 +188,30 @@
                            </Picker>
                        </Border>
                    </VerticalStackLayout>
+
+                   <!-- Store Name -->
+                   <VerticalStackLayout Spacing="6">
+                       <Label Text="Store / Retailer (Optional)" FontSize="12" TextColor="#94a3b8" />
+                       <Border StrokeShape="RoundRectangle 22"
+                               StrokeThickness="1"
+                               Stroke="#3d2a6b"
+                               Padding="16,0"
+                               HeightRequest="48">
+                           <Border.Background>
+                               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                   <GradientStop Color="#12ffffff" Offset="0.0" />
+                                   <GradientStop Color="#08ffffff" Offset="1.0" />
+                               </LinearGradientBrush>
+                           </Border.Background>
+                           <Entry x:Name="StoreNameEntry"
+                                  Placeholder="Where was it purchased?"
+                                  PlaceholderColor="#4a5568"
+                                  TextColor="#e0e7ff"
+                                  BackgroundColor="Transparent"
+                                  VerticalOptions="Center"
+                                  TextChanged="OnEntryTextChanged" />
+                       </Border>
+                   </VerticalStackLayout>
                </VerticalStackLayout>
            </Border>
 
@@ -268,6 +292,51 @@
                </VerticalStackLayout>
            </Border>
 
+           <!-- ═══ Notes ═══ -->
+           <Border StrokeThickness="1"
+                   Stroke="#2d1f5e"
+                   StrokeShape="RoundRectangle 22"
+                   Padding="18,16">
+               <Border.Background>
+                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                       <GradientStop Color="#160f30" Offset="0.0" />
+                       <GradientStop Color="#0f0820" Offset="1.0" />
+                   </LinearGradientBrush>
+               </Border.Background>
+               <Border.Shadow>
+                   <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
+               </Border.Shadow>
+               <VerticalStackLayout Spacing="14">
+                   <Label Text="Notes (Optional)"
+                          FontSize="19"
+                          FontAttributes="Bold"
+                          TextColor="#a5b4fc"
+                          Margin="0,0,0,4">
+                       <Label.Shadow>
+                           <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
+                       </Label.Shadow>
+                   </Label>
+                   <Border StrokeShape="RoundRectangle 16"
+                           StrokeThickness="1"
+                           Stroke="#3d2a6b"
+                           Padding="16,12">
+                       <Border.Background>
+                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                               <GradientStop Color="#12ffffff" Offset="0.0" />
+                               <GradientStop Color="#08ffffff" Offset="1.0" />
+                           </LinearGradientBrush>
+                       </Border.Background>
+                       <Editor x:Name="NotesEditor"
+                               Placeholder="Any additional notes, claim details, etc."
+                               PlaceholderColor="#4a5568"
+                               TextColor="#e0e7ff"
+                               BackgroundColor="Transparent"
+                               MinimumHeightRequest="80"
+                               AutoSize="TextChanges" />
+                   </Border>
+               </VerticalStackLayout>
+           </Border>
+
            <!-- ═══ Attachments ═══ -->
            <Border StrokeThickness="1"
                    Stroke="#2d1f5e"
@@ -293,21 +362,10 @@
                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
                            </Label.Shadow>
                        </Label>
-                       <Label Text="Photos and documents for your warranty"
+                       <Label Text="Add photos and files of the product or its warranty document"
                               FontSize="12"
                               TextColor="#64748b" />
                    </VerticalStackLayout>
-
-                   <!-- Image Preview -->
-                   <Border x:Name="ImagePreviewFrame"
-                           IsVisible="False"
-                           StrokeShape="RoundRectangle 16"
-                           StrokeThickness="1"
-                           Stroke="#2d1f5e"
-                           HeightRequest="180"
-                           BackgroundColor="#0a0e1a">
-                       <Image x:Name="PreviewImage" Aspect="AspectFill" />
-                   </Border>
 
                    <!-- Image Loading Indicator -->
                    <VerticalStackLayout x:Name="LoadingIndicator"
@@ -325,7 +383,7 @@
                               HorizontalOptions="Center" />
                    </VerticalStackLayout>
 
-                   <!-- Camera | Gallery | Add Doc -->
+                   <!-- Camera | Gallery | Add Doc buttons -->
                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                        <!-- Camera -->
                        <Border Grid.Column="0"
@@ -426,30 +484,17 @@
                        </Border>
                    </Grid>
 
-                   <!-- Remove Image Button -->
-                   <Border x:Name="RemoveImageButton"
-                           IsVisible="False"
-                           StrokeShape="RoundRectangle 22"
-                           StrokeThickness="1"
-                           Stroke="#4a1f1f"
-                           Padding="0"
-                           HeightRequest="48">
-                       <Border.Background>
-                           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                               <GradientStop Color="#2d1515" Offset="0.0" />
-                               <GradientStop Color="#1a0d0d" Offset="1.0" />
-                           </LinearGradientBrush>
-                       </Border.Background>
-                       <Border.GestureRecognizers>
-                           <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
-                       </Border.GestureRecognizers>
-                       <Label Text="Remove Image"
-                              FontSize="14"
-                              FontAttributes="Bold"
-                              TextColor="#f87171"
-                              HorizontalOptions="Center"
-                              VerticalOptions="Center" />
-                   </Border>
+                   <!-- Product Images Section -->
+                   <VerticalStackLayout x:Name="ProductImagesSection" IsVisible="False" Spacing="8">
+                       <Label Text="Product Photos" FontSize="14" FontAttributes="Bold" TextColor="#86efac" />
+                       <VerticalStackLayout x:Name="ProductImagesList" Spacing="8" />
+                   </VerticalStackLayout>
+
+                   <!-- Document Images Section -->
+                   <VerticalStackLayout x:Name="DocumentImagesSection" IsVisible="False" Spacing="8">
+                       <Label Text="Document Photos" FontSize="14" FontAttributes="Bold" TextColor="#93c5fd" />
+                       <VerticalStackLayout x:Name="DocumentImagesList" Spacing="8" />
+                   </VerticalStackLayout>
 
                    <!-- Document Loading Indicator -->
                    <VerticalStackLayout x:Name="DocumentLoadingIndicator"

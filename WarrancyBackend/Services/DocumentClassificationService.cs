@@ -31,13 +31,14 @@ namespace WarrancyBackend.Services
             - ProductName (string): the product covered
             - SerialNumber (string, optional): product serial/model number
             - Category (string): one of "Electronics", "Appliances", "Automotive", "Fashion", "Furniture", "Home Improvement", "Health & Beauty", "Sports & Outdoors", "Toys & Games", "Other"
+            - StoreName (string, optional): where the product was purchased (store or retailer name)
             - PurchaseDate (string, date format YYYY-MM-DD)
             - WarrantyLengthMonths (string, integer as string): duration in months
 
             Certificate:
             - Title (string): a short descriptive title
-            - CertificateNumber (string)
-            - HolderName (string): the person or entity the certificate is issued to
+            - CertificateNumber (string, optional): certificate identifier if visible
+            - HolderName (string, optional): the person or entity the certificate is issued to
             - IssuingAuthority (string): who issued the certificate
             - CertificateType (string): one of "Professional", "Academic", "Safety", "Quality", "Health", "Environmental", "Financial", "Legal", "Technical", "Other"
             - Scope (string, optional): what the certificate covers
@@ -47,9 +48,9 @@ namespace WarrancyBackend.Services
 
             Contract:
             - Title (string): a short descriptive title
-            - ContractNumber (string)
-            - PartyA (string): first party
-            - PartyB (string): second party
+            - ContractNumber (string, optional): contract identifier if visible
+            - PartyA (string, optional): first party
+            - PartyB (string, optional): second party
             - ContractType (string): one of "Employment", "Service", "Sales", "Lease", "NDA", "Partnership", "Licensing", "Insurance", "Maintenance", "Other"
             - ContractValue (string, optional): monetary value as number string
             - Currency (string, optional): e.g. "USD", "EUR", "GBP"
@@ -58,12 +59,11 @@ namespace WarrancyBackend.Services
 
             Invoice:
             - Title (string): a short descriptive title
-            - InvoiceNumber (string)
-            - SupplierName (string)
-            - CustomerName (string)
+            - InvoiceNumber (string, optional): invoice identifier if visible
+            - SupplierName (string): the vendor or supplier
+            - CustomerName (string, optional): the customer or buyer
             - TotalAmount (string): as decimal number string
             - TaxAmount (string, optional): as decimal number string
-            - NetAmount (string, optional): as decimal number string
             - Currency (string): e.g. "USD", "EUR", "GBP"
             - IssueDate (string, date format YYYY-MM-DD)
             - DueDate (string, date format YYYY-MM-DD)
@@ -98,7 +98,7 @@ namespace WarrancyBackend.Services
 
             var apiKey = _configuration["GoogleCloud:GeminiApiKey"]
                 ?? throw new InvalidOperationException("GoogleCloud:GeminiApiKey is not configured");
-            var modelId = _configuration["GoogleCloud:GeminiModelId"] ?? "gemini-2.0-flash";
+            var modelId = _configuration["GoogleCloud:GeminiModelId"] ?? "gemini-2.5-flash";
 
             _logger.LogInformation("Classifying document with Gemini model {Model}", modelId);
 
@@ -130,18 +130,46 @@ namespace WarrancyBackend.Services
             };
 
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelId}:generateContent?key={apiKey}";
-            var jsonContent = new StringContent(
-                JsonSerializer.Serialize(requestBody),
-                Encoding.UTF8,
-                "application/json");
 
-            var response = await HttpClient.PostAsync(url, jsonContent);
-            var responseBody = await response.Content.ReadAsStringAsync();
+            // Retry with exponential backoff for rate-limit (429) responses
+            const int maxRetries = 3;
+            HttpResponseMessage response = null!;
+            string responseBody = string.Empty;
+
+            for (int attempt = 0; attempt <= maxRetries; attempt++)
+            {
+                // Re-create content for each attempt since it may have been disposed
+                var content = new StringContent(
+                    JsonSerializer.Serialize(requestBody),
+                    Encoding.UTF8,
+                    "application/json");
+
+                response = await HttpClient.PostAsync(url, content);
+                responseBody = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                    break;
+
+                if ((int)response.StatusCode == 429 && attempt < maxRetries)
+                {
+                    // Parse retry delay from response if available, otherwise use exponential backoff
+                    var delaySeconds = (int)Math.Pow(2, attempt + 1) * 5; // 10s, 20s, 40s
+                    _logger.LogWarning(
+                        "Gemini API returned 429 (rate limited). Retrying in {Delay}s (attempt {Attempt}/{MaxRetries})",
+                        delaySeconds, attempt + 1, maxRetries);
+                    await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+                    continue;
+                }
+
+                _logger.LogError("Gemini API returned {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
+                throw new HttpRequestException($"Gemini API error {(int)response.StatusCode}: {responseBody}");
+            }
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError("Gemini API returned {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
-                throw new HttpRequestException($"Gemini API error {(int)response.StatusCode}: {responseBody}");
+                _logger.LogError("Gemini API returned {StatusCode} after {MaxRetries} retries: {Body}",
+                    (int)response.StatusCode, maxRetries, responseBody);
+                throw new HttpRequestException($"Gemini API error {(int)response.StatusCode} after {maxRetries} retries: {responseBody}");
             }
 
             // Parse the Gemini response to extract the text
