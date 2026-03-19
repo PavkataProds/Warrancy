@@ -20,12 +20,60 @@ public partial class AddWarrantyPage : ContentPage
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
 
+    private Dictionary<string, string>? _pendingScanFields;
+    private string? _pendingScanImagePath;
+
     public AddWarrantyPage(Func<Warranty, Task<bool>> onAddCallback)
     {
         InitializeComponent();
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
+    }
+
+    /// <summary>
+    /// Pre-fills form fields from AI-extracted scan data. Call after construction, before navigation.
+    /// </summary>
+    public void PopulateFromScanData(Dictionary<string, string> fields, string? imageFilePath)
+    {
+        _pendingScanFields = fields;
+        _pendingScanImagePath = imageFilePath;
+
+        if (fields.TryGetValue("Title", out var title))
+            TitleEntry.Text = title;
+        if (fields.TryGetValue("ProductName", out var product))
+            ProductNameEntry.Text = product;
+        if (fields.TryGetValue("SerialNumber", out var serial))
+            SerialNumberEntry.Text = serial;
+        if (fields.TryGetValue("WarrantyLengthMonths", out var months))
+            WarrantyLengthEntry.Text = months;
+        if (fields.TryGetValue("PurchaseDate", out var dateStr) && DateTime.TryParse(dateStr, out var date))
+            PurchaseDatePicker.Date = date;
+        if (fields.TryGetValue("Category", out var category))
+        {
+            var items = CategoryPicker.ItemsSource as IList<string>;
+            if (items != null)
+            {
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (string.Equals(items[i], category, StringComparison.OrdinalIgnoreCase))
+                    {
+                        CategoryPicker.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Schedule image upload for when the page appears
+        if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
+        {
+            selectedImagePath = imageFilePath;
+            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
+            ImagePreviewFrame.IsVisible = true;
+        }
+
+        _hasUnsavedChanges = true;
     }
 
     protected override bool OnBackButtonPressed()

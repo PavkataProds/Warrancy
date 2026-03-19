@@ -20,6 +20,9 @@ public partial class AddContractPage : ContentPage
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
 
+    private Dictionary<string, string>? _pendingScanFields;
+    private string? _pendingScanImagePath;
+
     public AddContractPage(Func<Contract, Task<bool>> onAddCallback)
     {
         InitializeComponent();
@@ -679,6 +682,58 @@ public partial class AddContractPage : ContentPage
             }
             
             await DisplayAlert("Error", $"An error occurred while saving the contract: {ex.Message}", "OK");
+        }
+    }
+
+    /// <summary>
+    /// Pre-fills form fields from AI-extracted scan data. Call after construction, before navigation.
+    /// </summary>
+    public void PopulateFromScanData(Dictionary<string, string> fields, string? imageFilePath)
+    {
+        _pendingScanFields = fields;
+        _pendingScanImagePath = imageFilePath;
+
+        if (fields.TryGetValue("Title", out var title))
+            TitleEntry.Text = title;
+        if (fields.TryGetValue("ContractNumber", out var contractNum))
+            ContractNumberEntry.Text = contractNum;
+        if (fields.TryGetValue("PartyA", out var partyA))
+            PartyAEntry.Text = partyA;
+        if (fields.TryGetValue("PartyB", out var partyB))
+            PartyBEntry.Text = partyB;
+        if (fields.TryGetValue("ContractValue", out var value))
+            ContractValueEntry.Text = value;
+        if (fields.TryGetValue("ContractType", out var contractType))
+            SelectPickerItem(ContractTypePicker, contractType);
+        if (fields.TryGetValue("Currency", out var currency))
+            SelectPickerItem(CurrencyPicker, currency);
+        if (fields.TryGetValue("StartDate", out var startStr) && DateTime.TryParse(startStr, out var startDate))
+            StartDatePicker.Date = startDate;
+        if (fields.TryGetValue("EndDate", out var endStr) && DateTime.TryParse(endStr, out var endDate))
+            EndDatePicker.Date = endDate;
+
+        if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
+        {
+            selectedImagePath = imageFilePath;
+            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
+            ImagePreviewFrame.IsVisible = true;
+        }
+
+        _hasUnsavedChanges = true;
+    }
+
+    private static void SelectPickerItem(Picker picker, string value)
+    {
+        if (picker.ItemsSource is IList<string> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (string.Equals(items[i], value, StringComparison.OrdinalIgnoreCase))
+                {
+                    picker.SelectedIndex = i;
+                    return;
+                }
+            }
         }
     }
 }

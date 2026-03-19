@@ -10,6 +10,7 @@ namespace WarrancyBackend.Controllers
     public class DocumentScanController : ControllerBase
     {
         private readonly IDocumentScanService _scanService;
+        private readonly IDocumentClassificationService _classificationService;
         private readonly ILogger<DocumentScanController> _logger;
 
         private static readonly string[] AllowedMimeTypes =
@@ -20,9 +21,10 @@ namespace WarrancyBackend.Controllers
 
         private const long MaxFileSize = 20 * 1024 * 1024; // 20 MB (Document AI limit)
 
-        public DocumentScanController(IDocumentScanService scanService, ILogger<DocumentScanController> logger)
+        public DocumentScanController(IDocumentScanService scanService, IDocumentClassificationService classificationService, ILogger<DocumentScanController> logger)
         {
             _scanService = scanService;
+            _classificationService = classificationService;
             _logger = logger;
         }
 
@@ -51,17 +53,36 @@ namespace WarrancyBackend.Controllers
                     file.FileName, mimeType, file.Length);
 
                 using var stream = file.OpenReadStream();
-                var result = await _scanService.ScanDocumentAsync(stream, mimeType);
+                var ocrResult = await _scanService.ScanDocumentAsync(stream, mimeType);
+
+                // Step 2: Classify the document and extract fields using Gemini
+                DocumentClassificationResult? classification = null;
+                if (!string.IsNullOrWhiteSpace(ocrResult.FullText))
+                {
+                    try
+                    {
+                        classification = await _classificationService.ClassifyAndExtractAsync(ocrResult.FullText);
+                        _logger.LogInformation("Document classified as {Type} with confidence {Confidence}",
+                            classification.DocumentType, classification.Confidence);
+                    }
+                    catch (Exception classEx)
+                    {
+                        _logger.LogWarning(classEx, "Classification failed, returning OCR results only");
+                    }
+                }
 
                 return Ok(new ScanResponse
                 {
-                    FullText = result.FullText,
-                    Pages = result.Pages.Select(p => new ScanPageResponse
+                    FullText = ocrResult.FullText,
+                    DocumentType = classification?.DocumentType ?? "Unknown",
+                    ClassificationConfidence = classification?.Confidence ?? 0.0,
+                    Fields = classification?.Fields ?? new Dictionary<string, string>(),
+                    Pages = ocrResult.Pages.Select(p => new ScanPageResponse
                     {
                         PageNumber = p.PageNumber,
                         Text = p.Text
                     }).ToList(),
-                    Entities = result.Entities.Select(e => new ScanEntityResponse
+                    Entities = ocrResult.Entities.Select(e => new ScanEntityResponse
                     {
                         Type = e.Type,
                         MentionText = e.MentionText,
@@ -81,6 +102,9 @@ namespace WarrancyBackend.Controllers
     public class ScanResponse
     {
         public string FullText { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = "Unknown";
+        public double ClassificationConfidence { get; set; }
+        public Dictionary<string, string> Fields { get; set; } = new();
         public List<ScanPageResponse> Pages { get; set; } = new();
         public List<ScanEntityResponse> Entities { get; set; } = new();
     }

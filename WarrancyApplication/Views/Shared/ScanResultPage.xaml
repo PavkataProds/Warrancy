@@ -9,11 +9,13 @@
 
         <!-- Header -->
         <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="0,0,0,12">
-            <Label Text="Scanned Text"
+            <Label x:Name="HeaderTitle"
+                   Text="Scanning Document"
                    FontSize="22"
                    FontAttributes="Bold"
                    TextColor="#1A1A2E" />
-            <Label Text="Review the text extracted from your document."
+            <Label x:Name="HeaderSubtitle"
+                   Text="Analyzing your document with AI..."
                    FontSize="14"
                    TextColor="#666" />
         </VerticalStackLayout>
@@ -29,15 +31,41 @@
                                Color="#6C63FF"
                                WidthRequest="50"
                                HeightRequest="50" />
-            <Label Text="Scanning document..."
+            <Label x:Name="LoadingLabel"
+                   Text="Scanning document..."
                    FontSize="16"
                    TextColor="#666"
                    HorizontalOptions="Center" />
         </VerticalStackLayout>
 
-        <!-- Result Content -->
+        <!-- Result Content (shown only for Unknown type) -->
         <ScrollView Grid.Row="1" x:Name="ResultSection" IsVisible="False">
             <VerticalStackLayout Spacing="12">
+
+                <!-- Detected Type Card -->
+                <Border x:Name="DetectedTypeSection"
+                        IsVisible="False"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#E0E0E0"
+                        BackgroundColor="#F0EDFF"
+                        Padding="16">
+                    <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                        <Label Text="&#x1F4C4;"
+                               FontSize="28"
+                               VerticalOptions="Center" />
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label x:Name="DetectedTypeLabel"
+                                   Text="Document Type"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#1A1A2E" />
+                            <Label x:Name="DetectedConfidenceLabel"
+                                   Text=""
+                                   FontSize="12"
+                                   TextColor="#666" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
 
                 <!-- Full Text Card -->
                 <Border StrokeShape="RoundRectangle 12"
@@ -57,22 +85,6 @@
                                 MinimumHeightRequest="200"
                                 BackgroundColor="#FAFAFA"
                                 Placeholder="No text was extracted." />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Entities Section (optional, shown if entities exist) -->
-                <Border x:Name="EntitiesSection"
-                        IsVisible="False"
-                        StrokeShape="RoundRectangle 12"
-                        Stroke="#E0E0E0"
-                        BackgroundColor="White"
-                        Padding="16">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Detected Fields"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#1A1A2E" />
-                        <VerticalStackLayout x:Name="EntitiesList" Spacing="6" />
                     </VerticalStackLayout>
                 </Border>
 

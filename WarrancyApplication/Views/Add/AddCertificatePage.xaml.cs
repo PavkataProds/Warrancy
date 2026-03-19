@@ -21,6 +21,9 @@ public partial class AddCertificatePage : ContentPage
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
 
+    private Dictionary<string, string>? _pendingScanFields;
+    private string? _pendingScanImagePath;
+
     public AddCertificatePage(Func<Certificate, Task<bool>> onAddCallback)
     {
         InitializeComponent();
@@ -653,6 +656,58 @@ public partial class AddCertificatePage : ContentPage
             }
             
             await DisplayAlert("Error", $"An error occurred while saving the certificate: {ex.Message}", "OK");
+        }
+    }
+
+    /// <summary>
+    /// Pre-fills form fields from AI-extracted scan data. Call after construction, before navigation.
+    /// </summary>
+    public void PopulateFromScanData(Dictionary<string, string> fields, string? imageFilePath)
+    {
+        _pendingScanFields = fields;
+        _pendingScanImagePath = imageFilePath;
+
+        if (fields.TryGetValue("Title", out var title))
+            TitleEntry.Text = title;
+        if (fields.TryGetValue("CertificateNumber", out var certNum))
+            CertificateNumberEntry.Text = certNum;
+        if (fields.TryGetValue("HolderName", out var holder))
+            HolderNameEntry.Text = holder;
+        if (fields.TryGetValue("IssuingAuthority", out var authority))
+            IssuingAuthorityEntry.Text = authority;
+        if (fields.TryGetValue("Scope", out var scope))
+            ScopeEntry.Text = scope;
+        if (fields.TryGetValue("StandardReference", out var stdRef))
+            StandardReferenceEntry.Text = stdRef;
+        if (fields.TryGetValue("CertificateType", out var certType))
+            SelectPickerItem(CertificateTypePicker, certType);
+        if (fields.TryGetValue("IssueDate", out var issueDateStr) && DateTime.TryParse(issueDateStr, out var issueDate))
+            IssueDatePicker.Date = issueDate;
+        if (fields.TryGetValue("ExpirationDate", out var expDateStr) && DateTime.TryParse(expDateStr, out var expDate))
+            ExpirationDatePicker.Date = expDate;
+
+        if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
+        {
+            selectedImagePath = imageFilePath;
+            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
+            ImagePreviewFrame.IsVisible = true;
+        }
+
+        _hasUnsavedChanges = true;
+    }
+
+    private static void SelectPickerItem(Picker picker, string value)
+    {
+        if (picker.ItemsSource is IList<string> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (string.Equals(items[i], value, StringComparison.OrdinalIgnoreCase))
+                {
+                    picker.SelectedIndex = i;
+                    return;
+                }
+            }
         }
     }
 }
