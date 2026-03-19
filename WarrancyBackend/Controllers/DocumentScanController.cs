@@ -67,7 +67,7 @@ namespace WarrancyBackend.Controllers
                     }
                     catch (Exception classEx)
                     {
-                        _logger.LogWarning(classEx, "Classification failed, returning OCR results only");
+                        _logger.LogError(classEx, "Classification failed: {Message}", classEx.Message);
                     }
                 }
 

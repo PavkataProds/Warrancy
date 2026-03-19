@@ -1925,6 +1925,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 case "TemplatedDocument":
                     success = await TemplatedDocumentRepository.DeleteTemplatedDocumentAsync(document.Id);
                     break;
+                case "SimpleFileDocument":
+                    success = await SimpleFileDocumentRepository.DeleteSimpleFileDocumentAsync(document.Id);
+                    break;
             }
 
             if (success)
