@@ -22,6 +22,12 @@ public class AuthenticationService
     /// </summary>
     public DateTime LastTokenSaveTimeUtc { get; private set; } = DateTime.MinValue;
 
+    // Gate to ensure only one MSAL silent refresh runs at a time.
+    // Concurrent callers await the same in-flight task instead of
+    // each firing a separate network round-trip.
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private Task<bool>? _inflightRefresh;
+
     private AuthenticationService() { }
 
     public void NotifyAuthRequired()
@@ -248,10 +254,44 @@ public class AuthenticationService
 
     /// <summary>
     /// Attempts to refresh the access token via MSAL silent auth.
+    /// Concurrent callers are coalesced — only one MSAL network call runs at a time;
+    /// subsequent callers await the same in-flight result.
     /// Returns true if a new token was obtained and stored.
     /// Returns false if UI is required (expired session, revoked consent, etc.).
     /// </summary>
     public async Task<bool> TryRefreshAccessTokenSilentlyAsync()
+    {
+        // Fast path: if we already hold a fresh token, skip entirely.
+        var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
+        if (tokenAge.TotalMinutes <= 4)
+        {
+            Debug.WriteLine($"[AuthService] Skipping silent refresh — token is only {tokenAge.TotalSeconds:F0}s old");
+            return true;
+        }
+
+        // Coalesce concurrent callers behind a single network call.
+        await _refreshGate.WaitAsync();
+        try
+        {
+            // Re-check after acquiring the lock — another thread may have just refreshed.
+            tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
+            if (tokenAge.TotalMinutes <= 4)
+            {
+                Debug.WriteLine($"[AuthService] Token was refreshed by another caller ({tokenAge.TotalSeconds:F0}s ago)");
+                return true;
+            }
+
+            _inflightRefresh = RefreshTokenCoreAsync();
+            return await _inflightRefresh;
+        }
+        finally
+        {
+            _inflightRefresh = null;
+            _refreshGate.Release();
+        }
+    }
+
+    private async Task<bool> RefreshTokenCoreAsync()
     {
         try
         {

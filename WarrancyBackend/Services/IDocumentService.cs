@@ -9,6 +9,7 @@ namespace WarrancyBackend.Services
     {
         Task<DocumentModel?> GetDocumentAsync(Guid id);
         Task<IEnumerable<DocumentModel>> GetDocumentsByOwnerAsync(Guid ownerId);
+        Task<IEnumerable<T>> GetDocumentsByOwnerAsync<T>(Guid ownerId) where T : DocumentModel;
         Task<IEnumerable<DocumentModel>> GetAllDocumentsAsync();
         Task AddDocumentAsync(DocumentModel document);
         Task UpdateDocumentAsync(DocumentModel document);

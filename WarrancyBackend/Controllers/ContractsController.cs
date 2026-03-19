@@ -80,8 +80,7 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserContracts(Guid userId)
         {
             Debug.WriteLine($"[Backend] GET /api/contracts/user/{userId}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var contracts = documents.OfType<Contract>().ToList();
+            var contracts = (await _documentService.GetDocumentsByOwnerAsync<Contract>(userId)).ToList();
             Debug.WriteLine($"[Backend] Found {contracts.Count} contracts for user: {userId}");
             return Ok(contracts);
         }
@@ -90,8 +89,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserExpiringContracts(Guid userId, [FromQuery] int daysAhead = 30)
         {
             Debug.WriteLine($"[Backend] GET /api/contracts/user/{userId}/expiring?daysAhead={daysAhead}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var expiringContracts = documents.OfType<Contract>()
+            var contracts = await _documentService.GetDocumentsByOwnerAsync<Contract>(userId);
+            var expiringContracts = contracts
                 .Where(c => c.EndDate <= DateTime.UtcNow.AddDays(daysAhead) && 
                            c.EndDate > DateTime.UtcNow &&
                            (string.IsNullOrEmpty(c.Status) || c.Status.ToLower() == "active"))
@@ -104,8 +103,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserContractsByStatus(Guid userId, string status)
         {
             Debug.WriteLine($"[Backend] GET /api/contracts/user/{userId}/by-status/{status}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var contracts = documents.OfType<Contract>()
+            var allContracts = await _documentService.GetDocumentsByOwnerAsync<Contract>(userId);
+            var contracts = allContracts
                 .Where(c => string.Equals(c.Status, status, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             Debug.WriteLine($"[Backend] Found {contracts.Count} contracts with status '{status}' for user: {userId}");

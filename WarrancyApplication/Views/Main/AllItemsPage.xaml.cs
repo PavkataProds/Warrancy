@@ -42,6 +42,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // can be in-flight simultaneously, and each needs its own suppression slot.
     private int _suppressAppearingLoadCount;
 
+    // Flag to track whether the first load can use data already fetched by SplashScreen.
+    private bool _hasConsumedPreloadedData = false;
+
     public bool IsRefreshing
     {
         get => _isRefreshing;
@@ -253,6 +256,17 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             _suppressAppearingLoadCount--;
             return;
         }
+
+        // On first appearance after splash, the static repositories are already populated.
+        // Skip the expensive API round-trips and just build the view-model list from cache.
+        if (!_hasConsumedPreloadedData && RepositoriesHaveData())
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Using pre-loaded data from SplashScreen (skipping API calls)");
+            _hasConsumedPreloadedData = true;
+            _ = BuildViewModelsFromRepositories();
+            return;
+        }
+
         _ = LoadAllDocumentData();
     }
     
@@ -1121,6 +1135,186 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     {
         // Electronics is a category, not a status filter
         // This should navigate to advanced filters with Electronics category pre-selected
+    }
+
+    /// <summary>
+    /// Checks whether any static repository already contains data (populated by SplashScreen).
+    /// </summary>
+    private static bool RepositoriesHaveData()
+    {
+        return WarrantyRepository.Warranties.Count > 0
+            || ContractRepository.Contracts.Count > 0
+            || InvoiceRepository.Invoices.Count > 0
+            || CertificateRepository.Certificates.Count > 0
+            || SimpleFileDocumentRepository.FileDocuments.Count > 0
+            || TemplatedDocumentRepository.TemplatedDocuments.Count > 0;
+    }
+
+    /// <summary>
+    /// Builds the AllDocuments / FilteredDocuments view-model list from the static
+    /// repositories without issuing any API calls. Used when SplashScreen has already
+    /// fetched the data.
+    /// </summary>
+    private async Task BuildViewModelsFromRepositories()
+    {
+        await _loadGate.WaitAsync();
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("[AllItemsPage] Building view models from pre-loaded repository data...");
+
+            await MainThread.InvokeOnMainThreadAsync(() => SetOutageState(ConnectivityStatusHelper.OutageKind.None));
+
+            // Build the document list from repository snapshots (same logic as LoadAllDocumentData)
+            var newDocuments = new List<DocumentViewModel>();
+
+            foreach (var warranty in WarrantyRepository.Warranties.ToList())
+            {
+                var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = warranty.Id,
+                    Title = warranty.ProductName,
+                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    DocumentType = "Warranty",
+                    ExpirationDate = warranty.ExpirationDate,
+                    Status = GetWarrantyStatus(warranty),
+                    Icon = GetCategoryIcon(warranty.Category),
+                    IconBackgroundColor = GetIconBackgroundColor("Warranty"),
+                    ImageUrl = imageElement?.ImageUrl,
+                    OriginalDocument = warranty
+                });
+            }
+
+            foreach (var contract in ContractRepository.Contracts.ToList())
+            {
+                var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = contract.Id,
+                    Title = contract.Title,
+                    Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
+                    DocumentType = "Contract",
+                    ExpirationDate = contract.EndDate,
+                    Status = GetContractStatus(contract),
+                    Icon = "CT",
+                    IconBackgroundColor = GetIconBackgroundColor("Contract"),
+                    ImageUrl = imageElement?.ImageUrl,
+                    OriginalDocument = contract
+                });
+            }
+
+            foreach (var invoice in InvoiceRepository.Invoices.ToList())
+            {
+                var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = invoice.Id,
+                    Title = invoice.Title,
+                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    DocumentType = "Invoice",
+                    ExpirationDate = invoice.DueDate,
+                    Status = GetInvoiceStatus(invoice),
+                    Icon = "IN",
+                    IconBackgroundColor = GetIconBackgroundColor("Invoice"),
+                    ImageUrl = imageElement?.ImageUrl,
+                    OriginalDocument = invoice
+                });
+            }
+
+            foreach (var certificate in CertificateRepository.Certificates.ToList())
+            {
+                var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = certificate.Id,
+                    Title = certificate.Title,
+                    Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
+                    DocumentType = "Certificate",
+                    ExpirationDate = certificate.ExpirationDate,
+                    Status = GetCertificateStatus(certificate),
+                    Icon = "CR",
+                    IconBackgroundColor = GetIconBackgroundColor("Certificate"),
+                    ImageUrl = imageElement?.ImageUrl,
+                    OriginalDocument = certificate
+                });
+            }
+
+            foreach (var fileDoc in SimpleFileDocumentRepository.FileDocuments.ToList())
+            {
+                var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
+                var fileInfo = fileElement != null ? fileElement.FileName : "No file";
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = fileDoc.Id,
+                    Title = fileDoc.Title,
+                    Subtitle = $"File • {fileInfo}",
+                    DocumentType = "SimpleFileDocument",
+                    ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
+                    Status = "Active",
+                    Icon = "F",
+                    IconBackgroundColor = GetIconBackgroundColor("SimpleFileDocument"),
+                    ImageUrl = null,
+                    OriginalDocument = fileDoc
+                });
+            }
+
+            foreach (var templatedDoc in TemplatedDocumentRepository.TemplatedDocuments.ToList())
+            {
+                var imageUrl = templatedDoc.FieldValues?
+                    .Values
+                    .OfType<string>()
+                    .FirstOrDefault(v => v.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                                     || v.StartsWith("http://", StringComparison.OrdinalIgnoreCase));
+
+                var docDate = GetTemplatedDocDate(templatedDoc);
+                var templatedStatus = "";
+                var templatedExpiration = DateTime.MaxValue;
+                if (docDate.HasValue)
+                {
+                    templatedExpiration = docDate.Value;
+                    var daysLeft = (docDate.Value.Date - DateTime.Now.Date).Days;
+                    templatedStatus = daysLeft < 0 ? "Expired" : daysLeft <= 30 ? "Expiring" : "Active";
+                }
+
+                newDocuments.Add(new DocumentViewModel
+                {
+                    Id = templatedDoc.Id,
+                    Title = templatedDoc.Title,
+                    Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                    DocumentType = "TemplatedDocument",
+                    ExpirationDate = templatedExpiration,
+                    Status = templatedStatus,
+                    Icon = "T",
+                    IconBackgroundColor = GetIconBackgroundColor("TemplatedDocument"),
+                    ImageUrl = imageUrl,
+                    OriginalDocument = templatedDoc
+                });
+            }
+
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Built {newDocuments.Count} total documents from preloaded data");
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                AllDocuments.Clear();
+                foreach (var doc in newDocuments)
+                {
+                    AllDocuments.Add(doc);
+                }
+
+                System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Populated {AllDocuments.Count} documents on main thread (preloaded)");
+
+                ApplyFilters();
+                UpdateFilterButtons();
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Error building view models from preloaded data: {ex.Message}");
+        }
+        finally
+        {
+            _loadGate.Release();
+        }
     }
 
     private async Task LoadAllDocumentData()

@@ -24,12 +24,22 @@ namespace WarrancyBackend.Repositories
 
         public async Task<IEnumerable<DocumentModel>> GetByOwnerIdAsync(Guid ownerId) =>
             await _context.Documents
+                .AsNoTracking()
+                .Include(d => d.Elements)
+                .Where(d => d.OwnerId == ownerId)
+                .ToListAsync();
+
+        public async Task<IEnumerable<T>> GetByOwnerIdAsync<T>(Guid ownerId) where T : DocumentModel =>
+            await _context.Documents
+                .AsNoTracking()
+                .OfType<T>()
                 .Include(d => d.Elements)
                 .Where(d => d.OwnerId == ownerId)
                 .ToListAsync();
 
         public async Task<IEnumerable<DocumentModel>> GetAllAsync() =>
             await _context.Documents
+                .AsNoTracking()
                 .Include(d => d.Elements)
                 .ToListAsync();
 

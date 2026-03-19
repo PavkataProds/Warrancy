@@ -26,6 +26,7 @@ namespace WarrancyBackend.Services
         // Existing methods
         public Task<DocumentModel?> GetDocumentAsync(Guid id) => _documentRepository.GetByIdAsync(id);
         public Task<IEnumerable<DocumentModel>> GetDocumentsByOwnerAsync(Guid ownerId) => _documentRepository.GetByOwnerIdAsync(ownerId);
+        public Task<IEnumerable<T>> GetDocumentsByOwnerAsync<T>(Guid ownerId) where T : DocumentModel => _documentRepository.GetByOwnerIdAsync<T>(ownerId);
         public Task<IEnumerable<DocumentModel>> GetAllDocumentsAsync() => _documentRepository.GetAllAsync();
         public Task AddDocumentAsync(DocumentModel document) => _documentRepository.AddAsync(document);
         public Task UpdateDocumentAsync(DocumentModel document) => _documentRepository.UpdateAsync(document);

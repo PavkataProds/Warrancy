@@ -66,6 +66,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     // Flag to prevent multiple concurrent modal presentations
     private bool _isShowingModal = false;
 
+    // Flag to track whether the initial data load from SplashScreen has been consumed
+    private bool _hasLoadedInitialData = false;
+
     // Properties
     public string GreetingMessage
     {
@@ -365,10 +368,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine("[HomePage] WARNING: DonutChart is NULL in OnAppearing!");
         }
         
-        // Wait for UI to be fully rendered and data to be available
-        await Task.Delay(250);
-        
-        // Load data synchronously to ensure everything is ready
         try
         {
             // Resolve the real user ID before loading any data
@@ -380,7 +379,19 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }
 
             await UpdateGreetingMessage();
-            await LoadDashboardData();
+
+            // On first appearance after splash, the repositories are already populated.
+            // Skip the expensive API round-trips and just render from cache.
+            if (!_hasLoadedInitialData && RepositoriesHaveData())
+            {
+                System.Diagnostics.Debug.WriteLine("[HomePage] Using pre-loaded data from SplashScreen (skipping API calls)");
+                _hasLoadedInitialData = true;
+                UsePreloadedData();
+            }
+            else
+            {
+                await LoadDashboardData();
+            }
             
             // Force chart refresh after data is loaded
             if (DonutChart != null)
@@ -483,6 +494,44 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 });
             }
         }
+    }
+
+    /// <summary>
+    /// Checks whether any static repository already contains data (populated by SplashScreen).
+    /// </summary>
+    private static bool RepositoriesHaveData()
+    {
+        return WarrantyRepository.Warranties.Count > 0
+            || ContractRepository.Contracts.Count > 0
+            || InvoiceRepository.Invoices.Count > 0
+            || CertificateRepository.Certificates.Count > 0
+            || SimpleFileDocumentRepository.FileDocuments.Count > 0
+            || TemplatedDocumentRepository.TemplatedDocuments.Count > 0;
+    }
+
+    /// <summary>
+    /// Reads data from the static repositories (already loaded by SplashScreen)
+    /// and updates the dashboard UI without making any API calls.
+    /// </summary>
+    private void UsePreloadedData()
+    {
+        _warranties = WarrantyRepository.Warranties.ToList();
+        _contracts = ContractRepository.Contracts.ToList();
+        _invoices = InvoiceRepository.Invoices.ToList();
+        _certificates = CertificateRepository.Certificates.ToList();
+        _fileDocuments = SimpleFileDocumentRepository.FileDocuments.ToList();
+        _templatedDocuments = TemplatedDocumentRepository.TemplatedDocuments.ToList();
+
+        SetOutageState(ConnectivityStatusHelper.OutageKind.None);
+
+        try { UpdateStatistics(); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics error: {ex.Message}"); }
+
+        try { LoadRecentDocuments(); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadRecentDocuments error: {ex.Message}"); }
+
+        try { LoadExpiringDocuments(); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadExpiringDocuments error: {ex.Message}"); }
     }
 
     private async Task LoadWarranties()

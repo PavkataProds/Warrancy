@@ -153,8 +153,7 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserWarranties(Guid userId)
         {
             Debug.WriteLine($"[Backend] GET /api/warranties/user/{userId}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var warranties = documents.OfType<Warranty>().ToList();
+            var warranties = (await _documentService.GetDocumentsByOwnerAsync<Warranty>(userId)).ToList();
             Debug.WriteLine($"[Backend] Found {warranties.Count} warranties for user: {userId}");
             return Ok(warranties);
         }
@@ -163,8 +162,8 @@ namespace WarrancyBackend.Controllers
         public async Task<IActionResult> GetUserExpiringWarranties(Guid userId, [FromQuery] int daysAhead = 30)
         {
             Debug.WriteLine($"[Backend] GET /api/warranties/user/{userId}/expiring?daysAhead={daysAhead}");
-            var documents = await _documentService.GetDocumentsByOwnerAsync(userId);
-            var expiringWarranties = documents.OfType<Warranty>()
+            var warranties = await _documentService.GetDocumentsByOwnerAsync<Warranty>(userId);
+            var expiringWarranties = warranties
                 .Where(w => w.ExpirationDate <= DateTime.UtcNow.AddDays(daysAhead) && 
                            w.ExpirationDate > DateTime.UtcNow)
                 .ToList();
