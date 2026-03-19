@@ -563,18 +563,26 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         {
             case Warranty warranty:
                 AddSummaryField(container, "Product Name", warranty.ProductName);
-                AddSummaryField(container, "Serial Number", warranty.SerialNumber ?? "N/A");
+                if (!string.IsNullOrEmpty(warranty.SerialNumber))
+                    AddSummaryField(container, "Serial Number", warranty.SerialNumber);
                 AddSummaryField(container, "Category", warranty.Category);
+                if (!string.IsNullOrEmpty(warranty.StoreName))
+                    AddSummaryField(container, "Store / Retailer", warranty.StoreName);
                 AddSummaryField(container, "Warranty Start", warranty.WarrantyStart.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "Warranty End", warranty.ExpirationDate.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "Progress", $"{warranty.Progress:F1}%");
+                if (!string.IsNullOrEmpty(warranty.Notes))
+                    AddSummaryField(container, "Notes", warranty.Notes);
                 break;
 
             case Contract contract:
-                AddSummaryField(container, "Contract Number", contract.ContractNumber);
+                if (!string.IsNullOrEmpty(contract.ContractNumber))
+                    AddSummaryField(container, "Contract Number", contract.ContractNumber);
                 AddSummaryField(container, "Contract Type", contract.ContractType);
-                AddSummaryField(container, "Party A", contract.PartyA);
-                AddSummaryField(container, "Party B", contract.PartyB);
+                if (!string.IsNullOrEmpty(contract.PartyA))
+                    AddSummaryField(container, "Party A", contract.PartyA);
+                if (!string.IsNullOrEmpty(contract.PartyB))
+                    AddSummaryField(container, "Party B", contract.PartyB);
                 AddSummaryField(container, "Start Date", contract.StartDate.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "End Date", contract.EndDate.ToString("MMM dd, yyyy"));
                 if (contract.ContractValue.HasValue)
@@ -583,31 +591,37 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                     AddSummaryField(container, "Status", contract.Status);
                 if (!string.IsNullOrEmpty(contract.Description))
                     AddSummaryField(container, "Description", contract.Description);
+                if (!string.IsNullOrEmpty(contract.Notes))
+                    AddSummaryField(container, "Notes", contract.Notes);
                 break;
 
             case Invoice invoice:
-                AddSummaryField(container, "Invoice Number", invoice.InvoiceNumber);
+                if (!string.IsNullOrEmpty(invoice.InvoiceNumber))
+                    AddSummaryField(container, "Invoice Number", invoice.InvoiceNumber);
                 AddSummaryField(container, "Supplier", invoice.SupplierName);
-                AddSummaryField(container, "Customer", invoice.CustomerName);
+                if (!string.IsNullOrEmpty(invoice.CustomerName))
+                    AddSummaryField(container, "Customer", invoice.CustomerName);
                 AddSummaryField(container, "Issue Date", invoice.IssueDate.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "Due Date", invoice.DueDate.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "Total Amount", $"{invoice.TotalAmount:N2} {invoice.Currency}");
                 if (invoice.TaxAmount.HasValue)
                     AddSummaryField(container, "Tax Amount", $"{invoice.TaxAmount:N2} {invoice.Currency}");
-                if (invoice.NetAmount.HasValue)
-                    AddSummaryField(container, "Net Amount", $"{invoice.NetAmount:N2} {invoice.Currency}");
                 if (!string.IsNullOrEmpty(invoice.Status))
                     AddSummaryField(container, "Payment Status", invoice.Status);
                 if (invoice.PaymentDate.HasValue)
                     AddSummaryField(container, "Payment Date", invoice.PaymentDate.Value.ToString("MMM dd, yyyy"));
                 if (!string.IsNullOrEmpty(invoice.Description))
                     AddSummaryField(container, "Description", invoice.Description);
+                if (!string.IsNullOrEmpty(invoice.Notes))
+                    AddSummaryField(container, "Notes", invoice.Notes);
                 break;
 
             case Certificate certificate:
-                AddSummaryField(container, "Certificate Number", certificate.CertificateNumber);
+                if (!string.IsNullOrEmpty(certificate.CertificateNumber))
+                    AddSummaryField(container, "Certificate Number", certificate.CertificateNumber);
                 AddSummaryField(container, "Certificate Type", certificate.CertificateType);
-                AddSummaryField(container, "Holder Name", certificate.HolderName);
+                if (!string.IsNullOrEmpty(certificate.HolderName))
+                    AddSummaryField(container, "Holder Name", certificate.HolderName);
                 AddSummaryField(container, "Issuing Authority", certificate.IssuingAuthority);
                 AddSummaryField(container, "Issue Date", certificate.IssueDate.ToString("MMM dd, yyyy"));
                 AddSummaryField(container, "Expiration Date", certificate.ExpirationDate.ToString("MMM dd, yyyy"));
@@ -619,6 +633,8 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                     AddSummaryField(container, "Status", certificate.Status);
                 if (!string.IsNullOrEmpty(certificate.Description))
                     AddSummaryField(container, "Description", certificate.Description);
+                if (!string.IsNullOrEmpty(certificate.Notes))
+                    AddSummaryField(container, "Notes", certificate.Notes);
                 break;
 
             case TemplatedDocument templatedDoc:

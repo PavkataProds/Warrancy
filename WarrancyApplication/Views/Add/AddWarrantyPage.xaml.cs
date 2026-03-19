@@ -12,13 +12,18 @@ public partial class AddWarrantyPage : ContentPage
     private readonly Func<Warranty, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
-    private string? selectedImagePath;
-    private string? uploadedImageUrl; // Blob storage URL
     private bool _isSaving = false; // Track if we're in the save process
     private bool _hasUnsavedChanges = false;
     
-    // Document attachments tracking
-    private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
+    // Multi-image tracking: product photos and document photos
+    private readonly List<(string localPath, string blobUrl)> _productImages = new();
+    private readonly List<(string localPath, string blobUrl)> _documentImages = new();
+    
+    // Document attachments tracking (product files and document files)
+    private readonly List<(string fileName, string fileUrl, string category)> _uploadedDocuments = new();
+    
+    // Tracks which category the user is currently adding to
+    private string _currentAttachmentCategory = "document";
 
     private Dictionary<string, string>? _pendingScanFields;
     private string? _pendingScanImagePath;
@@ -47,6 +52,8 @@ public partial class AddWarrantyPage : ContentPage
             SerialNumberEntry.Text = serial;
         if (fields.TryGetValue("WarrantyLengthMonths", out var months))
             WarrantyLengthEntry.Text = months;
+        if (fields.TryGetValue("StoreName", out var store))
+            StoreNameEntry.Text = store;
         if (fields.TryGetValue("PurchaseDate", out var dateStr) && DateTime.TryParse(dateStr, out var date))
             PurchaseDatePicker.Date = date;
         if (fields.TryGetValue("Category", out var category))
@@ -68,9 +75,8 @@ public partial class AddWarrantyPage : ContentPage
         // Schedule image upload for when the page appears
         if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
         {
-            selectedImagePath = imageFilePath;
-            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
-            ImagePreviewFrame.IsVisible = true;
+            // Scanned images go to the "document" category by default
+            _pendingScanImagePath = imageFilePath;
         }
 
         _hasUnsavedChanges = true;
@@ -117,24 +123,16 @@ public partial class AddWarrantyPage : ContentPage
 
         if (discard)
         {
-            // Cleanup uploaded image if discarding
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // Cleanup uploaded images if discarding
+            foreach (var img in _productImages.Concat(_documentImages))
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
-                catch { }
+                try { await _blobStorageService.DeleteFileAsync(img.blobUrl); } catch { }
             }
             
             // Cleanup uploaded documents if discarding
             foreach (var doc in _uploadedDocuments.ToList())
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                }
-                catch { }
+                try { await _blobStorageService.DeleteFileAsync(doc.fileUrl); } catch { }
             }
             
             _hasUnsavedChanges = false;
@@ -176,22 +174,25 @@ public partial class AddWarrantyPage : ContentPage
     {
         base.OnDisappearing();
         
-        // If we're not in the save process and we have an uploaded image, clean it up
-        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
+        // If we're not in the save process, clean up uploaded images
+        if (!_isSaving)
         {
-            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
-            var imageUrlToDelete = uploadedImageUrl;
-            _ = CleanupOrphanedFileAsync(imageUrlToDelete, "image");
+            var allImages = _productImages.Concat(_documentImages).ToList();
+            if (allImages.Any())
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Page closing without save, cleaning up {allImages.Count} orphaned image(s)");
+                foreach (var img in allImages)
+                    _ = CleanupOrphanedFileAsync(img.blobUrl, "image");
+            }
+            
+            // Clean up orphaned documents
+            if (_uploadedDocuments.Any())
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Page closing without save, cleaning up {_uploadedDocuments.Count} orphaned document(s)");
+                foreach (var doc in _uploadedDocuments.ToList())
+                    _ = CleanupOrphanedFileAsync(doc.fileUrl, "document");
+            }
         }
-        
-        // Clean up orphaned documents
-        if (!_isSaving && _uploadedDocuments.Any())
-        {
-            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Page closing without save, cleaning up {_uploadedDocuments.Count} orphaned document(s)");
-            var docsToClean = _uploadedDocuments.ToList();
-            _ = CleanupOrphanedDocumentsAsync(docsToClean);
-        }
-        
     }
 
     private async Task CleanupOrphanedFileAsync(string fileUrl, string label)
@@ -207,24 +208,13 @@ public partial class AddWarrantyPage : ContentPage
         }
     }
 
-    private async Task CleanupOrphanedDocumentsAsync(List<(string fileName, string fileUrl)> docs)
-    {
-        foreach (var doc in docs)
-        {
-            try
-            {
-                await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Cleaned up orphaned document: {doc.fileName}");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup document {doc.fileName}: {ex.Message}");
-            }
-        }
-    }
-
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        // Ask which category
+        var category = await DisplayActionSheet("Photo category", "Cancel", null, "Product Photo", "Document Photo");
+        if (category == "Cancel" || category == null) return;
+        _currentAttachmentCategory = category == "Product Photo" ? "product" : "document";
+        
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -247,6 +237,11 @@ public partial class AddWarrantyPage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        // Ask which category
+        var category = await DisplayActionSheet("Photo category", "Cancel", null, "Product Photo", "Document Photo");
+        if (category == "Cancel" || category == null) return;
+        _currentAttachmentCategory = category == "Product Photo" ? "product" : "document";
+        
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -265,27 +260,7 @@ public partial class AddWarrantyPage : ContentPage
     {
         try
         {
-            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Processing selected image: {photo.FileName}");
-
-            // Delete old image if one exists (replacing previous selection)
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Deleting old image before upload: {uploadedImageUrl}");
-                try
-                {
-                    var deleted = await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    if (deleted)
-                    {
-                        System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Old image deleted successfully");
-                    }
-                }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to delete old image: {deleteEx.Message}");
-                }
-                
-                uploadedImageUrl = null;
-            }
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Processing selected image: {photo.FileName} (category: {_currentAttachmentCategory})");
 
             // Show loading indicator
             LoadingIndicator.IsVisible = true;
@@ -294,30 +269,27 @@ public partial class AddWarrantyPage : ContentPage
 
             // Upload new image to blob storage
             using var stream = await photo.OpenReadAsync();
-            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
+            var blobUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
 
-            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Image uploaded successfully: {uploadedImageUrl}");
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Image uploaded successfully: {blobUrl}");
+
+            // Add to the appropriate list based on current category
+            var targetList = _currentAttachmentCategory == "product" ? _productImages : _documentImages;
+            targetList.Add((photo.FullPath, blobUrl));
 
             // Mark as having unsaved changes
             _hasUnsavedChanges = true;
 
             // Update UI
-            selectedImagePath = photo.FullPath;
             UploadStatusLabel.Text = "Upload complete!";
-            await Task.Delay(1000); // Show success message briefly
+            await Task.Delay(1000);
 
-            // Hide loading and update preview
+            // Hide loading
             LoadingIndicator.IsVisible = false;
             UploadStatusLabel.IsVisible = false;
 
-            // Show image preview
-            PreviewImage.Source = ImageSource.FromFile(selectedImagePath);
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            
-            // Update button text to indicate image is loaded
-            if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            // Refresh the images list UI
+            UpdateImagesList();
         }
         catch (Exception ex)
         {
@@ -331,40 +303,130 @@ public partial class AddWarrantyPage : ContentPage
         }
     }
 
-    private async void OnRemoveImageClicked(object sender, EventArgs e)
+    private void UpdateImagesList()
+    {
+        ProductImagesList.Children.Clear();
+        DocumentImagesList.Children.Clear();
+
+        ProductImagesSection.IsVisible = _productImages.Any();
+        DocumentImagesSection.IsVisible = _documentImages.Any();
+
+        foreach (var img in _productImages)
+        {
+            ProductImagesList.Children.Add(CreateImageListItem(img.localPath, img.blobUrl, "product"));
+        }
+
+        foreach (var img in _documentImages)
+        {
+            DocumentImagesList.Children.Add(CreateImageListItem(img.localPath, img.blobUrl, "document"));
+        }
+    }
+
+    private Border CreateImageListItem(string localPath, string blobUrl, string category)
+    {
+        var border = new Border
+        {
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+            Stroke = Color.FromArgb("#2d1f5e"),
+            StrokeThickness = 1,
+            Padding = new Thickness(4),
+            BackgroundColor = Color.FromArgb("#0a0e1a"),
+            HeightRequest = 100
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = new GridLength(100) },
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+                new ColumnDefinition { Width = GridLength.Auto }
+            },
+            ColumnSpacing = 8
+        };
+
+        var image = new Image
+        {
+            Source = !string.IsNullOrEmpty(localPath) && File.Exists(localPath)
+                ? ImageSource.FromFile(localPath)
+                : ImageSource.FromUri(new Uri(blobUrl)),
+            Aspect = Aspect.AspectFill,
+            HeightRequest = 92,
+            WidthRequest = 92
+        };
+        var imgBorder = new Border
+        {
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
+            StrokeThickness = 0,
+            Content = image
+        };
+        Grid.SetColumn(imgBorder, 0);
+
+        var categoryLabel = new Label
+        {
+            Text = category == "product" ? "Product Photo" : "Document Photo",
+            FontSize = 12,
+            TextColor = Color.FromArgb("#94a3b8"),
+            VerticalOptions = LayoutOptions.Center
+        };
+        Grid.SetColumn(categoryLabel, 1);
+
+        var removeBtn = new Border
+        {
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
+            BackgroundColor = Color.FromArgb("#30ef4444"),
+            Stroke = Color.FromArgb("#ef4444"),
+            StrokeThickness = 1,
+            Padding = new Thickness(8, 4),
+            WidthRequest = 32,
+            HeightRequest = 32,
+            VerticalOptions = LayoutOptions.Center,
+            Content = new Label
+            {
+                Text = "?",
+                FontSize = 14,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#ef4444"),
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            }
+        };
+        Grid.SetColumn(removeBtn, 2);
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (s, e) => await RemoveImage(blobUrl, category);
+        removeBtn.GestureRecognizers.Add(tap);
+
+        grid.Children.Add(imgBorder);
+        grid.Children.Add(categoryLabel);
+        grid.Children.Add(removeBtn);
+        border.Content = grid;
+        return border;
+    }
+
+    private async Task RemoveImage(string blobUrl, string category)
     {
         try
         {
-            // Delete from blob storage if it was uploaded
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Deleting image from blob storage: {uploadedImageUrl}");
-                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-            }
-            
-            // Mark as having unsaved changes
+            await _blobStorageService.DeleteFileAsync(blobUrl);
+            var targetList = category == "product" ? _productImages : _documentImages;
+            targetList.RemoveAll(i => i.blobUrl == blobUrl);
             _hasUnsavedChanges = true;
-            
-            // Clear local state
-            selectedImagePath = null;
-            uploadedImageUrl = null;
-            PreviewImage.Source = null;
-            ImagePreviewFrame.IsVisible = false;
-            RemoveImageButton.IsVisible = false;
-
-            // Reset button text
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            UpdateImagesList();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error removing image: {ex.Message}");
             await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
         }
     }
 
     private async void OnPickDocumentClicked(object sender, EventArgs e)
     {
+        // Ask which category
+        var category = await DisplayActionSheet("Document category", "Cancel", null, "Product Document", "Warranty Document");
+        if (category == "Cancel" || category == null) return;
+        _currentAttachmentCategory = category == "Product Document" ? "product" : "document";
+        
         try
         {
             var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
@@ -411,7 +473,7 @@ public partial class AddWarrantyPage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Document uploaded successfully: {uploadedUrl}");
 
             // Add to uploaded documents list
-            _uploadedDocuments.Add((document.FileName, uploadedUrl));
+            _uploadedDocuments.Add((document.FileName, uploadedUrl, _currentAttachmentCategory));
 
             // Mark as having unsaved changes
             _hasUnsavedChanges = true;
@@ -602,33 +664,31 @@ public partial class AddWarrantyPage : ContentPage
                 WarrantyStart = warrantyStart,
                 ExpirationDate = expirationDate,
                 Category = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized",
+                StoreName = string.IsNullOrWhiteSpace(StoreNameEntry.Text) ? null : StoreNameEntry.Text,
+                Notes = string.IsNullOrWhiteSpace(NotesEditor.Text) ? null : NotesEditor.Text,
                 OwnerId = userId.Value // Use authenticated user ID
             };
 
-            // Add image element if an image was uploaded to blob storage
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // Add product image elements
+            var order = 0;
+            foreach (var img in _productImages)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding image element with blob URL: {uploadedImageUrl}");
-                var imageElement = new ImageElement
-                {
-                    ImageUrl = uploadedImageUrl, // Store blob storage URL
-                    Order = 0
-                };
-                warranty.AddElement(imageElement);
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding product image element: {img.blobUrl}");
+                warranty.AddElement(new ImageElement { ImageUrl = img.blobUrl, AttachmentCategory = "product", Order = order++ });
             }
             
-            // Add document elements if documents were uploaded
-            var documentOrder = 1;
+            // Add document image elements
+            foreach (var img in _documentImages)
+            {
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding document image element: {img.blobUrl}");
+                warranty.AddElement(new ImageElement { ImageUrl = img.blobUrl, AttachmentCategory = "document", Order = order++ });
+            }
+            
+            // Add file elements with category
             foreach (var doc in _uploadedDocuments)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding document element: {doc.fileName} -> {doc.fileUrl}");
-                var fileElement = new FileElement
-                {
-                    FileName = doc.fileName,
-                    FileUrl = doc.fileUrl,
-                    Order = documentOrder++
-                };
-                warranty.AddElement(fileElement);
+                System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Adding file element: {doc.fileName} -> {doc.fileUrl} ({doc.category})");
+                warranty.AddElement(new FileElement { FileName = doc.fileName, FileUrl = doc.fileUrl, AttachmentCategory = doc.category, Order = order++ });
             }
 
             if (onAdd != null)
@@ -642,28 +702,16 @@ public partial class AddWarrantyPage : ContentPage
                     SaveButtonLabel.Text = "Save Warranty";
                     SaveButtonSpinner.IsVisible = false;
                     
-                    // If save failed and we uploaded an image, delete it
-                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    // If save failed, clean up uploaded images
+                    foreach (var img in _productImages.Concat(_documentImages))
                     {
-                        System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Save failed, cleaning up uploaded image");
-                        try
-                        {
-                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                        }
-                        catch (Exception cleanupEx)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup image after failed save: {cleanupEx.Message}");
-                        }
+                        try { await _blobStorageService.DeleteFileAsync(img.blobUrl); } catch { }
                     }
                     
                     // Clean up uploaded documents
                     foreach (var doc in _uploadedDocuments.ToList())
                     {
-                        try
-                        {
-                            await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                        }
-                        catch { }
+                        try { await _blobStorageService.DeleteFileAsync(doc.fileUrl); } catch { }
                     }
                     
                     await DisplayAlert("Error", "Failed to save warranty. Please try again.", "OK");
@@ -682,28 +730,16 @@ public partial class AddWarrantyPage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Stack trace: {ex.StackTrace}");
             
-            // If there was an exception and we uploaded an image, delete it
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // If there was an exception, clean up uploaded images
+            foreach (var img in _productImages.Concat(_documentImages))
             {
-                System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Exception occurred, cleaning up uploaded image");
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
-                catch (Exception cleanupEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Failed to cleanup image after exception: {cleanupEx.Message}");
-                }
+                try { await _blobStorageService.DeleteFileAsync(img.blobUrl); } catch { }
             }
             
             // Clean up uploaded documents
             foreach (var doc in _uploadedDocuments.ToList())
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(doc.fileUrl);
-                }
-                catch { }
+                try { await _blobStorageService.DeleteFileAsync(doc.fileUrl); } catch { }
             }
             
             await DisplayAlert("Error", $"An error occurred while saving the warranty: {ex.Message}", "OK");

@@ -504,12 +504,10 @@ public partial class AddCertificatePage : ContentPage
         if (_isSaving) return;
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
-            string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ||
-            string.IsNullOrWhiteSpace(HolderNameEntry.Text) ||
             string.IsNullOrWhiteSpace(IssuingAuthorityEntry.Text) ||
             CertificateTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Certificate Number, Certificate Type, Holder Name, Issuing Authority).", "OK");
+            await DisplayAlert("Validation", "Please fill in all required fields (Title, Certificate Type, Issuing Authority).", "OK");
             return;
         }
 
@@ -541,9 +539,9 @@ public partial class AddCertificatePage : ContentPage
             {
                 Id = Guid.Empty,
                 Title = TitleEntry.Text,
-                CertificateNumber = CertificateNumberEntry.Text,
+                CertificateNumber = string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ? null : CertificateNumberEntry.Text,
                 CertificateType = CertificateTypePicker.SelectedItem?.ToString() ?? "Other",
-                HolderName = HolderNameEntry.Text,
+                HolderName = string.IsNullOrWhiteSpace(HolderNameEntry.Text) ? null : HolderNameEntry.Text,
                 IssuingAuthority = IssuingAuthorityEntry.Text,
                 IssueDate = IssueDatePicker.Date.Date,
                 ExpirationDate = ExpirationDatePicker.Date.Date,

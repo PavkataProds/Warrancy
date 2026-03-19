@@ -70,12 +70,6 @@ namespace WarrancyBackend.Controllers
                     return BadRequest("Tax amount cannot be negative");
                 }
 
-                if (invoice.NetAmount.HasValue && invoice.NetAmount < 0)
-                {
-                    Debug.WriteLine("[Backend] Error: Net amount cannot be negative");
-                    return BadRequest("Net amount cannot be negative");
-                }
-
                 // Set default currency if not provided
                 if (string.IsNullOrWhiteSpace(invoice.Currency))
                 {
@@ -190,12 +184,6 @@ namespace WarrancyBackend.Controllers
                 {
                     Debug.WriteLine("[Backend] Error: Tax amount cannot be negative");
                     return BadRequest("Tax amount cannot be negative");
-                }
-
-                if (invoice.NetAmount.HasValue && invoice.NetAmount < 0)
-                {
-                    Debug.WriteLine("[Backend] Error: Net amount cannot be negative");
-                    return BadRequest("Net amount cannot be negative");
                 }
 
                 // Preserve original timestamps

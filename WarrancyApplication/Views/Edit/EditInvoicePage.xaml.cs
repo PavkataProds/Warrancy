@@ -53,7 +53,6 @@ public partial class EditInvoicePage : ContentPage
         CustomerNameEntry.TextChanged += OnFieldChanged;
         TotalAmountEntry.TextChanged += OnFieldChanged;
         TaxAmountEntry.TextChanged += OnFieldChanged;
-        NetAmountEntry.TextChanged += OnFieldChanged;
         DescriptionEditor.TextChanged += OnFieldChanged;
         CurrencyPicker.SelectedIndexChanged += OnFieldChanged;
         StatusPicker.SelectedIndexChanged += OnFieldChanged;
@@ -217,11 +216,6 @@ public partial class EditInvoicePage : ContentPage
         if (_existingInvoice.TaxAmount.HasValue)
         {
             TaxAmountEntry.Text = _existingInvoice.TaxAmount.Value.ToString();
-        }
-        
-        if (_existingInvoice.NetAmount.HasValue)
-        {
-            NetAmountEntry.Text = _existingInvoice.NetAmount.Value.ToString();
         }
         
         DescriptionEditor.Text = _existingInvoice.Description;
@@ -683,9 +677,9 @@ public partial class EditInvoicePage : ContentPage
             {
                 Id = _existingInvoice.Id,
                 Title = TitleEntry.Text,
-                InvoiceNumber = InvoiceNumberEntry.Text,
+                InvoiceNumber = string.IsNullOrWhiteSpace(InvoiceNumberEntry.Text) ? null : InvoiceNumberEntry.Text,
                 SupplierName = SupplierNameEntry.Text,
-                CustomerName = CustomerNameEntry.Text,
+                CustomerName = string.IsNullOrWhiteSpace(CustomerNameEntry.Text) ? null : CustomerNameEntry.Text,
                 IssueDate = IssueDatePicker.Date.Date,
                 DueDate = DueDatePicker.Date.Date,
                 TotalAmount = totalAmount,
@@ -700,12 +694,6 @@ public partial class EditInvoicePage : ContentPage
                 decimal.TryParse(TaxAmountEntry.Text, out decimal taxAmount))
             {
                 invoice.TaxAmount = taxAmount;
-            }
-
-            if (!string.IsNullOrWhiteSpace(NetAmountEntry.Text) && 
-                decimal.TryParse(NetAmountEntry.Text, out decimal netAmount))
-            {
-                invoice.NetAmount = netAmount;
             }
 
             if (invoice.Status == "Paid")

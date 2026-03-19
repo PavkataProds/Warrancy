@@ -106,56 +106,60 @@ namespace WarrancyBackend.Data
                 entity.Property(w => w.SerialNumber).HasMaxLength(100);
                 entity.Property(w => w.WarrantyStart).IsRequired();
                 entity.Property(w => w.ExpirationDate).IsRequired();
+                entity.Property(w => w.StoreName).HasMaxLength(255);
+                entity.Property(w => w.Notes).HasMaxLength(2000);
             });
 
             // Configure Contract-specific properties
             modelBuilder.Entity<Contract>(entity =>
             {
-                entity.Property(c => c.ContractNumber).IsRequired().HasMaxLength(100);
+                entity.Property(c => c.ContractNumber).HasMaxLength(100);
                 entity.Property(c => c.ContractType).IsRequired().HasMaxLength(100);
-                entity.Property(c => c.PartyA).IsRequired().HasMaxLength(255);
-                entity.Property(c => c.PartyB).IsRequired().HasMaxLength(255);
+                entity.Property(c => c.PartyA).HasMaxLength(255);
+                entity.Property(c => c.PartyB).HasMaxLength(255);
                 entity.Property(c => c.StartDate).IsRequired();
                 entity.Property(c => c.EndDate).IsRequired();
                 entity.Property(c => c.Currency).HasMaxLength(10);
                 entity.Property(c => c.Status).HasMaxLength(50);
                 entity.Property(c => c.ContractValue).HasColumnType("decimal(18,2)");
+                entity.Property(c => c.Notes).HasMaxLength(2000);
             });
 
             // Configure Invoice-specific properties
             modelBuilder.Entity<Invoice>(entity =>
             {
-                entity.Property(i => i.InvoiceNumber).IsRequired().HasMaxLength(100);
+                entity.Property(i => i.InvoiceNumber).HasMaxLength(100);
                 entity.Property(i => i.SupplierName).IsRequired().HasMaxLength(255);
-                entity.Property(i => i.CustomerName).IsRequired().HasMaxLength(255);
+                entity.Property(i => i.CustomerName).HasMaxLength(255);
                 entity.Property(i => i.IssueDate).IsRequired();
                 entity.Property(i => i.DueDate).IsRequired();
                 entity.Property(i => i.TotalAmount).HasColumnType("decimal(18,2)").IsRequired();
                 entity.Property(i => i.TaxAmount).HasColumnType("decimal(18,2)");
-                entity.Property(i => i.NetAmount).HasColumnType("decimal(18,2)");
                 entity.Property(i => i.Currency).HasMaxLength(10).IsRequired();
                 entity.Property(i => i.Status).HasMaxLength(50);
                 entity.Property(i => i.PaymentMethod).HasMaxLength(50);
+                entity.Property(i => i.Notes).HasMaxLength(2000);
             });
 
             // Configure Certificate-specific properties
             modelBuilder.Entity<Certificate>(entity =>
             {
-                entity.Property(c => c.CertificateNumber).IsRequired().HasMaxLength(100);
+                entity.Property(c => c.CertificateNumber).HasMaxLength(100);
                 entity.Property(c => c.CertificateType).IsRequired().HasMaxLength(100);
-                entity.Property(c => c.HolderName).IsRequired().HasMaxLength(255);
+                entity.Property(c => c.HolderName).HasMaxLength(255);
                 entity.Property(c => c.IssuingAuthority).IsRequired().HasMaxLength(255);
                 entity.Property(c => c.IssueDate).IsRequired();
                 entity.Property(c => c.ExpirationDate).IsRequired();
                 entity.Property(c => c.Status).HasMaxLength(50);
                 entity.Property(c => c.Scope).HasMaxLength(500);
                 entity.Property(c => c.StandardReference).HasMaxLength(100);
+                entity.Property(c => c.Notes).HasMaxLength(2000);
             });
 
             // Configure SimpleFileDocument-specific properties
             modelBuilder.Entity<SimpleFileDocument>(entity =>
             {
-                entity.Property(s => s.Category).IsRequired().HasMaxLength(100);
+                entity.Property(s => s.Category).HasMaxLength(100);
             });
 
             // Configure DocumentElement hierarchy - TPH strategy
@@ -181,6 +185,7 @@ namespace WarrancyBackend.Data
             modelBuilder.Entity<ImageElement>(entity =>
             {
                 entity.Property(i => i.ImageUrl).IsRequired().HasMaxLength(500);
+                entity.Property(i => i.AttachmentCategory).IsRequired().HasMaxLength(50).HasDefaultValue("document");
             });
 
             // Configure FileElement-specific properties
@@ -188,6 +193,7 @@ namespace WarrancyBackend.Data
             {
                 entity.Property(f => f.FileUrl).IsRequired().HasMaxLength(500);
                 entity.Property(f => f.FileName).IsRequired().HasMaxLength(255);
+                entity.Property(f => f.AttachmentCategory).IsRequired().HasMaxLength(50).HasDefaultValue("document");
             });
 
             // Configure DocumentTemplate entity

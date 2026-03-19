@@ -280,22 +280,6 @@
                                    BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Net Amount" FontSize="12" TextColor="#94a3b8" />
-                        <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
-                                Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#12ffffff" Offset="0.0" />
-                                    <GradientStop Color="#08ffffff" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Entry x:Name="NetAmountEntry" Keyboard="Numeric"
-                                   Placeholder="0.00"
-                                   PlaceholderColor="#4a5568" TextColor="#e0e7ff"
-                                   BackgroundColor="Transparent" VerticalOptions="Center" />
-                        </Border>
-                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
