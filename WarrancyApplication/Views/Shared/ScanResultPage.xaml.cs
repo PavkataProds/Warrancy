@@ -2,6 +2,7 @@ using System.Diagnostics;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Add;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -43,56 +44,45 @@ public partial class ScanResultPage : ContentPage
 
             Debug.WriteLine($"[ScanResultPage] Scanning file: {_imageFilePath} ({_mimeType})");
 
+            LoadingLabel.Text = "Scanning document...";
+
             using var fileStream = File.OpenRead(_imageFilePath);
             _scanResult = await _scanClient.ScanDocumentAsync(fileStream, _fileName, _mimeType);
 
-            if (!string.IsNullOrWhiteSpace(_scanResult.FullText))
-            {
-                ExtractedTextEditor.Text = _scanResult.FullText;
-
-                // Show entities if any
-                if (_scanResult.Entities.Count > 0)
-                {
-                    EntitiesSection.IsVisible = true;
-                    foreach (var entity in _scanResult.Entities)
-                    {
-                        var row = new HorizontalStackLayout { Spacing = 8 };
-                        row.Children.Add(new Label
-                        {
-                            Text = $"{entity.Type}:",
-                            FontAttributes = FontAttributes.Bold,
-                            TextColor = Color.FromArgb("#1A1A2E"),
-                            FontSize = 13,
-                            VerticalOptions = LayoutOptions.Center
-                        });
-                        row.Children.Add(new Label
-                        {
-                            Text = entity.MentionText,
-                            TextColor = Color.FromArgb("#333"),
-                            FontSize = 13,
-                            VerticalOptions = LayoutOptions.Center
-                        });
-                        row.Children.Add(new Label
-                        {
-                            Text = $"({entity.Confidence:P0})",
-                            TextColor = Color.FromArgb("#999"),
-                            FontSize = 11,
-                            VerticalOptions = LayoutOptions.Center
-                        });
-                        EntitiesList.Children.Add(row);
-                    }
-                }
-
-                LoadingSection.IsVisible = false;
-                ResultSection.IsVisible = true;
-                ContinueButton.IsEnabled = true;
-            }
-            else
+            if (string.IsNullOrWhiteSpace(_scanResult.FullText))
             {
                 LoadingSection.IsVisible = false;
                 ErrorSection.IsVisible = true;
                 ErrorLabel.Text = "No text could be extracted from this document. Try a clearer image.";
+                return;
             }
+
+            Debug.WriteLine($"[ScanResultPage] Classified as {_scanResult.DocumentType} (confidence: {_scanResult.ClassificationConfidence:P0})");
+
+            // If the AI recognized a document type, auto-navigate to the appropriate Add page
+            if (_scanResult.DocumentType != "Unknown" && _scanResult.ClassificationConfidence >= 0.5)
+            {
+                LoadingLabel.Text = $"Detected {_scanResult.DocumentType} — opening form...";
+                await NavigateToAddPage(_scanResult.DocumentType, _scanResult.Fields);
+                return;
+            }
+
+            // Otherwise show the fallback review UI
+            HeaderTitle.Text = "Scanned Text";
+            HeaderSubtitle.Text = "We couldn't determine the document type. You can save it as a file.";
+
+            if (_scanResult.DocumentType != "Unknown")
+            {
+                DetectedTypeSection.IsVisible = true;
+                DetectedTypeLabel.Text = $"Possible type: {_scanResult.DocumentType}";
+                DetectedConfidenceLabel.Text = $"Low confidence ({_scanResult.ClassificationConfidence:P0})";
+            }
+
+            ExtractedTextEditor.Text = _scanResult.FullText;
+
+            LoadingSection.IsVisible = false;
+            ResultSection.IsVisible = true;
+            ContinueButton.IsEnabled = true;
         }
         catch (Exception ex)
         {
@@ -101,6 +91,132 @@ public partial class ScanResultPage : ContentPage
             ErrorSection.IsVisible = true;
             ErrorLabel.Text = $"Scan failed: {ex.Message}";
         }
+    }
+
+    private async Task NavigateToAddPage(string documentType, Dictionary<string, string> fields)
+    {
+        // Remove this page from navigation and push the Add page instead
+        Page addPage = documentType switch
+        {
+            "Warranty" => CreateWarrantyPage(fields),
+            "Certificate" => CreateCertificatePage(fields),
+            "Contract" => CreateContractPage(fields),
+            "Invoice" => CreateInvoicePage(fields),
+            _ => null!
+        };
+
+        if (addPage == null)
+        {
+            // Fallback: show review UI
+            HeaderTitle.Text = "Scanned Text";
+            HeaderSubtitle.Text = "Review the text extracted from your document.";
+            ExtractedTextEditor.Text = _scanResult?.FullText ?? string.Empty;
+            LoadingSection.IsVisible = false;
+            ResultSection.IsVisible = true;
+            ContinueButton.IsEnabled = true;
+            return;
+        }
+
+        // Replace this page with the Add page in the navigation stack
+        var nav = Navigation;
+        nav.InsertPageBefore(addPage, this);
+        await nav.PopAsync(false);
+    }
+
+    private AddWarrantyPage CreateWarrantyPage(Dictionary<string, string> fields)
+    {
+        var page = new AddWarrantyPage(async warranty =>
+        {
+            try
+            {
+                var success = await WarrantyRepository.AddWarrantyAsync(warranty);
+                if (success)
+                {
+                    await _onDocumentAdded();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ScanResultPage] Error adding warranty: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, _imageFilePath);
+        return page;
+    }
+
+    private AddCertificatePage CreateCertificatePage(Dictionary<string, string> fields)
+    {
+        var page = new AddCertificatePage(async certificate =>
+        {
+            try
+            {
+                var success = await CertificateRepository.AddCertificateAsync(certificate);
+                if (success)
+                {
+                    await _onDocumentAdded();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ScanResultPage] Error adding certificate: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, _imageFilePath);
+        return page;
+    }
+
+    private AddContractPage CreateContractPage(Dictionary<string, string> fields)
+    {
+        var page = new AddContractPage(async contract =>
+        {
+            try
+            {
+                var success = await ContractRepository.AddContractAsync(contract);
+                if (success)
+                {
+                    await _onDocumentAdded();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ScanResultPage] Error adding contract: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, _imageFilePath);
+        return page;
+    }
+
+    private AddInvoicePage CreateInvoicePage(Dictionary<string, string> fields)
+    {
+        var page = new AddInvoicePage(async invoice =>
+        {
+            try
+            {
+                var success = await InvoiceRepository.AddInvoiceAsync(invoice);
+                if (success)
+                {
+                    await _onDocumentAdded();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ScanResultPage] Error adding invoice: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, _imageFilePath);
+        return page;
     }
 
     private async void OnCancelClicked(object sender, EventArgs e)
@@ -112,13 +228,11 @@ public partial class ScanResultPage : ContentPage
     {
         try
         {
-            // Create a SimpleFileDocument with the scanned text and the original image
+            // Save as SimpleFileDocument with the scanned text and the original image
             var blobService = new BlobStorageService();
-            string? imageUrl = null;
 
-            // Upload the scanned image to blob storage
             using var uploadStream = File.OpenRead(_imageFilePath);
-            imageUrl = await blobService.UploadImageAsync(uploadStream, _fileName);
+            var imageUrl = await blobService.UploadImageAsync(uploadStream, _fileName);
 
             if (string.IsNullOrEmpty(imageUrl))
             {

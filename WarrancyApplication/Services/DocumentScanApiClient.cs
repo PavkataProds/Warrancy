@@ -52,6 +52,9 @@ public class DocumentScanApiClient : BaseApiClient
 public class DocumentScanResponse
 {
     public string FullText { get; set; } = string.Empty;
+    public string DocumentType { get; set; } = "Unknown";
+    public double ClassificationConfidence { get; set; }
+    public Dictionary<string, string> Fields { get; set; } = new();
     public List<ScanPageResponse> Pages { get; set; } = new();
     public List<ScanEntityResponse> Entities { get; set; } = new();
 }
