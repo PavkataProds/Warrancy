@@ -1,6 +1,4 @@
-using Google.Apis.Auth.OAuth2;
-using Google.Cloud.AIPlatform.V1;
-using Google.Protobuf.Collections;
+using System.Text;
 using System.Text.Json;
 
 namespace WarrancyBackend.Services
@@ -9,11 +7,7 @@ namespace WarrancyBackend.Services
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<DocumentClassificationService> _logger;
-
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNameCaseInsensitive = true
-        };
+        private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(60) };
 
         private const string SystemPrompt = """
             You are a document classification and data extraction assistant.
@@ -102,35 +96,11 @@ namespace WarrancyBackend.Services
                 };
             }
 
-            var projectId = _configuration["GoogleCloud:ProjectId"]
-                ?? throw new InvalidOperationException("GoogleCloud:ProjectId is not configured");
-            var location = _configuration["GoogleCloud:GeminiLocation"] ?? _configuration["GoogleCloud:Location"] ?? "us-central1";
+            var apiKey = _configuration["GoogleCloud:GeminiApiKey"]
+                ?? throw new InvalidOperationException("GoogleCloud:GeminiApiKey is not configured");
             var modelId = _configuration["GoogleCloud:GeminiModelId"] ?? "gemini-2.0-flash";
 
-            _logger.LogInformation("Classifying document with Gemini model {Model} in {Location}", modelId, location);
-
-            // Build the Vertex AI Prediction Service client
-            var clientBuilder = new PredictionServiceClientBuilder
-            {
-                Endpoint = $"{location}-aiplatform.googleapis.com"
-            };
-
-            var credentialsJson = _configuration["GoogleCloud:CredentialsJson"];
-            var credentialsPath = _configuration["GoogleCloud:CredentialsPath"];
-
-            if (!string.IsNullOrEmpty(credentialsJson))
-            {
-                clientBuilder.GoogleCredential = GoogleCredential.FromJson(credentialsJson);
-            }
-            else if (!string.IsNullOrEmpty(credentialsPath))
-            {
-                using var credStream = File.OpenRead(credentialsPath);
-                clientBuilder.GoogleCredential = GoogleCredential.FromStream(credStream);
-            }
-
-            var client = await clientBuilder.BuildAsync();
-
-            var endpoint = $"projects/{projectId}/locations/{location}/publishers/google/models/{modelId}";
+            _logger.LogInformation("Classifying document with Gemini model {Model}", modelId);
 
             // Truncate extremely long OCR text to stay within token limits
             const int maxTextLength = 30000;
@@ -138,34 +108,44 @@ namespace WarrancyBackend.Services
                 ? ocrText[..maxTextLength] + "\n[...text truncated...]"
                 : ocrText;
 
-            var generateRequest = new GenerateContentRequest
+            var requestBody = new
             {
-                Model = endpoint,
-                Contents =
+                system_instruction = new
                 {
-                    new Content
+                    parts = new[] { new { text = SystemPrompt } }
+                },
+                contents = new[]
+                {
+                    new
                     {
-                        Role = "user",
-                        Parts =
-                        {
-                            new Part { Text = $"Classify and extract fields from this scanned document:\n\n{truncatedText}" }
-                        }
+                        role = "user",
+                        parts = new[] { new { text = $"Classify and extract fields from this scanned document:\n\n{truncatedText}" } }
                     }
                 },
-                SystemInstruction = new Content
+                generationConfig = new
                 {
-                    Parts = { new Part { Text = SystemPrompt } }
-                },
-                GenerationConfig = new GenerationConfig
-                {
-                    Temperature = 0.1f,
-                    MaxOutputTokens = 2048
+                    temperature = 0.1,
+                    maxOutputTokens = 2048
                 }
             };
 
-            var response = await client.GenerateContentAsync(generateRequest);
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelId}:generateContent?key={apiKey}";
+            var jsonContent = new StringContent(
+                JsonSerializer.Serialize(requestBody),
+                Encoding.UTF8,
+                "application/json");
 
-            var responseText = response.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault()?.Text;
+            var response = await HttpClient.PostAsync(url, jsonContent);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Gemini API returned {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
+                throw new HttpRequestException($"Gemini API error {(int)response.StatusCode}: {responseBody}");
+            }
+
+            // Parse the Gemini response to extract the text
+            var responseText = ExtractTextFromGeminiResponse(responseBody);
 
             if (string.IsNullOrWhiteSpace(responseText))
             {
@@ -181,6 +161,17 @@ namespace WarrancyBackend.Services
             _logger.LogInformation("Gemini classification response: {Response}", responseText);
 
             return ParseClassificationResponse(responseText);
+        }
+
+        private static string? ExtractTextFromGeminiResponse(string responseBody)
+        {
+            using var doc = JsonDocument.Parse(responseBody);
+            return doc.RootElement
+                .GetProperty("candidates")[0]
+                .GetProperty("content")
+                .GetProperty("parts")[0]
+                .GetProperty("text")
+                .GetString();
         }
 
         private DocumentClassificationResult ParseClassificationResponse(string responseText)
