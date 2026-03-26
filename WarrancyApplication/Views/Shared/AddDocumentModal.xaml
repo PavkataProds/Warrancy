@@ -44,7 +44,7 @@
                 
                 <!-- Header without icon -->
                 <StackLayout Spacing="8" Margin="0,0,0,32">
-                    <Label Text="Add New Document" 
+                    <Label x:Name="ModalTitleLabel" Text="Add New Document" 
                            FontSize="28" 
                            FontAttributes="Bold"
                            TextColor="#f0f4ff"
@@ -53,7 +53,7 @@
                             <Shadow Brush="#000000" Offset="0,2" Radius="6" Opacity="0.4" />
                         </Label.Shadow>
                     </Label>
-                    <Label Text="Choose a document type to add" 
+                    <Label x:Name="ModalSubtitleLabel" Text="Choose a document type to add" 
                            FontSize="14"
                            TextColor="#94a3b8"
                            HorizontalOptions="Center" />
@@ -121,12 +121,12 @@
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="Warranty" 
+                                <Label x:Name="WarrantyLabel" Text="Warranty" 
                                        FontSize="16" 
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
                                        HorizontalOptions="Center" />
-                                <Label Text="Product guarantees" 
+                                <Label x:Name="WarrantySubLabel" Text="Product guarantees" 
                                        FontSize="11"
                                        TextColor="#7c8ba8"
                                        HorizontalOptions="Center"
@@ -196,12 +196,12 @@
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="Contract" 
+                                <Label x:Name="ContractLabel" Text="Contract" 
                                        FontSize="16" 
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
                                        HorizontalOptions="Center" />
-                                <Label Text="Legal agreements" 
+                                <Label x:Name="ContractSubLabel" Text="Legal agreements" 
                                        FontSize="11"
                                        TextColor="#7c8ba8"
                                        HorizontalOptions="Center"
@@ -271,12 +271,12 @@
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="Invoice" 
+                                <Label x:Name="InvoiceLabel" Text="Invoice" 
                                        FontSize="16" 
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
                                        HorizontalOptions="Center" />
-                                <Label Text="Payment records" 
+                                <Label x:Name="InvoiceSubLabel" Text="Payment records" 
                                        FontSize="11"
                                        TextColor="#7c8ba8"
                                        HorizontalOptions="Center"
@@ -346,12 +346,12 @@
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="Certificate" 
+                                <Label x:Name="CertificateLabel" Text="Certificate" 
                                        FontSize="16" 
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
                                        HorizontalOptions="Center" />
-                                <Label Text="Certifications" 
+                                <Label x:Name="CertificateSubLabel" Text="Certifications" 
                                        FontSize="11"
                                        TextColor="#7c8ba8"
                                        HorizontalOptions="Center"
@@ -421,12 +421,12 @@
                             
                             <!-- Text -->
                             <StackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="File" 
+                                <Label x:Name="FileLabel" Text="File" 
                                        FontSize="16" 
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
                                        HorizontalOptions="Center" />
-                                <Label Text="Image, PDF, etc." 
+                                <Label x:Name="FileSubLabel" Text="Image, PDF, etc." 
                                        FontSize="11"
                                        TextColor="#7c8ba8"
                                        HorizontalOptions="Center"
@@ -466,12 +466,12 @@
                                 
                                 <!-- Text -->
                                 <StackLayout Spacing="2" HorizontalOptions="Center">
-                                    <Label Text="Custom" 
+                                    <Label x:Name="CustomLabel" Text="Custom" 
                                            FontSize="16" 
                                            FontAttributes="Bold"
                                            TextColor="#f0f4ff"
                                            HorizontalOptions="Center" />
-                                    <Label Text="Your own template" 
+                                    <Label x:Name="CustomSubLabel" Text="Your own template" 
                                            FontSize="11"
                                            TextColor="#7c8ba8"
                                            HorizontalOptions="Center"

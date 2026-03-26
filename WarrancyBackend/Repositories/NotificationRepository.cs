@@ -100,8 +100,18 @@ namespace WarrancyBackend.Repositories
 
         public async Task<bool> ExistsAsync(Guid userId, Guid? relatedDocumentId, NotificationType type, int reminderDays)
         {
-            // Check if a notification for this document/type/reminder window already exists
-            // within the last 24 hours to avoid duplicates
+            // For expired notifications (days=0), check if ANY notification of this type/document
+            // already exists — no time window, no message filter.
+            // This prevents re-notifying every scheduler cycle once expired.
+            if (reminderDays == 0)
+            {
+                return await _context.Notifications.AnyAsync(n =>
+                    n.UserId == userId &&
+                    n.RelatedDocumentId == relatedDocumentId &&
+                    n.Type == type);
+            }
+
+            // For upcoming reminders, check within a 24-hour window to avoid same-day duplicates.
             var cutoff = DateTime.UtcNow.AddHours(-24);
 
             return await _context.Notifications.AnyAsync(n =>

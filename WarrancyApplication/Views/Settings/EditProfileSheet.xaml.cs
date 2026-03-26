@@ -1,5 +1,7 @@
 namespace WarrancyApplication.Views.Settings;
 
+using WarrancyApplication.Services;
+
 public partial class EditProfileSheet : ContentPage
 {
     public enum ProfileAction
@@ -12,10 +14,23 @@ public partial class EditProfileSheet : ContentPage
 
     public ProfileAction SelectedAction { get; private set; } = ProfileAction.None;
 
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
     public EditProfileSheet()
     {
         InitializeComponent();
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
         Loaded += OnPageLoaded;
+    }
+
+    private void ApplyLocalization()
+    {
+        EditProfileTitleLabel.Text = _loc["EditProfile_Title"];
+        ChangeNameLabel.Text = _loc["EditProfile_ChangeName"];
+        ChangePhotoLabel.Text = _loc["EditProfile_ChangePhoto"];
+        DeleteAccountLabel.Text = _loc["EditProfile_DeleteAccount"];
+        CancelProfileLabel.Text = _loc["EditProfile_Cancel"];
     }
 
     private async void OnPageLoaded(object? sender, EventArgs e)

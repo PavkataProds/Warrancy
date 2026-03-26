@@ -17,6 +17,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService;
     private readonly IServerHealthService _serverHealth;
+    private readonly SubscriptionApiClient _subscriptionClient = new();
+    private const int FREE_DOCUMENT_LIMIT = 5;
     private Guid? _userId;
 
     private CancellationTokenSource? _healthPollingCts;
@@ -171,6 +173,66 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         BindingContext = this;
         LoadFilterUsageStats();
         SetupEventHandlers();
+
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
+    private void ApplyLocalization()
+    {
+        TitleLabel.Text = _loc["AllItems_MyArchive"];
+        SubtitleLabel.Text = _loc["AllItems_AllYourDocs"];
+        StatusHeaderLabel.Text = _loc["AllItems_Status"];
+        AllFilterLabel.Text = _loc["AllItems_All"];
+        ActiveFilterLabel.Text = _loc["AllItems_Active"];
+        ExpiringFilterLabel.Text = _loc["AllItems_Expiring"];
+        OverdueFilterLabel.Text = _loc["AllItems_Overdue"];
+        MoreFilterLabel.Text = _loc["AllItems_More"];
+        DocTypeHeaderLabel.Text = _loc["AllItems_DocType"];
+        WarrantyFilterLabel.Text = _loc["AllItems_Warranties"];
+        ContractFilterLabel.Text = _loc["AllItems_Contracts"];
+        InvoiceFilterLabel.Text = _loc["AllItems_Invoices"];
+        CertificateFilterLabel.Text = _loc["AllItems_Certificates"];
+        TemplateFilterLabel.Text = _loc["AllItems_Templates"];
+        OtherFilterLabel.Text = _loc["AllItems_Other"];
+        EmptyStateLabel.Text = _loc["AllItems_NoDocsFound"];
+        EmptyStateSubLabel.Text = _loc["AllItems_AdjustFilters"];
+        SearchEntry.Placeholder = _loc["AllItems_Search"];
+        // More sheet labels
+        if (FindByName("FilterSortTitleLabel") is Label fst) fst.Text = _loc["AllItems_FilterSort"];
+        if (FindByName("FilterSortSubLabel") is Label fss) fss.Text = _loc["AllItems_FilterSortSub"];
+        if (FindByName("FilterClearAllLabel") is Label fcal) fcal.Text = _loc["AllItems_ClearAll"];
+        if (FindByName("SheetSortByLabel") is Label ssbl) ssbl.Text = _loc["AllItems_SortBy"];
+        if (FindByName("SheetStatusSectionLabel") is Label sssl) sssl.Text = _loc["AllItems_Status"];
+        if (FindByName("SheetDocTypeSectionLabel") is Label sdtl) sdtl.Text = _loc["AllItems_DocType"];
+        if (FindByName("SheetDateRangeLabel") is Label sdrl) sdrl.Text = _loc["AllItems_ExpiryRange"];
+        if (FindByName("SheetFromLabel") is Label sfrl) sfrl.Text = _loc["AllItems_From"];
+        if (FindByName("SheetToLabel") is Label stol) stol.Text = _loc["AllItems_To"];
+        if (FindByName("SheetApplyFiltersLabel") is Label safl) safl.Text = _loc["AllItems_ApplyFilters"];
+        // Chip labels via Border.Content
+        if (SortNewestChip?.Content is Label snl) snl.Text = _loc["AllItems_SortNewest"];
+        if (SortOldestChip?.Content is Label sol) sol.Text = _loc["AllItems_SortOldest"];
+        if (SortAZChip?.Content is Label sazl) sazl.Text = _loc["AllItems_SortAZ"];
+        if (SortZAChip?.Content is Label szal) szal.Text = _loc["AllItems_SortZA"];
+        if (SortExpirySoonChip?.Content is Label sesl) sesl.Text = _loc["AllItems_SortExpirySoonest"];
+        if (SortExpiryLatestChip?.Content is Label sell) sell.Text = _loc["AllItems_SortExpiryLatest"];
+        if (SheetStatusAllChip?.Content is Label ssacl) ssacl.Text = _loc["AllItems_All"];
+        if (SheetStatusActiveChip?.Content is Label ssacl2) ssacl2.Text = _loc["AllItems_Active"];
+        if (SheetStatusExpiringChip?.Content is Label ssecl) ssecl.Text = _loc["AllItems_Expiring"];
+        if (SheetStatusOverdueChip?.Content is Label ssocl) ssocl.Text = _loc["AllItems_Overdue"];
+        if (SheetStatusExpiredChip?.Content is Label ssexcl) ssexcl.Text = _loc["AllItems_Expired"];
+        if (SheetTypeWarrantyChip?.Content is Label stwcl) stwcl.Text = _loc["AllItems_Warranties"];
+        if (SheetTypeContractChip?.Content is Label stccl) stccl.Text = _loc["AllItems_Contracts"];
+        if (SheetTypeInvoiceChip?.Content is Label sticl) sticl.Text = _loc["AllItems_Invoices"];
+        if (SheetTypeCertificateChip?.Content is Label stcertcl) stcertcl.Text = _loc["AllItems_Certificates"];
+        if (SheetTypeTemplateChip?.Content is Label sttcl) sttcl.Text = _loc["AllItems_Templates"];
+        if (SheetTypeOtherChip?.Content is Label stocl) stocl.Text = _loc["AllItems_Other"];
+        if (DateWeekChip?.Content is Label dwcl) dwcl.Text = _loc["AllItems_ThisWeek"];
+        if (DateMonthChip?.Content is Label dmcl) dmcl.Text = _loc["AllItems_ThisMonth"];
+        if (DateYearChip?.Content is Label dycl) dycl.Text = _loc["AllItems_ThisYear"];
+        if (DateCustomChip?.Content is Label dccl) dccl.Text = _loc["AllItems_CustomRange"];
     }
 
     private void SetOutageState(ConnectivityStatusHelper.OutageKind kind)
@@ -178,13 +240,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         switch (kind)
         {
             case ConnectivityStatusHelper.OutageKind.NoInternet:
-                OutageTitle = "No internet connection";
-                OutageMessage = "Check Wi‑Fi or mobile data, then try again.";
+                OutageTitle = _loc["Error_NoInternet"];
+                OutageMessage = _loc["Error_NoInternetMsg"];
                 IsOutageVisible = true;
                 break;
             case ConnectivityStatusHelper.OutageKind.ServerUnreachable:
-                OutageTitle = "Server unavailable";
-                OutageMessage = "Our servers are not responding right now. This may be temporary, or your network may be blocking access.";
+                OutageTitle = _loc["Error_ServerUnavailable"];
+                OutageMessage = _loc["Error_ServerUnavailableMsg"];
                 IsOutageVisible = true;
                 break;
             default:
@@ -663,7 +725,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 subtitleLabel.IsVisible = true;
                 subtitleLabel.Opacity = 0.8;
-                subtitleLabel.Text = "All your documents";
+                subtitleLabel.Text = _loc["AllItems_AllYourDocs"];
             }
         }
         catch (Exception ex)
@@ -974,7 +1036,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     {
                         subtitleLabel.IsVisible = true;
                         subtitleLabel.Opacity = 0.8;
-                        subtitleLabel.Text = "All your documents · Swipe or tap to toggle filters";
+                        subtitleLabel.Text = _loc["AllItems_SubtitleFilters"];
                     }
                 }
                 else
@@ -1002,7 +1064,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     {
                         subtitleLabel.IsVisible = true;
                         subtitleLabel.Opacity = 0.8;
-                        subtitleLabel.Text = "Filters hidden · Swipe down or tap to show";
+                        subtitleLabel.Text = _loc["AllItems_SubtitleHidden"];
                     }
                 }
             }
@@ -1174,7 +1236,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
@@ -1210,7 +1272,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
@@ -1247,7 +1309,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = fileDoc.Id,
                     Title = fileDoc.Title,
-                    Subtitle = $"File • {fileInfo}",
+                    Subtitle = $"{_loc["Doc_File"]} • {fileInfo}",
                     DocumentType = "SimpleFileDocument",
                     ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
                     Status = "Active",
@@ -1280,7 +1342,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = templatedDoc.Id,
                     Title = templatedDoc.Title,
-                    Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                    Subtitle = $"{_loc["Doc_Custom"]} • {templatedDoc.TemplateName}",
                     DocumentType = "TemplatedDocument",
                     ExpirationDate = templatedExpiration,
                     Status = templatedStatus,
@@ -1395,7 +1457,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
@@ -1437,7 +1499,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
@@ -1479,7 +1541,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = fileDoc.Id,
                     Title = fileDoc.Title,
-                    Subtitle = $"File • {fileInfo}",
+                    Subtitle = $"{_loc["Doc_File"]} • {fileInfo}",
                     DocumentType = "SimpleFileDocument",
                     ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
                     Status = "Active",
@@ -1518,7 +1580,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = templatedDoc.Id,
                     Title = templatedDoc.Title,
-                    Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                    Subtitle = $"{_loc["Doc_Custom"]} • {templatedDoc.TemplateName}",
                     DocumentType = "TemplatedDocument",
                     ExpirationDate = templatedExpiration,
                     Status = templatedStatus,
@@ -1915,17 +1977,17 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu clicked for: {document.Title}");
 
             // Show native iOS action sheet
-            var action = await DisplayActionSheet(document.Title, "Cancel", "Delete Document", "Edit Document");
+            var action = await DisplayActionSheet(document.Title, _loc["Menu_Cancel"], _loc["Menu_DeleteDocument"], _loc["Menu_EditDocument"]);
 
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Action sheet dismissed. Selected: {action}");
 
             // Handle the selected action
             switch (action)
             {
-                case "Edit Document":
+                case string s when s == _loc["Menu_EditDocument"]:
                     await EditDocument(document);
                     break;
-                case "Delete Document":
+                case string s when s == _loc["Menu_DeleteDocument"]:
                     await DeleteDocument(document);
                     break;
                 default:
@@ -2090,10 +2152,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         try
         {
             var confirm = await DisplayAlert(
-                "Delete Document",
-                $"Are you sure you want to delete '{document.Title}'? This action cannot be undone.",
-                "Delete",
-                "Cancel");
+                _loc["Menu_DeleteDocument"],
+                _loc.Get("Delete_Confirm", document.Title),
+                _loc["Alert_Delete"],
+                _loc["Alert_Cancel"]);
 
             if (!confirm)
                 return;
@@ -2128,12 +2190,12 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             {
                 System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Successfully deleted document");
                 await MainThread.InvokeOnMainThreadAsync(() => RemoveDocumentFromLists(document));
-                await DisplayAlert("Success", "Document deleted successfully.", "OK");
+                await DisplayAlert(_loc["Alert_Success"], _loc["Delete_Success"], _loc["Alert_OK"]);
             }
             else
             {
                 System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Failed to delete document");
-                await DisplayAlert("Error", "Failed to delete document. Please try again.", "OK");
+                await DisplayAlert(_loc["Alert_Error"], _loc["Delete_Error"], _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
@@ -2156,7 +2218,30 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         {
             _isShowingModal = true;
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] Add button clicked - showing modal");
-            
+
+            // --- Document limit gate ---
+            var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+            bool isPremium = subscription != null &&
+                             !string.Equals(subscription.SubscriptionTier, "Free", StringComparison.OrdinalIgnoreCase) &&
+                             subscription.IsActive;
+
+            if (!isPremium)
+            {
+                int totalDocs = WarrantyRepository.Warranties.Count + ContractRepository.Contracts.Count +
+                                InvoiceRepository.Invoices.Count + CertificateRepository.Certificates.Count +
+                                SimpleFileDocumentRepository.FileDocuments.Count +
+                                TemplatedDocumentRepository.TemplatedDocuments.Count;
+                if (totalDocs >= FREE_DOCUMENT_LIMIT)
+                {
+                    await DisplayAlert(
+                        "Document Limit Reached",
+                        $"You have reached the limit of {FREE_DOCUMENT_LIMIT} free documents.\n\nUpgrade to Premium for unlimited document storage and all other premium features.",
+                        "OK");
+                    return;
+                }
+            }
+            // ---------------------------
+
             // Show custom modal
             var modal = new Views.Shared.AddDocumentModal();
             await Navigation.PushModalAsync(modal);
@@ -2250,6 +2335,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
+                    if (subscription?.Features?.CanUseCustomTemplates != true)
+                    {
+                        await DisplayAlert(
+                            "Premium Feature",
+                            "Custom document templates are a Premium feature.\n\nUpgrade to Premium for custom templates and all other premium features.",
+                            "OK");
+                        break;
+                    }
                     System.Diagnostics.Debug.WriteLine("[AllItemsPage] Navigating to TemplateListPage");
                     await Navigation.PushAsync(new Views.Templates.TemplateListPage());
                     break;
@@ -2316,6 +2409,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             return "Active";
     }
 
+    private string LocalizeCategory(string? category) =>
+        string.IsNullOrEmpty(category) ? "" : _loc[$"Cat_{category}"];
+
     private string GetCategoryIcon(string category)
     {
         // Return single letter or abbreviation for cleaner look
@@ -2360,7 +2456,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = warranty.Id,
                     Title = warranty.ProductName,
-                    Subtitle = $"{warranty.Category} • {warranty.SerialNumber ?? "No S/N"}",
+                    Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
@@ -2396,7 +2492,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = invoice.Id,
                     Title = invoice.Title,
-                    Subtitle = $"Invoice • {invoice.InvoiceNumber ?? "No Number"}",
+                    Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
@@ -2445,7 +2541,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 {
                     Id = td.Id,
                     Title = td.Title,
-                    Subtitle = $"Custom • {td.TemplateName}",
+                    Subtitle = $"{_loc["Doc_Custom"]} • {td.TemplateName}",
                     DocumentType = "TemplatedDocument",
                     ExpirationDate = expiration,
                     Status = status,
@@ -3074,9 +3170,10 @@ public class DocumentViewModel
     {
         get
         {
+            var loc = LocalizationService.Instance;
             if (ExpirationDate == DateTime.MaxValue)
-                return "No expiration";
-            return $"Expires: {ExpirationDate:MMM dd, yyyy}";
+                return loc["Days_NoExpiration"];
+            return loc.Get("Expiry_Format", ExpirationDate.ToString("dd.MM.yyyy"));
         }
     }
 
@@ -3086,15 +3183,33 @@ public class DocumentViewModel
         {
             if (ExpirationDate == DateTime.MaxValue)
                 return "";
+            var loc = LocalizationService.Instance;
             var days = (ExpirationDate - DateTime.Now).Days;
             if (days < 0)
-                return $"{Math.Abs(days)} days overdue";
+                return loc.Get("Days_Overdue", Math.Abs(days));
             else if (days == 0)
-                return "Expires today";
+                return loc["Days_ExpiresToday"];
             else if (days == 1)
-                return "1 day left";
+                return loc["Days_OneDay"];
             else
-                return $"{days} days left";
+                return loc.Get("Days_Left", days);
+        }
+    }
+
+    // StatusDisplay returns localized string; Status keeps English for color / filter logic
+    public string StatusDisplay
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            return Status.ToLower() switch
+            {
+                "active" => loc["Status_Active"],
+                "expiring" => loc["Status_Expiring"],
+                "expired" => loc["Status_Expired"],
+                "overdue" => loc["Status_Overdue"],
+                _ => Status
+            };
         }
     }
     

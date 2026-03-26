@@ -6,6 +6,7 @@ namespace WarrancyApplication.Views.Shared
     public partial class MainTabbedPage : TabbedPage
     {
         private bool _reauthDialogShowing;
+        private readonly LocalizationService _loc = LocalizationService.Instance;
 
         public MainTabbedPage()
         {
@@ -16,6 +17,20 @@ namespace WarrancyApplication.Views.Shared
             BaseApiClient.ResetAuthRequiredNotification();
 
             AuthenticationService.Instance.AuthRequired += OnAuthRequired;
+
+            _loc.LanguageChanged += ApplyLocalization;
+            ApplyLocalization();
+        }
+
+        private void ApplyLocalization()
+        {
+            if (Children.Count >= 4)
+            {
+                Children[0].Title = _loc["Tab_Home"];
+                Children[1].Title = _loc["Tab_AllItems"];
+                Children[2].Title = _loc["Tab_Inbox"];
+                Children[3].Title = _loc["Tab_Profile"];
+            }
         }
 
         protected override void OnDisappearing()

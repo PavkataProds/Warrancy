@@ -175,7 +175,7 @@
                     <StackLayout Spacing="0">
                         <!-- Details section with better typography -->
                         <StackLayout Padding="16,16,16,12" Spacing="8">
-                            <Label Text="DETAILS" 
+                            <Label x:Name="DetailsHeaderLabel" Text="DETAILS" 
                                    FontSize="11" 
                                    FontAttributes="Bold"
                                    TextColor="#94a3b8" />
@@ -211,7 +211,7 @@
                                 </Border.Shadow>
                                 
                                 <VerticalStackLayout Spacing="8">
-                                    <Label Text="STATUS" 
+                                    <Label x:Name="StatusHeaderLabel" Text="STATUS" 
                                            FontSize="9" 
                                            FontAttributes="Bold"
                                            TextColor="#94a3b8" />
@@ -221,7 +221,7 @@
                                             Padding="10,5"
                                             HorizontalOptions="Start"
                                             BackgroundColor="{Binding StatusBackgroundColor}">
-                                        <Label Text="{Binding Status}" 
+                                        <Label Text="{Binding StatusDisplay}" 
                                                FontSize="12" 
                                                FontAttributes="Bold"
                                                TextColor="{Binding StatusColor}" />
@@ -249,7 +249,7 @@
                                 </Border.Shadow>
                                 
                                 <VerticalStackLayout Spacing="6">
-                                    <Label Text="EXPIRATION" 
+                                    <Label x:Name="ExpirationHeaderLabel" Text="EXPIRATION" 
                                            FontSize="9" 
                                            FontAttributes="Bold"
                                            TextColor="#94a3b8" />
@@ -264,7 +264,7 @@
                         
                         <!-- Document Summary Section -->
                         <StackLayout Padding="16,12,16,16" Spacing="12">
-                            <Label Text="DOCUMENT SUMMARY" 
+                            <Label x:Name="SummaryHeaderLabel" Text="DOCUMENT SUMMARY" 
                                    FontSize="11" 
                                    FontAttributes="Bold"
                                    TextColor="#94a3b8" />
@@ -279,135 +279,7 @@
                                         Spacing="14"
                                         IsVisible="False"
                                         Margin="0,20,0,0">
-                                <Label Text="ATTACHED IMAGE" 
-                                       FontSize="11" 
-                                       FontAttributes="Bold"
-                                       TextColor="#94a3b8" />
-                                
-                                <!-- Image card with glow effect -->
-                                <Border x:Name="DocumentImageBorder"
-                                        StrokeShape="RoundRectangle 18"
-                                        StrokeThickness="2.5"
-                                        HeightRequest="180">
-                                    <Border.Stroke>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
-                                            <GradientStop Color="{StaticResource AddButtonEnd}" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Stroke>
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#1a1040" Offset="0.0" />
-                                            <GradientStop Color="#140c2e" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.Shadow>
-                                        <Shadow Brush="{StaticResource AddButtonStart}" 
-                                                Offset="0,6" 
-                                                Radius="24" 
-                                                Opacity="0.5" />
-                                    </Border.Shadow>
-                                    
-                                    <Grid>
-                                        <Image x:Name="DocumentImage"
-                                               Aspect="AspectFill">
-                                            <Image.Clip>
-                                                <RoundRectangleGeometry Rect="0,0,500,180" CornerRadius="18" />
-                                            </Image.Clip>
-                                        </Image>
-                                        
-                                        <!-- Tap overlay with subtle gradient -->
-                                        <Grid>
-                                            <Grid.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#00000000" Offset="0.0" />
-                                                    <GradientStop Color="#50000000" Offset="1.0" />
-                                                </LinearGradientBrush>
-                                            </Grid.Background>
-                                            
-                                            <!-- Centered message with premium styling -->
-                                            <Border StrokeShape="RoundRectangle 20"
-                                                    StrokeThickness="1.5"
-                                                    Stroke="#40ffffff"
-                                                    Padding="24,12"
-                                                    HorizontalOptions="Center"
-                                                    VerticalOptions="Center">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#50000000" Offset="0.0" />
-                                                        <GradientStop Color="#70000000" Offset="1.0" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                                <Border.Shadow>
-                                                    <Shadow Brush="{StaticResource Black}" 
-                                                            Offset="0,4" 
-                                                            Radius="16" 
-                                                            Opacity="0.7" />
-                                                </Border.Shadow>
-                                                
-                                                <Label Text="Tap to view fullscreen"
-                                                       FontSize="14"
-                                                       FontAttributes="Bold"
-                                                       TextColor="#FFFFFF"
-                                                       HorizontalOptions="Center"
-                                                       VerticalOptions="Center">
-                                                    <Label.Shadow>
-                                                        <Shadow Brush="{StaticResource Black}" 
-                                                                Offset="0,2" 
-                                                                Radius="6" 
-                                                                Opacity="0.8" />
-                                                    </Label.Shadow>
-                                                </Label>
-                                            </Border>
-                                            
-                                            <!-- Download button positioned on image -->
-                                            <Border x:Name="DownloadButton"
-                                                    WidthRequest="40"
-                                                    HeightRequest="40"
-                                                    StrokeShape="RoundRectangle 20"
-                                                    StrokeThickness="2"
-                                                    Stroke="#55ffffff"
-                                                    HorizontalOptions="End"
-                                                    VerticalOptions="Start"
-                                                    Margin="16">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#30ffffff" Offset="0.0" />
-                                                        <GradientStop Color="#20ffffff" Offset="1.0" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                                <Border.Shadow>
-                                                    <Shadow Brush="{StaticResource Black}" 
-                                                            Offset="0,4" 
-                                                            Radius="14" 
-                                                            Opacity="0.5" />
-                                                </Border.Shadow>
-                                                <Border.GestureRecognizers>
-                                                    <TapGestureRecognizer Tapped="OnDownloadImageTapped" />
-                                                </Border.GestureRecognizers>
-                                                
-                                                <!-- Download icon matching close button style -->
-                                                <Path Data="M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"
-                                                      Stroke="#FFFFFF"
-                                                      StrokeThickness="2.5"
-                                                      StrokeLineCap="Round"
-                                                      StrokeLineJoin="Round"
-                                                      HorizontalOptions="Center"
-                                                      VerticalOptions="Center"
-                                                      Aspect="Uniform"
-                                                      HeightRequest="16"
-                                                      WidthRequest="16">
-                                                    <Path.Shadow>
-                                                        <Shadow Brush="{StaticResource Black}" 
-                                                                Offset="0,2" 
-                                                                Radius="4" 
-                                                                Opacity="0.6" />
-                                                    </Path.Shadow>
-                                                </Path>
-                                            </Border>
-                                        </Grid>
-                                    </Grid>
-                                </Border>
+                                <StackLayout x:Name="ImagesContainer" Spacing="12" />
                             </StackLayout>
                             
                             <!-- Document Attachments section -->
@@ -415,7 +287,7 @@
                                         Spacing="14"
                                         IsVisible="False"
                                         Margin="0,20,0,0">
-                                <Label Text="📎 DOCUMENT ATTACHMENTS" 
+                                <Label x:Name="AttachmentsHeaderLabel" Text="📎 DOCUMENT ATTACHMENTS" 
                                        FontSize="11" 
                                        FontAttributes="Bold"
                                        TextColor="#94a3b8" />

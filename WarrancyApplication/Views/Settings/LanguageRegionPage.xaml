@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.LanguageRegionPage"
+             Title="Language"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#0a0e1a">
+
+    <Grid>
+        <!-- Gradient Background -->
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="24">
+
+                <!-- Header Card -->
+                <Border StrokeThickness="1"
+                        Stroke="#2d1f5e"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="24,28">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,10" Radius="28" Opacity="0.35" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#1a1040" Offset="0.4" />
+                            <GradientStop Color="#1e1345" Offset="0.7" />
+                            <GradientStop Color="#150e2b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border Grid.Column="0"
+                                WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22"
+                                BackgroundColor="#30ffffff"
+                                Stroke="#50ffffff"
+                                StrokeThickness="1"
+                                VerticalOptions="Start">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBackClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                                  Fill="#e0e7ff"
+                                  Aspect="Uniform"
+                                  HeightRequest="20" WidthRequest="20"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                            <Label x:Name="PageTitle"
+                                   Text="Language &amp; Region"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="White">
+                                <Label.Shadow>
+                                    <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label x:Name="PageSubtitle"
+                                   Text="Choose your display language"
+                                   FontSize="14"
+                                   TextColor="#a78bfa" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- English Option -->
+                <Border x:Name="EnglishCard"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" Offset="0,4" Radius="12" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnEnglishClicked" />
+                    </Border.GestureRecognizers>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <!-- Flag / icon -->
+                        <Border Grid.Column="0"
+                                WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#312e81" Offset="0.0" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="EN"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="English"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="English (US)"
+                                   FontSize="13"
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Image x:Name="EnglishCheck" Grid.Column="2"
+                               Source="checked.png"
+                               WidthRequest="24" HeightRequest="24"
+                               VerticalOptions="Center"
+                               IsVisible="True" />
+                    </Grid>
+                </Border>
+
+                <!-- Bulgarian Option -->
+                <Border x:Name="BulgarianCard"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource Black}" Offset="0,4" Radius="12" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBulgarianClicked" />
+                    </Border.GestureRecognizers>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <Border Grid.Column="0"
+                                WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#312e81" Offset="0.0" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="БГ"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Български"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label Text="Bulgarian"
+                                   FontSize="13"
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Image x:Name="BulgarianCheck" Grid.Column="2"
+                               Source="checked.png"
+                               WidthRequest="24" HeightRequest="24"
+                               VerticalOptions="Center"
+                               IsVisible="False" />
+                    </Grid>
+                </Border>
+
+                <!-- Hint -->
+                <Label x:Name="RestartHint"
+                       Text="Some changes may require restarting the app."
+                       FontSize="12"
+                       TextColor="#64748b"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       Margin="0,4,0,0" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -39,12 +39,12 @@
                     </Path>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                    <Label Text="Create Invoice" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                    <Label x:Name="PageTitleLabel" Text="Create Invoice" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
                         <Label.Shadow>
                             <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
                         </Label.Shadow>
                     </Label>
-                    <Label Text="Fill in your invoice details" FontSize="12" TextColor="#64748b" />
+                    <Label x:Name="PageSubtitleLabel" Text="Fill in your invoice details" FontSize="12" TextColor="#64748b" />
                 </VerticalStackLayout>
             </Grid>
 
@@ -59,14 +59,14 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Basic Information" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="BasicInfoLabel" Text="Basic Information" FontSize="19" FontAttributes="Bold"
                            TextColor="#818cf8" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
                         </Label.Shadow>
                     </Label>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Title *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TitleFieldLabel" Text="Title *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -82,7 +82,7 @@
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Invoice Number *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="InvoiceNumberFieldLabel" Text="Invoice Number *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -98,7 +98,7 @@
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Status" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="ItemStatusLabel" Text="Status" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -123,7 +123,7 @@
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Payment Method" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="PaymentMethodFieldLabel" Text="Payment Method" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -162,14 +162,14 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Parties" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="InvoicePartiesSectionLabel" Text="Parties" FontSize="19" FontAttributes="Bold"
                            TextColor="#93c5fd" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#3b82f6" Offset="0,0" Radius="12" Opacity="0.7" />
                         </Label.Shadow>
                     </Label>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Supplier / Vendor *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="SupplierFieldLabel" Text="Supplier / Vendor *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -185,7 +185,7 @@
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Customer / Client *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="CustomerFieldLabel" Text="Customer / Client *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -214,7 +214,7 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Amounts" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="AmountsSectionLabel" Text="Amounts" FontSize="19" FontAttributes="Bold"
                            TextColor="#c4b5fd" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#8b5cf6" Offset="0,0" Radius="12" Opacity="0.7" />
@@ -222,7 +222,7 @@
                     </Label>
                     <Grid ColumnDefinitions="*,120" ColumnSpacing="10">
                         <VerticalStackLayout Grid.Column="0" Spacing="6">
-                            <Label Text="Total Amount *" FontSize="12" TextColor="#94a3b8" />
+                            <Label x:Name="TotalAmountFieldLabel" Text="Total Amount *" FontSize="12" TextColor="#94a3b8" />
                             <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                     Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                                 <Border.Background>
@@ -237,7 +237,7 @@
                             </Border>
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="6">
-                            <Label Text="Currency" FontSize="12" TextColor="#94a3b8" />
+                            <Label x:Name="CurrencyLabel" Text="Currency" FontSize="12" TextColor="#94a3b8" />
                             <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                     Stroke="#3d2a6b" Padding="12,0" HeightRequest="48">
                                 <Border.Background>
@@ -265,7 +265,7 @@
                         </VerticalStackLayout>
                     </Grid>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Tax Amount" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TaxAmountLabel" Text="Tax Amount" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -294,14 +294,14 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Dates" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="DatesSectionLabel" Text="Dates" FontSize="19" FontAttributes="Bold"
                            TextColor="#a5b4fc" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
                         </Label.Shadow>
                     </Label>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Issue Date *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="IssueDateFieldLabel" Text="Issue Date *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -313,11 +313,11 @@
                             <DatePicker x:Name="IssueDatePicker"
                                         Date="{x:Static sys:DateTime.Now}"
                                         TextColor="#e0e7ff" BackgroundColor="Transparent"
-                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
+                                        Format="dd.MM.yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Due Date *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="DueDateFieldLabel" Text="Due Date *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -329,11 +329,11 @@
                             <DatePicker x:Name="DueDatePicker"
                                         Date="{x:Static sys:DateTime.Now}"
                                         TextColor="#e0e7ff" BackgroundColor="Transparent"
-                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
+                                        Format="dd.MM.yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Payment Date" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="PaymentDateFieldLabel" Text="Payment Date" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -345,7 +345,7 @@
                             <DatePicker x:Name="PaymentDatePicker"
                                         Date="{x:Static sys:DateTime.Now}"
                                         TextColor="#e0e7ff" BackgroundColor="Transparent"
-                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
+                                        Format="dd.MM.yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
@@ -362,7 +362,7 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Description" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="DescriptionSectionLabel" Text="Description" FontSize="19" FontAttributes="Bold"
                            TextColor="#a5b4fc" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
@@ -397,18 +397,45 @@
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Attachments" FontSize="19" FontAttributes="Bold" TextColor="#a78bfa">
+                        <Label x:Name="AttachmentsSectionLabel" Text="Attachments" FontSize="19" FontAttributes="Bold" TextColor="#a78bfa">
                             <Label.Shadow>
                                 <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
                             </Label.Shadow>
                         </Label>
-                        <Label Text="Photos and documents for your invoice" FontSize="12" TextColor="#64748b" />
+                        <Label x:Name="AttachmentHintLabel" Text="Photos and documents for your invoice" FontSize="12" TextColor="#64748b" />
                     </VerticalStackLayout>
-                    <Border x:Name="ImagePreviewFrame" IsVisible="False"
-                            StrokeShape="RoundRectangle 16" StrokeThickness="1"
-                            Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
-                        <Image x:Name="PreviewImage" Aspect="AspectFill" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="ImagePreviewFrame" IsVisible="False"
+                                StrokeShape="RoundRectangle 16" StrokeThickness="1"
+                                Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
+                            <Image x:Name="PreviewImage" Aspect="AspectFill" />
+                        </Border>
+                        <Border x:Name="RemoveImageButton" IsVisible="False"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2" Stroke="#55ffffff"
+                                WidthRequest="36" HeightRequest="36"
+                                HorizontalOptions="End" VerticalOptions="Start"
+                                Margin="0,8,8,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#30ffffff" Offset="0" />
+                                    <GradientStop Color="#20ffffff" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="14" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
+                                  Stroke="White" StrokeThickness="2.5"
+                                  StrokeLineCap="Round"
+                                  HorizontalOptions="Center" VerticalOptions="Center"
+                                  Aspect="Uniform"
+                                  HeightRequest="14" WidthRequest="14" />
+                        </Border>
+                    </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <Border Grid.Column="0" StrokeShape="RoundRectangle 22"
                                 StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
@@ -466,26 +493,11 @@
                             </Border.GestureRecognizers>
                             <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
                                 <Image Source="attachment.png" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
-                                <Label Text="Add Doc" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="AddDocLabel" Text="Add Doc" FontSize="13" FontAttributes="Bold"
                                        TextColor="#FFFFFF" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
-                    <Border x:Name="RemoveImageButton" IsVisible="False"
-                            StrokeShape="RoundRectangle 22" StrokeThickness="1"
-                            Stroke="#4a1f1f" Padding="0" HeightRequest="48">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2d1515" Offset="0.0" />
-                                <GradientStop Color="#1a0d0d" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Remove Image" FontSize="14" FontAttributes="Bold"
-                               TextColor="#f87171" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
                     <VerticalStackLayout x:Name="DocumentLoadingIndicator" IsVisible="False"
                                         Spacing="8" HorizontalOptions="Center">
                         <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}"
@@ -497,7 +509,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="* Required fields" FontSize="12" TextColor="#4a5568" HorizontalOptions="Center" />
+            <Label x:Name="RequiredFieldsLabel" Text="* Required fields" FontSize="12" TextColor="#4a5568" HorizontalOptions="Center" />
 
             <Border StrokeShape="RoundRectangle 100"
                     StrokeThickness="1.5"

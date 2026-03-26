@@ -42,7 +42,7 @@
 
                <!-- Title -->
                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                   <Label Text="Create Warranty"
+                   <Label x:Name="PageTitleLabel" Text="Create Warranty"
                           FontSize="20"
                           FontAttributes="Bold"
                           TextColor="#c4b5fd">
@@ -50,7 +50,7 @@
                            <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
                        </Label.Shadow>
                    </Label>
-                   <Label Text="Fill in your warranty details"
+                   <Label x:Name="PageSubtitleLabel" Text="Fill in your warranty details"
                           FontSize="12"
                           TextColor="#64748b" />
                </VerticalStackLayout>
@@ -72,7 +72,7 @@
                </Border.Shadow>
 
                <VerticalStackLayout Spacing="14">
-                   <Label Text="Basic Information"
+                   <Label x:Name="BasicInfoLabel" Text="Basic Information"
                           FontSize="19"
                           FontAttributes="Bold"
                           TextColor="#818cf8"
@@ -84,7 +84,7 @@
 
                    <!-- Title -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Title *" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="TitleFieldLabel" Text="Title *" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -108,7 +108,7 @@
 
                    <!-- Product Name -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Product Name *" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="ProductNameFieldLabel" Text="Product Name *" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -132,7 +132,7 @@
 
                    <!-- Serial Number -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Serial Number (Optional)" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="SerialNumberFieldLabel" Text="Serial Number (Optional)" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -156,7 +156,7 @@
 
                    <!-- Category -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Category *" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="CategoryFieldLabel" Text="Category *" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -174,24 +174,13 @@
                                    BackgroundColor="Transparent"
                                    VerticalOptions="Center"
                                    SelectedIndexChanged="OnPickerSelectedIndexChanged">
-                               <Picker.ItemsSource>  
-                                   <x:Array Type="{x:Type x:String}">  
-                                       <x:String>Electronics</x:String>  
-                                       <x:String>Appliances</x:String>  
-                                       <x:String>Fashion</x:String>  
-                                       <x:String>Health</x:String>  
-                                       <x:String>Home</x:String>  
-                                       <x:String>Sports</x:String>  
-                                       <x:String>Other</x:String>  
-                                   </x:Array>  
-                               </Picker.ItemsSource>  
                            </Picker>
                        </Border>
                    </VerticalStackLayout>
 
                    <!-- Store Name -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Store / Retailer (Optional)" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="StoreFieldLabel" Text="Store / Retailer (Optional)" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -231,7 +220,7 @@
                </Border.Shadow>
 
                <VerticalStackLayout Spacing="14">
-                   <Label Text="Warranty Period"
+                   <Label x:Name="WarrantyPeriodLabel" Text="Warranty Period"
                           FontSize="19"
                           FontAttributes="Bold"
                           TextColor="#93c5fd"
@@ -243,7 +232,7 @@
 
                    <!-- Start Date -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Warranty Start Date *" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="WarrantyStartLabel" Text="Warranty Start Date *" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -259,7 +248,7 @@
                                        Date="{x:Static sys:DateTime.Now}"
                                        TextColor="#e0e7ff"
                                        BackgroundColor="Transparent"
-                                       Format="MMM dd, yyyy"
+                                       Format="dd.MM.yyyy"
                                        VerticalOptions="Center"
                                        DateSelected="OnDateSelected" />
                        </Border>
@@ -267,7 +256,7 @@
 
                    <!-- Length -->
                    <VerticalStackLayout Spacing="6">
-                       <Label Text="Warranty Length (months) *" FontSize="12" TextColor="#94a3b8" />
+                       <Label x:Name="WarrantyLengthLabel" Text="Warranty Length (months) *" FontSize="12" TextColor="#94a3b8" />
                        <Border StrokeShape="RoundRectangle 22"
                                StrokeThickness="1"
                                Stroke="#3d2a6b"
@@ -307,7 +296,7 @@
                    <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                </Border.Shadow>
                <VerticalStackLayout Spacing="14">
-                   <Label Text="Notes (Optional)"
+                   <Label x:Name="NotesFieldLabel" Text="Notes (Optional)"
                           FontSize="19"
                           FontAttributes="Bold"
                           TextColor="#a5b4fc"
@@ -354,7 +343,7 @@
 
                <VerticalStackLayout Spacing="14">
                    <VerticalStackLayout Spacing="3">
-                       <Label Text="Attachments"
+                       <Label x:Name="AttachmentsLabel" Text="Attachments"
                               FontSize="19"
                               FontAttributes="Bold"
                               TextColor="#a78bfa">
@@ -362,7 +351,7 @@
                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
                            </Label.Shadow>
                        </Label>
-                       <Label Text="Add photos and files of the product or its warranty document"
+                       <Label x:Name="AttachmentHintLabel" Text="Add photos and files of the product or its warranty document"
                               FontSize="12"
                               TextColor="#64748b" />
                    </VerticalStackLayout>
@@ -475,7 +464,8 @@
                                       WidthRequest="22"
                                       HeightRequest="22"
                                       HorizontalOptions="Center" />
-                               <Label Text="Add Doc"
+                               <Label x:Name="AddDocLabel"
+                                      Text="Add Doc"
                                       FontSize="13"
                                       FontAttributes="Bold"
                                       TextColor="#FFFFFF"
@@ -486,13 +476,11 @@
 
                    <!-- Product Images Section -->
                    <VerticalStackLayout x:Name="ProductImagesSection" IsVisible="False" Spacing="8">
-                       <Label Text="Product Photos" FontSize="14" FontAttributes="Bold" TextColor="#86efac" />
                        <VerticalStackLayout x:Name="ProductImagesList" Spacing="8" />
                    </VerticalStackLayout>
 
                    <!-- Document Images Section -->
                    <VerticalStackLayout x:Name="DocumentImagesSection" IsVisible="False" Spacing="8">
-                       <Label Text="Document Photos" FontSize="14" FontAttributes="Bold" TextColor="#93c5fd" />
                        <VerticalStackLayout x:Name="DocumentImagesList" Spacing="8" />
                    </VerticalStackLayout>
 
@@ -520,7 +508,7 @@
            </Border>
 
            <!-- Required note -->
-           <Label Text="* Required fields"
+           <Label x:Name="RequiredFieldsLabel" Text="* Required fields"
                   FontSize="12"
                   TextColor="#4a5568"
                   HorizontalOptions="Center" />

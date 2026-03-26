@@ -6,6 +6,7 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Templates;
 
@@ -14,10 +15,30 @@ public partial class TemplateBuilderPage : ContentPage
     private List<TemplateField> _fields = new();
     private Guid? _templateId = null;
     private bool _isEditMode = false;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
 
     public TemplateBuilderPage()
     {
         InitializeComponent();
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private void ApplyLocalization()
+    {
+        PageTitle.Text = _isEditMode ? _loc["Builder_EditTitle"] : _loc["Builder_Title"];
+        BuilderSubtitleLabel.Text = _loc["Builder_Subtitle"];
+        TemplateInfoLabel.Text = _loc["Builder_InfoSection"];
+        TemplateNameLabel.Text = _loc["Builder_NameLabel"];
+        TemplateNameEntry.Placeholder = _loc["Builder_NamePlaceholder"];
+        TemplateDescLabel.Text = _loc["Builder_DescLabel"];
+        TemplateDescriptionEditor.Placeholder = _loc["Builder_DescPlaceholder"];
+        TemplateFieldsLabel.Text = _loc["Builder_FieldsSection"];
+        AddFieldLabel.Text = _loc["Builder_AddField"];
+        NoFieldsTitleLabel.Text = _loc["Builder_NoFields"];
+        NoFieldsSubLabel.Text = _loc["Builder_NoFieldsSub"];
+        SaveButtonLabel.Text = _isEditMode ? _loc["Builder_Update"] : _loc["Builder_Save"];
+        UpdateFieldCount();
     }
 
     public TemplateBuilderPage(Guid templateId) : this()
@@ -56,8 +77,8 @@ public partial class TemplateBuilderPage : ContentPage
                 _templateId = template.Id;
                 _isEditMode = true;
                 
-                PageTitle.Text = "Edit Template";
-                SaveButtonLabel.Text = "Update Template";
+                PageTitle.Text = _loc["Builder_EditTitle"];
+                SaveButtonLabel.Text = _loc["Builder_Update"];
                 
                 TemplateNameEntry.Text = template.Name;
                 TemplateDescriptionEditor.Text = template.Description;
@@ -77,15 +98,23 @@ public partial class TemplateBuilderPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateBuilder] Error loading template: {ex.Message}");
-            await DisplayAlert("Error", "Failed to load template.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_LoadError"], _loc["Alert_OK"]);
         }
     }
 
-    private static readonly List<string> _fieldTypeDisplayNames = new()
+    private static readonly List<FieldType> _fieldTypes = new()
     {
-        "Text", "Text Area", "Number", "Date", "Yes/No",
-        "Dropdown", "Email", "Phone", "URL", "Currency",
-        "Image Upload", "File Upload"
+        FieldType.Text, FieldType.TextArea, FieldType.Number, FieldType.Date, FieldType.Boolean,
+        FieldType.Dropdown, FieldType.Email, FieldType.Phone, FieldType.Url, FieldType.Currency,
+        FieldType.Image, FieldType.File
+    };
+
+    private List<string> GetLocalizedFieldTypeNames() => new List<string>
+    {
+        _loc["Builder_Type_Text"], _loc["Builder_Type_TextArea"], _loc["Builder_Type_Number"],
+        _loc["Builder_Type_Date"], _loc["Builder_Type_YesNo"], _loc["Builder_Type_Dropdown"],
+        _loc["Builder_Type_Email"], _loc["Builder_Type_Phone"], _loc["Builder_Type_URL"],
+        _loc["Builder_Type_Currency"], _loc["Builder_Type_ImageUpload"], _loc["Builder_Type_FileUpload"]
     };
 
     private void OnAddFieldClicked(object sender, EventArgs e)
@@ -146,7 +175,7 @@ public partial class TemplateBuilderPage : ContentPage
 
         var fieldNumberLabel = new Label
         {
-            Text = $"Field #{_fields.IndexOf(field) + 1}",
+            Text = _loc.Get("Builder_FieldLabel", _fields.IndexOf(field) + 1),
             FontSize = 13,
             FontAttributes = FontAttributes.Bold,
             TextColor = Color.FromArgb("#c9a84c"),
@@ -156,20 +185,42 @@ public partial class TemplateBuilderPage : ContentPage
 
         var deleteButton = new Border
         {
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            StrokeThickness = 1,
-            Stroke = Color.FromArgb("#40c97070"),
-            BackgroundColor = Color.FromArgb("#18c97070"),
-            WidthRequest = 30,
-            HeightRequest = 30,
-            Content = new Label
+            WidthRequest = 34,
+            HeightRequest = 34,
+            StrokeShape = new RoundRectangle { CornerRadius = 17 },
+            StrokeThickness = 1.5,
+            Stroke = Color.FromArgb("#55ffffff"),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Center,
+            Shadow = new Shadow
             {
-                Text = "✕",
-                FontSize = 13,
-                TextColor = Color.FromArgb("#c97070"),
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
+                Brush = Colors.Black,
+                Offset = new Point(0, 2),
+                Radius = 8,
+                Opacity = 0.4f
             }
+        };
+        deleteButton.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#30ffffff"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#20ffffff"), Offset = 1.0f }
+            }
+        };
+        deleteButton.Content = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 8,8 L 16,16 M 16,8 L 8,16"),
+            Stroke = Colors.White,
+            StrokeThickness = 2.5,
+            StrokeLineCap = PenLineCap.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 12,
+            WidthRequest = 12
         };
         deleteButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -202,7 +253,7 @@ public partial class TemplateBuilderPage : ContentPage
         // ── Field Label entry ──
         mainStack.Children.Add(new Label
         {
-            Text = "Label",
+            Text = _loc["Builder_FieldLabelName"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a")
         });
@@ -210,7 +261,7 @@ public partial class TemplateBuilderPage : ContentPage
         var labelEntry = new Entry
         {
             Text = field.FieldLabel,
-            Placeholder = "Enter field label...",
+            Placeholder = _loc["Builder_FieldPlaceholder"],
             BackgroundColor = Colors.Transparent,
             TextColor = Color.FromArgb("#e8d5a0"),
             PlaceholderColor = Color.FromArgb("#8a7d5a"),
@@ -243,20 +294,20 @@ public partial class TemplateBuilderPage : ContentPage
         var typeStack = new StackLayout { Spacing = 4 };
         typeStack.Children.Add(new Label
         {
-            Text = "Type",
+            Text = _loc["Builder_FieldType"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a")
         });
 
         var typePicker = new Picker
         {
-            ItemsSource = _fieldTypeDisplayNames,
-            SelectedItem = GetFieldTypeDisplay(field.Type),
+            ItemsSource = GetLocalizedFieldTypeNames(),
+            SelectedIndex = _fieldTypes.IndexOf(field.Type),
             TextColor = Color.FromArgb("#e8d5a0"),
             BackgroundColor = Colors.Transparent,
             FontSize = 14,
             TitleColor = Color.FromArgb("#8a7d5a"),
-            Title = "Select type"
+            Title = _loc["Builder_SelectType"]
         };
 
         // Dropdown options container (conditionally visible)
@@ -267,7 +318,7 @@ public partial class TemplateBuilderPage : ContentPage
         };
         dropdownOptionsStack.Children.Add(new Label
         {
-            Text = "Options (comma-separated)",
+            Text = _loc["Builder_OptionsLabel"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a")
         });
@@ -276,7 +327,7 @@ public partial class TemplateBuilderPage : ContentPage
             Text = field.Options?.DropdownValues != null
                 ? string.Join(", ", field.Options.DropdownValues)
                 : "",
-            Placeholder = "Option 1, Option 2, Option 3",
+            Placeholder = _loc["Builder_OptionsPlaceholder"],
             BackgroundColor = Colors.Transparent,
             TextColor = Color.FromArgb("#e8d5a0"),
             PlaceholderColor = Color.FromArgb("#8a7d5a"),
@@ -299,7 +350,7 @@ public partial class TemplateBuilderPage : ContentPage
         {
             if (typePicker.SelectedIndex >= 0)
             {
-                field.Type = ParseFieldType(_fieldTypeDisplayNames[typePicker.SelectedIndex]);
+                field.Type = _fieldTypes[typePicker.SelectedIndex];
                 dropdownOptionsStack.IsVisible = field.Type == FieldType.Dropdown;
 
                 if (field.Type == FieldType.Dropdown && field.Options == null)
@@ -319,7 +370,7 @@ public partial class TemplateBuilderPage : ContentPage
         var requiredStack = new StackLayout { Spacing = 4, VerticalOptions = LayoutOptions.End };
         requiredStack.Children.Add(new Label
         {
-            Text = "Required",
+            Text = _loc["Builder_Required"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a"),
             HorizontalOptions = LayoutOptions.Center
@@ -395,7 +446,7 @@ public partial class TemplateBuilderPage : ContentPage
 
     private void UpdateFieldCount()
     {
-        FieldCountLabel.Text = $"{_fields.Count} field{(_fields.Count == 1 ? "" : "s")}";
+        FieldCountLabel.Text = _fields.Count == 1 ? _loc["Builder_FieldCountSingle"] : _loc.Get("Builder_FieldCount", _fields.Count);
     }
 
     private void UpdateEmptyState()
@@ -408,27 +459,27 @@ public partial class TemplateBuilderPage : ContentPage
         // Validate
         if (string.IsNullOrWhiteSpace(TemplateNameEntry.Text))
         {
-            await DisplayAlert("Validation Error", "Please enter a template name.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ValidationName"], _loc["Alert_OK"]);
             return;
         }
 
         if (_fields.Count == 0)
         {
-            await DisplayAlert("Validation Error", "Please add at least one field.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ValidationField"], _loc["Alert_OK"]);
             return;
         }
 
         try
         {
             SaveButton.IsEnabled = false;
-            SaveButtonLabel.Text = _isEditMode ? "Updating..." : "Saving...";
+            SaveButtonLabel.Text = _isEditMode ? _loc["Builder_Updating"] : _loc["Builder_Saving"];
 
             var authService = Services.AuthenticationService.Instance;
             var userId = await authService.GetUserIdAsync();
             
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "User not authenticated.", "OK");
+                await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ErrorAuth"], _loc["Alert_OK"]);
                 return;
             }
 
@@ -452,7 +503,7 @@ public partial class TemplateBuilderPage : ContentPage
                 var success = await TemplateRepository.UpdateTemplateAsync(template, userId.Value);
                 if (success)
                 {
-                    await DisplayAlert("Success", "Template updated successfully!", "OK");
+                    await DisplayAlert(_loc["Alert_Success"], _loc["Builder_UpdatedSuccess"], _loc["Alert_OK"]);
                     await Navigation.PopAsync();
                 }
             }
@@ -461,7 +512,7 @@ public partial class TemplateBuilderPage : ContentPage
                 var created = await TemplateRepository.AddTemplateAsync(template, userId.Value);
                 if (created != null)
                 {
-                    await DisplayAlert("Success", "Template created successfully!", "OK");
+                    await DisplayAlert(_loc["Alert_Success"], _loc["Builder_CreatedSuccess"], _loc["Alert_OK"]);
                     await Navigation.PopAsync();
                 }
             }
@@ -469,12 +520,12 @@ public partial class TemplateBuilderPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateBuilder] Error saving template: {ex.Message}");
-            await DisplayAlert("Error", $"Failed to save template: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Builder_SaveError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {
             SaveButton.IsEnabled = true;
-            SaveButtonLabel.Text = _isEditMode ? "Update Template" : "Save Template";
+            SaveButtonLabel.Text = _isEditMode ? _loc["Builder_Update"] : _loc["Builder_Save"];
         }
     }
 
@@ -485,10 +536,10 @@ public partial class TemplateBuilderPage : ContentPage
         if (hasChanges)
         {
             var confirm = await DisplayAlert(
-                "Discard Changes",
-                "Are you sure you want to discard your changes?",
-                "Discard",
-                "Continue Editing");
+                _loc["Builder_DiscardTitle"],
+                _loc["Builder_DiscardMsg"],
+                _loc["Builder_Discard"],
+                _loc["Builder_ContinueEditing"]);
 
             if (!confirm) return;
         }
@@ -503,10 +554,10 @@ public partial class TemplateBuilderPage : ContentPage
         if (hasChanges)
         {
             var confirm = await DisplayAlert(
-                "Discard Changes",
-                "Are you sure you want to discard your changes?",
-                "Discard",
-                "Continue Editing");
+                _loc["Builder_DiscardTitle"],
+                _loc["Builder_DiscardMsg"],
+                _loc["Builder_Discard"],
+                _loc["Builder_ContinueEditing"]);
 
             if (!confirm) return;
         }

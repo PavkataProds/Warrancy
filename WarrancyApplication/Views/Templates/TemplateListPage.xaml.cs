@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.Maui.Controls;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
+using WarrancyApplication.Services;
 using WarrancyApplication.Views.Add;
 
 namespace WarrancyApplication.Views.Templates;
@@ -15,6 +16,7 @@ public partial class TemplateListPage : ContentPage
     private ObservableCollection<DocumentTemplate> _filteredTemplates = new();
     private bool _isRefreshing;
     private bool _hasLoadedOnce;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     public ObservableCollection<DocumentTemplate> FilteredTemplates => _filteredTemplates;
     
     public bool IsRefreshing
@@ -32,8 +34,24 @@ public partial class TemplateListPage : ContentPage
         InitializeComponent();
         BindingContext = this;
         
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+        
         // Subscribe to template repository changes
         TemplateRepository.Templates.CollectionChanged += OnTemplatesCollectionChanged;
+    }
+
+    private void ApplyLocalization()
+    {
+        TitleLabel.Text = _loc["Template_Title"];
+        SubtitleLabel.Text = _loc["Template_SubtitleDefault"];
+        SearchEntry.Placeholder = _loc["Template_Search"];
+        NoTemplatesTitleLabel.Text = _loc["Template_NoTemplates"];
+        NoTemplatesSubLabel.Text = _loc["Template_NoTemplatesSub"];
+        PremiumBadgeLabel.Text = _loc["Template_PremiumBadge"];
+        // Refresh bindings to update FieldCountText for current language
+        TemplatesCollectionView.ItemsSource = null;
+        TemplatesCollectionView.ItemsSource = FilteredTemplates;
     }
 
     protected override async void OnAppearing()
@@ -92,9 +110,9 @@ public partial class TemplateListPage : ContentPage
                 {
                     if (SubtitleLabel != null)
                     {
-                        SubtitleLabel.Text = _allTemplates.Count == 0 
-                            ? "Create your first custom template" 
-                            : $"{_allTemplates.Count} template{(_allTemplates.Count == 1 ? "" : "s")}";
+                        SubtitleLabel.Text = _allTemplates.Count == 0
+                            ? _loc["Template_FirstCreate"]
+                            : _allTemplates.Count == 1 ? _loc["Template_CountSingle"] : _loc.Get("Template_Count", _allTemplates.Count);
                     }
                 });
             }
@@ -102,7 +120,7 @@ public partial class TemplateListPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error loading templates: {ex.Message}");
-            await DisplayAlert("Error", "Failed to load templates. Please try again.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Template_LoadError"], _loc["Alert_OK"]);
         }
         finally
         {
@@ -178,124 +196,53 @@ public partial class TemplateListPage : ContentPage
         }
     }
 
-    private DocumentTemplate? _menuTemplate;
-
     private async void OnTemplateMenuTapped(object sender, EventArgs e)
     {
         if (sender is Border border && border.BindingContext is DocumentTemplate template)
         {
             Debug.WriteLine($"[TemplateListPage] Menu tapped for template: {template.Name}");
-            _menuTemplate = template;
-            
-            // Set title
-            MenuTitleLabel.Text = template.Name;
-            MenuSubtitleLabel.Text = "Choose an action";
-            
-            // Show overlay with animation
-            MenuOverlay.IsVisible = true;
-            MenuOverlay.Opacity = 0;
-            MenuCard.Opacity = 0;
-            MenuCard.TranslationY = 40;
-            
-            await Task.WhenAll(
-                MenuOverlay.FadeTo(1, 200, Easing.CubicOut),
-                MenuCard.FadeTo(1, 250, Easing.CubicOut),
-                MenuCard.TranslateTo(0, 0, 250, Easing.CubicOut)
-            );
-        }
-    }
 
-    private async Task HideMenuOverlay()
-    {
-        await Task.WhenAll(
-            MenuOverlay.FadeTo(0, 150, Easing.CubicIn),
-            MenuCard.FadeTo(0, 150, Easing.CubicIn),
-            MenuCard.TranslateTo(0, 20, 150, Easing.CubicIn)
-        );
-        MenuOverlay.IsVisible = false;
-        _menuTemplate = null;
-    }
+            var action = await DisplayActionSheet(template.Name, _loc["Template_Cancel"], null,
+                _loc["Template_EditTemplate"], _loc["Template_Duplicate"],
+                _loc["Template_CreateDocument"], _loc["Template_Delete"]);
 
-    private async void OnMenuOverlayDismiss(object sender, EventArgs e)
-    {
-        await HideMenuOverlay();
-    }
-
-    private async void OnMenuEditTapped(object sender, EventArgs e)
-    {
-        var template = _menuTemplate;
-        await HideMenuOverlay();
-        if (template == null) return;
-        
-        try
-        {
-            await Navigation.PushAsync(new TemplateBuilderPage(template.Id));
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TemplateListPage] Error editing template: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
-        }
-    }
-
-    private async void OnMenuDuplicateTapped(object sender, EventArgs e)
-    {
-        var template = _menuTemplate;
-        await HideMenuOverlay();
-        if (template == null) return;
-        
-        try
-        {
-            var authService = Services.AuthenticationService.Instance;
-            var userId = await authService.GetUserIdAsync();
-            if (!userId.HasValue) return;
-            await DuplicateTemplateAsync(template, userId.Value);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TemplateListPage] Error duplicating template: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
-        }
-    }
-
-    private async void OnMenuCreateDocTapped(object sender, EventArgs e)
-    {
-        var template = _menuTemplate;
-        await HideMenuOverlay();
-        if (template == null) return;
-        
-        try
-        {
-            await Navigation.PushAsync(new AddTemplatedDocumentPage(template, async (doc) =>
+            if (action == _loc["Template_EditTemplate"])
             {
-                var success = await TemplatedDocumentRepository.AddTemplatedDocumentAsync(doc);
-                return success;
-            }));
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TemplateListPage] Error creating document: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
-        }
-    }
-
-    private async void OnMenuDeleteTapped(object sender, EventArgs e)
-    {
-        var template = _menuTemplate;
-        await HideMenuOverlay();
-        if (template == null) return;
-        
-        try
-        {
-            var authService = Services.AuthenticationService.Instance;
-            var userId = await authService.GetUserIdAsync();
-            if (!userId.HasValue) return;
-            await DeleteTemplateAsync(template, userId.Value);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TemplateListPage] Error deleting template: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
+                try { await Navigation.PushAsync(new TemplateBuilderPage(template.Id)); }
+                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+            }
+            else if (action == _loc["Template_Duplicate"])
+            {
+                try
+                {
+                    var authService = Services.AuthenticationService.Instance;
+                    var userId = await authService.GetUserIdAsync();
+                    if (userId.HasValue) await DuplicateTemplateAsync(template, userId.Value);
+                }
+                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+            }
+            else if (action == _loc["Template_CreateDocument"])
+            {
+                try
+                {
+                    await Navigation.PushAsync(new AddTemplatedDocumentPage(template, async (doc) =>
+                    {
+                        var success = await TemplatedDocumentRepository.AddTemplatedDocumentAsync(doc);
+                        return success;
+                    }));
+                }
+                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+            }
+            else if (action == _loc["Template_Delete"])
+            {
+                try
+                {
+                    var authService = Services.AuthenticationService.Instance;
+                    var userId = await authService.GetUserIdAsync();
+                    if (userId.HasValue) await DeleteTemplateAsync(template, userId.Value);
+                }
+                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+            }
         }
     }
 
@@ -311,14 +258,14 @@ public partial class TemplateListPage : ContentPage
             if (duplicated != null)
             {
                 Debug.WriteLine($"[TemplateListPage] Template duplicated successfully: {duplicated.Name}");
-                await DisplayAlert("Success", $"Template '{template.Name}' duplicated successfully!", "OK");
+                await DisplayAlert(_loc["Alert_Success"], _loc.Get("Template_DuplicateSuccess", template.Name), _loc["Alert_OK"]);
                 await LoadTemplatesAsync();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error duplicating template: {ex.Message}");
-            await DisplayAlert("Error", $"Failed to duplicate template: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Template_DuplicateError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {
@@ -329,10 +276,10 @@ public partial class TemplateListPage : ContentPage
     private async Task DeleteTemplateAsync(DocumentTemplate template, Guid userId)
     {
         var confirm = await DisplayAlert(
-            "Delete Template",
-            $"Are you sure you want to delete '{template.Name}'? This action cannot be undone.",
-            "Delete",
-            "Cancel");
+            _loc["Template_DeleteTitle"],
+            _loc.Get("Template_DeleteConfirmMsg", template.Name),
+            _loc["Alert_Delete"],
+            _loc["Alert_Cancel"]);
 
         if (!confirm) return;
 
@@ -346,14 +293,14 @@ public partial class TemplateListPage : ContentPage
             if (success)
             {
                 Debug.WriteLine($"[TemplateListPage] Template deleted successfully");
-                await DisplayAlert("Success", "Template deleted successfully!", "OK");
+                await DisplayAlert(_loc["Alert_Success"], _loc["Template_DeletedSuccess"], _loc["Alert_OK"]);
                 await LoadTemplatesAsync();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error deleting template: {ex.Message}");
-            await DisplayAlert("Error", $"Failed to delete template: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Template_DeleteError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {

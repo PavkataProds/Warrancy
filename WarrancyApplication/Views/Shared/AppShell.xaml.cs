@@ -9,6 +9,7 @@ namespace WarrancyApplication.Views.Shared
     public partial class AppShell : Shell
     {
         private bool _reauthDialogShowing;
+        private readonly LocalizationService _loc = LocalizationService.Instance;
 
         public AppShell()
         {
@@ -22,6 +23,16 @@ namespace WarrancyApplication.Views.Shared
             BaseApiClient.ResetAuthRequiredNotification();
 
             AuthenticationService.Instance.AuthRequired += OnAuthRequired;
+            _loc.LanguageChanged += ApplyLocalization;
+            ApplyLocalization();
+        }
+
+        private void ApplyLocalization()
+        {
+            HomeTab.Title = _loc["Tab_Home"];
+            AllItemsTab.Title = _loc["Tab_AllItems"];
+            InboxTab.Title = _loc["Tab_Inbox"];
+            ProfileTab.Title = _loc["Tab_Profile"];
         }
 
         private void RegisterRoutes()

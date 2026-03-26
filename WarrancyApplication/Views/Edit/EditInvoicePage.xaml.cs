@@ -60,6 +60,17 @@ public partial class EditInvoicePage : ContentPage
         IssueDatePicker.DateSelected += OnFieldChanged;
         DueDatePicker.DateSelected += OnFieldChanged;
         PaymentDatePicker.DateSelected += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_EditInvoice"];
+        SaveButtonLabel.Text = loc["Form_UpdateInvoice"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_InvoiceTitle"];
+        InvoiceNumberEntry.Placeholder = loc["Form_Placeholder_InvoiceRef"];
+        SupplierNameEntry.Placeholder = loc["Form_Placeholder_Supplier"];
+        CustomerNameEntry.Placeholder = loc["Form_Placeholder_Customer"];
+        TotalAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
+        TaxAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
     }
 
     protected override void OnAppearing()
@@ -102,11 +113,12 @@ public partial class EditInvoicePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = Services.LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
             await DiscardChanges();
@@ -314,6 +326,7 @@ public partial class EditInvoicePage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -336,6 +349,7 @@ public partial class EditInvoicePage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();

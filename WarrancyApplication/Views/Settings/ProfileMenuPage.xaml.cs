@@ -78,13 +78,55 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         _subscriptionApiClient = new SubscriptionApiClient();
         BindingContext = this;
         LoadUserProfile();
+
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
+    private void ApplyLocalization()
+    {
+        SettingsLabel.Text = _loc["Profile_AppSettings"];
+        MembershipLabel.Text = _loc["Profile_Subscription"];
+        MembershipSubLabel.Text = _loc["Profile_ManageSubLong"];
+        NotificationsLabel.Text = _loc["Profile_Notifications"];
+        NotificationsSubLabel.Text = _loc["Profile_ManageAlerts"];
+        LanguageLabel.Text = _loc["Profile_Language"];
+        LanguageSubLabel.Text = _loc["Profile_LanguageSub"];
+        StorageMenuLabel.Text = _loc["Profile_Storage"];
+        StorageMenuSubLabel.Text = _loc["Profile_ManageData"];
+        HelpSupportLabel.Text = _loc["Profile_HelpSupport"];
+        HelpCenterLabel.Text = _loc["Profile_HelpCenter"];
+        HelpCenterSubLabel.Text = _loc["Profile_HelpSub"];
+        AboutLabel.Text = _loc["Profile_About"];
+        AboutSubLabel.Text = _loc["Profile_AboutSub"];
+        TermsLabel.Text = _loc["Profile_Terms"];
+        TermsSubLabel.Text = _loc["Profile_TermsSub"];
+        PrivacyLabel.Text = _loc["Profile_Privacy"];
+        PrivacySubLabel.Text = _loc["Profile_PrivacySub"];
+        SignOutLabel.Text = _loc["Profile_SignOut"];
+
+        FreePlanBadgeLabel.Text = _loc["Profile_FreeBadge"];
+        PremiumBadgeLabel.Text = _loc["Profile_PremiumBadge"];
+        UpgradeToPremiumLabel.Text = _loc["Profile_UpgradeToPremium"];
+        UnlockFeaturesLabel.Text = _loc["Profile_UnlockFeatures"];
+        Feature_AIScanLabel.Text = _loc["Profile_FeatureAIScanning"];
+        Feature_TemplatesLabel.Text = _loc["Profile_FeatureTemplates"];
+        Feature_StorageLabel.Text = _loc["Profile_FeatureStorage"];
+        Feature_AdFreeLabel.Text = _loc["Profile_FeatureAdFree"];
+        Feature_SupportLabel.Text = _loc["Profile_FeatureSupport"];
+        UpgradeNowLabel.Text = _loc["Profile_UpgradeNow"];
+        SupportTicketHeaderLabel.Text = _loc["Profile_SupportTicket"];
+        SupportMessageEditor.Placeholder = _loc["Profile_SupportHint"];
+        SubmitTicketLabel.Text = _loc["Profile_SubmitTicket"];
+        VersionLabel.Text = string.Format(_loc["Profile_Version"], AppVersion);
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         // Refresh subscription status every time the page appears
-        // (e.g., returning from SubscriptionTestPage after granting/removing PRO)
         await LoadSubscriptionStatusAsync();
     }
 
@@ -190,19 +232,19 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 return;
             }
             
-            var action = await DisplayActionSheet("Edit Profile", "Cancel", null, "Change Display Name", "Change Profile Photo", "Delete Account");
+            var action = await DisplayActionSheet(_loc["EditProfile_Title"], _loc["EditProfile_Cancel"], null, _loc["EditProfile_ChangeName"], _loc["EditProfile_ChangePhoto"], _loc["EditProfile_DeleteAccount"]);
 
             switch (action)
             {
-                case "Change Display Name":
+                case string s when s == _loc["EditProfile_ChangeName"]:
                     await EditDisplayName();
                     break;
 
-                case "Change Profile Photo":
+                case string s when s == _loc["EditProfile_ChangePhoto"]:
                     await OpenAvatarPicker();
                     break;
 
-                case "Delete Account":
+                case string s when s == _loc["EditProfile_DeleteAccount"]:
                     await DeleteAccountWithConfirmation();
                     break;
             }
@@ -464,6 +506,28 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #region Subscription Management
 
+    private bool _premiumAnimating = false;
+
+    private async void OnTogglePremiumExpanded(object sender, EventArgs e)
+    {
+        if (_premiumAnimating) return;
+        _premiumAnimating = true;
+
+        if (PremiumExpandedSection.Opacity < 0.5)
+        {
+            PremiumExpandedSection.IsVisible = true;
+            PremiumExpandedSection.Opacity = 0;
+            await PremiumExpandedSection.FadeTo(1, 250, Easing.CubicOut);
+        }
+        else
+        {
+            await PremiumExpandedSection.FadeTo(0, 180, Easing.CubicIn);
+            PremiumExpandedSection.IsVisible = false;
+        }
+
+        _premiumAnimating = false;
+    }
+
     private async void OnUpgradeCardClicked(object sender, EventArgs e)
     {
         try
@@ -588,27 +652,28 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnLanguageClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Language & Region", 
-            "Language settings coming soon!\n\n" +
-            "Features in development:\n" +
-            "� Multiple language support\n" +
-            "� Date format preferences\n" +
-            "� Currency settings\n" +
-            "� Time zone configuration", 
-            "OK");
+        try
+        {
+            await Navigation.PushAsync(new LanguageRegionPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to LanguageRegionPage: {ex.Message}");
+            await DisplayAlert("Error", "Could not open language settings.", "OK");
+        }
     }
 
     private async void OnStorageClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Storage & Data", 
-            "Storage management coming soon!\n\n" +
-            "Features in development:\n" +
-            "� Storage usage analytics\n" +
-            "� Cache management\n" +
-            "� Automatic backup\n" +
-            "� Offline data sync\n" +
-            "� Export documents", 
-            "OK");
+        try
+        {
+            await Navigation.PushAsync(new StorageDataPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to StorageDataPage: {ex.Message}");
+            await DisplayAlert("Error", "Could not open storage settings.", "OK");
+        }
     }
 
     #endregion
@@ -630,42 +695,148 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnHelpClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Help Center", 
-            "Help center coming soon!\n\n" +
-            "Resources in development:\n" +
-            "� Getting started guide\n" +
-            "� Video tutorials\n" +
-            "� FAQs\n" +
-            "� Troubleshooting tips\n" +
-            "� User documentation", 
-            "OK");
+        await Navigation.PushAsync(new HelpPage());
     }
 
-    private async void OnContactClicked(object sender, EventArgs e)
+    // TODO: Replace with the real support email address before shipping
+    private const string SupportEmail = "support@warrancy.app";
+    private const string SupportLastTicketKey = "support_last_ticket_";
+    // Anti-spam: one ticket per 24 hours per account
+    private static readonly TimeSpan SupportCooldown = TimeSpan.FromHours(24);
+
+    private bool _isSupportExpanded = false;
+    public bool IsSupportExpanded
     {
-        await DisplayAlert("Contact Support", 
-            "Contact support coming soon!\n\n" +
-            "Support channels in development:\n" +
-            "� Email support\n" +
-            "� Live chat\n" +
-            "� Phone support\n" +
-            "� Submit ticket\n" +
-            "� Community forum", 
-            "OK");
+        get => _isSupportExpanded;
+        set { _isSupportExpanded = value; OnPropertyChanged(nameof(IsSupportExpanded)); }
+    }
+
+    private bool _supportAnimating = false;
+
+    private async void OnToggleSupportExpanded(object sender, EventArgs e)
+    {
+        if (_supportAnimating) return;
+        _supportAnimating = true;
+
+        if (!IsSupportExpanded)
+        {
+            // Expand: make visible first (at opacity 0), then fade in
+            IsSupportExpanded = true;
+            SupportExpandedSection.IsVisible = true;
+            SupportExpandedSection.Opacity = 0;
+            await SupportExpandedSection.FadeTo(1, 250, Easing.CubicOut);
+        }
+        else
+        {
+            // Collapse: fade out, then hide
+            await SupportExpandedSection.FadeTo(0, 180, Easing.CubicIn);
+            SupportExpandedSection.IsVisible = false;
+            IsSupportExpanded = false;
+        }
+
+        _supportAnimating = false;
+    }
+
+    private void OnSupportMessageChanged(object sender, TextChangedEventArgs e)
+    {
+        var length = e.NewTextValue?.Length ?? 0;
+        CharCountLabel.Text = $"{length} / 100";
+        CharCountLabel.TextColor = length >= 90
+            ? Color.FromArgb("#a855f7")
+            : Color.FromArgb("#4a3a6a");
+    }
+
+    private async void OnSendSupportTicketClicked(object sender, EventArgs e)
+    {
+        var message = SupportMessageEditor.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            await SupportMessageEditor.TranslateTo(-8, 0, 60);
+            await SupportMessageEditor.TranslateTo(8, 0, 60);
+            await SupportMessageEditor.TranslateTo(-4, 0, 50);
+            await SupportMessageEditor.TranslateTo(0, 0, 50);
+            await DisplayAlert("Empty Message", "Please write something before submitting.", "OK");
+            return;
+        }
+
+        // Anti-spam: check cooldown
+        var cooldownKey = SupportLastTicketKey + UserEmail;
+        var lastTicketTicks = Preferences.Get(cooldownKey, 0L);
+        if (lastTicketTicks > 0)
+        {
+            var lastTicket = new DateTime(lastTicketTicks, DateTimeKind.Utc);
+            var remaining = SupportCooldown - (DateTime.UtcNow - lastTicket);
+            if (remaining > TimeSpan.Zero)
+            {
+                var hours = (int)remaining.TotalHours;
+                var minutes = remaining.Minutes;
+                var waitMsg = hours > 0
+                    ? $"{hours}h {minutes}m"
+                    : $"{minutes} minute{(minutes != 1 ? "s" : "")}"
+;
+                await DisplayAlert("Please Wait",
+                    $"You already submitted a ticket recently.\nYou can send another in {waitMsg}.",
+                    "OK");
+                return;
+            }
+        }
+
+        await SendTicketButton.ScaleTo(0.95, 80);
+        await SendTicketButton.ScaleTo(1.0, 80);
+
+        var subject = Uri.EscapeDataString($"[Warrancy Ticket] from {UserName}");
+        var body = Uri.EscapeDataString(
+            $"Name:     {UserName}\n" +
+            $"Email:    {UserEmail}\n" +
+            $"Version:  {AppVersion}\n" +
+            $"Platform: {DeviceInfo.Platform} {DeviceInfo.VersionString}\n" +
+            $"\n---\n\n{message}");
+
+        var mailUri = new Uri($"mailto:{SupportEmail}?subject={subject}&body={body}");
+
+        try
+        {
+            if (await Launcher.CanOpenAsync(mailUri))
+            {
+                await Launcher.OpenAsync(mailUri);
+                // Record submission time for anti-spam
+                Preferences.Set(cooldownKey, DateTime.UtcNow.Ticks);
+                SupportMessageEditor.Text = string.Empty;
+                // Collapse the card
+                await SupportExpandedSection.FadeTo(0, 180, Easing.CubicIn);
+                SupportExpandedSection.IsVisible = false;
+                IsSupportExpanded = false;
+                await DisplayAlert("Ticket Submitted",
+                    "Your mail app has been opened with your message pre-filled. Just hit Send!",
+                    "OK");
+            }
+            else
+            {
+                await DisplayAlert("No Mail App Found",
+                    $"You can reach us directly at:\n\n{SupportEmail}",
+                    "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Support ticket error: {ex.Message}");
+            await DisplayAlert("Oops", "Something went wrong. Please try again or email us directly.", "OK");
+        }
     }
 
     private async void OnAboutClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("About Warrancy", 
-            $"Warrancy v{AppVersion}\n\n" +
-            "Modern Document Management\n" +
-            "Built with .NET MAUI\n" +
-            "Powered by Azure Cloud\n\n" +
-            "� 2024 Warrancy Team\n\n" +
-            "Terms of Service\n" +
-            "Privacy Policy\n" +
-            "Open Source Licenses", 
-            "OK");
+        await Navigation.PushAsync(new AboutUsPage());
+    }
+
+    private async void OnTermsClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new TermsOfServicePage());
+    }
+
+    private async void OnPrivacyClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new PrivacyPolicyPage());
     }
 
     #endregion
@@ -674,7 +845,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async void OnSignOutClicked(object sender, EventArgs e)
     {
-        var confirm = await DisplayAlert("Sign Out", "Are you sure you want to sign out?", "Sign Out", "Cancel");
+        var confirm = await DisplayAlert(_loc["Profile_SignOut"], _loc["Profile_SignOutConfirm"], _loc["Profile_SignOut"], _loc["Alert_Cancel"]);
 
         if (confirm)
         {

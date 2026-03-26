@@ -75,7 +75,7 @@
 
             <!-- Page title -->
             <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" Spacing="10">
-                <Label Text="Go Beyond Limits"
+                <Label x:Name="TitleLabel" Text="Go Beyond Limits"
                        FontSize="24"
                        FontAttributes="Bold"
                        TextColor="#f0d060"
@@ -123,14 +123,14 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <VerticalStackLayout Spacing="5" VerticalOptions="Start">
-                            <Label Text="Free" FontSize="17" FontAttributes="Bold" TextColor="#6b6580" HorizontalOptions="Center" />
+                            <Label x:Name="FreePlanNameLabel" Text="Free" FontSize="17" FontAttributes="Bold" TextColor="#6b6580" HorizontalOptions="Center" />
                             <HorizontalStackLayout HorizontalOptions="Center" Spacing="0">
                                 <Label Text="0" FontSize="33" FontAttributes="Bold" TextColor="#9490a5" />
                                 <Label Text="$" FontSize="15" TextColor="#6b6580" VerticalOptions="End" Margin="1,0,0,5" />
                             </HorizontalStackLayout>
-                            <Label Text="per month" FontSize="11" TextColor="#4e4968" HorizontalOptions="Center" Margin="0,-4,0,0" />
+                            <Label x:Name="FreePerMonthLabel" Text="per month" FontSize="11" TextColor="#4e4968" HorizontalOptions="Center" Margin="0,-4,0,0" />
                             <BoxView HeightRequest="1" Margin="0,5" Color="#2a2340" Opacity="0.4" />
-                            <Label Text="0.00$/year" FontSize="11" TextColor="#5e5878" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                            <Label x:Name="FreeYearlyLabel" Text="0.00€/year" FontSize="11" TextColor="#5e5878" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -159,12 +159,12 @@
                         </Border.Shadow>
                         <Grid>
                             <VerticalStackLayout Spacing="5" VerticalOptions="Start">
-                                <Label Text="Premium" FontSize="17" FontAttributes="Bold" TextColor="#d4b85c" HorizontalOptions="Center" />
+                                <Label x:Name="PremiumPlanNameLabel" Text="Premium" FontSize="17" FontAttributes="Bold" TextColor="#d4b85c" HorizontalOptions="Center" />
                                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="0">
-                                    <Label Text="4.99" FontSize="33" FontAttributes="Bold" TextColor="#d4b85c" />
-                                    <Label Text="$" FontSize="15" TextColor="#d4b85c" VerticalOptions="End" Margin="1,0,0,5" />
+                                    <Label Text="3.99" FontSize="33" FontAttributes="Bold" TextColor="#d4b85c" />
+                                    <Label Text="€" FontSize="15" TextColor="#d4b85c" VerticalOptions="End" Margin="1,0,0,5" />
                                 </HorizontalStackLayout>
-                                <Label Text="per month" FontSize="11" TextColor="#a89550" HorizontalOptions="Center" Margin="0,-4,0,0" />
+                                <Label x:Name="PremiumPerMonthLabel" Text="per month" FontSize="11" TextColor="#a89550" HorizontalOptions="Center" Margin="0,-4,0,0" />
                                 <BoxView HeightRequest="1" Margin="0,5" Opacity="0.3">
                                     <BoxView.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -174,7 +174,7 @@
                                         </LinearGradientBrush>
                                     </BoxView.Background>
                                 </BoxView>
-                                <Label Text="or 49.99$/year (save 17%)" FontSize="10" TextColor="#a08a4e" HorizontalOptions="Center" />
+                                <Label x:Name="PremiumYearlyLabel" Text="or 38.99€/year (save 18%)" FontSize="10" TextColor="#a08a4e" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -209,9 +209,9 @@
                                     <GradientStop Color="#18132a" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Grid.Background>
-                            <Label Grid.Column="0" Text="Feature" FontSize="12" FontAttributes="Bold" TextColor="#8a8098" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Free" FontSize="12" FontAttributes="Bold" TextColor="#6b6580" HorizontalOptions="Center" />
-                            <Label Grid.Column="2" Text="Premium" FontSize="12" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" />
+                            <Label x:Name="TableFeatureLabel" Grid.Column="0" Text="Feature" FontSize="12" FontAttributes="Bold" TextColor="#8a8098" VerticalOptions="Center" />
+                            <Label x:Name="TableFreeLabel" Grid.Column="1" Text="Free" FontSize="12" FontAttributes="Bold" TextColor="#6b6580" HorizontalOptions="Center" />
+                            <Label x:Name="TablePremiumLabel" Grid.Column="2" Text="Premium" FontSize="12" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" />
                         </Grid>
 
                         <!-- Gold divider -->
@@ -227,23 +227,23 @@
 
                         <!-- Row: Documents -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#110e1c">
-                            <Label Grid.Column="0" Text="Documents" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="50" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label x:Name="RowDocumentsLabel" Grid.Column="0" Text="Documents" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="5" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="Unlimited" FontSize="13" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
                         <BoxView HeightRequest="0.5" Color="#1e1935" />
 
                         <!-- Row: Cloud Storage -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#0f0c19">
-                            <Label Grid.Column="0" Text="Cloud Storage" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="100 MB" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label x:Name="RowStorageLabel" Grid.Column="0" Text="Cloud Storage" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="25 MB" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="Unlimited" FontSize="13" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
                         <BoxView HeightRequest="0.5" Color="#1e1935" />
 
                         <!-- Row: OCR Scanning -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#110e1c">
-                            <Label Grid.Column="0" Text="AI Scanning" FontSize="12" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label x:Name="RowAIScanLabel" Grid.Column="0" Text="AI Scanning" FontSize="12" TextColor="#b8b0c8" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="3 scans" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="Unlimited" FontSize="13" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
@@ -251,7 +251,7 @@
 
                         <!-- Row: Template Library -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#0f0c19">
-                            <Label Grid.Column="0" Text="Templates" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label x:Name="RowTemplatesLabel" Grid.Column="0" Text="Templates" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="—" FontSize="14" TextColor="#3d3855" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="Unlimited" FontSize="13" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
@@ -259,7 +259,7 @@
 
                         <!-- Row: Ad-Free -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#110e1c">
-                            <Label Grid.Column="0" Text="Ad-Free" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label x:Name="RowAdFreeLabel" Grid.Column="0" Text="Ad-Free" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="—" FontSize="14" TextColor="#3d3855" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
@@ -267,7 +267,7 @@
 
                         <!-- Row: Priority Support -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#0f0c19">
-                            <Label Grid.Column="0" Text="Priority Support" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
+                            <Label x:Name="RowSupportLabel" Grid.Column="0" Text="Priority Support" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="—" FontSize="14" TextColor="#3d3855" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
@@ -310,7 +310,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnUpgradeToPremiumClicked" />
                     </Border.GestureRecognizers>
-                    <Label Text="Upgrade to Premium — 4.99$/month"
+                    <Label x:Name="CTALabel" Text="Upgrade to Premium — 3.99€/month"
                            FontSize="16"
                            FontAttributes="Bold"
                            TextColor="#1a150a"
@@ -324,15 +324,15 @@
 
                 <!-- Restore / Terms row -->
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="14">
-                    <Label Text="Restore Purchase" FontSize="11" TextColor="#8a7a42" TextDecorations="Underline">
+                    <Label x:Name="RestorePurchaseLabel" Text="Restore Purchase" FontSize="11" TextColor="#8a7a42" TextDecorations="Underline">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRestorePurchaseClicked" />
                         </Label.GestureRecognizers>
                     </Label>
                     <Label Text="·" FontSize="11" TextColor="#3d3855" />
-                    <Label Text="Terms" FontSize="11" TextColor="#4e4968" />
+                    <Label x:Name="TermsLabel" Text="Terms" FontSize="11" TextColor="#4e4968" />
                     <Label Text="·" FontSize="11" TextColor="#3d3855" />
-                    <Label Text="Privacy" FontSize="11" TextColor="#4e4968" />
+                    <Label x:Name="PrivacyLabel" Text="Privacy" FontSize="11" TextColor="#4e4968" />
                 </HorizontalStackLayout>
 
             </VerticalStackLayout>

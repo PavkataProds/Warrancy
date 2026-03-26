@@ -8,7 +8,7 @@
              BackgroundColor="#0a0e1a">
 
     <Grid>
-        <!-- Gradient Background matching splash screen -->
+        <!-- Gradient Background -->
         <BoxView>
             <BoxView.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -19,7 +19,6 @@
             </BoxView.Background>
         </BoxView>
 
-        <!-- Subtle purple glow overlay - top -->
         <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
             <BoxView.Background>
                 <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
@@ -32,11 +31,8 @@
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="24">
 
-                <!-- Header Card -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        StrokeShape="RoundRectangle 24"
-                        Padding="24,28">
+                <!-- Header -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 24" Padding="24,28">
                     <Border.Shadow>
                         <Shadow Brush="#7c3aed" Offset="0,10" Radius="28" Opacity="0.35" />
                     </Border.Shadow>
@@ -48,47 +44,30 @@
                             <GradientStop Color="#150e2b" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
-                    
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                        <!-- Back Button -->
-                        <Border Grid.Column="0"
-                                WidthRequest="44" HeightRequest="44"
-                                StrokeShape="RoundRectangle 22"
-                                BackgroundColor="#30ffffff"
-                                Stroke="#50ffffff"
-                                StrokeThickness="1"
-                                VerticalOptions="Start">
+                        <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22" BackgroundColor="#30ffffff"
+                                Stroke="#50ffffff" StrokeThickness="1" VerticalOptions="Start">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnBackClicked" />
                             </Border.GestureRecognizers>
                             <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
-                                  Fill="#e0e7ff"
-                                  Aspect="Uniform"
-                                  HeightRequest="20" WidthRequest="20"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center" />
+                                  Fill="#e0e7ff" Aspect="Uniform" HeightRequest="20" WidthRequest="20"
+                                  HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
-                            <Label Text="About Us" 
-                                   FontSize="28" 
-                                   FontAttributes="Bold"
-                                   TextColor="White">
+                            <Label x:Name="AboutTitleLabel" Text="За нас" FontSize="28" FontAttributes="Bold" TextColor="White">
                                 <Label.Shadow>
                                     <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
                                 </Label.Shadow>
                             </Label>
-                            <Label Text="Learn more about our company and app" 
-                                   FontSize="14" 
-                                   TextColor="#a78bfa" />
+                            <Label x:Name="AboutSubtitleLabel" Text="Научете повече за нашата компания" FontSize="14" TextColor="#a78bfa" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
 
-                <!-- App Information Card -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        StrokeShape="RoundRectangle 20"
-                        Padding="24,28">
+                <!-- App Info Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,28">
                     <Border.Shadow>
                         <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
                     </Border.Shadow>
@@ -98,9 +77,7 @@
                             <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
-                    
                     <VerticalStackLayout Spacing="20" HorizontalOptions="Center">
-                        <!-- Logo with glow -->
                         <Grid WidthRequest="100" HeightRequest="100" HorizontalOptions="Center">
                             <Ellipse WidthRequest="100" HeightRequest="100" Opacity="0.2">
                                 <Ellipse.Fill>
@@ -110,47 +87,22 @@
                                     </RadialGradientBrush>
                                 </Ellipse.Fill>
                             </Ellipse>
-                            <Image Source="shield_logo.png"
-                                   WidthRequest="80" HeightRequest="80"
-                                   Aspect="AspectFit"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
+                            <Image Source="shield_logo.png" WidthRequest="80" HeightRequest="80"
+                                   Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
-
-                        <Label Text="Warrancy" 
-                               FontSize="32" 
-                               FontAttributes="Bold" 
-                               TextColor="#a78bfa"
-                               HorizontalOptions="Center">
+                        <Label x:Name="AppNameLabel" Text="WarrantyVault" FontSize="32" FontAttributes="Bold" TextColor="#a78bfa" HorizontalOptions="Center">
                             <Label.Shadow>
                                 <Shadow Brush="#7c3aed" Opacity="0.5" Radius="12" Offset="0,2" />
                             </Label.Shadow>
                         </Label>
-                        
-                        <Label Text="Version 1.0 (Snapshot)" 
-                               FontSize="14" 
-                               TextColor="#c4b5fd"
-                               HorizontalOptions="Center" />
-                        
-                        <Label Text="Developed by ne i martin kimov" 
-                               FontSize="14" 
-                               TextColor="#94a3b8"
-                               HorizontalOptions="Center" />
-                        
-                        <Label Text="Track, manage and categorize all your product warranties in one place." 
-                               FontSize="15" 
-                               TextColor="#c4b5fd"
-                               HorizontalOptions="Center"
-                               HorizontalTextAlignment="Center"
-                               Opacity="0.9" />
+                        <Label x:Name="VersionLabel" Text="Версия 1.0" FontSize="14" TextColor="#c4b5fd" HorizontalOptions="Center" />
+                        <Label x:Name="AppDescLabel" Text="Вашето дигитално гаранционно чекмедже — винаги организирано, винаги достъпно, винаги напомнящо ви навреме."
+                               FontSize="15" TextColor="#c4b5fd" HorizontalOptions="Center" HorizontalTextAlignment="Center" Opacity="0.9" />
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Company Information Card -->
-                <Border StrokeThickness="1"
-                        Stroke="#2d1f5e"
-                        StrokeShape="RoundRectangle 20"
-                        Padding="24,20">
+                <!-- Mission Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
                     <Border.Shadow>
                         <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
                     </Border.Shadow>
@@ -160,21 +112,172 @@
                             <GradientStop Color="#120a24" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Background>
-                    
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="Company Information" 
-                               FontSize="20" 
-                               FontAttributes="Bold" 
-                               TextColor="White">
+                        <Label Text="🌱" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="MissionTitleLabel" Text="Нашата мисия" FontSize="20" FontAttributes="Bold" TextColor="White">
                             <Label.Shadow>
                                 <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
                             </Label.Shadow>
                         </Label>
-                        
-                        <Label Text="Detailed company information, mission statement, and contact details will be available here soon." 
-                               FontSize="14" 
-                               TextColor="#94a3b8"
-                               LineHeight="1.4" />
+                        <Label x:Name="MissionDetailLabel"
+                               Text="WarrantyVault е основана с едно убеждение: управлението на гаранциите ви трябва да е лесно, а не досадно. Всяка година милиони хора пропускат гаранционни рекламации, защото не могат да намерят документите или са забравили датата на изтичане. Ние сме тук, за да решим това."
+                               FontSize="14" TextColor="#94a3b8" LineHeight="1.5" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Company Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="🏢" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="CompanyInfoLabel" Text="Компанията" FontSize="20" FontAttributes="Bold" TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label x:Name="CompanyInfoDetail"
+                               Text="WarrantyVault е независима софтуерна компания, регистрирана в гр. София, България, оперираща в рамките на Европейския съюз. Ние сме самофинансирана компания — без рисков капитал, без външни инвеститори. Нашето единствено задължение е към нашите потребители."
+                               FontSize="14" TextColor="#94a3b8" LineHeight="1.5" />
+                        <Label x:Name="CompanyAddressLabel" 
+                               Text="📍 Седалище: бул. 'Витоша' 42, София 1000, България"
+                               FontSize="13" TextColor="#7c7c9a" LineHeight="1.4" Margin="0,4,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Values Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="💛" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="ValuesTitleLabel" Text="Нашите ценности" FontSize="20" FontAttributes="Bold" TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+
+                        <!-- Value 1: Privacy -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label x:Name="Value1Title" Text="🔒 Поверителността на първо място" FontSize="15" FontAttributes="Bold" TextColor="#c4b5fd" />
+                            <Label x:Name="Value1Detail" Text="Никога няма да продадем вашите данни. Вашите гаранции съдържат чувствителна финансова и лична информация — ние се отнасяме към нея по съответния начин."
+                                   FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </VerticalStackLayout>
+
+                        <!-- Value 2: Simplicity -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label x:Name="Value2Title" Text="✨ Радикална простота" FontSize="15" FontAttributes="Bold" TextColor="#c4b5fd" />
+                            <Label x:Name="Value2Detail" Text="Всяка функция трябва да преминава теста: 'Би ли я разбрал моят дядо?' Сложността е враг на надеждността."
+                                   FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </VerticalStackLayout>
+
+                        <!-- Value 3: Honest business -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label x:Name="Value3Title" Text="🤝 Честен бизнес" FontSize="15" FontAttributes="Bold" TextColor="#c4b5fd" />
+                            <Label x:Name="Value3Detail" Text="Без манипулативни практики. Без фалшива спешност. Без изненадващи такси. Нашите цени са прозрачни, а безплатният план е наистина полезен."
+                                   FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Team Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="👥" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="TeamTitleLabel" Text="Нашият екип" FontSize="20" FontAttributes="Bold" TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+
+                        <!-- Team member rows -->
+                        <Grid ColumnDefinitions="44,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
+                            <!-- Member 1 -->
+                            <Border Grid.Row="0" Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22" BackgroundColor="#1e1448" Stroke="#3d2a6b" StrokeThickness="1">
+                                <Label Text="РГ" FontSize="16" FontAttributes="Bold" TextColor="#a78bfa" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="Team1Name" Text="Ралица Герчева" FontSize="15" FontAttributes="Bold" TextColor="#e0e7ff" />
+                                <Label x:Name="Team1Role" Text="Frontend и системен инженер" FontSize="12" TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+
+                            <!-- Member 2 -->
+                            <Border Grid.Row="1" Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22" BackgroundColor="#1e1448" Stroke="#3d2a6b" StrokeThickness="1">
+                                <Label Text="ПД" FontSize="16" FontAttributes="Bold" TextColor="#a78bfa" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="Team2Name" Text="Павел Дамянов" FontSize="15" FontAttributes="Bold" TextColor="#e0e7ff" />
+                                <Label x:Name="Team2Role" Text="Backend разработчик" FontSize="12" TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+
+                            <!-- Member 3 -->
+                            <Border Grid.Row="2" Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22" BackgroundColor="#1e1448" Stroke="#3d2a6b" StrokeThickness="1">
+                                <Label Text="РК" FontSize="16" FontAttributes="Bold" TextColor="#a78bfa" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="Team3Name" Text="Росен Колев" FontSize="15" FontAttributes="Bold" TextColor="#e0e7ff" />
+                                <Label x:Name="Team3Role" Text="Маркетинг" FontSize="12" TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+
+                            <!-- Member 4 -->
+                            <Border Grid.Row="3" Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22" BackgroundColor="#1e1448" Stroke="#3d2a6b" StrokeThickness="1">
+                                <Label Text="МК" FontSize="16" FontAttributes="Bold" TextColor="#a78bfa" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label x:Name="Team4Name" Text="Мартин Кимов" FontSize="15" FontAttributes="Bold" TextColor="#e0e7ff" />
+                                <Label x:Name="Team4Role" Text="Финанси" FontSize="12" TextColor="#94a3b8" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Contact Card -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20" Margin="0,0,0,30">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📬" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="ContactTitleLabel" Text="Свържете се с нас" FontSize="20" FontAttributes="Bold" TextColor="White">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Opacity="0.4" Radius="10" Offset="0,1" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label x:Name="ContactEmailLabel" Text="✉️ support@warrantyvault.app" FontSize="14" TextColor="#a78bfa" />
+                        <Label x:Name="ContactCompanyIdLabel" Text="ЕИК: 123456789" FontSize="13" TextColor="#7c7c9a" />
                     </VerticalStackLayout>
                 </Border>
 

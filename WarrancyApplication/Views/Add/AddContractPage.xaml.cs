@@ -42,6 +42,45 @@ public partial class AddContractPage : ContentPage
         CurrencyPicker.SelectedIndexChanged += OnFieldChanged;
         StartDatePicker.DateSelected += OnFieldChanged;
         EndDatePicker.DateSelected += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationContract;
+        ApplyLocalizationContract();
+    }
+
+    private void ApplyLocalizationContract()
+    {
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_CreateContract"];
+        PageSubtitleLabel.Text = loc["Form_CreateContractSub"];
+        SaveButtonLabel.Text = loc["Form_SaveContract"];
+        BasicInfoLabel.Text = loc["Form_BasicInfo"];
+        TitleFieldLabel.Text = loc["Form_TitleRequired"];
+        ContractNumberFieldLabel.Text = loc["Form_ContractNumberRequired"];
+        ContractTypeFieldLabel.Text = loc["Form_ContractTypeRequired"];
+        StatusFieldLabel.Text = loc["Form_StatusField"];
+        PartiesValueSectionLabel.Text = loc["Form_PartiesValue"];
+        PartyAFieldLabel.Text = loc["Form_PartyA"];
+        PartyBFieldLabel.Text = loc["Form_PartyB"];
+        ContractValueFieldLabel.Text = loc["Form_ContractValue"];
+        CurrencyLabel.Text = loc["Form_Currency"];
+        ContractPeriodSectionLabel.Text = loc["Form_ContractPeriod"];
+        StartDateFieldLabel.Text = loc["Form_StartDateRequired"];
+        EndDateFieldLabel.Text = loc["Form_EndDateRequired"];
+        DescriptionSectionLabel.Text = loc["Form_Description"];
+        AttachmentsSectionLabel.Text = loc["Form_Attachments"];
+        AttachmentHintLabel.Text = loc["Form_AttachmentHintContract"];
+        TakePhotoButton.Text = loc["Form_Camera"];
+        PickPhotoButton.Text = loc["Form_Gallery"];
+        AddDocLabel.Text = loc["Form_AddDoc"];
+        RequiredFieldsLabel.Text = loc["Form_RequiredFields"];
+        DocumentUploadStatusLabel.Text = loc["Form_UploadingDoc"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_ContractTitle"];
+        ContractNumberEntry.Placeholder = loc["Form_Placeholder_ContractRef"];
+        PartyAEntry.Placeholder = loc["Form_Placeholder_FirstParty"];
+        PartyBEntry.Placeholder = loc["Form_Placeholder_SecondParty"];
+        ContractValueEntry.Placeholder = loc["Form_Placeholder_Amount"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_ContractDesc"];
     }
 
     private void OnFieldChanged(object sender, EventArgs e)
@@ -82,11 +121,12 @@ public partial class AddContractPage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
         {
@@ -183,6 +223,7 @@ public partial class AddContractPage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -205,6 +246,7 @@ public partial class AddContractPage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();

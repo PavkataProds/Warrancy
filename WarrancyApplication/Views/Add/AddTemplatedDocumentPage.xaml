@@ -181,7 +181,8 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <StackLayout Spacing="14">
-                            <Label Text="Document Title *"
+                            <Label x:Name="DocTitleFieldLabel"
+                                   Text="Document Title *"
                                    FontSize="16"
                                    FontAttributes="Bold"
                                    TextColor="#c9a84c" />
@@ -230,7 +231,8 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <StackLayout Spacing="14">
-                            <Label Text="Template Fields"
+                            <Label x:Name="TemplateFieldsSectionLabel"
+                                   Text="Template Fields"
                                    FontSize="16"
                                    FontAttributes="Bold"
                                    TextColor="#c9a84c" />
@@ -254,40 +256,9 @@
                         <GradientStop Color="#0a0e1a" Offset="1.0" />
                     </LinearGradientBrush>
                 </Border.Background>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                    <!-- Cancel button - oval gold outline -->
-                    <Border Grid.Column="0"
-                            StrokeShape="RoundRectangle 50"
-                            StrokeThickness="1.5"
-                            Padding="0"
-                            HeightRequest="50">
-                        <Border.Stroke>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#60c9a84c" Offset="0.0" />
-                                <GradientStop Color="#90e8d5a0" Offset="0.5" />
-                                <GradientStop Color="#60c9a84c" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Stroke>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#18c9a84c" Offset="0.0" />
-                                <GradientStop Color="#10e8d5a0" Offset="0.5" />
-                                <GradientStop Color="#18c9a84c" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnBackClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Cancel"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="#c9a84c"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-                    </Border>
+                <Grid ColumnDefinitions="*" ColumnSpacing="12">
                     <!-- Save button -->
-                    <Border Grid.Column="1"
-                            StrokeShape="RoundRectangle 100"
+                    <Border StrokeShape="RoundRectangle 100"
                             StrokeThickness="1.5"
                             HeightRequest="50">
                         <Border.Background>
@@ -309,7 +280,8 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSaveClicked" />
                         </Border.GestureRecognizers>
-                        <Label Text="Save Document"
+                        <Label x:Name="SaveDocLabel"
+                               Text="Save Document"
                                FontSize="16"
                                FontAttributes="Bold"
                                TextColor="#a5b4fc"

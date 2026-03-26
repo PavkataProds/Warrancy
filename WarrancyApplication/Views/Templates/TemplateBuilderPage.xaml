@@ -134,7 +134,7 @@
                                         <Shadow Brush="#c9a84c" Offset="0,0" Radius="14" Opacity="0.5" />
                                     </Label.Shadow>
                                 </Label>
-                                <Label Text="Define custom fields for your documents"
+                                <Label x:Name="BuilderSubtitleLabel" Text="Define custom fields for your documents"
                                        FontSize="12"
                                        TextColor="#8a7d5a"
                                        Opacity="0.9" />
@@ -181,14 +181,14 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <StackLayout Spacing="14">
-                            <Label Text="Template Information"
+                            <Label x:Name="TemplateInfoLabel" Text="Template Information"
                                    FontSize="16"
                                    FontAttributes="Bold"
                                    TextColor="#c9a84c" />
 
                             <!-- Template Name -->
                             <StackLayout Spacing="6">
-                                <Label Text="Template Name *"
+                                <Label x:Name="TemplateNameLabel" Text="Template Name *"
                                        FontSize="13"
                                        TextColor="#c9a84c" />
                                 <Border StrokeShape="RoundRectangle 12"
@@ -218,7 +218,7 @@
 
                             <!-- Template Description -->
                             <StackLayout Spacing="6">
-                                <Label Text="Description (Optional)"
+                                <Label x:Name="TemplateDescLabel" Text="Description (Optional)"
                                        FontSize="13"
                                        TextColor="#c9a84c" />
                                 <Border StrokeShape="RoundRectangle 12"
@@ -270,7 +270,7 @@
                         </Border.Background>
                         <StackLayout Spacing="14">
                             <StackLayout Orientation="Horizontal" Spacing="10">
-                                <Label Text="Template Fields"
+                                <Label x:Name="TemplateFieldsLabel" Text="Template Fields"
                                        FontSize="16"
                                        FontAttributes="Bold"
                                        TextColor="#c9a84c"
@@ -309,7 +309,7 @@
                                            FontAttributes="Bold"
                                            TextColor="#c9a84c"
                                            VerticalOptions="Center" />
-                                    <Label Text="Add Field"
+                                    <Label x:Name="AddFieldLabel" Text="Add Field"
                                            FontSize="14"
                                            FontAttributes="Bold"
                                            TextColor="#c9a84c"
@@ -330,12 +330,12 @@
                                  Padding="20"
                                  HorizontalOptions="Center"
                                  IsVisible="False">
-                        <Label Text="No fields yet"
+                        <Label x:Name="NoFieldsTitleLabel" Text="No fields yet"
                                FontSize="16"
                                FontAttributes="Bold"
                                TextColor="#c9a84c"
                                HorizontalOptions="Center" />
-                        <Label Text="Add your first field to get started"
+                        <Label x:Name="NoFieldsSubLabel" Text="Add your first field to get started"
                                FontSize="13"
                                TextColor="#8a7d5a"
                                HorizontalOptions="Center" />
@@ -345,44 +345,13 @@
 
             <!-- Bottom Action Buttons -->
             <Grid Grid.Row="2"
-                  ColumnDefinitions="*,*"
+                  ColumnDefinitions="*"
                   ColumnSpacing="12"
                   Padding="20,10,20,36"
                   BackgroundColor="Transparent">
-                <!-- Cancel Button - gold outline pill -->
-                <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 50"
-                        StrokeThickness="1.5"
-                        Padding="0"
-                        HeightRequest="50">
-                    <Border.Stroke>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#60c9a84c" Offset="0.0" />
-                            <GradientStop Color="#90e8d5a0" Offset="0.5" />
-                            <GradientStop Color="#60c9a84c" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Stroke>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#18c9a84c" Offset="0.0" />
-                            <GradientStop Color="#10e8d5a0" Offset="0.5" />
-                            <GradientStop Color="#18c9a84c" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnCancelClicked" />
-                    </Border.GestureRecognizers>
-                    <Label Text="Cancel"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="#c9a84c"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
 
                 <!-- Save Button - filled gold gradient pill -->
-                <Border Grid.Column="1"
-                        x:Name="SaveButton"
+                <Border x:Name="SaveButton"
                         StrokeShape="RoundRectangle 50"
                         StrokeThickness="0"
                         Padding="0"

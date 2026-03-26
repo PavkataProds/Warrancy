@@ -39,6 +39,7 @@
     <!-- Bottom Tab Navigation -->
     <TabBar>
         <ShellContent 
+            x:Name="HomeTab"
             Title="Home" 
             Route="Home" 
             ContentTemplate="{DataTemplate home:HomePage}"
@@ -46,6 +47,7 @@
             Icon="home.png" />
         
         <ShellContent 
+            x:Name="AllItemsTab"
             Title="All Items" 
             Route="AllItems" 
             ContentTemplate="{DataTemplate local:AllItemsPage}"
@@ -53,6 +55,7 @@
             Icon="documents.png" />
         
         <ShellContent 
+            x:Name="InboxTab"
             Title="Inbox" 
             Route="Inbox" 
             ContentTemplate="{DataTemplate home:InboxPage}"
@@ -60,6 +63,7 @@
             Icon="mail.png" />
         
         <ShellContent 
+            x:Name="ProfileTab"
             Title="Profile" 
             Route="Profile" 
             ContentTemplate="{DataTemplate settings:ProfileMenuPage}"

@@ -554,7 +554,7 @@
                                     <Label Text="FROM" FontSize="10" TextColor="#64748b"
                                            FontAttributes="Bold" CharacterSpacing="1" />
                                     <DatePicker x:Name="FromDatePicker"
-                                                TextColor="#e0e7ff" Format="MMM dd, yyyy"
+                                                TextColor="#e0e7ff" Format="dd.MM.yyyy"
                                                 FontSize="13" BackgroundColor="Transparent"
                                                 HorizontalOptions="Fill" />
                                 </VerticalStackLayout>
@@ -568,7 +568,7 @@
                                     <Label Text="TO" FontSize="10" TextColor="#64748b"
                                            FontAttributes="Bold" CharacterSpacing="1" />
                                     <DatePicker x:Name="ToDatePicker"
-                                                TextColor="#e0e7ff" Format="MMM dd, yyyy"
+                                                TextColor="#e0e7ff" Format="dd.MM.yyyy"
                                                 FontSize="13" BackgroundColor="Transparent"
                                                 HorizontalOptions="Fill" />
                                 </VerticalStackLayout>

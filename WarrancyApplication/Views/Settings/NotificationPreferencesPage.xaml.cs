@@ -15,9 +15,37 @@ public partial class NotificationPreferencesPage : ContentPage
     // Reminder day tag states for warranty (the most detailed one)
     private readonly HashSet<int> _warrantyReminderDays = new() { 30, 14, 1 };
 
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
     public NotificationPreferencesPage()
     {
         InitializeComponent();
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private void ApplyLocalization()
+    {
+        PageTitleLabel.Text = _loc["NotifPref_Title"];
+        LoadingLabel.Text = _loc["NotifPref_Loading"];
+        ExpirationAlertsLabel.Text = _loc["NotifPref_ExpirationAlerts"];
+        WarrantyExpiringLabel.Text = _loc["NotifPref_WarrantyExpiring"];
+        WarrantyExpiringSub.Text = _loc["NotifPref_WarrantyExpiringSub"];
+        RemindAtLabel.Text = _loc["NotifPref_RemindAt"];
+        CertExpiringLabel.Text = _loc["NotifPref_CertificateExpiring"];
+        CertExpiringSub.Text = _loc["NotifPref_CertExpiringSub"];
+        ContractEndingLabel.Text = _loc["NotifPref_ContractEnding"];
+        ContractEndingSub.Text = _loc["NotifPref_ContractEndingSub"];
+        InvoiceDueLabel.Text = _loc["NotifPref_InvoiceDueDate"];
+        InvoiceDueSub.Text = _loc["NotifPref_InvoiceDueSub"];
+        OtherNotificationsLabel.Text = _loc["NotifPref_OtherNotifications"];
+        DocUploadedLabel.Text = _loc["NotifPref_DocUploaded"];
+        DocUploadedSub.Text = _loc["NotifPref_DocUploadedSub"];
+        SubExpiringLabel.Text = _loc["NotifPref_SubscriptionExpiring"];
+        SubExpiringSub.Text = _loc["NotifPref_SubExpiringSub"];
+        SystemAnnLabel.Text = _loc["NotifPref_SystemAnnouncements"];
+        SystemAnnSub.Text = _loc["NotifPref_SystemAnnouncementsSub"];
+        SaveLabel.Text = _loc["NotifPref_SavePreferences"];
     }
 
     protected override async void OnAppearing()
@@ -181,17 +209,17 @@ public partial class NotificationPreferencesPage : ContentPage
             {
                 _hasChanges = false;
                 SaveButton.IsVisible = false;
-                await DisplayAlert("Saved", "Your notification preferences have been updated.", "OK");
+                await DisplayAlert(_loc["NotifPref_Saved"], _loc["NotifPref_SavedMsg"], _loc["Alert_OK"]);
             }
             else
             {
-                await DisplayAlert("Error", "Failed to save preferences. Please try again.", "OK");
+                await DisplayAlert(_loc["Alert_Error"], _loc["NotifPref_SaveError"], _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[NotificationPreferences] Error saving: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred while saving.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["NotifPref_SaveException"], _loc["Alert_OK"]);
         }
     }
 
@@ -212,8 +240,8 @@ public partial class NotificationPreferencesPage : ContentPage
     {
         if (_hasChanges)
         {
-            var discard = await DisplayAlert("Unsaved Changes",
-                "You have unsaved changes. Discard them?", "Discard", "Cancel");
+            var discard = await DisplayAlert(_loc["NotifPref_UnsavedTitle"],
+                _loc["NotifPref_UnsavedMsg"], _loc["Alert_Discard"], _loc["Alert_Cancel"]);
             if (!discard) return;
         }
         await Navigation.PopAsync();

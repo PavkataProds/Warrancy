@@ -20,6 +20,9 @@ public partial class AddSimpleFilePage : ContentPage
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
 
+    private static readonly List<string> _fileCategoryKeys = new()
+        { "Document", "Report", "Contract", "Receipt", "Manual", "Photo", "Spreadsheet", "Other" };
+
     public AddSimpleFilePage(Func<SimpleFileDocument, Task<bool>> onAddCallback)
     {
         InitializeComponent();
@@ -33,6 +36,37 @@ public partial class AddSimpleFilePage : ContentPage
         FileDatePicker.DateSelected += OnFieldChanged;
         TagsEntry.TextChanged += OnFieldChanged;
         DescriptionEditor.TextChanged += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationSimpleFile;
+        ApplyLocalizationSimpleFile();
+    }
+
+    private void ApplyLocalizationSimpleFile()
+    {
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_CreateFile"];
+        PageSubtitleLabel.Text = loc["Form_CreateFileSub"];
+        SaveButtonLabel.Text = loc["Form_SaveFile"];
+        BasicInfoLabel.Text = loc["Form_BasicInfo"];
+        TitleFieldLabel.Text = loc["Form_TitleRequired"];
+        CategoryLabel.Text = loc["Form_Category"];
+        var savedCatIndex = CategoryPicker.SelectedIndex;
+        CategoryPicker.ItemsSource = _fileCategoryKeys.Select(k => loc[$"Cat_{k}"]).ToList();
+        CategoryPicker.SelectedIndex = savedCatIndex;
+        FileDateFieldLabel.Text = loc["Form_FileDate"];
+        TagsFieldLabel.Text = loc["Form_Tags"];
+        DescriptionSectionLabel.Text = loc["Form_Description"];
+        AttachmentsSectionLabel.Text = loc["Form_Attachments"];
+        AttachmentHintLabel.Text = loc["Form_AttachmentHintFile"];
+        TakePhotoButton.Text = loc["Form_Camera"];
+        PickPhotoButton.Text = loc["Form_Gallery"];
+        AddDocLabel.Text = loc["Form_AddDoc"];
+        RequiredFieldsLabel.Text = loc["Form_RequiredFields"];
+        DocumentUploadStatusLabel.Text = loc["Form_UploadingDoc"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_FileTitle"];
+        TagsEntry.Placeholder = loc["Form_Placeholder_Tags"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
     }
 
     private void OnFieldChanged(object sender, EventArgs e)
@@ -60,6 +94,16 @@ public partial class AddSimpleFilePage : ContentPage
         return base.OnBackButtonPressed();
     }
 
+    public void PopulateFromScanData(string imageFilePath)
+    {
+        if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
+        {
+            selectedImagePath = imageFilePath;
+            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
+            _hasUnsavedChanges = true;
+        }
+    }
+
     private async void OnBackButtonClicked(object sender, EventArgs e)
     {
         if (!_hasUnsavedChanges || _isSaving)
@@ -73,11 +117,12 @@ public partial class AddSimpleFilePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
         {
@@ -172,6 +217,7 @@ public partial class AddSimpleFilePage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -194,6 +240,7 @@ public partial class AddSimpleFilePage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -524,7 +571,7 @@ public partial class AddSimpleFilePage : ContentPage
             {
                 Id = Guid.Empty,
                 Title = TitleEntry.Text,
-                Category = CategoryPicker.SelectedItem?.ToString(),
+                Category = _fileCategoryKeys.ElementAtOrDefault(CategoryPicker.SelectedIndex),
                 FileDate = FileDatePicker.Date.Date,
                 Tags = string.IsNullOrWhiteSpace(TagsEntry.Text) ? null : TagsEntry.Text,
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,

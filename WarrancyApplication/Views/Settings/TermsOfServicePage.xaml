@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.TermsOfServicePage"
+             Title="Terms of Service"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#0a0e1a">
+
+    <Grid>
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="24">
+
+                <!-- Header -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 24" Padding="24,28">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,10" Radius="28" Opacity="0.35" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#1a1040" Offset="0.4" />
+                            <GradientStop Color="#1e1345" Offset="0.7" />
+                            <GradientStop Color="#150e2b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22" BackgroundColor="#30ffffff"
+                                Stroke="#50ffffff" StrokeThickness="1" VerticalOptions="Start">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBackClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                                  Fill="#e0e7ff" Aspect="Uniform" HeightRequest="20" WidthRequest="20"
+                                  HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                            <Label x:Name="PageTitleLabel" Text="Условия за ползване" FontSize="28" FontAttributes="Bold" TextColor="White">
+                                <Label.Shadow>
+                                    <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label x:Name="PageSubtitleLabel" Text="Версия 2.0 · В сила от 1 януари 2025 г." FontSize="14" TextColor="#a78bfa" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Section 1: Acceptance -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S1Title" Text="1. Приемане на условията" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S1Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="С изтеглянето, инсталирането или използването на приложението WarrantyVault Вие се съгласявате с настоящите Условия за ползване. Ако не сте съгласни, не следва да използвате Приложението. Запазваме си правото да актуализираме Условията по всяко време. При съществени промени ще бъдете уведомени чрез приложението или имейл." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 2: Registration -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S2Title" Text="2. Регистрация и сигурност" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S2Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="За достъп до определени функции е необходимо създаване на акаунт с точна и актуална информация. Вие носите отговорност за защитата на акаунта си и всички действия, извършени чрез него. Регистрацията е разрешена за лица над 16 години. Уведомете ни незабавно при съмнение за неоторизиран достъп на security@warrantyvault.app." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 3: Permitted Use -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S3Title" Text="3. Разрешена употреба" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S3Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Приложението може да се използва само за законни и лични цели. Забранено е извършването на обратен инженеринг, качване на незаконно съдържание, опити за неоторизиран достъп до системи и данни, както и използване на автоматизирани инструменти без писмено разрешение." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 4: Data Storage -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S4Title" Text="4. Данни и съхранение" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S4Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Приложението използва облачно съхранение. Въпреки мерките за сигурност, не гарантираме постоянна достъпност или липса на грешки. Потребителят носи отговорност за архивиране на важните си документи." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 5: Notifications -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S5Title" Text="5. Известия" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S5Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Приложението може да изпраща push известия и имейл напомняния. Можете да ги изключите по всяко време чрез настройките. Не гарантираме доставката на известия поради фактори извън нашия контрол." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 6: Subscriptions -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S6Title" Text="6. Абонаменти и плащания" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S6Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Предлагат се безплатни и платени планове. Абонаментите се подновяват автоматично, освен ако не бъдат прекратени поне 24 часа преди подновяване. Плащанията се обработват от Apple App Store или Google Play. Запазваме си правото да променяме цените с 30-дневно предизвестие." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 7: Liability -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S7Title" Text="7. Ограничаване на отговорността" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S7Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Доставчикът не носи отговорност за косвени или последващи вреди, включително загуба на данни или печалби. Общата отговорност е ограничена до сумата, платена от потребителя през последните 12 месеца." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Section 8: Applicable Law -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20" Margin="0,0,0,30">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="S8Title" Text="8. Приложимо право" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="S8Detail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Настоящите Условия се уреждат от законодателството на Република България и на Европейския съюз. Всички спорове се решават от компетентните съдилища в гр. София, България, освен ако местното потребителско законодателство не предвижда друго." />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

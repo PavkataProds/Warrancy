@@ -69,7 +69,7 @@
                                   VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
-                            <Label Text="Appearance Settings" 
+                            <Label x:Name="AppearanceTitleLabel" Text="Appearance Settings" 
                                    FontSize="28" 
                                    FontAttributes="Bold"
                                    TextColor="White">
@@ -77,7 +77,7 @@
                                     <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
                                 </Label.Shadow>
                             </Label>
-                            <Label Text="Customize the app's look and feel" 
+                            <Label x:Name="AppearanceSubtitleLabel" Text="Customize the app's look and feel" 
                                    FontSize="14" 
                                    TextColor="#a78bfa" />
                         </VerticalStackLayout>
@@ -100,7 +100,7 @@
                     </Border.Background>
                     
                     <VerticalStackLayout Spacing="15">
-                        <Label Text="Theme" 
+                        <Label x:Name="ThemeLabel" Text="Theme" 
                                FontSize="20" 
                                FontAttributes="Bold" 
                                TextColor="White">
@@ -145,7 +145,7 @@
                     </Border.Background>
                     
                     <VerticalStackLayout Spacing="15">
-                        <Label Text="Language" 
+                        <Label x:Name="LanguageLabel" Text="Language" 
                                FontSize="20" 
                                FontAttributes="Bold" 
                                TextColor="White">
@@ -192,7 +192,7 @@
                     </Border.Background>
                     
                     <VerticalStackLayout Spacing="15">
-                        <Label Text="Text Size" 
+                        <Label x:Name="TextSizeTitleLabel" Text="Text Size" 
                                FontSize="20" 
                                FontAttributes="Bold" 
                                TextColor="White">
