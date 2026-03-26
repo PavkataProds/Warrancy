@@ -50,6 +50,13 @@ public partial class EditSimpleFilePage : ContentPage
         TagsEntry.TextChanged += OnFieldChanged;
         CategoryPicker.SelectedIndexChanged += OnFieldChanged;
         FileDatePicker.DateSelected += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_EditFile"];
+        SaveButtonLabel.Text = loc["Form_UpdateFile"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_FileTitle"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
+        TagsEntry.Placeholder = loc["Form_Placeholder_Tags"];
     }
 
     protected override void OnAppearing()
@@ -88,11 +95,12 @@ public partial class EditSimpleFilePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = Services.LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
             await DiscardChanges();
@@ -216,6 +224,7 @@ public partial class EditSimpleFilePage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -235,6 +244,7 @@ public partial class EditSimpleFilePage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();

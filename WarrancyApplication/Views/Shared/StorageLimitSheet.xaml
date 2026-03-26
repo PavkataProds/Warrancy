@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.StorageLimitSheet"
+             BackgroundColor="Transparent">
+
+    <!-- Semi-transparent overlay — tap to dismiss -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#90000000" Offset="0.0" />
+                <GradientStop Color="#B0000000" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnDismissClicked" />
+        </Grid.GestureRecognizers>
+
+        <!-- Dialog Card -->
+        <Border x:Name="DialogCard"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                WidthRequest="320"
+                Margin="28"
+                StrokeShape="RoundRectangle 22"
+                StrokeThickness="1"
+                Stroke="#2d1f5e"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1a1040" Offset="0.0" />
+                    <GradientStop Color="#120a24" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="Black"
+                        Offset="0,10"
+                        Radius="40"
+                        Opacity="0.7" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCardTapped" />
+            </Border.GestureRecognizers>
+
+            <StackLayout Spacing="0">
+
+                <!-- Icon + Title -->
+                <StackLayout Spacing="6" Padding="24,24,24,16" HorizontalOptions="Center">
+                    <Label Text="&#x1F4BE;"
+                           FontSize="36"
+                           HorizontalTextAlignment="Center" />
+                    <Label x:Name="StorageTitleLabel" Text="Storage Limit Reached"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           TextColor="#FFFFFF"
+                           HorizontalTextAlignment="Center" />
+                    <!-- Purple shimmer line -->
+                    <Border HeightRequest="2" Margin="0,4,0,0" StrokeThickness="0" Padding="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent"  Offset="0.0" />
+                                <GradientStop Color="#503d2a6b"    Offset="0.15" />
+                                <GradientStop Color="#907c3aed"    Offset="0.5" />
+                                <GradientStop Color="#503d2a6b"    Offset="0.85" />
+                                <GradientStop Color="Transparent"  Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </StackLayout>
+
+                <!-- Body text -->
+                <Label x:Name="StorageBodyLabel" Padding="24,0,24,20"
+                       Text="You have reached your free storage limit.&#x0a;&#x0a;Upgrade to Premium for unlimited storage and all other premium features."
+                       FontSize="14"
+                       TextColor="#c0aee0"
+                       LineBreakMode="WordWrap"
+                       HorizontalTextAlignment="Center" />
+
+                <!-- Buttons -->
+                <StackLayout Spacing="8" Padding="16,0,16,16">
+
+                    <!-- Upgrade Button -->
+                    <Border StrokeShape="RoundRectangle 50"
+                            StrokeThickness="0"
+                            Padding="0,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#7c3aed" Offset="0.0" />
+                                <GradientStop Color="#5b21b6" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnUpgradeClicked" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="UpgradeLabel" Text="Upgrade to Premium"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#FFFFFF"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+
+                    <!-- Dismiss Button -->
+                    <Border StrokeShape="RoundRectangle 50"
+                            StrokeThickness="1"
+                            Padding="0,13"
+                            BackgroundColor="Transparent">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#40ffffff" Offset="0.0" />
+                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
+                                <GradientStop Color="#40ffffff" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDismissClicked" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="NotNowLabel" Text="Not Now"
+                               FontSize="14"
+                               TextColor="#a090c8"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+
+                </StackLayout>
+            </StackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

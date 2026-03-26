@@ -1,13 +1,41 @@
+using WarrancyApplication.Services;
+
 namespace WarrancyApplication.Views.Settings;
 
 public partial class AppearancePage : ContentPage
 {
-    private readonly string[] _textSizeOptions = { "Extra Small", "Small", "Medium", "Large", "Extra Large" };
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+    private string[] _textSizeOptions;
 
     public AppearancePage()
     {
         InitializeComponent();
+        _textSizeOptions = new[] {
+            _loc["Appearance_ExtraSmall"], _loc["Appearance_Small"],
+            _loc["Appearance_Medium"], _loc["Appearance_Large"],
+            _loc["Appearance_ExtraLarge"]
+        };
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
         InitializeSettings();
+    }
+
+    private void ApplyLocalization()
+    {
+        AppearanceTitleLabel.Text = _loc["Appearance_Title"];
+        AppearanceSubtitleLabel.Text = _loc["Appearance_Subtitle"];
+        ThemeLabel.Text = _loc["Appearance_Theme"];
+        LanguageLabel.Text = _loc["Appearance_Language"];
+        TextSizeTitleLabel.Text = _loc["Appearance_TextSize"];
+        _textSizeOptions = new[] {
+            _loc["Appearance_ExtraSmall"], _loc["Appearance_Small"],
+            _loc["Appearance_Medium"], _loc["Appearance_Large"],
+            _loc["Appearance_ExtraLarge"]
+        };
+        // Refresh text size label
+        var index = (int)Math.Round(TextSizeSlider.Value);
+        if (index >= 0 && index < _textSizeOptions.Length)
+            TextSizeLabel.Text = _textSizeOptions[index];
     }
 
     private async void OnBackClicked(object sender, EventArgs e)

@@ -12,6 +12,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
     private readonly DocumentTemplate _template;
     private readonly Dictionary<Guid, View> _fieldControls = new();
     private readonly Dictionary<Guid, string> _uploadedUrls = new();
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private bool _isSaving;
 
     public AddTemplatedDocumentPage(DocumentTemplate template, Func<TemplatedDocument, Task<bool>> onAddCallback)
@@ -22,10 +23,22 @@ public partial class AddTemplatedDocumentPage : ContentPage
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
 
-        PageTitleLabel.Text = $"New {_template.Name}";
-        TemplateNameLabel.Text = $"Template: {_template.Name}";
+        PageTitleLabel.Text = _loc.Get("Form_NewTemplateDoc", _template.Name);
+        TemplateNameLabel.Text = _loc.Get("Form_TemplateSubtitle", _template.Name);
+        _loc.LanguageChanged += ApplyLocalizationTemplatedDoc;
+        ApplyLocalizationTemplatedDoc();
 
         GenerateFormFields();
+    }
+
+    private void ApplyLocalizationTemplatedDoc()
+    {
+        PageTitleLabel.Text = _loc.Get("Form_NewTemplateDoc", _template.Name);
+        TemplateNameLabel.Text = _loc.Get("Form_TemplateSubtitle", _template.Name);
+        DocTitleFieldLabel.Text = _loc["Form_DocTitleField"];
+        TemplateFieldsSectionLabel.Text = _loc["Form_TemplateFieldsSection"];
+        SaveDocLabel.Text = _loc["Form_SaveDocument"];
+        TitleEntry.Placeholder = _loc["Form_Placeholder_TemplateDoc"];
     }
 
     private void GenerateFormFields()
@@ -193,7 +206,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             TextColor = Color.FromArgb("#e8d5a0"),
             FontSize = 14,
-            Title = field.Options?.Placeholder ?? "Select..."
+            Title = field.Options?.Placeholder ?? _loc["TDoc_SelectOption"]
         };
 
         if (field.Options?.DropdownValues != null)
@@ -343,7 +356,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
 
         var statusLabel = new Label
         {
-            Text = "No image selected",
+            Text = _loc["TDoc_NoImage"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a"),
             HorizontalOptions = LayoutOptions.Center
@@ -359,7 +372,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
             Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
             BackgroundColor = Color.FromArgb("#18c9a84c"),
-            Content = new Label { Text = "Pick Image", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = _loc["TDoc_PickImage"], FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         pickButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -374,7 +387,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
             Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
             BackgroundColor = Color.FromArgb("#18c9a84c"),
-            Content = new Label { Text = "Camera", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = _loc["TDoc_Camera"], FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         cameraButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -390,11 +403,11 @@ public partial class AddTemplatedDocumentPage : ContentPage
             Padding = new Thickness(14, 8),
             BackgroundColor = Color.FromArgb("#18c97070"),
             IsVisible = false,
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = _loc["TDoc_Remove"], FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await RemoveUploadForField(field, previewImage, statusLabel, removeButton, "No image selected"))
+            Command = new Command(async () => await RemoveUploadForField(field, previewImage, statusLabel, removeButton, _loc["TDoc_NoImage"]))
         });
         buttonsRow.Children.Add(removeButton);
 
@@ -410,7 +423,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
 
         var statusLabel = new Label
         {
-            Text = "No file selected",
+            Text = _loc["TDoc_NoFile"],
             FontSize = 12,
             TextColor = Color.FromArgb("#8a7d5a"),
             HorizontalOptions = LayoutOptions.Center
@@ -426,7 +439,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
             Stroke = Color.FromArgb("#c9a84c"),
             Padding = new Thickness(14, 8),
             BackgroundColor = Color.FromArgb("#18c9a84c"),
-            Content = new Label { Text = "Pick File", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = _loc["TDoc_PickFile"], FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c9a84c"), HorizontalOptions = LayoutOptions.Center }
         };
         pickButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
@@ -442,11 +455,11 @@ public partial class AddTemplatedDocumentPage : ContentPage
             Padding = new Thickness(14, 8),
             BackgroundColor = Color.FromArgb("#18c97070"),
             IsVisible = false,
-            Content = new Label { Text = "Remove", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
+            Content = new Label { Text = _loc["TDoc_Remove"], FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#c97070"), HorizontalOptions = LayoutOptions.Center }
         };
         removeButton.GestureRecognizers.Add(new TapGestureRecognizer
         {
-            Command = new Command(async () => await RemoveUploadForField(field, null, statusLabel, removeButton, "No file selected"))
+            Command = new Command(async () => await RemoveUploadForField(field, null, statusLabel, removeButton, _loc["TDoc_NoFile"]))
         });
         buttonsRow.Children.Add(removeButton);
 
@@ -477,7 +490,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera is not supported on this device.", "OK");
+                await DisplayAlert(_loc["Alert_Error"], _loc["TDoc_CameraNotSupported"], "OK");
                 return;
             }
             var result = await MediaPicker.Default.CapturePhotoAsync();
@@ -495,7 +508,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
     {
         try
         {
-            statusLabel.Text = "Uploading image...";
+            statusLabel.Text = _loc["TDoc_Uploading"];
 
             // Delete previous upload for this field if any
             if (_uploadedUrls.TryGetValue(field.Id, out var oldUrl))
@@ -523,7 +536,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
                         {
                             foreach (var btn in row.Children)
                             {
-                                if (btn is Border border && border.Content is Label lbl && lbl.Text == "Remove")
+                                if (btn is Border border && border.Content is Label lbl && lbl.Text == _loc["TDoc_Remove"])
                                     border.IsVisible = true;
                             }
                         }
@@ -532,13 +545,13 @@ public partial class AddTemplatedDocumentPage : ContentPage
             }
             else
             {
-                statusLabel.Text = "Upload failed. Try again.";
+                statusLabel.Text = _loc["TDoc_UploadFailed"];
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error uploading image: {ex.Message}");
-            statusLabel.Text = "Upload failed. Try again.";
+            statusLabel.Text = _loc["TDoc_UploadFailed"];
             await DisplayAlert("Upload Error", $"Failed to upload image: {ex.Message}", "OK");
         }
     }
@@ -563,7 +576,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
 
             if (result == null) return;
 
-            statusLabel.Text = $"Uploading {result.FileName}...";
+            statusLabel.Text = _loc["TDoc_Uploading"];
 
             // Delete previous upload for this field if any
             if (_uploadedUrls.TryGetValue(field.Id, out var oldUrl))
@@ -589,7 +602,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
                         {
                             foreach (var btn in row.Children)
                             {
-                                if (btn is Border border && border.Content is Label lbl && lbl.Text == "Remove")
+                                if (btn is Border border && border.Content is Label lbl && lbl.Text == _loc["TDoc_Remove"])
                                     border.IsVisible = true;
                             }
                         }
@@ -598,13 +611,13 @@ public partial class AddTemplatedDocumentPage : ContentPage
             }
             else
             {
-                statusLabel.Text = "Upload failed. Try again.";
+                statusLabel.Text = _loc["TDoc_UploadFailed"];
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error picking file: {ex.Message}");
-            statusLabel.Text = "Upload failed. Try again.";
+            statusLabel.Text = _loc["TDoc_UploadFailed"];
             await DisplayAlert("Upload Error", $"Failed to upload file: {ex.Message}", "OK");
         }
     }

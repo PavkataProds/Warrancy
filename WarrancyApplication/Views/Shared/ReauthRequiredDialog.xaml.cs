@@ -5,42 +5,60 @@ namespace WarrancyApplication.Views.Shared;
 public partial class ReauthRequiredDialog : ContentPage
 {
     private TaskCompletionSource<bool> _tcs;
+    private double _startY;
+    private const double SwipeThreshold = 100;
 
     public ReauthRequiredDialog()
     {
         InitializeComponent();
         _tcs = new TaskCompletionSource<bool>();
+        Loaded += OnPageLoaded;
+    }
+
+    private async void OnPageLoaded(object? sender, EventArgs e)
+    {
+        SheetBorder.TranslationY = 600;
+        await SheetBorder.TranslateTo(0, 0, 350, Easing.CubicOut);
     }
 
     public async Task<bool> ShowAsync()
     {
         _tcs = new TaskCompletionSource<bool>();
-        await AnimateDialogIn();
         return await _tcs.Task;
     }
 
-    private async Task AnimateDialogIn()
+    private void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
     {
-        DialogBorder.Scale = 0.9;
-        DialogBorder.Opacity = 0;
+        switch (e.StatusType)
+        {
+            case GestureStatus.Started:
+                _startY = SheetBorder.TranslationY;
+                break;
 
-        await Task.WhenAll(
-            DialogBorder.ScaleTo(1, 250, Easing.SpringOut),
-            DialogBorder.FadeTo(1, 200, Easing.CubicOut)
-        );
-    }
+            case GestureStatus.Running:
+                var newY = _startY + e.TotalY;
+                if (newY > 0)
+                    SheetBorder.TranslationY = newY;
+                break;
 
-    private async Task AnimateDialogOut()
-    {
-        await Task.WhenAll(
-            DialogBorder.ScaleTo(0.95, 150, Easing.CubicIn),
-            DialogBorder.FadeTo(0, 150, Easing.CubicIn)
-        );
+            case GestureStatus.Completed:
+                if (SheetBorder.TranslationY > SwipeThreshold)
+                    _ = DismissAndSign();
+                else
+                    _ = SheetBorder.TranslateTo(0, 0, 200, Easing.SpringOut);
+                break;
+        }
     }
 
     private async void OnSignInClicked(object sender, EventArgs e)
     {
-        await AnimateDialogOut();
+        await SheetBorder.TranslateTo(0, 600, 300, Easing.CubicIn);
+        _tcs.TrySetResult(true);
+    }
+
+    private async Task DismissAndSign()
+    {
+        await SheetBorder.TranslateTo(0, 600, 300, Easing.CubicIn);
         _tcs.TrySetResult(true);
     }
 }

@@ -25,6 +25,9 @@ public partial class AddWarrantyPage : ContentPage
     // Tracks which category the user is currently adding to
     private string _currentAttachmentCategory = "document";
 
+    private static readonly List<string> _warrantyCategoryKeys = new()
+        { "Electronics", "Appliances", "Fashion", "Health", "Home", "Sports", "Other" };
+
     private Dictionary<string, string>? _pendingScanFields;
     private string? _pendingScanImagePath;
 
@@ -34,6 +37,45 @@ public partial class AddWarrantyPage : ContentPage
         onAdd = onAddCallback;
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
+
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationWarranty;
+        ApplyLocalizationWarranty();
+    }
+
+    private void ApplyLocalizationWarranty()
+    {
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_CreateWarranty"];
+        PageSubtitleLabel.Text = loc["Form_CreateWarrantySub"];
+        BasicInfoLabel.Text = loc["Form_BasicInfo"];
+        WarrantyPeriodLabel.Text = loc["Form_WarrantyPeriod"];
+        AttachmentsLabel.Text = loc["Form_Attachments"];
+        RequiredFieldsLabel.Text = loc["Form_RequiredFields"];
+        SaveButtonLabel.Text = loc["Form_SaveWarranty"];
+        TitleFieldLabel.Text = loc["Form_TitleRequired"];
+        ProductNameFieldLabel.Text = loc["Form_ProductNameRequired"];
+        SerialNumberFieldLabel.Text = loc["Form_SerialNumber"];
+        CategoryFieldLabel.Text = loc["Form_CategoryRequired"];
+        var savedIndex = CategoryPicker.SelectedIndex;
+        CategoryPicker.ItemsSource = _warrantyCategoryKeys.Select(k => loc[$"Cat_{k}"]).ToList();
+        CategoryPicker.SelectedIndex = savedIndex;
+        StoreFieldLabel.Text = loc["Form_StoreOptional"];
+        NotesFieldLabel.Text = loc["Form_NotesOptional"];
+        WarrantyStartLabel.Text = loc["Form_WarrantyStart"];
+        WarrantyLengthLabel.Text = loc["Form_WarrantyLength"];
+        TakePhotoButton.Text = loc["Form_Camera"];
+        PickPhotoButton.Text = loc["Form_Gallery"];
+        AddDocLabel.Text = loc["Form_AddDoc"];
+        AttachmentHintLabel.Text = loc["Form_AttachmentHint"];
+        UploadStatusLabel.Text = loc["Form_UploadingImage"];
+        DocumentUploadStatusLabel.Text = loc["Form_UploadingDoc"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_TitleWarranty"];
+        ProductNameEntry.Placeholder = loc["Form_Placeholder_ProductName"];
+        SerialNumberEntry.Placeholder = loc["Form_Placeholder_SerialNumber"];
+        StoreNameEntry.Placeholder = loc["Form_Placeholder_Store"];
+        WarrantyLengthEntry.Placeholder = loc["Form_Placeholder_WarrantyLength"];
+        NotesEditor.Placeholder = loc["Form_Placeholder_Notes"];
     }
 
     /// <summary>
@@ -58,18 +100,8 @@ public partial class AddWarrantyPage : ContentPage
             PurchaseDatePicker.Date = date;
         if (fields.TryGetValue("Category", out var category))
         {
-            var items = CategoryPicker.ItemsSource as IList<string>;
-            if (items != null)
-            {
-                for (int i = 0; i < items.Count; i++)
-                {
-                    if (string.Equals(items[i], category, StringComparison.OrdinalIgnoreCase))
-                    {
-                        CategoryPicker.SelectedIndex = i;
-                        break;
-                    }
-                }
-            }
+            var idx = _warrantyCategoryKeys.FindIndex(k => string.Equals(k, category, StringComparison.OrdinalIgnoreCase));
+            if (idx >= 0) CategoryPicker.SelectedIndex = idx;
         }
 
         // Schedule image upload for when the page appears
@@ -115,11 +147,12 @@ public partial class AddWarrantyPage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
         {
@@ -208,12 +241,15 @@ public partial class AddWarrantyPage : ContentPage
         }
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+    }
+
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
-        // Ask which category
-        var category = await DisplayActionSheet("Photo category", "Cancel", null, "Product Photo", "Document Photo");
-        if (category == "Cancel" || category == null) return;
-        _currentAttachmentCategory = category == "Product Photo" ? "product" : "document";
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
+        _currentAttachmentCategory = "product";
         
         try
         {
@@ -237,10 +273,8 @@ public partial class AddWarrantyPage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
-        // Ask which category
-        var category = await DisplayActionSheet("Photo category", "Cancel", null, "Product Photo", "Document Photo");
-        if (category == "Cancel" || category == null) return;
-        _currentAttachmentCategory = category == "Product Photo" ? "product" : "document";
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
+        _currentAttachmentCategory = "product";
         
         try
         {
@@ -324,25 +358,13 @@ public partial class AddWarrantyPage : ContentPage
 
     private Border CreateImageListItem(string localPath, string blobUrl, string category)
     {
-        var border = new Border
+        var card = new Border
         {
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
             Stroke = Color.FromArgb("#2d1f5e"),
             StrokeThickness = 1,
-            Padding = new Thickness(4),
-            BackgroundColor = Color.FromArgb("#0a0e1a"),
-            HeightRequest = 100
-        };
-
-        var grid = new Grid
-        {
-            ColumnDefinitions =
-            {
-                new ColumnDefinition { Width = new GridLength(100) },
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                new ColumnDefinition { Width = GridLength.Auto }
-            },
-            ColumnSpacing = 8
+            HeightRequest = 160,
+            BackgroundColor = Color.FromArgb("#0a0e1a")
         };
 
         var image = new Image
@@ -350,58 +372,65 @@ public partial class AddWarrantyPage : ContentPage
             Source = !string.IsNullOrEmpty(localPath) && File.Exists(localPath)
                 ? ImageSource.FromFile(localPath)
                 : ImageSource.FromUri(new Uri(blobUrl)),
-            Aspect = Aspect.AspectFill,
-            HeightRequest = 92,
-            WidthRequest = 92
+            Aspect = Aspect.AspectFill
         };
-        var imgBorder = new Border
+        image.Clip = new RoundRectangleGeometry
         {
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
-            StrokeThickness = 0,
-            Content = image
+            Rect = new Rect(0, 0, 5000, 160),
+            CornerRadius = 12
         };
-        Grid.SetColumn(imgBorder, 0);
 
-        var categoryLabel = new Label
+        var removeXPath = new Microsoft.Maui.Controls.Shapes.Path
         {
-            Text = category == "product" ? "Product Photo" : "Document Photo",
-            FontSize = 12,
-            TextColor = Color.FromArgb("#94a3b8"),
-            VerticalOptions = LayoutOptions.Center
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 8,8 L 16,16 M 16,8 L 8,16"),
+            Stroke = Colors.White,
+            StrokeThickness = 2.5,
+            StrokeLineCap = PenLineCap.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 14,
+            WidthRequest = 14
         };
-        Grid.SetColumn(categoryLabel, 1);
-
         var removeBtn = new Border
         {
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
-            BackgroundColor = Color.FromArgb("#30ef4444"),
-            Stroke = Color.FromArgb("#ef4444"),
-            StrokeThickness = 1,
-            Padding = new Thickness(8, 4),
-            WidthRequest = 32,
-            HeightRequest = 32,
-            VerticalOptions = LayoutOptions.Center,
-            Content = new Label
+            StrokeShape = new RoundRectangle { CornerRadius = 18 },
+            StrokeThickness = 2,
+            Stroke = Color.FromArgb("#55ffffff"),
+            WidthRequest = 36,
+            HeightRequest = 36,
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 8, 8, 0),
+            Background = new LinearGradientBrush
             {
-                Text = "?",
-                FontSize = 14,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#ef4444"),
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
-            }
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#30ffffff"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#20ffffff"), Offset = 1.0f }
+                }
+            },
+            Shadow = new Shadow
+            {
+                Brush = Colors.Black,
+                Offset = new Point(0, 4),
+                Radius = 14,
+                Opacity = 0.5f
+            },
+            Content = removeXPath
         };
-        Grid.SetColumn(removeBtn, 2);
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (s, e) => await RemoveImage(blobUrl, category);
         removeBtn.GestureRecognizers.Add(tap);
 
-        grid.Children.Add(imgBorder);
-        grid.Children.Add(categoryLabel);
+        var grid = new Grid();
+        grid.Children.Add(image);
         grid.Children.Add(removeBtn);
-        border.Content = grid;
-        return border;
+        card.Content = grid;
+        return card;
     }
 
     private async Task RemoveImage(string blobUrl, string category)
@@ -422,10 +451,7 @@ public partial class AddWarrantyPage : ContentPage
 
     private async void OnPickDocumentClicked(object sender, EventArgs e)
     {
-        // Ask which category
-        var category = await DisplayActionSheet("Document category", "Cancel", null, "Product Document", "Warranty Document");
-        if (category == "Cancel" || category == null) return;
-        _currentAttachmentCategory = category == "Product Document" ? "product" : "document";
+        _currentAttachmentCategory = "document";
         
         try
         {
@@ -663,7 +689,7 @@ public partial class AddWarrantyPage : ContentPage
                 SerialNumber = string.IsNullOrWhiteSpace(SerialNumberEntry.Text) ? null : SerialNumberEntry.Text,
                 WarrantyStart = warrantyStart,
                 ExpirationDate = expirationDate,
-                Category = CategoryPicker.SelectedItem?.ToString() ?? "Uncategorized",
+                Category = (_warrantyCategoryKeys.ElementAtOrDefault(CategoryPicker.SelectedIndex) ?? "Other"),
                 StoreName = string.IsNullOrWhiteSpace(StoreNameEntry.Text) ? null : StoreNameEntry.Text,
                 Notes = string.IsNullOrWhiteSpace(NotesEditor.Text) ? null : NotesEditor.Text,
                 OwnerId = userId.Value // Use authenticated user ID

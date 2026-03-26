@@ -43,6 +43,46 @@ public partial class AddCertificatePage : ContentPage
         StatusPicker.SelectedIndexChanged += OnFieldChanged;
         IssueDatePicker.DateSelected += OnFieldChanged;
         ExpirationDatePicker.DateSelected += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationCertificate;
+        ApplyLocalizationCertificate();
+    }
+
+    private void ApplyLocalizationCertificate()
+    {
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_CreateCertificate"];
+        PageSubtitleLabel.Text = loc["Form_CreateCertificateSub"];
+        SaveButtonLabel.Text = loc["Form_SaveCertificate"];
+        BasicInfoLabel.Text = loc["Form_BasicInfo"];
+        TitleFieldLabel.Text = loc["Form_TitleRequired"];
+        CertNumberFieldLabel.Text = loc["Form_CertificateNumberRequired"];
+        CertTypeFieldLabel.Text = loc["Form_CertificateTypeRequired"];
+        ItemStatusLabel.Text = loc["Form_StatusField"];
+        AuthorityScopeSectionLabel.Text = loc["Form_AuthorityScope"];
+        HolderNameFieldLabel.Text = loc["Form_HolderName"];
+        IssuingAuthorityFieldLabel.Text = loc["Form_IssuingAuthority"];
+        ScopeFieldLabel.Text = loc["Form_Scope"];
+        StandardRefFieldLabel.Text = loc["Form_StandardReference"];
+        ValidityPeriodSectionLabel.Text = loc["Form_ValidityPeriod"];
+        IssueDateFieldLabel.Text = loc["Form_IssueDateRequired"];
+        ExpirationDateFieldLabel.Text = loc["Form_ExpirationDateRequired"];
+        DescriptionSectionLabel.Text = loc["Form_Description"];
+        AttachmentsSectionLabel.Text = loc["Form_Attachments"];
+        AttachmentHintLabel.Text = loc["Form_AttachmentHintCertificate"];
+        TakePhotoButton.Text = loc["Form_Camera"];
+        PickPhotoButton.Text = loc["Form_Gallery"];
+        AddDocLabel.Text = loc["Form_AddDoc"];
+        RequiredFieldsLabel.Text = loc["Form_RequiredFields"];
+        DocumentUploadStatusLabel.Text = loc["Form_UploadingDoc"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_CertTitle"];
+        CertificateNumberEntry.Placeholder = loc["Form_Placeholder_CertRef"];
+        HolderNameEntry.Placeholder = loc["Form_Placeholder_CertHolder"];
+        IssuingAuthorityEntry.Placeholder = loc["Form_Placeholder_Issuer"];
+        ScopeEntry.Placeholder = loc["Form_Placeholder_CertScope"];
+        StandardReferenceEntry.Placeholder = loc["Form_Placeholder_CertStandard"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
     }
 
     private void OnFieldChanged(object sender, EventArgs e)
@@ -83,11 +123,12 @@ public partial class AddCertificatePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
         {
@@ -183,6 +224,7 @@ public partial class AddCertificatePage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -205,6 +247,7 @@ public partial class AddCertificatePage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();

@@ -5,7 +5,9 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Maui.Graphics;
 using System.Windows.Input;
+using System.Diagnostics;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Add;
 
 namespace WarrancyApplication.Views.Main;
 
@@ -13,6 +15,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService = AuthenticationService.Instance;
     private readonly IServerHealthService _serverHealth = new ServerHealthService();
+    private readonly DocumentScanApiClient _scanClient = new();
+    private readonly SubscriptionApiClient _subscriptionClient = new();
+#if IOS || MACCATALYST
+    private UIKit.UIAlertController? _scanningAlert;
+#endif
     private Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
 
     private bool _isOutageVisible;
@@ -21,6 +28,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     
     // Storage threshold for membership (in MB) - lowered for demo visibility
     private const double FREE_STORAGE_LIMIT_MB = 100;
+    private const int FREE_SCAN_LIMIT = 3;
+    private const int FREE_DOCUMENT_LIMIT = 5;
+
+    private string ScanCountKey => $"free_scan_count_{_userId}";
+    private int GetUsedScanCount() => Preferences.Get(ScanCountKey, 0);
+    private void IncrementScanCount() => Preferences.Set(ScanCountKey, GetUsedScanCount() + 1);
     
     // Data collections
     private List<Warranty> _warranties = new();
@@ -246,6 +259,40 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         
         // Set the chart drawable immediately
         ChartDrawable = _chartDrawable;
+
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
+    private void ApplyLocalization()
+    {
+        TaglineLabel.Text = _loc["Home_Tagline"];
+        AddBtnLabel.Text = _loc["Home_Add"];
+        ScanBtnLabel.Text = _loc["Home_Scan"];
+        CustomBtnLabel.Text = _loc["Home_Custom"];
+        ExpiredLabel.Text = _loc["Home_Expired"];
+        ActiveLabel.Text = _loc["Home_Active"];
+        StorageLabel.Text = _loc["Home_Storage"];
+        DocTypesLabel.Text = _loc["Home_DocTypes"];
+        DocumentsCenterLabel.Text = _loc["Home_Documents"];
+        LegendWarrantyLabel.Text = _loc["Home_Warranty"];
+        LegendInvoiceLabel.Text = _loc["Home_Invoice"];
+        LegendCustomLabel.Text = _loc["Home_Custom"];
+        LegendCertLabel.Text = _loc["Home_Certificate"];
+        LegendContractLabel.Text = _loc["Home_Contract"];
+        LegendFileLabel.Text = _loc["Home_File"];
+        RecentHistoryLabel.Text = _loc["Home_RecentHistory"];
+        ExpiringSoonLabel.Text = _loc["Home_Expiring_Soon"];
+        EmptyRecentLabel.Text = _loc["Home_EmptyRecent"];
+        EmptyRecentMsgLabel.Text = _loc["Home_EmptyRecentMsg"];
+        AllSetLabel.Text = _loc["Home_AllSet"];
+        NoExpiringLabel.Text = _loc["Home_NoExpiring"];
+        ScanningLabel.Text = _loc["Home_Scanning"];
+        ScanningAILabel.Text = _loc["Home_ScanningAI"];
+        RetryButton.Text = _loc["Misc_Retry"];
+        OpenSettingsButton.Text = _loc["Alert_OpenSettings"];
     }
 
     private void SetOutageState(ConnectivityStatusHelper.OutageKind kind)
@@ -253,13 +300,13 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         switch (kind)
         {
             case ConnectivityStatusHelper.OutageKind.NoInternet:
-                OutageTitle = "No internet connection";
-                OutageMessage = "Check Wi-Fi or mobile data, then try again.";
+                OutageTitle = _loc["Error_NoInternet"];
+                OutageMessage = _loc["Error_NoInternetMsg"];
                 IsOutageVisible = true;
                 break;
             case ConnectivityStatusHelper.OutageKind.ServerUnreachable:
-                OutageTitle = "Server unavailable";
-                OutageMessage = "Our servers are not responding right now. This may be temporary, or your network may be blocking access.";
+                OutageTitle = _loc["Error_ServerUnavailable"];
+                OutageMessage = _loc["Error_ServerUnavailableMsg"];
                 IsOutageVisible = true;
                 break;
             default:
@@ -324,9 +371,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             var hour = DateTime.Now.Hour;
             string greeting = hour switch
             {
-                < 12 => "Good Morning",
-                < 17 => "Good Afternoon",
-                _ => "Good Evening"
+                < 12 => _loc["Home_Greeting_Morning"],
+                < 17 => _loc["Home_Greeting_Afternoon"],
+                _ => _loc["Home_Greeting_Evening"]
             };
             
             GreetingMessage = $"{greeting}, {firstName}!";
@@ -345,9 +392,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         
         string greeting = hour switch
         {
-            < 12 => "Good Morning",
-            < 17 => "Good Afternoon",
-            _ => "Good Evening"
+            < 12 => _loc["Home_Greeting_Morning"],
+            < 17 => _loc["Home_Greeting_Afternoon"],
+            _ => _loc["Home_Greeting_Evening"]
         };
         
         GreetingMessage = $"{greeting}, {userName}!";
@@ -706,7 +753,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "???",
                 Title = warranty.ProductName,
-                Subtitle = "Warranty",
+                Subtitle = _loc["Doc_Warranty"],
                 Date = GetTimeAgo(warranty.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Warranty",
@@ -725,7 +772,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "??",
                 Title = contract.ContractNumber,
-                Subtitle = "Contract",
+                Subtitle = _loc["Doc_Contract"],
                 Date = GetTimeAgo(contract.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Contract",
@@ -744,7 +791,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "??",
                 Title = invoice.InvoiceNumber,
-                Subtitle = "Invoice",
+                Subtitle = _loc["Doc_Invoice"],
                 Date = GetTimeAgo(invoice.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Invoice",
@@ -763,7 +810,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "??",
                 Title = certificate.CertificateNumber,
-                Subtitle = "Certificate",
+                Subtitle = _loc["Doc_Certificate"],
                 Date = GetTimeAgo(certificate.CreatedAt),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Certificate",
@@ -781,7 +828,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "??",
                 Title = fileDoc.Title,
-                Subtitle = "File",
+                Subtitle = _loc["Doc_File"],
                 Date = GetTimeAgo(fileDoc.CreatedAt),
                 ImageUrl = null, // Files don't have preview images
                 DocumentType = "SimpleFileDocument",
@@ -796,7 +843,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             {
                 Icon = "??",
                 Title = templatedDoc.Title,
-                Subtitle = $"Custom • {templatedDoc.TemplateName}",
+                Subtitle = _loc.Get("Home_CustomType", templatedDoc.TemplateName),
                 Date = GetTimeAgo(templatedDoc.CreatedAt),
                 ImageUrl = null,
                 DocumentType = "TemplatedDocument",
@@ -827,8 +874,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 {
                     Icon = "???",
                     Title = w.ProductName,
-                    Subtitle = $"Expires on {w.ExpirationDate:MMM dd, yyyy}",
-                    DaysLeft = $"{daysLeft}d",
+                    Subtitle = _loc.Get("Home_ExpiresOn", w.ExpirationDate.ToString("dd.MM.yyyy")),
+                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                     ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                     DocumentType = "Warranty",
                     Status = daysLeft <= 7 ? "Expiring" : "Active"
@@ -845,8 +892,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 {
                     Icon = "??",
                     Title = c.ContractNumber,
-                    Subtitle = $"Expires on {c.EndDate:MMM dd, yyyy}",
-                    DaysLeft = $"{daysLeft}d",
+                    Subtitle = _loc.Get("Home_ExpiresOn", c.EndDate.ToString("dd.MM.yyyy")),
+                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                     ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                     DocumentType = "Contract",
                     Status = daysLeft <= 7 ? "Expiring" : "Active"
@@ -931,13 +978,13 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var timeSpan = DateTime.Now - date;
         
         if (timeSpan.Days > 0)
-            return timeSpan.Days == 1 ? "1d ago" : $"{timeSpan.Days}d ago";
+            return _loc.Get("Time_DayAgo", timeSpan.Days);
         if (timeSpan.Hours > 0)
-            return timeSpan.Hours == 1 ? "1h ago" : $"{timeSpan.Hours}h ago";
+            return _loc.Get("Time_HourAgo", timeSpan.Hours);
         if (timeSpan.Minutes > 0)
-            return timeSpan.Minutes == 1 ? "1m ago" : $"{timeSpan.Minutes}m ago";
+            return _loc.Get("Time_MinuteAgo", timeSpan.Minutes);
         
-        return "now";
+        return _loc["Time_JustNow"];
     }
 
     // Tab handlers and other methods...
@@ -979,7 +1026,28 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         {
             _isShowingModal = true;
             System.Diagnostics.Debug.WriteLine("[HomePage] Add button clicked - showing modal");
-            
+
+            // --- Document limit gate ---
+            var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+            bool isPremium = subscription != null &&
+                             !string.Equals(subscription.SubscriptionTier, "Free", StringComparison.OrdinalIgnoreCase) &&
+                             subscription.IsActive;
+
+            if (!isPremium)
+            {
+                int totalDocs = _warranties.Count + _contracts.Count + _invoices.Count +
+                                _certificates.Count + _fileDocuments.Count + _templatedDocuments.Count;
+                if (totalDocs >= FREE_DOCUMENT_LIMIT)
+                {
+                    await DisplayAlert(
+                        "Document Limit Reached",
+                        _loc.Get("DocLimit_Msg", FREE_DOCUMENT_LIMIT),
+                        _loc["Alert_OK"]);
+                    return;
+                }
+            }
+            // ---------------------------
+
             // Show custom modal
             var modal = new Views.Shared.AddDocumentModal();
             await Navigation.PushModalAsync(modal);
@@ -1074,6 +1142,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     break;
                     
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
+                    if (subscription?.Features?.CanUseCustomTemplates != true)
+                    {
+                        await DisplayAlert(
+                            "Premium Feature",
+                            _loc["Premium_TemplateMsg"],
+                            _loc["Alert_OK"]);
+                        break;
+                    }
                     System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to TemplateListPage");
                     await Navigation.PushAsync(new Views.Templates.TemplateListPage());
                     break;
@@ -1083,7 +1159,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         {
             System.Diagnostics.Debug.WriteLine($"[HomePage] Error in OnAddDocumentClicked: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[HomePage] Stack trace: {ex.StackTrace}");
-            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
         }
         finally
         {
@@ -1095,6 +1171,26 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+            // --- Subscription gate ---
+            var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+            bool isPremium = subscription != null &&
+                             !string.Equals(subscription.SubscriptionTier, "Free", StringComparison.OrdinalIgnoreCase) &&
+                             subscription.IsActive;
+
+            if (!isPremium)
+            {
+                int used = GetUsedScanCount();
+                if (used >= FREE_SCAN_LIMIT)
+                {
+                    await DisplayAlert(
+                        _loc["Scan_LimitReached_Title"],
+                        _loc.Get("Scan_LimitReached_Msg", FREE_SCAN_LIMIT),
+                        _loc["Alert_OK"]);
+                    return;
+                }
+            }
+            // -------------------------
+
             var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
             if (status != PermissionStatus.Granted)
             {
@@ -1103,33 +1199,41 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
             if (status == PermissionStatus.Granted)
             {
-                bool useCamera = await DisplayAlert("Document Scanner", 
-                    "Choose how you'd like to add your document:", 
-                    "Take Photo", "Choose from Gallery");
-                
-                if (useCamera)
+                var action = await DisplayActionSheet(_loc["Scan_Title"], _loc["Scan_Cancel"], null, _loc["Scan_TakePhoto"], _loc["Scan_ChooseGallery"]);
+
+                if (action == _loc["Scan_TakePhoto"])
                 {
                     await TakePhotoAsync();
                 }
-                else
+                else if (action == _loc["Scan_ChooseGallery"])
                 {
                     await PickPhotoAsync();
                 }
             }
             else
             {
-                await DisplayAlert("Camera Permission", 
-                    "Camera permission is required to scan documents. Please enable it in settings.", "OK");
+                await DisplayAlert(_loc["Perm_CameraDenied_Title"], 
+                    _loc["Perm_CameraDenied_Msg"], _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to access camera: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Scan_Error"], _loc["Alert_OK"]);
         }
     }
 
     private async void OnTemplateClicked(object sender, EventArgs e)
     {
+        var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+        if (subscription?.Features?.CanUseCustomTemplates != true)
+        {
+            await DisplayAlert(
+                _loc["Premium_Feature"],
+                _loc["Premium_TemplateMsg"],
+                _loc["Alert_OK"]);
+            return;
+        }
+
         System.Diagnostics.Debug.WriteLine("[HomePage] Template button clicked - navigating to TemplateListPage");
         await Navigation.PushAsync(new Views.Templates.TemplateListPage());
     }
@@ -1140,7 +1244,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await DisplayAlert(_loc["Alert_NotSupported"], _loc["Alert_CameraNotSupported"], _loc["Alert_OK"]);
                 return;
             }
 
@@ -1152,7 +1256,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Scan_Error"], _loc["Alert_OK"]);
         }
     }
 
@@ -1168,46 +1272,249 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Scan_Error"], _loc["Alert_OK"]);
         }
     }
 
     private async Task ProcessScannedDocument(FileResult photo)
     {
+        var localPath = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
+        using (var sourceStream = await photo.OpenReadAsync())
+        using (var destStream = File.OpenWrite(localPath))
+        {
+            await sourceStream.CopyToAsync(destStream);
+        }
+        var filePath = localPath;
+
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+        var rawType = photo.ContentType ?? string.Empty;
+        var mimeType = rawType switch
+        {
+            "image/jpeg" or "image/jpg" or "image/png" or "image/gif" or "image/webp" => rawType,
+            _ => ext switch
+            {
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".webp" => "image/webp",
+                _ => "image/jpeg"
+            }
+        };
+
+        Debug.WriteLine($"[HomePage] Scan: path={filePath}, mime={mimeType}, exists={File.Exists(filePath)}");
+
+        await ShowScanningIndicatorAsync();
         try
         {
-            var filePath = photo.FullPath;
+            if (!File.Exists(filePath))
+                throw new FileNotFoundException($"Image file not found: {filePath}");
 
-            // Determine MIME type from file extension if ContentType is unreliable
-            // iOS MediaPicker sometimes returns just "png" instead of "image/png"
-            var ext = Path.GetExtension(filePath).ToLowerInvariant();
-            var rawType = photo.ContentType ?? string.Empty;
-            var mimeType = rawType switch
+            DocumentScanResponse scanResult;
+            using (var stream = File.OpenRead(filePath))
+                scanResult = await _scanClient.ScanDocumentAsync(stream, photo.FileName, mimeType);
+
+            Debug.WriteLine($"[HomePage] Scan classified as {scanResult.DocumentType} ({scanResult.ClassificationConfidence:P0})");
+
+            Page addPage;
+            if (scanResult.DocumentType != "Unknown" && scanResult.ClassificationConfidence >= 0.5)
             {
-                "image/jpeg" or "image/jpg" or "image/png" or "image/gif" or "image/webp" => rawType,
-                _ => ext switch
+                addPage = scanResult.DocumentType switch
                 {
-                    ".png" => "image/png",
-                    ".gif" => "image/gif",
-                    ".webp" => "image/webp",
-                    _ => "image/jpeg"
-                }
-            };
+                    "Warranty"    => CreateWarrantyPageFromScan(scanResult.Fields, filePath),
+                    "Certificate" => CreateCertificatePageFromScan(scanResult.Fields, filePath),
+                    "Contract"    => CreateContractPageFromScan(scanResult.Fields, filePath),
+                    "Invoice"     => CreateInvoicePageFromScan(scanResult.Fields, filePath),
+                    _             => CreateSimpleFilePageFromScan(filePath)
+                };
+            }
+            else
+            {
+                addPage = CreateSimpleFilePageFromScan(filePath);
+            }
 
-            System.Diagnostics.Debug.WriteLine($"[HomePage] Scan: path={filePath}, mime={mimeType}, exists={File.Exists(filePath)}");
-
-            var page = new Views.Shared.ScanResultPage(
-                photo.FileName,
-                mimeType,
-                filePath,
-                async () => { await LoadDashboardData(); });
-
-            await Navigation.PushAsync(page);
+            IncrementScanCount();
+            await HideScanningIndicatorAsync();
+            await Navigation.PushAsync(addPage);
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to process scanned document: {ex.Message}", "OK");
+            await HideScanningIndicatorAsync();
+            await DisplayAlert("Scan Failed", ex.Message, "OK");
         }
+    }
+
+    private async Task ShowScanningIndicatorAsync()
+    {
+#if IOS || MACCATALYST
+        // Wait for the media picker to fully dismiss before presenting,
+        // otherwise iOS throws "already presenting" and crashes.
+        await Task.Delay(400);
+
+        _scanningAlert = UIKit.UIAlertController.Create("Scanning Document", "\n\n\n", UIKit.UIAlertControllerStyle.Alert);
+
+        var spinner = new UIKit.UIActivityIndicatorView(UIKit.UIActivityIndicatorViewStyle.Large);
+        spinner.Color = UIKit.UIColor.SystemPurple;
+        spinner.TranslatesAutoresizingMaskIntoConstraints = false;
+        spinner.StartAnimating();
+        _scanningAlert.View.AddSubview(spinner);
+
+        // Centre the spinner in the alert — only positional constraints needed;
+        // UIActivityIndicatorView has its own intrinsic size.
+        _scanningAlert.View.AddConstraints(new[]
+        {
+            UIKit.NSLayoutConstraint.Create(spinner, UIKit.NSLayoutAttribute.CenterX, UIKit.NSLayoutRelation.Equal,
+                _scanningAlert.View, UIKit.NSLayoutAttribute.CenterX, (nfloat)1, (nfloat)0),
+            UIKit.NSLayoutConstraint.Create(spinner, UIKit.NSLayoutAttribute.CenterY, UIKit.NSLayoutRelation.Equal,
+                _scanningAlert.View, UIKit.NSLayoutAttribute.CenterY, (nfloat)1, (nfloat)12),
+        });
+
+        var tcs = new TaskCompletionSource();
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            Platform.GetCurrentUIViewController()?.PresentViewController(
+                _scanningAlert, animated: true, completionHandler: () => tcs.TrySetResult());
+        });
+        await tcs.Task;
+#else
+        ScanningOverlay.Opacity = 0;
+        ScanningOverlay.IsVisible = true;
+        await ScanningOverlay.FadeTo(1, 180);
+#endif
+    }
+
+    private async Task HideScanningIndicatorAsync()
+    {
+#if IOS || MACCATALYST
+        if (_scanningAlert == null) return;
+        var alert = _scanningAlert;
+        _scanningAlert = null;
+        var tcs = new TaskCompletionSource();
+        await MainThread.InvokeOnMainThreadAsync(() =>
+            alert.DismissViewController(animated: true, completionHandler: () => tcs.TrySetResult()));
+        await tcs.Task;
+#else
+        await ScanningOverlay.FadeTo(0, 120);
+        ScanningOverlay.IsVisible = false;
+#endif
+    }
+
+    private AddWarrantyPage CreateWarrantyPageFromScan(Dictionary<string, string> fields, string imageFilePath)
+    {
+        var page = new AddWarrantyPage(async warranty =>
+        {
+            try
+            {
+                var success = await WarrantyRepository.AddWarrantyAsync(warranty);
+                if (success)
+                {
+                    await LoadDashboardData();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[HomePage] Error adding warranty: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, imageFilePath);
+        return page;
+    }
+
+    private AddCertificatePage CreateCertificatePageFromScan(Dictionary<string, string> fields, string imageFilePath)
+    {
+        var page = new AddCertificatePage(async certificate =>
+        {
+            try
+            {
+                var success = await CertificateRepository.AddCertificateAsync(certificate);
+                if (success)
+                {
+                    await LoadDashboardData();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[HomePage] Error adding certificate: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, imageFilePath);
+        return page;
+    }
+
+    private AddContractPage CreateContractPageFromScan(Dictionary<string, string> fields, string imageFilePath)
+    {
+        var page = new AddContractPage(async contract =>
+        {
+            try
+            {
+                var success = await ContractRepository.AddContractAsync(contract);
+                if (success)
+                {
+                    await LoadDashboardData();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[HomePage] Error adding contract: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, imageFilePath);
+        return page;
+    }
+
+    private AddInvoicePage CreateInvoicePageFromScan(Dictionary<string, string> fields, string imageFilePath)
+    {
+        var page = new AddInvoicePage(async invoice =>
+        {
+            try
+            {
+                var success = await InvoiceRepository.AddInvoiceAsync(invoice);
+                if (success)
+                {
+                    await LoadDashboardData();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[HomePage] Error adding invoice: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(fields, imageFilePath);
+        return page;
+    }
+
+    private AddSimpleFilePage CreateSimpleFilePageFromScan(string imageFilePath)
+    {
+        var page = new AddSimpleFilePage(async doc =>
+        {
+            try
+            {
+                var success = await SimpleFileDocumentRepository.AddSimpleFileDocumentAsync(doc);
+                if (success)
+                {
+                    await LoadDashboardData();
+                    await Navigation.PopToRootAsync();
+                }
+                return success;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[HomePage] Error adding simple file: {ex.Message}");
+                return false;
+            }
+        });
+        page.PopulateFromScanData(imageFilePath);
+        return page;
     }
 
     // Statistics card handlers

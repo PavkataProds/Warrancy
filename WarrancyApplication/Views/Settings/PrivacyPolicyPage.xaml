@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Settings.PrivacyPolicyPage"
+             Title="Privacy Policy"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#0a0e1a">
+
+    <Grid>
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.4" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <BoxView Opacity="0.07" VerticalOptions="Start" HeightRequest="400">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.3,0.15" Radius="0.7">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="24">
+
+                <!-- Header -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 24" Padding="24,28">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,10" Radius="28" Opacity="0.35" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#1a1040" Offset="0.4" />
+                            <GradientStop Color="#1e1345" Offset="0.7" />
+                            <GradientStop Color="#150e2b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border Grid.Column="0" WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22" BackgroundColor="#30ffffff"
+                                Stroke="#50ffffff" StrokeThickness="1" VerticalOptions="Start">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBackClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M20,11 L20,13 L8,13 L13.5,18.5 L12.08,19.92 L4.16,12 L12.08,4.08 L13.5,5.5 L8,11 Z"
+                                  Fill="#e0e7ff" Aspect="Uniform" HeightRequest="20" WidthRequest="20"
+                                  HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                            <Label x:Name="PageTitleLabel" Text="Уведомление за поверителност" FontSize="26" FontAttributes="Bold" TextColor="White">
+                                <Label.Shadow>
+                                    <Shadow Brush="#7c3aed" Opacity="0.6" Radius="15" Offset="0,2" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label x:Name="PageSubtitleLabel" Text="Съгласно GDPR (Регламент (ЕС) 2016/679)" FontSize="13" TextColor="#a78bfa" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Intro -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="🔒" FontSize="28" HorizontalOptions="Start" />
+                        <Label x:Name="IntroTitle" Text="Защита на вашите данни" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="IntroDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Настоящото Уведомление за поверителност има за цел да Ви информира какви данни обработваме, на какво основание, за какви цели и какви са Вашите права. Съгласно приложимото законодателство, Вие сте субект на лични данни, а WarrantyVault се явява администратор на тези данни." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- What data we collect -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="DataTitle" Text="Какви данни обработваме" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="DataDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="• Име, имейл адрес – при създаване на профил&#10;• Данни за гаранции и документи, които качвате&#10;• Техническа информация: IP адрес, тип устройство, ОС&#10;• Информация за плащания (не съхраняваме пълни данни за банкови карти)&#10;• Информация, предоставена доброволно при комуникация с нас" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- How we use data -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="UseTitle" Text="Как използваме данните Ви" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="UseDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Обработваме данните Ви за: предоставяне на услугите, изпращане на напомняния за изтичащи гаранции, подобряване на качеството, и комуникация с Вас. Правни основания: изпълнение на договор, законови задължения, легитимен интерес и Вашето изрично съгласие." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Data sharing -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="ShareTitle" Text="С кого споделяме данни" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="ShareDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Данните Ви могат да бъдат споделени с: хостинг доставчици, платежни оператори и аналитични инструменти — единствено за целите на предоставяне на услугата. Всички трети лица обработват данните съгласно GDPR. При предаване извън ЕС се прилагат подходящи мерки за защита." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Data security & retention -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="SecurityTitle" Text="Сигурност и съхранение" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="SecurityDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Прилагаме технически и организационни мерки за защита: криптиране, контрол на достъпа и защитени сървъри. Съхраняваме данните за период, необходим за изпълнение на целите, за които са събрани. Данни за маркетинг се съхраняват до оттегляне на съгласието." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Your rights -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="RightsTitle" Text="Вашите права" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="RightsDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="• Право на достъп до Вашите лични данни&#10;• Право на коригиране и изтриване&#10;• Право на ограничаване на обработването&#10;• Право на преносимост на данните&#10;• Право да възразите срещу обработването&#10;• Право да оттеглите съгласието си по всяко време&#10;• Право да подадете жалба до надзорния орган (КЗЛД)" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Children -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="ChildrenTitle" Text="Лични данни на деца" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="ChildrenDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Ние не събираме съзнателно лични данни на лица под 16 години." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Contact -->
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20" Margin="0,0,0,30">
+                    <Border.Shadow>
+                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#150e2b" Offset="0.0" />
+                            <GradientStop Color="#120a24" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="PContactTitle" Text="Как да се свържете с нас" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
+                        <Label x:Name="PContactDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
+                               Text="Администратор на лични данни: WarrantyVault&#10;ЕИК: 123456789&#10;Адрес: бул. 'Витоша' 42, София 1000, България&#10;Имейл: privacy@warrantyvault.app" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

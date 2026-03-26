@@ -2,61 +2,87 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.ReauthRequiredDialog"
-             BackgroundColor="#80000000"
+             BackgroundColor="Transparent"
              Shell.NavBarIsVisible="False">
 
-    <Grid>
-        <Border x:Name="DialogBorder"
-                BackgroundColor="{StaticResource DarkSurfaceVariant}"
-                StrokeThickness="1"
-                Stroke="{StaticResource Gray700}"
-                Padding="28"
-                StrokeShape="RoundRectangle 24"
-                VerticalOptions="Center"
-                HorizontalOptions="Center"
-                WidthRequest="340">
+    <Grid BackgroundColor="#DD000000">
+
+        <Border x:Name="SheetBorder"
+                VerticalOptions="End"
+                StrokeShape="RoundRectangle 32,32,0,0"
+                StrokeThickness="0"
+                Padding="0">
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnPanUpdated" />
+            </Border.GestureRecognizers>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#150e2b" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.5" />
+                    <GradientStop Color="#150e2b" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.Shadow>
                 <Shadow Brush="{StaticResource Black}"
-                        Opacity="0.4"
-                        Radius="28"
-                        Offset="0,12"/>
+                        Offset="0,-6"
+                        Radius="40"
+                        Opacity="0.7" />
             </Border.Shadow>
 
-            <VerticalStackLayout Spacing="20">
+            <VerticalStackLayout Spacing="0" Padding="28,20,28,44">
+
+                <!-- Drag Handle -->
+                <BoxView WidthRequest="36"
+                         HeightRequest="4"
+                         CornerRadius="2"
+                         BackgroundColor="#4a3a6a"
+                         HorizontalOptions="Center"
+                         Margin="0,0,0,28" />
+
                 <!-- Icon -->
-                <Border BackgroundColor="{StaticResource Gray800}"
-                        WidthRequest="56"
-                        HeightRequest="56"
-                        StrokeThickness="0"
+                <Border BackgroundColor="#1e1448"
+                        WidthRequest="72"
+                        HeightRequest="72"
+                        StrokeThickness="1"
+                        Stroke="#3d2a6b"
                         HorizontalOptions="Center"
-                        StrokeShape="RoundRectangle 28">
+                        StrokeShape="RoundRectangle 22"
+                        Margin="0,0,0,20">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Opacity="0.4" Radius="16" Offset="0,4" />
+                    </Border.Shadow>
                     <Image Source="lock.png"
-                           WidthRequest="30"
-                           HeightRequest="30"
+                           WidthRequest="34"
+                           HeightRequest="34"
                            HorizontalOptions="Center"
-                           VerticalOptions="Center"/>
+                           VerticalOptions="Center" />
                 </Border>
 
                 <!-- Title -->
                 <Label Text="Session Expired"
-                       FontSize="22"
+                       FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource White}"
-                       HorizontalOptions="Center" />
+                       HorizontalOptions="Center"
+                       Margin="0,0,0,10">
+                    <Label.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,2" Radius="16" Opacity="0.5" />
+                    </Label.Shadow>
+                </Label>
 
                 <!-- Message -->
                 <Label Text="Your session has expired. Please sign in again to continue accessing your documents securely."
                        FontSize="15"
                        TextColor="{StaticResource Gray300}"
                        HorizontalTextAlignment="Center"
-                       LineHeight="1.4" />
+                       LineHeight="1.4"
+                       Margin="0,0,0,28" />
 
-                <!-- Single Action Button with Gradient -->
+                <!-- Sign In Button with Gradient -->
                 <Border Padding="0"
-                        HeightRequest="52"
+                        HeightRequest="56"
                         StrokeThickness="0"
-                        StrokeShape="RoundRectangle 16"
-                        Margin="0,8,0,0">
+                        StrokeShape="RoundRectangle 18">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                             <GradientStop Color="{StaticResource AddButtonStart}" Offset="0.0" />
@@ -67,12 +93,12 @@
                         <Shadow Brush="{StaticResource AddButtonStart}"
                                 Opacity="0.4"
                                 Radius="16"
-                                Offset="0,4"/>
+                                Offset="0,4" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnSignInClicked"/>
+                        <TapGestureRecognizer Tapped="OnSignInClicked" />
                     </Border.GestureRecognizers>
-                    
+
                     <Label Text="Sign In Again"
                            FontSize="17"
                            FontAttributes="Bold"
@@ -80,7 +106,9 @@
                            HorizontalOptions="Center"
                            VerticalOptions="Center" />
                 </Border>
+
             </VerticalStackLayout>
         </Border>
+
     </Grid>
 </ContentPage>

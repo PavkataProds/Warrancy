@@ -37,7 +37,7 @@
 
                 <!-- Header -->
                 <StackLayout Spacing="5" Padding="24,20,24,16">
-                    <Label Text="Edit Profile"
+                    <Label x:Name="EditProfileTitleLabel" Text="Edit Profile"
                            FontSize="19"
                            FontAttributes="Bold"
                            TextColor="#FFFFFF"
@@ -75,7 +75,7 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnChangeNameTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Change Display Name"
+                        <Label x:Name="ChangeNameLabel" Text="Change Display Name"
                                FontSize="15"
                                TextColor="#e0e7ff"
                                HorizontalOptions="Center" />
@@ -97,7 +97,7 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnChangePhotoTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Change Profile Photo"
+                        <Label x:Name="ChangePhotoLabel" Text="Change Profile Photo"
                                FontSize="15"
                                TextColor="#e0e7ff"
                                HorizontalOptions="Center" />
@@ -119,7 +119,7 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnDeleteAccountTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Delete Account"
+                        <Label x:Name="DeleteAccountLabel" Text="Delete Account"
                                FontSize="15"
                                TextColor="#e0e7ff"
                                HorizontalOptions="Center" />
@@ -144,7 +144,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnCancelTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="Cancel"
+                    <Label x:Name="CancelProfileLabel" Text="Cancel"
                            FontSize="15"
                            FontAttributes="Bold"
                            TextColor="#94a3b8"

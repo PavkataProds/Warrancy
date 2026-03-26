@@ -180,7 +180,7 @@
                                             </Border.Shadow>
                                             <StackLayout Orientation="Horizontal" Spacing="4">
                                                 <Label Text="⭐" FontSize="10" VerticalOptions="Center" />
-                                                <Label Text="Premium" 
+                                                <Label x:Name="PremiumBadgeLabel" Text="Premium" 
                                                        FontSize="10" 
                                                        FontAttributes="Bold"
                                                        TextColor="#c9a84c"
@@ -408,23 +408,16 @@
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                             <StackLayout Orientation="Horizontal" Spacing="20">
-                                                <Label FontSize="13" 
+                                                <Label Text="{Binding FieldCountText}" FontSize="13"
                                                        TextColor="#8a7d5a"
-                                                       VerticalOptions="Center">
-                                                    <Label.FormattedText>
-                                                        <FormattedString>
-                                                            <Span Text="{Binding Fields.Count}" />
-                                                            <Span Text=" fields" />
-                                                        </FormattedString>
-                                                    </Label.FormattedText>
-                                                </Label>
+                                                       VerticalOptions="Center" />
                                                 
                                                 <StackLayout Orientation="Horizontal" Spacing="6" HorizontalOptions="EndAndExpand">
                                                     <Image Source="clock.png"
                                                            WidthRequest="16"
                                                            HeightRequest="16"
                                                            VerticalOptions="Center" />
-                                                    <Label Text="{Binding UpdatedAt, StringFormat='{0:MMM dd, yyyy}'}" 
+                                                    <Label Text="{Binding UpdatedAt, StringFormat='{0:dd.MM.yyyy}'}" 
                                                            FontSize="13" 
                                                            TextColor="#8a7d5a"
                                                            VerticalOptions="Center" />
@@ -511,7 +504,7 @@
                                     </Grid>
                                 </Border>
                                 
-                                <Label Text="No templates yet" 
+                                <Label x:Name="NoTemplatesTitleLabel" Text="No templates yet" 
                                        FontSize="22"
                                        FontAttributes="Bold"
                                        TextColor="#c9a84c"
@@ -521,7 +514,7 @@
                                     </Label.Shadow>
                                 </Label>
                                 
-                                <Label Text="Create your first custom template to get started" 
+                                <Label x:Name="NoTemplatesSubLabel" Text="Create your first custom template to get started" 
                                        FontSize="15"
                                        TextColor="#8a7d5a"
                                        HorizontalOptions="Center"
@@ -614,206 +607,5 @@
             </Grid>
         </Grid>
         
-        <!-- Custom Gold Menu Popup Overlay -->
-        <Grid x:Name="MenuOverlay" IsVisible="False" InputTransparent="False">
-            <!-- Dark backdrop -->
-            <BoxView BackgroundColor="#000000" Opacity="0.88">
-                <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnMenuOverlayDismiss" />
-                </BoxView.GestureRecognizers>
-            </BoxView>
-            
-            <!-- Menu Card -->
-            <Border x:Name="MenuCard"
-                    StrokeShape="RoundRectangle 24"
-                    StrokeThickness="1.5"
-                    Padding="0"
-                    Margin="28,0"
-                    VerticalOptions="Center"
-                    HorizontalOptions="Fill"
-                    Opacity="0">
-                <Border.Stroke>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#60c9a84c" Offset="0.0" />
-                        <GradientStop Color="#35e8d5a0" Offset="0.25" />
-                        <GradientStop Color="#40a08040" Offset="0.5" />
-                        <GradientStop Color="#35e8d5a0" Offset="0.75" />
-                        <GradientStop Color="#60c9a84c" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Stroke>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#FF0e0820" Offset="0.0" />
-                        <GradientStop Color="#FF12102a" Offset="0.3" />
-                        <GradientStop Color="#FF181438" Offset="0.6" />
-                        <GradientStop Color="#FF0e0820" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Border.Shadow>
-                    <Shadow Brush="#c9a84c" Offset="0,8" Radius="40" Opacity="0.2" />
-                </Border.Shadow>
-                
-                <StackLayout Spacing="0" Padding="0">
-                    <!-- Menu Header -->
-                    <StackLayout Padding="24,20,24,16" Spacing="0">
-                        <Label x:Name="MenuTitleLabel"
-                               Text="Manage Template"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               TextColor="#c9a84c"
-                               HorizontalOptions="Center"
-                               Margin="0,0,0,10">
-                            <Label.Shadow>
-                                <Shadow Brush="#c9a84c" Offset="0,0" Radius="14" Opacity="0.5" />
-                            </Label.Shadow>
-                        </Label>
-
-                        <!-- Gold shimmer line -->
-                        <Border HeightRequest="2" Margin="0,0,0,10" StrokeThickness="0" Padding="0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="Transparent" Offset="0.0" />
-                                    <GradientStop Color="#8a7340" Offset="0.15" />
-                                    <GradientStop Color="#e8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#8a7340" Offset="0.85" />
-                                    <GradientStop Color="Transparent" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-
-                        <Label x:Name="MenuSubtitleLabel"
-                               Text="Choose an action"
-                               FontSize="11"
-                               TextColor="#8a7d5a"
-                               HorizontalOptions="Center" />
-                    </StackLayout>
-                    
-                    <!-- Menu Options -->
-                    <StackLayout Padding="16,0,16,8" Spacing="8">
-                        <!-- Edit Template -->
-                        <Border x:Name="MenuEditBtn"
-                                StrokeShape="RoundRectangle 50"
-                                StrokeThickness="1"
-                                Padding="0,13"
-                                BackgroundColor="Transparent">
-                            <Border.Stroke>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#50c9a84c" Offset="0.0" />
-                                    <GradientStop Color="#80e8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#50c9a84c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Stroke>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMenuEditTapped" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Edit Template"
-                                   FontSize="15"
-                                   TextColor="#c9a84c"
-                                   HorizontalOptions="Center" />
-                        </Border>
-
-                        <!-- Duplicate -->
-                        <Border x:Name="MenuDuplicateBtn"
-                                StrokeShape="RoundRectangle 50"
-                                StrokeThickness="1"
-                                Padding="0,13"
-                                BackgroundColor="Transparent">
-                            <Border.Stroke>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#50c9a84c" Offset="0.0" />
-                                    <GradientStop Color="#80e8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#50c9a84c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Stroke>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMenuDuplicateTapped" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Duplicate"
-                                   FontSize="15"
-                                   TextColor="#c9a84c"
-                                   HorizontalOptions="Center" />
-                        </Border>
-
-                        <!-- Create Document -->
-                        <Border x:Name="MenuCreateDocBtn"
-                                StrokeShape="RoundRectangle 50"
-                                StrokeThickness="1"
-                                Padding="0,13"
-                                BackgroundColor="Transparent">
-                            <Border.Stroke>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#50c9a84c" Offset="0.0" />
-                                    <GradientStop Color="#80e8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#50c9a84c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Stroke>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMenuCreateDocTapped" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Create Document"
-                                   FontSize="15"
-                                   TextColor="#c9a84c"
-                                   HorizontalOptions="Center" />
-                        </Border>
-
-                        <!-- Delete -->
-                        <Border x:Name="MenuDeleteBtn"
-                                StrokeShape="RoundRectangle 50"
-                                StrokeThickness="1"
-                                Padding="0,13"
-                                BackgroundColor="Transparent">
-                            <Border.Stroke>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#50c94c4c" Offset="0.0" />
-                                    <GradientStop Color="#80e8a0a0" Offset="0.5" />
-                                    <GradientStop Color="#50c94c4c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Stroke>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMenuDeleteTapped" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Delete"
-                                   FontSize="15"
-                                   TextColor="#c97070"
-                                   HorizontalOptions="Center" />
-                        </Border>
-                    </StackLayout>
-                    
-                    <!-- Cancel Button -->
-                    <StackLayout Padding="16,8,16,16">
-                        <Border StrokeShape="RoundRectangle 50"
-                                StrokeThickness="1.5"
-                                Padding="0,14">
-                            <Border.Stroke>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#80c9a84c" Offset="0.0" />
-                                    <GradientStop Color="#FFe8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#80c9a84c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Stroke>
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#25c9a84c" Offset="0.0" />
-                                    <GradientStop Color="#18e8d5a0" Offset="0.5" />
-                                    <GradientStop Color="#25c9a84c" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnMenuOverlayDismiss" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Cancel"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="#c9a84c"
-                                   HorizontalOptions="Center">
-                                <Label.Shadow>
-                                    <Shadow Brush="#c9a84c" Offset="0,0" Radius="8" Opacity="0.3" />
-                                </Label.Shadow>
-                            </Label>
-                        </Border>
-                    </StackLayout>
-                </StackLayout>
-            </Border>
-        </Grid>
     </Grid>
 </ContentPage>

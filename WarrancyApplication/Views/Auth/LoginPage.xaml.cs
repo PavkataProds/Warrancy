@@ -685,11 +685,11 @@ public partial class LoginPage : ContentPage
 
     private async void OnTermsClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Terms of Service", "Terms of Service page will be displayed here.", "OK");
+        await Navigation.PushAsync(new Settings.TermsOfServicePage());
     }
 
     private async void OnPrivacyClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Privacy Policy", "Privacy Policy page will be displayed here.", "OK");
+        await Navigation.PushAsync(new Settings.PrivacyPolicyPage());
     }
 }

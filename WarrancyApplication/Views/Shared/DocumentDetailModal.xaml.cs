@@ -10,6 +10,7 @@ namespace WarrancyApplication.Views.Shared;
 public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 {
     private readonly object _originalDocument;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     
     private string _icon = "";
     public string Icon
@@ -58,9 +59,23 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
     public string DocumentTypeDisplay => DocumentType switch
     {
-        "TemplatedDocument" => "Custom",
-        "SimpleFileDocument" => "File",
+        "TemplatedDocument" => _loc["Doc_Custom"],
+        "SimpleFileDocument" => _loc["Doc_File"],
+        "Warranty" => _loc["Doc_Warranty"],
+        "Contract" => _loc["Doc_Contract"],
+        "Invoice" => _loc["Doc_Invoice"],
+        "Certificate" => _loc["Doc_Certificate"],
         _ => DocumentType
+    };
+
+    // Returns localized status text; Status is kept in English for color logic
+    public string StatusDisplay => Status.ToLower() switch
+    {
+        "active" => _loc["Status_Active"],
+        "expiring" => _loc["Status_Expiring"],
+        "expired" => _loc["Status_Expired"],
+        "overdue" => _loc["Status_Overdue"],
+        _ => Status
     };
 
     private string _status = "";
@@ -183,6 +198,13 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         
         BindingContext = this;
         
+        // Localize static section headers
+        if (DetailsHeaderLabel != null) DetailsHeaderLabel.Text = _loc["Detail_Details"];
+        if (StatusHeaderLabel != null) StatusHeaderLabel.Text = _loc["Detail_StatusHeader"];
+        if (ExpirationHeaderLabel != null) ExpirationHeaderLabel.Text = _loc["Detail_ExpirationHeader"];
+        if (SummaryHeaderLabel != null) SummaryHeaderLabel.Text = _loc["Detail_Summary"];
+        if (AttachmentsHeaderLabel != null) AttachmentsHeaderLabel.Text = _loc["Detail_Attachments"];
+        
         // Setup document type icon in upper left corner
         SetupDocumentTypeIcon();
         
@@ -242,27 +264,133 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
     private void SetupImageSection()
     {
-        var imageUrl = GetImageUrl();
-        if (!string.IsNullOrEmpty(imageUrl))
+        var allImages = GetAllImageUrls();
+        if (!allImages.Any()) return;
+
+        var imageSection = ImageSection;
+        var imagesContainer = ImagesContainer;
+        if (imageSection == null || imagesContainer == null) return;
+
+        imageSection.IsVisible = true;
+        imagesContainer.Children.Clear();
+
+        foreach (var img in allImages)
+            imagesContainer.Children.Add(CreateImageCardForDetail(img.url));
+    }
+
+    private List<(string url, string category)> GetAllImageUrls()
+    {
+        var imageElements = _originalDocument switch
         {
-            var imageSection = ImageSection;
-            var documentImage = DocumentImage;
-            var documentImageBorder = DocumentImageBorder;
-            
-            if (imageSection != null && documentImage != null && documentImageBorder != null)
+            Warranty warranty => warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>(),
+            Contract contract => contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>(),
+            Invoice invoice => invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>(),
+            Certificate certificate => certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>(),
+            _ => null
+        };
+        return imageElements?
+            .Where(e => !string.IsNullOrEmpty(e.ImageUrl))
+            .Select(e => (e.ImageUrl, e.AttachmentCategory))
+            .ToList() ?? new List<(string, string)>();
+    }
+
+    private View CreateImageCardForDetail(string imageUrl)
+    {
+        var imageBorder = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 18 },
+            StrokeThickness = 2.5,
+            HeightRequest = 180
+        };
+        imageBorder.Stroke = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
             {
-                // Show image section
-                imageSection.IsVisible = true;
-                
-                // Set image source
-                documentImage.Source = imageUrl;
-                
-                // Make image clickable for fullscreen
-                var tapGesture = new TapGestureRecognizer();
-                tapGesture.Tapped += async (s, e) => await OpenImageFullscreen(imageUrl);
-                documentImageBorder.GestureRecognizers.Add(tapGesture);
+                new GradientStop { Color = Color.FromArgb("#312e81"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#1e1b4b"), Offset = 1.0f }
             }
-        }
+        };
+        imageBorder.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#1a1040"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#140c2e"), Offset = 1.0f }
+            }
+        };
+        imageBorder.Shadow = new Shadow { Brush = Color.FromArgb("#312e81"), Offset = new Point(0, 6), Radius = 24, Opacity = 0.5f };
+
+        var image = new Image { Aspect = Aspect.AspectFill };
+        image.Clip = new RoundRectangleGeometry { Rect = new Rect(0, 0, 500, 180), CornerRadius = 18 };
+        image.Source = imageUrl;
+
+        var downloadBtn = new Border
+        {
+            WidthRequest = 40,
+            HeightRequest = 40,
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            StrokeThickness = 2,
+            Stroke = Color.FromArgb("#55ffffff"),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(16)
+        };
+        downloadBtn.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Color.FromArgb("#30ffffff"), Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#20ffffff"), Offset = 1.0f }
+            }
+        };
+        downloadBtn.Shadow = new Shadow { Brush = Colors.Black, Offset = new Point(0, 4), Radius = 14, Opacity = 0.5f };
+        downloadBtn.Content = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 12 7 L 12 15 M 9 12 L 12 15 L 15 12 M 8 17 L 16 17"),
+            Stroke = Colors.White,
+            StrokeThickness = 2.5f,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform,
+            HeightRequest = 16,
+            WidthRequest = 16
+        };
+        var capturedUrl = imageUrl;
+        var dlTap = new TapGestureRecognizer();
+        dlTap.Tapped += async (s, e) => await DownloadImage(capturedUrl, downloadBtn);
+        downloadBtn.GestureRecognizers.Add(dlTap);
+
+        var overlayGrid = new Grid();
+        overlayGrid.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop { Color = Colors.Transparent, Offset = 0.0f },
+                new GradientStop { Color = Color.FromArgb("#50000000"), Offset = 1.0f }
+            }
+        };
+        overlayGrid.Children.Add(downloadBtn);
+
+        var outerGrid = new Grid();
+        outerGrid.Children.Add(image);
+        outerGrid.Children.Add(overlayGrid);
+        imageBorder.Content = outerGrid;
+
+        var fullscreenTap = new TapGestureRecognizer();
+        fullscreenTap.Tapped += async (s, e) => await OpenImageFullscreen(capturedUrl);
+        imageBorder.GestureRecognizers.Add(fullscreenTap);
+
+        return imageBorder;
     }
 
     private void SetupDocumentAttachmentsSection()
@@ -562,87 +690,87 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         switch (_originalDocument)
         {
             case Warranty warranty:
-                AddSummaryField(container, "Product Name", warranty.ProductName);
+                AddSummaryField(container, _loc["Field_ProductName"], warranty.ProductName);
                 if (!string.IsNullOrEmpty(warranty.SerialNumber))
-                    AddSummaryField(container, "Serial Number", warranty.SerialNumber);
-                AddSummaryField(container, "Category", warranty.Category);
+                    AddSummaryField(container, _loc["Field_SerialNumber"], warranty.SerialNumber);
+                AddSummaryField(container, _loc["Field_Category"], warranty.Category);
                 if (!string.IsNullOrEmpty(warranty.StoreName))
-                    AddSummaryField(container, "Store / Retailer", warranty.StoreName);
-                AddSummaryField(container, "Warranty Start", warranty.WarrantyStart.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "Warranty End", warranty.ExpirationDate.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "Progress", $"{warranty.Progress:F1}%");
+                    AddSummaryField(container, _loc["Field_StoreRetailer"], warranty.StoreName);
+                AddSummaryField(container, _loc["Field_WarrantyStart"], warranty.WarrantyStart.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_WarrantyEnd"], warranty.ExpirationDate.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_Progress"], $"{warranty.Progress:F1}%");
                 if (!string.IsNullOrEmpty(warranty.Notes))
-                    AddSummaryField(container, "Notes", warranty.Notes);
+                    AddSummaryField(container, _loc["Field_Notes"], warranty.Notes);
                 break;
 
             case Contract contract:
                 if (!string.IsNullOrEmpty(contract.ContractNumber))
-                    AddSummaryField(container, "Contract Number", contract.ContractNumber);
-                AddSummaryField(container, "Contract Type", contract.ContractType);
+                    AddSummaryField(container, _loc["Field_ContractNumber"], contract.ContractNumber);
+                AddSummaryField(container, _loc["Field_ContractType"], contract.ContractType);
                 if (!string.IsNullOrEmpty(contract.PartyA))
-                    AddSummaryField(container, "Party A", contract.PartyA);
+                    AddSummaryField(container, _loc["Field_PartyA"], contract.PartyA);
                 if (!string.IsNullOrEmpty(contract.PartyB))
-                    AddSummaryField(container, "Party B", contract.PartyB);
-                AddSummaryField(container, "Start Date", contract.StartDate.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "End Date", contract.EndDate.ToString("MMM dd, yyyy"));
+                    AddSummaryField(container, _loc["Field_PartyB"], contract.PartyB);
+                AddSummaryField(container, _loc["Field_StartDate"], contract.StartDate.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_EndDate"], contract.EndDate.ToString("dd.MM.yyyy"));
                 if (contract.ContractValue.HasValue)
-                    AddSummaryField(container, "Value", $"{contract.ContractValue:N2} {contract.Currency ?? "USD"}");
+                    AddSummaryField(container, _loc["Field_Value"], $"{contract.ContractValue:N2} {contract.Currency ?? "USD"}");
                 if (!string.IsNullOrEmpty(contract.Status))
-                    AddSummaryField(container, "Status", contract.Status);
+                    AddSummaryField(container, _loc["Field_StatusField"], contract.Status);
                 if (!string.IsNullOrEmpty(contract.Description))
-                    AddSummaryField(container, "Description", contract.Description);
+                    AddSummaryField(container, _loc["Field_Description"], contract.Description);
                 if (!string.IsNullOrEmpty(contract.Notes))
-                    AddSummaryField(container, "Notes", contract.Notes);
+                    AddSummaryField(container, _loc["Field_Notes"], contract.Notes);
                 break;
 
             case Invoice invoice:
                 if (!string.IsNullOrEmpty(invoice.InvoiceNumber))
-                    AddSummaryField(container, "Invoice Number", invoice.InvoiceNumber);
-                AddSummaryField(container, "Supplier", invoice.SupplierName);
+                    AddSummaryField(container, _loc["Field_InvoiceNumber"], invoice.InvoiceNumber);
+                AddSummaryField(container, _loc["Field_Supplier"], invoice.SupplierName);
                 if (!string.IsNullOrEmpty(invoice.CustomerName))
-                    AddSummaryField(container, "Customer", invoice.CustomerName);
-                AddSummaryField(container, "Issue Date", invoice.IssueDate.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "Due Date", invoice.DueDate.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "Total Amount", $"{invoice.TotalAmount:N2} {invoice.Currency}");
+                    AddSummaryField(container, _loc["Field_Customer"], invoice.CustomerName);
+                AddSummaryField(container, _loc["Field_IssueDate"], invoice.IssueDate.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_DueDate"], invoice.DueDate.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_TotalAmount"], $"{invoice.TotalAmount:N2} {invoice.Currency}");
                 if (invoice.TaxAmount.HasValue)
-                    AddSummaryField(container, "Tax Amount", $"{invoice.TaxAmount:N2} {invoice.Currency}");
+                    AddSummaryField(container, _loc["Field_TaxAmount"], $"{invoice.TaxAmount:N2} {invoice.Currency}");
                 if (!string.IsNullOrEmpty(invoice.Status))
-                    AddSummaryField(container, "Payment Status", invoice.Status);
+                    AddSummaryField(container, _loc["Field_PaymentStatus"], invoice.Status);
                 if (invoice.PaymentDate.HasValue)
-                    AddSummaryField(container, "Payment Date", invoice.PaymentDate.Value.ToString("MMM dd, yyyy"));
+                    AddSummaryField(container, _loc["Field_PaymentDate"], invoice.PaymentDate.Value.ToString("dd.MM.yyyy"));
                 if (!string.IsNullOrEmpty(invoice.Description))
-                    AddSummaryField(container, "Description", invoice.Description);
+                    AddSummaryField(container, _loc["Field_Description"], invoice.Description);
                 if (!string.IsNullOrEmpty(invoice.Notes))
-                    AddSummaryField(container, "Notes", invoice.Notes);
+                    AddSummaryField(container, _loc["Field_Notes"], invoice.Notes);
                 break;
 
             case Certificate certificate:
                 if (!string.IsNullOrEmpty(certificate.CertificateNumber))
-                    AddSummaryField(container, "Certificate Number", certificate.CertificateNumber);
-                AddSummaryField(container, "Certificate Type", certificate.CertificateType);
+                    AddSummaryField(container, _loc["Field_CertificateNumber"], certificate.CertificateNumber);
+                AddSummaryField(container, _loc["Field_CertificateType"], certificate.CertificateType);
                 if (!string.IsNullOrEmpty(certificate.HolderName))
-                    AddSummaryField(container, "Holder Name", certificate.HolderName);
-                AddSummaryField(container, "Issuing Authority", certificate.IssuingAuthority);
-                AddSummaryField(container, "Issue Date", certificate.IssueDate.ToString("MMM dd, yyyy"));
-                AddSummaryField(container, "Expiration Date", certificate.ExpirationDate.ToString("MMM dd, yyyy"));
+                    AddSummaryField(container, _loc["Field_HolderName"], certificate.HolderName);
+                AddSummaryField(container, _loc["Field_IssuingAuthority"], certificate.IssuingAuthority);
+                AddSummaryField(container, _loc["Field_IssueDate"], certificate.IssueDate.ToString("dd.MM.yyyy"));
+                AddSummaryField(container, _loc["Field_ExpirationDate"], certificate.ExpirationDate.ToString("dd.MM.yyyy"));
                 if (!string.IsNullOrEmpty(certificate.Scope))
-                    AddSummaryField(container, "Scope", certificate.Scope);
+                    AddSummaryField(container, _loc["Field_Scope"], certificate.Scope);
                 if (!string.IsNullOrEmpty(certificate.StandardReference))
-                    AddSummaryField(container, "Standard", certificate.StandardReference);
+                    AddSummaryField(container, _loc["Field_Standard"], certificate.StandardReference);
                 if (!string.IsNullOrEmpty(certificate.Status))
-                    AddSummaryField(container, "Status", certificate.Status);
+                    AddSummaryField(container, _loc["Field_StatusField"], certificate.Status);
                 if (!string.IsNullOrEmpty(certificate.Description))
-                    AddSummaryField(container, "Description", certificate.Description);
+                    AddSummaryField(container, _loc["Field_Description"], certificate.Description);
                 if (!string.IsNullOrEmpty(certificate.Notes))
-                    AddSummaryField(container, "Notes", certificate.Notes);
+                    AddSummaryField(container, _loc["Field_Notes"], certificate.Notes);
                 break;
 
             case TemplatedDocument templatedDoc:
                 // Hide status/expiration since custom documents don't have these
                 StatusExpirationGrid.IsVisible = false;
 
-                AddSummaryField(container, "Template", templatedDoc.TemplateName);
-                AddSummaryField(container, "Created", templatedDoc.CreatedAt.ToString("MMM dd, yyyy"));
+                AddSummaryField(container, _loc["Field_Template"], templatedDoc.TemplateName);
+                AddSummaryField(container, _loc["Field_Created"], templatedDoc.CreatedAt.ToString("dd.MM.yyyy"));
 
                 if (templatedDoc.FieldValues != null && templatedDoc.FieldValues.Count > 0)
                 {
@@ -1110,65 +1238,41 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
     private async void OnDownloadImageTapped(object sender, TappedEventArgs e)
     {
+        // DownloadButton was removed from XAML; downloads are handled per image card.
+    }
+
+    private async Task DownloadImage(string imageUrl, Border downloadButton)
+    {
         try
         {
-            var imageUrl = GetImageUrl();
-            if (string.IsNullOrEmpty(imageUrl))
-            {
-                await ToastService.ShowErrorAsync("No image available to download.");
-                return;
-            }
-
-            var downloadButton = DownloadButton;
-            if (downloadButton == null) return;
-
-            // Show loading state
             SetDownloadButtonLoadingState(downloadButton, true);
 
-            // Download the image
             using var httpClient = new HttpClient();
             var imageBytes = await httpClient.GetByteArrayAsync(imageUrl);
 
-            // Get the file name from the URL or generate one
             var fileName = System.IO.Path.GetFileName(new Uri(imageUrl).LocalPath);
             if (string.IsNullOrEmpty(fileName) || !fileName.Contains('.'))
-            {
                 fileName = $"document_image_{DateTime.Now:yyyyMMdd_HHmmss}.jpg";
-            }
 
-            // Platform-specific file saving
             string savedPath = null;
-            
+
 #if ANDROID
-            // Request permission and save to Downloads
             savedPath = await SaveToAndroidDownloads(fileName, imageBytes, downloadButton, isImage: true);
-            if (savedPath == null) return; // Permission denied or error
-            
+            if (savedPath == null) return;
+
 #elif WINDOWS
-            // Windows: Use file picker to let user choose location
             var savePicker = new Windows.Storage.Pickers.FileSavePicker();
             savePicker.SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.Downloads;
             savePicker.SuggestedFileName = fileName;
-            
-            // Get file extension
             var extension = System.IO.Path.GetExtension(fileName).ToLower();
             if (extension == ".jpg" || extension == ".jpeg")
-            {
                 savePicker.FileTypeChoices.Add("JPEG Image", new List<string>() { ".jpg", ".jpeg" });
-            }
             else if (extension == ".png")
-            {
                 savePicker.FileTypeChoices.Add("PNG Image", new List<string>() { ".png" });
-            }
             else
-            {
                 savePicker.FileTypeChoices.Add("Image", new List<string>() { extension });
-            }
-            
-            // Get the current window handle
             var hwnd = ((MauiWinUIWindow)Application.Current.Windows[0].Handler.PlatformView).WindowHandle;
             WinRT.Interop.InitializeWithWindow.Initialize(savePicker, hwnd);
-            
             var file = await savePicker.PickSaveFileAsync();
             if (file != null)
             {
@@ -1178,59 +1282,41 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             }
             else
             {
-                // User cancelled - restore button
-                if (downloadButton != null)
-                {
-                    downloadButton.IsEnabled = true;
-                    downloadButton.Opacity = 1.0;
-                }
+                downloadButton.IsEnabled = true;
+                downloadButton.Opacity = 1.0;
                 return;
             }
-            
+
 #elif IOS || MACCATALYST
-            // iOS/Mac: Save to app's Documents folder and show Files app
             var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             savedPath = System.IO.Path.Combine(documentsPath, fileName);
             await File.WriteAllBytesAsync(savedPath, imageBytes);
-            
-            // Use Share sheet to let user save to Files app
             await Share.Default.RequestAsync(new ShareFileRequest
             {
                 Title = "Save Image",
                 File = new ShareFile(savedPath)
             });
-            
             await ToastService.ShowSuccessAsync($"Image ready to save: {fileName}");
 #else
-            // Fallback for other platforms - save to cache and use share
             var filePath = System.IO.Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllBytesAsync(filePath, imageBytes);
-            
             await Share.Default.RequestAsync(new ShareFileRequest
             {
                 Title = "Save Image",
                 File = new ShareFile(filePath)
             });
-            
             await ToastService.ShowSuccessAsync($"Image ready: {fileName}");
 #endif
 
-        // Show success checkmark animation
-        await ShowSuccessCheckmark(downloadButton);
-    }
-    catch (Exception ex)
-    {
-        System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error downloading image: {ex.Message}");
-            
-        var downloadButton = DownloadButton;
-        if (downloadButton != null)
-        {
-            SetDownloadButtonLoadingState(downloadButton, false);
+            await ShowSuccessCheckmark(downloadButton);
         }
-
-        await ToastService.ShowErrorAsync("Failed to download image. Please try again.");
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error downloading image: {ex.Message}");
+            SetDownloadButtonLoadingState(downloadButton, false);
+            await ToastService.ShowErrorAsync("Failed to download image. Please try again.");
+        }
     }
-}
 
     private string? GetImageUrl()
     {

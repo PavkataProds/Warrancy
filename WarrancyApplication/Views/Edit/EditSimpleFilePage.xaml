@@ -39,7 +39,7 @@
                     </Path>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                    <Label Text="Edit File" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                    <Label x:Name="PageTitleLabel" Text="Edit File" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
                         <Label.Shadow>
                             <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
                         </Label.Shadow>
@@ -161,7 +161,7 @@
                             <DatePicker x:Name="FileDatePicker"
                                         Date="{x:Static sys:DateTime.Now}"
                                         TextColor="#e0e7ff" BackgroundColor="Transparent"
-                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
+                                        Format="dd.MM.yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
@@ -201,11 +201,38 @@
                             <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
                         </Label.Shadow>
                     </Label>
-                    <Border x:Name="ImagePreviewFrame" IsVisible="False"
-                            StrokeShape="RoundRectangle 16" StrokeThickness="1"
-                            Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
-                        <Image x:Name="PreviewImage" Aspect="AspectFill" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="ImagePreviewFrame" IsVisible="False"
+                                StrokeShape="RoundRectangle 16" StrokeThickness="1"
+                                Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
+                            <Image x:Name="PreviewImage" Aspect="AspectFill" />
+                        </Border>
+                        <Border x:Name="RemoveImageButton" IsVisible="False"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2" Stroke="#55ffffff"
+                                WidthRequest="36" HeightRequest="36"
+                                HorizontalOptions="End" VerticalOptions="Start"
+                                Margin="0,8,8,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#30ffffff" Offset="0" />
+                                    <GradientStop Color="#20ffffff" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="14" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
+                                  Stroke="White" StrokeThickness="2.5"
+                                  StrokeLineCap="Round"
+                                  HorizontalOptions="Center" VerticalOptions="Center"
+                                  Aspect="Uniform"
+                                  HeightRequest="14" WidthRequest="14" />
+                        </Border>
+                    </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <Border Grid.Column="0" StrokeShape="RoundRectangle 22"
                                 StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
@@ -268,21 +295,7 @@
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
-                    <Border x:Name="RemoveImageButton" IsVisible="False"
-                            StrokeShape="RoundRectangle 22" StrokeThickness="1"
-                            Stroke="#4a1f1f" Padding="0" HeightRequest="48">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2d1515" Offset="0.0" />
-                                <GradientStop Color="#1a0d0d" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Remove Image" FontSize="14" FontAttributes="Bold"
-                               TextColor="#f87171" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
+
                     <VerticalStackLayout x:Name="LoadingIndicator" IsVisible="False"
                                         Spacing="8" HorizontalOptions="Center">
                         <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}"

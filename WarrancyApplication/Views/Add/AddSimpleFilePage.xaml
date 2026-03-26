@@ -39,12 +39,12 @@
                     </Path>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                    <Label Text="Add File" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                    <Label x:Name="PageTitleLabel" Text="Add File" FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
                         <Label.Shadow>
                             <Shadow Brush="#818cf8" Offset="0,0" Radius="10" Opacity="0.5" />
                         </Label.Shadow>
                     </Label>
-                    <Label Text="Organise your documents" FontSize="12" TextColor="#64748b" />
+                    <Label x:Name="PageSubtitleLabel" Text="Organise your documents" FontSize="12" TextColor="#64748b" />
                 </VerticalStackLayout>
             </Grid>
 
@@ -59,14 +59,14 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Basic Information" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="BasicInfoLabel" Text="Basic Information" FontSize="19" FontAttributes="Bold"
                            TextColor="#818cf8" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
                         </Label.Shadow>
                     </Label>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Title *" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TitleFieldLabel" Text="Title *" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -82,7 +82,7 @@
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Category" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="CategoryLabel" Text="Category" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -94,23 +94,11 @@
                             <Picker x:Name="CategoryPicker" Title="Select category"
                                     TextColor="#e0e7ff" TitleColor="#4a5568"
                                     BackgroundColor="Transparent" VerticalOptions="Center">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Document</x:String>
-                                        <x:String>Report</x:String>
-                                        <x:String>Contract</x:String>
-                                        <x:String>Receipt</x:String>
-                                        <x:String>Manual</x:String>
-                                        <x:String>Photo</x:String>
-                                        <x:String>Spreadsheet</x:String>
-                                        <x:String>Other</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
                             </Picker>
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="File Date" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="FileDateFieldLabel" Text="File Date" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -122,11 +110,11 @@
                             <DatePicker x:Name="FileDatePicker"
                                         Date="{x:Static sys:DateTime.Now}"
                                         TextColor="#e0e7ff" BackgroundColor="Transparent"
-                                        Format="MMM dd, yyyy" VerticalOptions="Center" />
+                                        Format="dd.MM.yyyy" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Tags" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TagsFieldLabel" Text="Tags" FontSize="12" TextColor="#94a3b8" />
                         <Border StrokeShape="RoundRectangle 22" StrokeThickness="1"
                                 Stroke="#3d2a6b" Padding="16,0" HeightRequest="48">
                             <Border.Background>
@@ -155,7 +143,7 @@
                     <Shadow Brush="{StaticResource Black}" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Description" FontSize="19" FontAttributes="Bold"
+                    <Label x:Name="DescriptionSectionLabel" Text="Description" FontSize="19" FontAttributes="Bold"
                            TextColor="#a5b4fc" Margin="0,0,0,4">
                         <Label.Shadow>
                             <Shadow Brush="#6366f1" Offset="0,0" Radius="12" Opacity="0.7" />
@@ -190,18 +178,45 @@
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="14">
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Attachments" FontSize="19" FontAttributes="Bold" TextColor="#a78bfa">
+                        <Label x:Name="AttachmentsSectionLabel" Text="Attachments" FontSize="19" FontAttributes="Bold" TextColor="#a78bfa">
                             <Label.Shadow>
                                 <Shadow Brush="#7c3aed" Offset="0,0" Radius="12" Opacity="0.7" />
                             </Label.Shadow>
                         </Label>
-                        <Label Text="Photos and documents for this file" FontSize="12" TextColor="#64748b" />
+                        <Label x:Name="AttachmentHintLabel" Text="Photos and documents for this file" FontSize="12" TextColor="#64748b" />
                     </VerticalStackLayout>
-                    <Border x:Name="ImagePreviewFrame" IsVisible="False"
-                            StrokeShape="RoundRectangle 16" StrokeThickness="1"
-                            Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
-                        <Image x:Name="PreviewImage" Aspect="AspectFill" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="ImagePreviewFrame" IsVisible="False"
+                                StrokeShape="RoundRectangle 16" StrokeThickness="1"
+                                Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
+                            <Image x:Name="PreviewImage" Aspect="AspectFill" />
+                        </Border>
+                        <Border x:Name="RemoveImageButton" IsVisible="False"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2" Stroke="#55ffffff"
+                                WidthRequest="36" HeightRequest="36"
+                                HorizontalOptions="End" VerticalOptions="Start"
+                                Margin="0,8,8,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#30ffffff" Offset="0" />
+                                    <GradientStop Color="#20ffffff" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="14" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
+                            </Border.GestureRecognizers>
+                            <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
+                                  Stroke="White" StrokeThickness="2.5"
+                                  StrokeLineCap="Round"
+                                  HorizontalOptions="Center" VerticalOptions="Center"
+                                  Aspect="Uniform"
+                                  HeightRequest="14" WidthRequest="14" />
+                        </Border>
+                    </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <Border Grid.Column="0" StrokeShape="RoundRectangle 22"
                                 StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
@@ -259,26 +274,11 @@
                             </Border.GestureRecognizers>
                             <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
                                 <Image Source="attachment.png" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
-                                <Label Text="Add Doc" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="AddDocLabel" Text="Add Doc" FontSize="13" FontAttributes="Bold"
                                        TextColor="#FFFFFF" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
-                    <Border x:Name="RemoveImageButton" IsVisible="False"
-                            StrokeShape="RoundRectangle 22" StrokeThickness="1"
-                            Stroke="#4a1f1f" Padding="0" HeightRequest="48">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2d1515" Offset="0.0" />
-                                <GradientStop Color="#1a0d0d" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Remove Image" FontSize="14" FontAttributes="Bold"
-                               TextColor="#f87171" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
                     <VerticalStackLayout x:Name="DocumentLoadingIndicator" IsVisible="False"
                                         Spacing="8" HorizontalOptions="Center">
                         <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}"
@@ -290,7 +290,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="* Required fields" FontSize="12" TextColor="#4a5568" HorizontalOptions="Center" />
+            <Label x:Name="RequiredFieldsLabel" Text="* Required fields" FontSize="12" TextColor="#4a5568" HorizontalOptions="Center" />
 
             <Border StrokeShape="RoundRectangle 100"
                     StrokeThickness="1.5"

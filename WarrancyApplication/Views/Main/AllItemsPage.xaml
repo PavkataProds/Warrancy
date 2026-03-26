@@ -138,7 +138,7 @@
                                 
                                 <!-- Status Quick Filters Row - Themed -->
                                 <StackLayout x:Name="QuickFiltersSection" Spacing="8">
-                                    <Label Text="Status" 
+                                    <Label x:Name="StatusHeaderLabel" Text="Status" 
                                            FontSize="12" 
                                            FontAttributes="Bold"
                                            TextColor="#818cf8"
@@ -155,7 +155,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnAllFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="All" 
+                                                <Label x:Name="AllFilterLabel" Text="All" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -170,7 +170,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnActiveFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Active" 
+                                                <Label x:Name="ActiveFilterLabel" Text="Active" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -185,7 +185,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnExpiringFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Expiring" 
+                                                <Label x:Name="ExpiringFilterLabel" Text="Expiring" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -200,7 +200,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnOverdueFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Overdue" 
+                                                <Label x:Name="OverdueFilterLabel" Text="Overdue" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd"
                                                        VerticalOptions="Center" />
@@ -218,7 +218,7 @@
                                                     <TapGestureRecognizer Tapped="OnMoreFiltersTapped" />
                                                 </Border.GestureRecognizers>
                                                 <StackLayout Orientation="Horizontal" Spacing="6">
-                                                    <Label Text="More" 
+                                                    <Label x:Name="MoreFilterLabel" Text="More" 
                                                            FontSize="12"
                                                            TextColor="{StaticResource TemplateButtonStart}"
                                                            FontAttributes="Bold" />
@@ -244,7 +244,7 @@
                                 
                                 <!-- Document Type Quick Filters Row -->
                                 <StackLayout x:Name="DocTypeFiltersSection" Spacing="8">
-                                    <Label Text="Document Type" 
+                                    <Label x:Name="DocTypeHeaderLabel" Text="Document Type"
                                            FontSize="12" 
                                            FontAttributes="Bold"
                                            TextColor="#818cf8"
@@ -261,7 +261,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnWarrantyFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Warranties" 
+                                                <Label x:Name="WarrantyFilterLabel" Text="Warranties" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -276,7 +276,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnContractFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Contracts" 
+                                                <Label x:Name="ContractFilterLabel" Text="Contracts" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -291,7 +291,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnInvoiceFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Invoices" 
+                                                <Label x:Name="InvoiceFilterLabel" Text="Invoices" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -306,7 +306,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnCertificateFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Certificates" 
+                                                <Label x:Name="CertificateFilterLabel" Text="Certificates" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -321,7 +321,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnTemplateFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Templates" 
+                                                <Label x:Name="TemplateFilterLabel" Text="Templates" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -336,7 +336,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnAttachmentFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label Text="Other" 
+                                                <Label x:Name="OtherFilterLabel" Text="Other" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -593,7 +593,7 @@
                                                         MinimumWidthRequest="80"
                                                         BackgroundColor="{Binding StatusBackgroundColor}"
                                                         IsVisible="{Binding ShowStatusBadge}">
-                                                    <Label Text="{Binding Status}" 
+                                                    <Label Text="{Binding StatusDisplay}" 
                                                            FontSize="11" 
                                                            FontAttributes="Bold"
                                                            TextColor="{Binding StatusColor}"
@@ -751,7 +751,7 @@
                                         </Border>
                                     </Grid>
                                 </Border>
-                                <Label Text="No documents found" 
+                                <Label x:Name="EmptyStateLabel" Text="No documents found" 
                                        FontSize="22"
                                        FontAttributes="Bold"
                                        TextColor="#f0f4ff"
@@ -760,7 +760,7 @@
                                         <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.3" />
                                     </Label.Shadow>
                                 </Label>
-                                <Label Text="Try adjusting your filters or search terms" 
+                                <Label x:Name="EmptyStateSubLabel" Text="Try adjusting your filters or search terms" 
                                        FontSize="15"
                                        TextColor="#94a3b8"
                                        HorizontalOptions="Center"
@@ -933,13 +933,13 @@
                         <VerticalStackLayout Grid.Column="0" Grid.ColumnSpan="2"
                                             Spacing="1" VerticalOptions="Center"
                                             Margin="0,8,0,0">
-                            <Label Text="Filter &amp; Sort"
+                            <Label x:Name="FilterSortTitleLabel" Text="Filter &amp; Sort"
                                    FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
                                 <Label.Shadow>
                                     <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
                                 </Label.Shadow>
                             </Label>
-                            <Label Text="Mix and match to find what you need"
+                            <Label x:Name="FilterSortSubLabel" Text="Mix and match to find what you need"
                                    FontSize="12" TextColor="#64748b" />
                         </VerticalStackLayout>
 
@@ -954,7 +954,7 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnMoreSheetClearTapped" />
                             </Border.GestureRecognizers>
-                            <Label Text="Clear All" FontSize="12" TextColor="#94a3b8" />
+                            <Label x:Name="FilterClearAllLabel" Text="Clear All" FontSize="12" TextColor="#94a3b8" />
                         </Border>
 
                     </Grid>
@@ -965,7 +965,7 @@
 
                             <!-- ─────────── Sort By ─────────── -->
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Sort By" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="SheetSortByLabel" Text="Sort By" FontSize="13" FontAttributes="Bold"
                                        TextColor="#818cf8" />
                                 <VerticalStackLayout x:Name="SortChipsContainer" Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
@@ -1044,7 +1044,7 @@
 
                             <!-- ─────────── Status ─────────── -->
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Status" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="SheetStatusSectionLabel" Text="Status" FontSize="13" FontAttributes="Bold"
                                        TextColor="#818cf8" />
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
@@ -1114,7 +1114,7 @@
 
                             <!-- ─────────── Document Type ─────────── -->
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Document Type" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="SheetDocTypeSectionLabel" Text="Document Type" FontSize="13" FontAttributes="Bold"
                                        TextColor="#818cf8" />
                                 <VerticalStackLayout Spacing="8">
                                     <HorizontalStackLayout Spacing="8">
@@ -1193,7 +1193,7 @@
 
                             <!-- ─────────── Date Range ─────────── -->
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Expiry Date Range" FontSize="13" FontAttributes="Bold"
+                                <Label x:Name="SheetDateRangeLabel" Text="Expiry Date Range" FontSize="13" FontAttributes="Bold"
                                        TextColor="#818cf8" />
                                 <HorizontalStackLayout Spacing="8">
                                     <Border x:Name="DateWeekChip"
@@ -1241,25 +1241,25 @@
                                       ColumnSpacing="12"
                                       Margin="0,4,0,0">
                                     <VerticalStackLayout Grid.Column="0" Spacing="4">
-                                        <Label Text="From" FontSize="11" TextColor="#64748b" />
+                                        <Label x:Name="SheetFromLabel" Text="From" FontSize="11" TextColor="#64748b" />
                                         <Border StrokeShape="RoundRectangle 12"
                                                 StrokeThickness="1" Stroke="#3d2a6b"
                                                 Padding="12,6" BackgroundColor="#0a0e1a">
                                             <DatePicker x:Name="SheetFromDatePicker"
                                                         TextColor="#e0e7ff"
                                                         BackgroundColor="Transparent"
-                                                        Format="MMM dd, yyyy" />
+                                                        Format="dd.MM.yyyy" />
                                         </Border>
                                     </VerticalStackLayout>
                                     <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                        <Label Text="To" FontSize="11" TextColor="#64748b" />
+                                        <Label x:Name="SheetToLabel" Text="To" FontSize="11" TextColor="#64748b" />
                                         <Border StrokeShape="RoundRectangle 12"
                                                 StrokeThickness="1" Stroke="#3d2a6b"
                                                 Padding="12,6" BackgroundColor="#0a0e1a">
                                             <DatePicker x:Name="SheetToDatePicker"
                                                         TextColor="#e0e7ff"
                                                         BackgroundColor="Transparent"
-                                                        Format="MMM dd, yyyy" />
+                                                        Format="dd.MM.yyyy" />
                                         </Border>
                                     </VerticalStackLayout>
                                 </Grid>
@@ -1292,7 +1292,7 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMoreSheetApplyTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Apply Filters"
+                        <Label x:Name="SheetApplyFiltersLabel" Text="Apply Filters"
                                FontSize="15" FontAttributes="Bold"
                                TextColor="#a5b4fc"
                                HorizontalOptions="Center" VerticalOptions="Center" />

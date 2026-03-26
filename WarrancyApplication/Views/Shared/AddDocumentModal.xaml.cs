@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -17,6 +18,8 @@ public partial class AddDocumentModal : ContentPage
 
     public DocumentTypeSelection SelectedType { get; private set; } = DocumentTypeSelection.None;
 
+    private readonly SubscriptionApiClient _subscriptionClient = new();
+
     private double _startY;
     private const double SwipeThreshold = 100; // Minimum swipe distance to close
 
@@ -29,6 +32,22 @@ public partial class AddDocumentModal : ContentPage
         
         // Add pointer/touch interactions for each card
         SetupInteractiveCards();
+
+        var loc = LocalizationService.Instance;
+        ModalTitleLabel.Text = loc["AddType_Title"];
+        ModalSubtitleLabel.Text = loc["AddType_Subtitle"];
+        WarrantyLabel.Text = loc["AddType_Warranty"];
+        WarrantySubLabel.Text = loc["AddType_WarrantySub"];
+        ContractLabel.Text = loc["AddType_Contract"];
+        ContractSubLabel.Text = loc["AddType_ContractSub"];
+        InvoiceLabel.Text = loc["AddType_Invoice"];
+        InvoiceSubLabel.Text = loc["AddType_InvoiceSub"];
+        CertificateLabel.Text = loc["AddType_Certificate"];
+        CertificateSubLabel.Text = loc["AddType_CertificateSub"];
+        FileLabel.Text = loc["AddType_File"];
+        FileSubLabel.Text = loc["AddType_FileSub"];
+        CustomLabel.Text = loc["AddType_Custom"];
+        CustomSubLabel.Text = loc["AddType_CustomSub"];
     }
 
     private void SetupInteractiveCards()
@@ -212,6 +231,21 @@ public partial class AddDocumentModal : ContentPage
 
     private async void OnCustomTapped(object sender, TappedEventArgs e)
     {
+        // --- Premium gate ---
+        var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+        bool canUseCustomTemplates = subscription?.Features?.CanUseCustomTemplates == true;
+
+        if (!canUseCustomTemplates)
+        {
+            var loc = LocalizationService.Instance;
+            await DisplayAlert(
+                loc["Premium_Feature"],
+                loc["Premium_TemplateMsg"],
+                loc["Alert_OK"]);
+            return;
+        }
+        // --------------------
+
         await AnimateSelection(CustomBorder, CustomIconBorder);
         SelectedType = DocumentTypeSelection.Custom;
         await CloseModalWithAnimation();

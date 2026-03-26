@@ -44,6 +44,49 @@ public partial class AddInvoicePage : ContentPage
         IssueDatePicker.DateSelected += OnFieldChanged;
         DueDatePicker.DateSelected += OnFieldChanged;
         PaymentDatePicker.DateSelected += OnFieldChanged;
+
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationInvoice;
+        ApplyLocalizationInvoice();
+    }
+
+    private void ApplyLocalizationInvoice()
+    {
+        var loc = LocalizationService.Instance;
+        PageTitleLabel.Text = loc["Form_CreateInvoice"];
+        PageSubtitleLabel.Text = loc["Form_CreateInvoiceSub"];
+        SaveButtonLabel.Text = loc["Form_SaveInvoice"];
+        BasicInfoLabel.Text = loc["Form_BasicInfo"];
+        TitleFieldLabel.Text = loc["Form_TitleRequired"];
+        InvoiceNumberFieldLabel.Text = loc["Form_InvoiceNumberRequired"];
+        ItemStatusLabel.Text = loc["Form_StatusField"];
+        PaymentMethodFieldLabel.Text = loc["Form_PaymentMethod"];
+        InvoicePartiesSectionLabel.Text = loc["Form_InvoiceParties"];
+        SupplierFieldLabel.Text = loc["Form_SupplierRequired"];
+        CustomerFieldLabel.Text = loc["Form_CustomerRequired"];
+        AmountsSectionLabel.Text = loc["Form_Amounts"];
+        TotalAmountFieldLabel.Text = loc["Form_TotalAmountRequired"];
+        CurrencyLabel.Text = loc["Form_Currency"];
+        TaxAmountLabel.Text = loc["Form_TaxAmount"];
+        DatesSectionLabel.Text = loc["Form_Dates"];
+        IssueDateFieldLabel.Text = loc["Form_IssueDateRequired"];
+        DueDateFieldLabel.Text = loc["Form_DueDateRequired"];
+        PaymentDateFieldLabel.Text = loc["Form_PaymentDate"];
+        DescriptionSectionLabel.Text = loc["Form_Description"];
+        AttachmentsSectionLabel.Text = loc["Form_Attachments"];
+        AttachmentHintLabel.Text = loc["Form_AttachmentHintInvoice"];
+        TakePhotoButton.Text = loc["Form_Camera"];
+        PickPhotoButton.Text = loc["Form_Gallery"];
+        AddDocLabel.Text = loc["Form_AddDoc"];
+        RequiredFieldsLabel.Text = loc["Form_RequiredFields"];
+        DocumentUploadStatusLabel.Text = loc["Form_UploadingDoc"];
+        TitleEntry.Placeholder = loc["Form_Placeholder_InvoiceTitle"];
+        InvoiceNumberEntry.Placeholder = loc["Form_Placeholder_InvoiceRef"];
+        SupplierNameEntry.Placeholder = loc["Form_Placeholder_Supplier"];
+        CustomerNameEntry.Placeholder = loc["Form_Placeholder_Customer"];
+        TotalAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
+        TaxAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
+        DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
     }
 
     private void OnFieldChanged(object sender, EventArgs e)
@@ -84,11 +127,12 @@ public partial class AddInvoicePage : ContentPage
 
     private async Task ShowUnsavedChangesDialog()
     {
+        var loc = LocalizationService.Instance;
         var discard = await DisplayAlert(
-            "Discard Changes",
-            "Are you sure you want to discard your changes?",
-            "Discard",
-            "Continue Editing");
+            loc["Form_DiscardTitle"],
+            loc["Form_DiscardMsg"],
+            loc["Form_Discard"],
+            loc["Form_ContinueEditing"]);
 
         if (discard)
         {
@@ -185,6 +229,7 @@ public partial class AddInvoicePage : ContentPage
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -207,6 +252,7 @@ public partial class AddInvoicePage : ContentPage
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
+        if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();

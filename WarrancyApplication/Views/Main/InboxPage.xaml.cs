@@ -15,6 +15,10 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     private List<AppNotification> _allNotifications = new();
     private string _activeFilter = "All";
 
+    private int _skip = 0;
+    private const int _pageSize = 20;
+    private bool _hasMore = false;
+
     private bool _isRefreshing;
     public bool IsRefreshing
     {
@@ -66,11 +70,29 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
     public ICommand RefreshCommand { get; }
 
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
     public InboxPage()
     {
         InitializeComponent();
         RefreshCommand = new Command(async () => await RefreshDataAsync());
         BindingContext = this;
+        _loc.LanguageChanged += ApplyLocalization;
+        ApplyLocalization();
+    }
+
+    private void ApplyLocalization()
+    {
+        InboxTitleLabel.Text = _loc["Inbox_Title"];
+        InboxSubtitleLabel.Text = _loc["Inbox_Subtitle"];
+        FilterAllLabel.Text = _loc["Inbox_All"];
+        FilterUnreadLabel.Text = _loc["Inbox_Unread"];
+        FilterExpiringLabel.Text = _loc["Inbox_Expiring"];
+        LoadingLabel.Text = _loc["Inbox_Loading"];
+        LoadingSubLabel.Text = _loc["Inbox_LoadingSub"];
+        EmptyTitle.Text = _loc["Inbox_Empty_Title"];
+        EmptyMessage.Text = _loc["Inbox_Empty_Msg"];
+        LoadMoreLabel.Text = _loc["Inbox_LoadMore"];
     }
 
     #region Data Loading
@@ -90,8 +112,12 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             LoadingSection.IsVisible = true;
             EmptyState.IsVisible = false;
             NotificationsList.IsVisible = false;
+            LoadMoreButton.IsVisible = false;
 
-            _allNotifications = await _notificationApi.GetUserNotificationsAsync(userId.Value);
+            _skip = 0;
+            _allNotifications = await _notificationApi.GetUserNotificationsAsync(userId.Value, skip: 0, take: _pageSize);
+            _hasMore = _allNotifications.Count == _pageSize;
+
             UnreadCount = await _notificationApi.GetUnreadCountAsync(userId.Value);
 
             // Update stats
@@ -106,7 +132,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             LoadingSection.IsVisible = false;
             ApplyFilter();
 
-            Debug.WriteLine($"[InboxPage] Loaded {_allNotifications.Count} notifications, {UnreadCount} unread");
+            Debug.WriteLine($"[InboxPage] Loaded {_allNotifications.Count} notifications, {UnreadCount} unread, hasMore={_hasMore}");
         }
         catch (Exception ex)
         {
@@ -244,41 +270,31 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
         EmptyState.IsVisible = false;
         NotificationsList.IsVisible = true;
-        ActionButtons.IsVisible = notifications.Any(n => !n.IsRead);
+        LoadMoreButton.IsVisible = _hasMore;
 
-        // Group notifications by date
+        // Time-based groups
         var today = DateTime.UtcNow.Date;
         var yesterday = today.AddDays(-1);
+        var sevenDaysAgo = today.AddDays(-6);   // 2–6 days ago → "Last 7 Days"
+        var thirtyDaysAgo = today.AddDays(-29); // 7–29 days ago → "Last 30 Days"
+        var ninetyDaysAgo = today.AddDays(-89); // 30–89 days ago → "Last 3 Months"
 
-        var todayItems = notifications.Where(n => n.CreatedAt.Date == today).ToList();
-        var yesterdayItems = notifications.Where(n => n.CreatedAt.Date == yesterday).ToList();
-        var earlierItems = notifications.Where(n => n.CreatedAt.Date < yesterday).ToList();
-
-        if (todayItems.Any())
+        var groups = new (string Label, IEnumerable<AppNotification> Items)[]
         {
-            NotificationsList.Children.Add(CreateSectionHeader("Today"));
-            foreach (var n in todayItems)
-                NotificationsList.Children.Add(CreateNotificationCard(n));
-        }
+            (_loc["Inbox_Today"],       notifications.Where(n => n.CreatedAt.Date == today)),
+            (_loc["Inbox_Yesterday"],   notifications.Where(n => n.CreatedAt.Date == yesterday)),
+            (_loc["Inbox_Last7Days"],   notifications.Where(n => n.CreatedAt.Date >= sevenDaysAgo  && n.CreatedAt.Date < yesterday)),
+            (_loc["Inbox_Last30Days"],  notifications.Where(n => n.CreatedAt.Date >= thirtyDaysAgo && n.CreatedAt.Date < sevenDaysAgo)),
+            (_loc["Inbox_Last3Months"], notifications.Where(n => n.CreatedAt.Date >= ninetyDaysAgo && n.CreatedAt.Date < thirtyDaysAgo)),
+            (_loc["Inbox_Older"],       notifications.Where(n => n.CreatedAt.Date < ninetyDaysAgo)),
+        };
 
-        if (yesterdayItems.Any())
+        foreach (var (label, items) in groups)
         {
-            NotificationsList.Children.Add(CreateSectionHeader("Yesterday"));
-            foreach (var n in yesterdayItems)
-                NotificationsList.Children.Add(CreateNotificationCard(n));
-        }
-
-        if (earlierItems.Any())
-        {
-            NotificationsList.Children.Add(CreateSectionHeader("Earlier"));
-            foreach (var n in earlierItems)
-                NotificationsList.Children.Add(CreateNotificationCard(n));
-        }
-
-        // Fallback: if no grouping matched (e.g. all items have same date as today)
-        if (!todayItems.Any() && !yesterdayItems.Any() && !earlierItems.Any())
-        {
-            foreach (var n in notifications)
+            var list = items.ToList();
+            if (!list.Any()) continue;
+            NotificationsList.Children.Add(CreateSectionHeader(label));
+            foreach (var n in list)
                 NotificationsList.Children.Add(CreateNotificationCard(n));
         }
     }
@@ -428,7 +444,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
         var titleLabel = new Label
         {
-            Text = notification.Title,
+            Text = notification.LocalizedTitle,
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
             TextColor = notification.IsRead
@@ -449,7 +465,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
         content.Children.Add(new Label
         {
-            Text = notification.Message?.Replace(". Consider renewal options.", "").Replace(" Consider renewal options.", "") ?? "",
+            Text = notification.LocalizedMessage,
             FontSize = 13,
             TextColor = (Color)Application.Current!.Resources["Gray400"],
             LineBreakMode = LineBreakMode.WordWrap,
@@ -484,7 +500,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
                 VerticalOptions = LayoutOptions.Center,
                 Content = new Label
                 {
-                    Text = notification.Priority == NotificationPriority.Urgent ? "URGENT" : "HIGH",
+                    Text = notification.Priority == NotificationPriority.Urgent ? _loc["Notif_Urgent"] : _loc["Notif_High"],
                     FontSize = 9,
                     FontAttributes = FontAttributes.Bold,
                     TextColor = priorityColor,
@@ -544,7 +560,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     private void ShowEmptyState()
     {
         NotificationsList.IsVisible = false;
-        ActionButtons.IsVisible = false;
+        LoadMoreButton.IsVisible = false;
         EmptyState.IsVisible = true;
     }
 
@@ -558,58 +574,93 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         {
             Debug.WriteLine($"[InboxPage] Notification tapped: {notification.Id} - {notification.Title}");
 
+            var markReadText = notification.IsRead ? _loc["Inbox_MarkAsUnread"] : _loc["Inbox_MarkAsRead"];
             var action = await DisplayActionSheet(
                 notification.Title,
-                "Cancel",
+                _loc["Alert_Cancel"],
                 null,
-                notification.IsRead ? "Mark as Unread" : "Mark as Read",
-                "Delete"
+                markReadText,
+                _loc["Inbox_Delete"]
             );
 
-            switch (action)
+            if (action == _loc["Inbox_MarkAsRead"])
             {
-                case "Mark as Read":
-                    var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
-                    if (readSuccess)
+                var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
+                if (readSuccess)
+                {
+                    notification.IsRead = true;
+                    notification.ReadAt = DateTime.UtcNow;
+                    UnreadCount = Math.Max(0, UnreadCount - 1);
+                    ApplyFilter();
+                }
+            }
+            else if (action == _loc["Inbox_MarkAsUnread"])
+            {
+                await LoadNotificationsAsync();
+            }
+            else if (action == _loc["Inbox_Delete"])
+            {
+                bool confirm = await DisplayAlert(
+                    _loc["Alert_Delete"], _loc["Inbox_DeleteConfirm"],
+                    _loc["Alert_Yes"], _loc["Alert_No"]);
+                if (confirm)
+                {
+                    var deleteSuccess = await _notificationApi.DeleteNotificationAsync(notification.Id);
+                    if (deleteSuccess)
                     {
-                        notification.IsRead = true;
-                        notification.ReadAt = DateTime.UtcNow;
-                        UnreadCount = Math.Max(0, UnreadCount - 1);
+                        _allNotifications.Remove(notification);
+                        if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
+                        TotalCount = _allNotifications.Count;
+                        ExpiringCount = _allNotifications.Count(n =>
+                            n.Type is NotificationType.WarrantyExpiring or
+                                NotificationType.CertificateExpiring or
+                                NotificationType.ContractEnding or
+                                NotificationType.InvoiceDue or
+                                NotificationType.SubscriptionExpiring);
                         ApplyFilter();
                     }
-                    break;
-
-                case "Mark as Unread":
-                    // Backend doesn't have an "unread" endpoint yet, just refresh
-                    await LoadNotificationsAsync();
-                    break;
-
-                case "Delete":
-                    bool confirm = await DisplayAlert("Delete", "Delete this notification?", "Yes", "No");
-                    if (confirm)
-                    {
-                        var deleteSuccess = await _notificationApi.DeleteNotificationAsync(notification.Id);
-                        if (deleteSuccess)
-                        {
-                            _allNotifications.Remove(notification);
-                            if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
-                            TotalCount = _allNotifications.Count;
-                            ExpiringCount = _allNotifications.Count(n =>
-                                n.Type is NotificationType.WarrantyExpiring or
-                                    NotificationType.CertificateExpiring or
-                                    NotificationType.ContractEnding or
-                                    NotificationType.InvoiceDue or
-                                    NotificationType.SubscriptionExpiring);
-                            ApplyFilter();
-                        }
-                    }
-                    break;
+                }
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[InboxPage] Error in OnNotificationTapped: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
+        }
+    }
+
+    private async void OnLoadMoreClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            LoadMoreButton.IsEnabled = false;
+
+            var userId = await _authService.GetUserIdAsync();
+            if (!userId.HasValue) return;
+
+            _skip += _pageSize;
+            var more = await _notificationApi.GetUserNotificationsAsync(userId.Value, skip: _skip, take: _pageSize);
+            _hasMore = more.Count == _pageSize;
+
+            _allNotifications.AddRange(more);
+            TotalCount = _allNotifications.Count;
+            ExpiringCount = _allNotifications.Count(n =>
+                n.Type is NotificationType.WarrantyExpiring or
+                    NotificationType.CertificateExpiring or
+                    NotificationType.ContractEnding or
+                    NotificationType.InvoiceDue or
+                    NotificationType.SubscriptionExpiring);
+
+            ApplyFilter();
+            Debug.WriteLine($"[InboxPage] Loaded {more.Count} more notifications, hasMore={_hasMore}");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[InboxPage] Error in OnLoadMoreClicked: {ex.Message}");
+        }
+        finally
+        {
+            LoadMoreButton.IsEnabled = true;
         }
     }
 
@@ -619,15 +670,15 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         {
             if (UnreadCount == 0)
             {
-                await DisplayAlert("All Caught Up", "You have no unread notifications.", "OK");
+                await DisplayAlert(_loc["Inbox_AllCaughtUp"], _loc["Inbox_NoUnread"], _loc["Alert_OK"]);
                 return;
             }
 
             bool confirm = await DisplayAlert(
-                "Mark All as Read",
-                $"Mark all {UnreadCount} notifications as read?",
-                "Yes",
-                "No"
+                _loc["Inbox_MarkAsRead"],
+                _loc.Get("Inbox_MarkAllRead"),
+                _loc["Alert_Yes"],
+                _loc["Alert_No"]
             );
 
             if (confirm)
@@ -648,7 +699,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             Debug.WriteLine($"[InboxPage] Error in OnMarkAllReadClicked: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred. Please try again.", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
         }
     }
 

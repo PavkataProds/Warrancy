@@ -115,7 +115,7 @@
                         <Border StrokeShape="RoundRectangle 12" Padding="12,6"
                                HorizontalOptions="Center" StrokeThickness="1" Stroke="#64748b"
                                Margin="0,4,0,0" BackgroundColor="#80150e2b">
-                            <Label Text="Free Plan" FontSize="12" FontAttributes="Bold"
+                            <Label x:Name="FreePlanBadgeLabel" Text="Free Plan" FontSize="12" FontAttributes="Bold"
                                    TextColor="#94a3b8" />
                         </Border>
                     </VerticalStackLayout>
@@ -247,7 +247,7 @@
                             <Border.Shadow>
                                 <Shadow Brush="#c9a84c" Offset="0,2" Radius="8" Opacity="0.4" />
                             </Border.Shadow>
-                            <Label Text="⭐ Premium Member" FontSize="12" FontAttributes="Bold"
+                            <Label x:Name="PremiumBadgeLabel" Text="⭐ Premium Member" FontSize="12" FontAttributes="Bold"
                                    TextColor="#1a150a" />
                         </Border>
                     </VerticalStackLayout>
@@ -257,7 +257,7 @@
             <!-- Premium Subscription Section - Only visible for NON-premium users -->
             <Border StrokeThickness="1.5"
                     StrokeShape="RoundRectangle 20"
-                    Padding="0"
+                    Padding="20"
                     IsVisible="{Binding IsNotPremium}">
                 <Border.Stroke>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -275,49 +275,20 @@
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.Shadow>
-                    <Shadow Brush="#c9a84c" 
-                            Offset="0,6" 
-                            Radius="22" 
-                            Opacity="0.35" />
+                    <Shadow Brush="#c9a84c" Offset="0,6" Radius="22" Opacity="0.35" />
                 </Border.Shadow>
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnUpgradeCardClicked" />
-                </Border.GestureRecognizers>
-                
-                <Grid>
-                    <!-- VIP Shine overlay - top highlight -->
-                    <Border StrokeShape="RoundRectangle 20,20,0,0"
-                            StrokeThickness="0"
-                            HeightRequest="80"
-                            VerticalOptions="Start"
-                            Opacity="0.10">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#e8d5a0" Offset="0.0" />
-                                <GradientStop Color="Transparent" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    
-                    <!-- Corner sparkle glow -->
-                    <BoxView Opacity="0.08"
-                             VerticalOptions="Start"
-                             HorizontalOptions="End"
-                             WidthRequest="120"
-                             HeightRequest="120">
-                        <BoxView.Background>
-                            <RadialGradientBrush Center="0.9,0.1" Radius="0.8">
-                                <GradientStop Color="#c9a84c" Offset="0.0" />
-                                <GradientStop Color="Transparent" Offset="1.0" />
-                            </RadialGradientBrush>
-                        </BoxView.Background>
-                    </BoxView>
 
-                    <VerticalStackLayout Spacing="16" Padding="20">
-                    <!-- Section Header -->
-                    <HorizontalStackLayout Spacing="12">
-                        <Border WidthRequest="36" HeightRequest="36" 
-                                StrokeShape="RoundRectangle 10"
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Tappable header row -->
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTogglePremiumExpanded" />
+                        </Grid.GestureRecognizers>
+
+                        <Border Grid.Column="0"
+                                WidthRequest="54" HeightRequest="54"
+                                StrokeShape="RoundRectangle 16"
                                 StrokeThickness="0">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -325,115 +296,217 @@
                                     <GradientStop Color="#a0863c" Offset="1.0" />
                                 </LinearGradientBrush>
                             </Border.Background>
-                            <Label Text="⭐" 
-                                   FontSize="20" 
-                                   HorizontalOptions="Center" 
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,4" Radius="12" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Label Text="⭐"
+                                   FontSize="26"
+                                   HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                            <Label Text="Upgrade to Premium" 
-                                   FontSize="18" 
-                                   FontAttributes="Bold"
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2" Margin="14,0,0,0">
+                            <Label x:Name="UpgradeToPremiumLabel" Text="Upgrade to Premium"
+                                   FontSize="17" FontAttributes="Bold"
                                    TextColor="#d4b85c" />
-                            <Label Text="Unlock all features" 
-                                   FontSize="12" 
+                            <Label x:Name="UnlockFeaturesLabel" Text="Unlock all features"
+                                   FontSize="12"
                                    TextColor="#a89550" />
                         </VerticalStackLayout>
-                    </HorizontalStackLayout>
+                    </Grid>
 
-                    <!-- Premium Features -->
-                    <VerticalStackLayout Spacing="10">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="✓" 
-                                   FontSize="16" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e8c547"
-                                   VerticalOptions="Center" />
-                            <Label Text="AI Scanning" 
-                                   FontSize="14" 
-                                   TextColor="#c8bfa8"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="✓" 
-                                   FontSize="16" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e8c547"
-                                   VerticalOptions="Center" />
-                            <Label Text="Template Library Access" 
-                                   FontSize="14" 
-                                   TextColor="#c8bfa8"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="✓" 
-                                   FontSize="16" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e8c547"
-                                   VerticalOptions="Center" />
-                            <Label Text="Unlimited Cloud Storage" 
-                                   FontSize="14" 
-                                   TextColor="#c8bfa8"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="✓" 
-                                   FontSize="16" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e8c547"
-                                   VerticalOptions="Center" />
-                            <Label Text="Ad-Free Experience" 
-                                   FontSize="14" 
-                                   TextColor="#c8bfa8"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                    <!-- Expandable body -->
+                    <VerticalStackLayout x:Name="PremiumExpandedSection"
+                                        Spacing="16"
+                                        IsVisible="False"
+                                        Opacity="0">
 
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="✓" 
-                                   FontSize="16" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e8c547"
-                                   VerticalOptions="Center" />
-                            <Label Text="Priority Support" 
-                                   FontSize="14" 
-                                   TextColor="#c8bfa8"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                        <!-- Premium Features -->
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" VerticalOptions="Center" />
+                                <Label x:Name="Feature_AIScanLabel" Text="AI Scanning" FontSize="14" TextColor="#c8bfa8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" VerticalOptions="Center" />
+                                <Label x:Name="Feature_TemplatesLabel" Text="Template Library Access" FontSize="14" TextColor="#c8bfa8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" VerticalOptions="Center" />
+                                <Label x:Name="Feature_StorageLabel" Text="Unlimited Cloud Storage" FontSize="14" TextColor="#c8bfa8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" VerticalOptions="Center" />
+                                <Label x:Name="Feature_AdFreeLabel" Text="Ad-Free Experience" FontSize="14" TextColor="#c8bfa8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="✓" FontSize="16" FontAttributes="Bold" TextColor="#e8c547" VerticalOptions="Center" />
+                                <Label x:Name="Feature_SupportLabel" Text="Priority Support" FontSize="14" TextColor="#c8bfa8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Upgrade Button -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                Padding="14,10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#a0863c" Offset="0.0" />
+                                    <GradientStop Color="#d4b85c" Offset="0.25" />
+                                    <GradientStop Color="#e8c547" Offset="0.5" />
+                                    <GradientStop Color="#d4b85c" Offset="0.75" />
+                                    <GradientStop Color="#a0863c" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,3" Radius="12" Opacity="0.5" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnUpgradeCardClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="UpgradeNowLabel" Text="Upgrade Now"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="#1a150a"
+                                   HorizontalOptions="Center" />
+                        </Border>
+
                     </VerticalStackLayout>
 
-                    <!-- Upgrade Button -->
-                    <Border StrokeShape="RoundRectangle 12"
-                            StrokeThickness="0"
-                            Padding="14,10"
-                            Margin="0,8,0,0">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#a0863c" Offset="0.0" />
-                                <GradientStop Color="#d4b85c" Offset="0.25" />
-                                <GradientStop Color="#e8c547" Offset="0.5" />
-                                <GradientStop Color="#d4b85c" Offset="0.75" />
-                                <GradientStop Color="#a0863c" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.Shadow>
-                            <Shadow Brush="#c9a84c" Offset="0,3" Radius="12" Opacity="0.5" />
-                        </Border.Shadow>
-                        <Label Text="Upgrade Now" 
-                               FontSize="14" 
-                               FontAttributes="Bold"
-                               TextColor="#1a150a"
-                               HorizontalOptions="Center" />
-                    </Border>
                 </VerticalStackLayout>
-                </Grid>
+            </Border>
+
+            <!-- ✉️ Support Ticket Card -->
+            <Border x:Name="SupportTicketCard"
+                    StrokeShape="RoundRectangle 22"
+                    StrokeThickness="1.5"
+                    Padding="20">
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#5b21b6" Offset="0.0" />
+                        <GradientStop Color="#7c3aed" Offset="0.5" />
+                        <GradientStop Color="#a855f7" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#100c22" Offset="0.0" />
+                        <GradientStop Color="#150e2b" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#7c3aed" Offset="0,8" Radius="24" Opacity="0.4" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Tappable header row -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnToggleSupportExpanded" />
+                        </Grid.GestureRecognizers>
+
+                        <Border x:Name="SupportBubbleIcon"
+                                Grid.Column="0"
+                                WidthRequest="54" HeightRequest="54"
+                                StrokeShape="RoundRectangle 16"
+                                StrokeThickness="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#4c1d95" Offset="0.0" />
+                                    <GradientStop Color="#6d28d9" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.55" />
+                            </Border.Shadow>
+                            <Image Source="message.png"
+                                   WidthRequest="28" HeightRequest="28"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <Label x:Name="SupportTicketHeaderLabel" Grid.Column="1"
+                               Text="Submit a Support Ticket"
+                               FontSize="17" FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalOptions="Center"
+                               Margin="14,0,0,0" />
+                    </Grid>
+
+                    <!-- Expandable section -->
+                    <VerticalStackLayout x:Name="SupportExpandedSection"
+                                        Spacing="16"
+                                        IsVisible="False"
+                                        Opacity="0">
+
+                        <!-- Text input -->
+                        <Border StrokeShape="RoundRectangle 18"
+                                StrokeThickness="1"
+                                Padding="16,10">
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2d1f5e" Offset="0.0" />
+                                    <GradientStop Color="#3d2a6b" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0e0a1e" Offset="0.0" />
+                                    <GradientStop Color="#120d26" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Editor x:Name="SupportMessageEditor"
+                                    Placeholder="Describe a bug, feature request, or feedback..."
+                                    PlaceholderColor="#4a3a6a"
+                                    TextColor="White"
+                                    BackgroundColor="Transparent"
+                                    FontSize="14"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="80"
+                                    MaxLength="100"
+                                    TextChanged="OnSupportMessageChanged" />
+                        </Border>
+
+                        <!-- Character counter -->
+                        <Label x:Name="CharCountLabel"
+                               Text="0 / 100"
+                               FontSize="11"
+                               TextColor="#4a3a6a"
+                               HorizontalOptions="End"
+                               Margin="0,-10,4,0" />
+
+                        <!-- Send button -->
+                        <Border x:Name="SendTicketButton"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="0"
+                                Padding="0,14">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#5b21b6" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#6d28d9" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,5" Radius="16" Opacity="0.45" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSendSupportTicketClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="SubmitTicketLabel" Text="Submit Ticket"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
             </Border>
 
             <!-- Settings Section -->
             <VerticalStackLayout Spacing="16">
-                <Label Text="Settings" 
+                <Label x:Name="SettingsLabel" Text="Settings" 
                        FontSize="20" 
                        FontAttributes="Bold"
                        TextColor="White">
@@ -461,11 +534,11 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Membership" 
+                            <Label x:Name="MembershipLabel" Text="Membership" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="Manage your premium subscription" 
+                            <Label x:Name="MembershipSubLabel" Text="Manage your premium subscription" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -495,11 +568,11 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Notifications" 
+                            <Label x:Name="NotificationsLabel" Text="Notifications" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="Manage alerts and reminders" 
+                            <Label x:Name="NotificationsSubLabel" Text="Manage alerts and reminders" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -511,7 +584,7 @@
                     </Grid>
                 </Border>
 
-                <!-- Language -->
+                <!-- Language & Region -->
                 <Border StrokeThickness="1"
                         Stroke="#2d1f5e"
                         BackgroundColor="#150e2b"
@@ -529,11 +602,13 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Language and Region" 
+                            <Label x:Name="LanguageLabel"
+                                   Text="Language &amp; Region" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="App language and regional settings" 
+                            <Label x:Name="LanguageSubLabel"
+                                   Text="App display language" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -563,11 +638,11 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Storage and Data" 
+                            <Label x:Name="StorageMenuLabel" Text="Storage and Data" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="Manage app data and cache" 
+                            <Label x:Name="StorageMenuSubLabel" Text="Manage app data and cache" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -582,7 +657,7 @@
 
             <!-- Help Section -->
             <VerticalStackLayout Spacing="16">
-                <Label Text="Help and Support" 
+                <Label x:Name="HelpSupportLabel" Text="Help and Support" 
                        FontSize="20" 
                        FontAttributes="Bold"
                        TextColor="White">
@@ -652,45 +727,11 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Help Center" 
+                            <Label x:Name="HelpCenterLabel" Text="Help Center" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="FAQs, guides, and tutorials" 
-                                   FontSize="13" 
-                                   TextColor="#94a3b8" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Text="›" 
-                               FontSize="32" 
-                               TextColor="#64748b"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-
-                <!-- Contact Support -->
-                <Border StrokeThickness="1"
-                        Stroke="#5b3fa0"
-                        BackgroundColor="#1c1045"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="0">
-                    <Border.Shadow>
-                        <Shadow Brush="#7c3aed" 
-                                Offset="0,4" 
-                                Radius="14" 
-                                Opacity="0.25" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnContactClicked" />
-                    </Border.GestureRecognizers>
-                    
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="Contact Support" 
-                                   FontSize="17" 
-                                   FontAttributes="Bold"
-                                   TextColor="#e0e7ff" />
-                            <Label Text="Get help from our team" 
+                            <Label x:Name="HelpCenterSubLabel" Text="FAQs, guides, and tutorials" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -720,11 +761,79 @@
                     
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-                            <Label Text="About Warrancy" 
+                            <Label x:Name="AboutLabel" Text="About Warrancy" 
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label Text="Version, terms, and information" 
+                            <Label x:Name="AboutSubLabel" Text="Version, terms, and information" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Terms of Service -->
+                <Border StrokeThickness="1"
+                        Stroke="#5b3fa0"
+                        BackgroundColor="#1c1045"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" 
+                                Offset="0,4" 
+                                Radius="14" 
+                                Opacity="0.25" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTermsClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label x:Name="TermsLabel" Text="Terms of Service" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label x:Name="TermsSubLabel" Text="Usage conditions and rules" 
+                                   FontSize="13" 
+                                   TextColor="#94a3b8" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="›" 
+                               FontSize="32" 
+                               TextColor="#64748b"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Privacy Policy -->
+                <Border StrokeThickness="1"
+                        Stroke="#5b3fa0"
+                        BackgroundColor="#1c1045"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" 
+                                Offset="0,4" 
+                                Radius="14" 
+                                Opacity="0.25" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPrivacyClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label x:Name="PrivacyLabel" Text="Privacy Policy" 
+                                   FontSize="17" 
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff" />
+                            <Label x:Name="PrivacySubLabel" Text="How we protect your data" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
@@ -761,7 +870,7 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnSignOutClicked" />
                 </Border.GestureRecognizers>
-                <Label Text="Sign Out"
+                <Label x:Name="SignOutLabel" Text="Sign Out"
                        FontSize="15"
                        FontAttributes="Bold"
                        TextColor="#a5b4fc"
@@ -775,7 +884,7 @@
                        FontAttributes="Bold"
                        TextColor="#64748b"
                        HorizontalOptions="Center" />
-                <Label Text="{Binding AppVersion, StringFormat='Version {0}'}" 
+                <Label x:Name="VersionLabel" Text="" 
                        FontSize="13" 
                        TextColor="#475569"
                        HorizontalOptions="Center" />

@@ -59,5 +59,20 @@ namespace WarrancyApplication.Models.Types
         /// </summary>
         [JsonPropertyName("isShared")]
         public bool IsShared { get; set; } = false;
+
+        /// <summary>
+        /// Localized field count text (e.g. "1 поле" or "3 полета" in BG)
+        /// </summary>
+        [JsonIgnore]
+        public string FieldCountText
+        {
+            get
+            {
+                var loc = WarrancyApplication.Services.LocalizationService.Instance;
+                return Fields.Count == 1
+                    ? loc["Builder_FieldCountSingle"]
+                    : loc.Get("Builder_FieldCount", Fields.Count);
+            }
+        }
     }
 }
