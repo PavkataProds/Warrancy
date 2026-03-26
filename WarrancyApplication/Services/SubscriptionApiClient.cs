@@ -101,6 +101,8 @@ public class SubscriptionStatus
 public class SubscriptionFeatures
 {
     public int StorageLimitMB { get; set; }
+    public long StorageUsedBytes { get; set; }
+    public double StorageUsedMB { get; set; }
     public int DocumentLimit { get; set; }
     public bool CanUseCustomTemplates { get; set; }
     public bool CanUseAdvancedFeatures { get; set; }

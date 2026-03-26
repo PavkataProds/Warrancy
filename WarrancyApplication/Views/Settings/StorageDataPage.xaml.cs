@@ -66,10 +66,10 @@ public partial class StorageDataPage : ContentPage
             if (docLimit <= 0 && !_isPremium)
                 docLimit = FreeDocumentLimit;
 
-            // Estimate storage usage: ~50KB per document average for metadata/images
-            double estimatedUsageMB = documentCount * 0.05; // 50KB each
+            // Use actual storage usage from backend (tracked per-upload)
+            double actualUsageMB = subscription?.Features?.StorageUsedMB ?? (documentCount * 0.05);
 
-            UpdateStorageBar(estimatedUsageMB, storageLimitMB);
+            UpdateStorageBar(actualUsageMB, storageLimitMB);
             UpdateDocsBar(documentCount, docLimit);
             UpdateCacheSize();
         }

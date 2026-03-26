@@ -22,6 +22,9 @@
         public string? StripeCustomerId { get; set; } // For payment integration
         public string? StripeSubscriptionId { get; set; } // For managing subscriptions
         
+        // Storage tracking — cached running total of bytes stored in blob storage
+        public long StorageUsedBytes { get; set; } = 0;
+        
         // Timestamps
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

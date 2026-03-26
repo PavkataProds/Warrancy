@@ -63,6 +63,9 @@ namespace WarrancyBackend.Data
                 entity.Property(u => u.StripeCustomerId).HasMaxLength(255);
                 entity.Property(u => u.StripeSubscriptionId).HasMaxLength(255);
                 
+                // Storage tracking
+                entity.Property(u => u.StorageUsedBytes).IsRequired().HasDefaultValue(0L);
+                
                 // Ignore computed property
                 entity.Ignore(u => u.IsSubscriptionActive);
                 
