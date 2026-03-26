@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
+using System.Security.Claims;
 
 namespace WarrancyBackend.Controllers
 {
@@ -10,6 +12,8 @@ namespace WarrancyBackend.Controllers
     public class BlobStorageController : ControllerBase
     {
         private readonly IBlobStorageService _blobStorageService;
+        private readonly IStorageUsageService _storageUsageService;
+        private readonly IUserRepository _userRepository;
         private readonly ILogger<BlobStorageController> _logger;
 
         // Allowed file types
@@ -19,10 +23,23 @@ namespace WarrancyBackend.Controllers
         // Max file size: 10MB
         private const long MaxFileSize = 10 * 1024 * 1024;
 
-        public BlobStorageController(IBlobStorageService blobStorageService, ILogger<BlobStorageController> logger)
+        public BlobStorageController(
+            IBlobStorageService blobStorageService,
+            IStorageUsageService storageUsageService,
+            IUserRepository userRepository,
+            ILogger<BlobStorageController> logger)
         {
             _blobStorageService = blobStorageService;
+            _storageUsageService = storageUsageService;
+            _userRepository = userRepository;
             _logger = logger;
+        }
+
+        private async Task<User.User?> GetCurrentUserAsync()
+        {
+            var email = User.FindFirstValue("email") ?? User.FindFirstValue("preferred_username");
+            if (string.IsNullOrEmpty(email)) return null;
+            return await _userRepository.GetByEmailAsync(email);
         }
 
         /// <summary>
@@ -51,9 +68,23 @@ namespace WarrancyBackend.Controllers
                     return BadRequest(new { error = "Invalid file type. Only images are allowed (JPEG, PNG, GIF, WebP)" });
                 }
 
+                // Check storage quota
+                var user = await GetCurrentUserAsync();
+                if (user != null && !await _storageUsageService.CanUploadAsync(user.Id, file.Length))
+                {
+                    return StatusCode(StatusCodes.Status413PayloadTooLarge,
+                        new { error = "Storage quota exceeded. Upgrade your plan for more storage." });
+                }
+
                 // Upload to blob storage
                 using var stream = file.OpenReadStream();
                 var url = await _blobStorageService.UploadImageAsync(file.FileName, file.ContentType, stream);
+
+                // Track storage usage
+                if (user != null)
+                {
+                    await _storageUsageService.AddStorageAsync(user.Id, file.Length);
+                }
 
                 _logger.LogInformation("Image uploaded successfully: {FileName} -> {Url}", file.FileName, url);
 
@@ -98,9 +129,23 @@ namespace WarrancyBackend.Controllers
                     return BadRequest(new { error = "Invalid file type. Only PDF and Word documents are allowed" });
                 }
 
+                // Check storage quota
+                var user = await GetCurrentUserAsync();
+                if (user != null && !await _storageUsageService.CanUploadAsync(user.Id, file.Length))
+                {
+                    return StatusCode(StatusCodes.Status413PayloadTooLarge,
+                        new { error = "Storage quota exceeded. Upgrade your plan for more storage." });
+                }
+
                 // Upload to blob storage
                 using var stream = file.OpenReadStream();
                 var url = await _blobStorageService.UploadFileAsync(file.FileName, file.ContentType, stream);
+
+                // Track storage usage
+                if (user != null)
+                {
+                    await _storageUsageService.AddStorageAsync(user.Id, file.Length);
+                }
 
                 _logger.LogInformation("Document uploaded successfully: {FileName} -> {Url}", file.FileName, url);
 
@@ -125,7 +170,7 @@ namespace WarrancyBackend.Controllers
         [HttpDelete("delete")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> DeleteFile([FromQuery] string fileUrl)
+        public async Task<ActionResult> DeleteFile([FromQuery] string fileUrl, [FromQuery] long fileSize = 0)
         {
             try
             {
@@ -135,6 +180,16 @@ namespace WarrancyBackend.Controllers
                 }
 
                 var deleted = await _blobStorageService.DeleteFileAsync(fileUrl);
+
+                // Track storage reduction
+                if (deleted && fileSize > 0)
+                {
+                    var user = await GetCurrentUserAsync();
+                    if (user != null)
+                    {
+                        await _storageUsageService.SubtractStorageAsync(user.Id, fileSize);
+                    }
+                }
 
                 // ? "Not found" means "successfully deleted state" - return 200 OK
                 // We don't care if the blob doesn't exist - that's the desired end state

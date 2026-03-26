@@ -67,6 +67,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<TemplateService>();
 builder.Services.AddScoped<IBlobStorageService, BlobStorageService>();
+builder.Services.AddScoped<IStorageUsageService, StorageUsageService>();
 builder.Services.AddScoped<IDocumentScanService, DocumentScanService>();
 builder.Services.AddScoped<IDocumentClassificationService, DocumentClassificationService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();

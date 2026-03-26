@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WarrancyBackend.Repositories;
+using WarrancyBackend.Services;
 using WarrancyBackend.User;
 using System.Security.Claims;
 
@@ -15,11 +16,16 @@ namespace WarrancyBackend.Controllers
     public class SubscriptionController : ControllerBase
     {
         private readonly IUserRepository _userRepository;
+        private readonly IStorageUsageService _storageUsageService;
         private readonly ILogger<SubscriptionController> _logger;
 
-        public SubscriptionController(IUserRepository userRepository, ILogger<SubscriptionController> logger)
+        public SubscriptionController(
+            IUserRepository userRepository,
+            IStorageUsageService storageUsageService,
+            ILogger<SubscriptionController> logger)
         {
             _userRepository = userRepository;
+            _storageUsageService = storageUsageService;
             _logger = logger;
         }
 
@@ -53,6 +59,7 @@ namespace WarrancyBackend.Controllers
                 Features = new SubscriptionFeatures
                 {
                     StorageLimitMB = user.GetStorageLimitMB(),
+                    StorageUsedBytes = user.StorageUsedBytes,
                     DocumentLimit = user.GetDocumentLimit(),
                     CanUseCustomTemplates = user.CanUseCustomTemplates(),
                     CanUseAdvancedFeatures = user.CanUseAdvancedFeatures(),
@@ -103,6 +110,8 @@ namespace WarrancyBackend.Controllers
     public class SubscriptionFeatures
     {
         public int StorageLimitMB { get; set; }
+        public long StorageUsedBytes { get; set; }
+        public double StorageUsedMB => Math.Round(StorageUsedBytes / (1024.0 * 1024.0), 2);
         public int DocumentLimit { get; set; }
         public bool CanUseCustomTemplates { get; set; }
         public bool CanUseAdvancedFeatures { get; set; }
