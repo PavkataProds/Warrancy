@@ -23,7 +23,10 @@
 		<!-- Team ID is required for ALL iOS builds (simulator + device) so $(AppIdentifierPrefix) resolves correctly for keychain -->
 		<CodesignTeamId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">S2J2N93Z5J</CodesignTeamId>
 		<CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms/iOS/Entitlements.plist</CodesignEntitlements>
-		
+
+		<!-- StoreKit Configuration for local/simulator IAP testing (Debug only) -->
+		<StoreKitConfigurationFile Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">Platforms/iOS/Products.storekit</StoreKitConfigurationFile>
+
 		<!-- Disable AOT compilation for Release builds to avoid compilation issues -->
 		<PublishAot Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">false</PublishAot>
 		<RunAOTCompilation Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">false</RunAOTCompilation>
@@ -125,6 +128,9 @@
 		<!-- Exclude generated font code files and plist from app bundle -->
 		<None Remove="**\FluentUI.cs" />
 		<None Remove="**\MauiInfo.plist" />
+		<!-- StoreKit config is for local testing only — never ship it -->
+		<None Include="Platforms\iOS\Products.storekit" />
+		<BundleResource Remove="Platforms\iOS\Products.storekit" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-android' Or '$(TargetFramework)' == 'net9.0-windows10.0.19041.0'">
