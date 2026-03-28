@@ -680,19 +680,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #region Support
 
-    private async void OnSubscriptionTestClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            await Navigation.PushAsync(new SubscriptionTestPage());
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to SubscriptionTestPage: {ex.Message}");
-            await DisplayAlert("Error", "Could not open Subscription Test Panel.", "OK");
-        }
-    }
-
     private async void OnHelpClicked(object sender, EventArgs e)
     {
         await Navigation.PushAsync(new HelpPage());

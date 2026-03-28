@@ -86,6 +86,57 @@ public class SubscriptionApiClient : BaseApiClient
             return false;
         }
     }
+
+    /// <summary>
+    /// Sends the store receipt/token to the backend for server-side
+    /// verification with Google Play or the App Store.
+    /// Returns true when the backend confirms the subscription is active.
+    /// </summary>
+    public async Task<VerifyPurchaseResponse?> VerifyPurchaseAsync(string productId, string receiptToken, string platform)
+    {
+        try
+        {
+            Debug.WriteLine($"[SubscriptionAPI] Verifying purchase — product: {productId}, platform: {platform}");
+            await EnsureAuthenticatedAsync();
+
+            var request = new
+            {
+                productId,
+                receiptToken,
+                platform
+            };
+
+            var json = JsonSerializer.Serialize(request, _jsonOptions);
+            var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+            var response = await _client.PostAsync("api/subscription/verify-purchase", content);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = JsonSerializer.Deserialize<VerifyPurchaseResponse>(responseContent, _jsonOptions);
+                Debug.WriteLine($"[SubscriptionAPI] Verification result: valid={result?.IsValid}, tier={result?.SubscriptionTier}");
+                return result;
+            }
+            else
+            {
+                Debug.WriteLine($"[SubscriptionAPI] Verification failed: {response.StatusCode} - {responseContent}");
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SubscriptionAPI] VerifyPurchaseAsync exception: {ex.Message}");
+            return null;
+        }
+    }
+}
+
+public class VerifyPurchaseResponse
+{
+    public bool IsValid { get; set; }
+    public string? SubscriptionTier { get; set; }
+    public DateTime? ExpiresAt { get; set; }
 }
 
 public class SubscriptionStatus
