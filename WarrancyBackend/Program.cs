@@ -2,6 +2,7 @@ using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
 using WarrancyBackend.Data;
 using WarrancyBackend.Middleware;
+using WarrancyBackend.SupportTicket;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
@@ -74,6 +75,7 @@ builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
 builder.Services.AddHostedService<NotificationSchedulerService>();
+builder.Services.AddScoped<ISupportEmailService, SmtpSupportEmailService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
 var clientId = builder.Configuration["AzureAdB2C:ClientId"];

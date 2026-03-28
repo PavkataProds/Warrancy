@@ -475,6 +475,64 @@
                                HorizontalOptions="End"
                                Margin="0,-10,4,0" />
 
+                        <!-- Screenshot attachment -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 10"
+                                    StrokeThickness="1"
+                                    Stroke="#2d1f5e"
+                                    BackgroundColor="#0e0a1e"
+                                    Padding="10,8"
+                                    HeightRequest="38">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnAttachScreenshotClicked" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Label Text="📎" FontSize="14" VerticalOptions="Center" />
+                                    <Label x:Name="AttachLabel" Text="Attach Screenshot"
+                                           FontSize="12" TextColor="#94a3b8" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <Label x:Name="ScreenshotFileNameLabel"
+                                   Grid.Column="1"
+                                   Text=""
+                                   FontSize="11"
+                                   TextColor="#64748b"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+
+                            <Border x:Name="RemoveScreenshotButton"
+                                    Grid.Column="2"
+                                    StrokeShape="RoundRectangle 10"
+                                    StrokeThickness="0"
+                                    BackgroundColor="#2d1f5e"
+                                    Padding="8,6"
+                                    HeightRequest="32"
+                                    IsVisible="False">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRemoveScreenshotClicked" />
+                                </Border.GestureRecognizers>
+                                <Label Text="✕" FontSize="12" TextColor="#a855f7"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Screenshot preview -->
+                        <Border x:Name="ScreenshotPreviewBorder"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                Stroke="#2d1f5e"
+                                BackgroundColor="#0e0a1e"
+                                Padding="4"
+                                IsVisible="False"
+                                HeightRequest="160">
+                            <Image x:Name="ScreenshotPreview"
+                                   Aspect="AspectFit"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill" />
+                        </Border>
+
                         <!-- Send button -->
                         <Border x:Name="SendTicketButton"
                                 StrokeShape="RoundRectangle 14"

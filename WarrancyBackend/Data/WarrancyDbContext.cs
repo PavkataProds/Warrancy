@@ -5,6 +5,7 @@ using WarrancyBackend.Document.Type;
 using WarrancyBackend.Document.Element;
 using WarrancyBackend.Document.Template;
 using WarrancyBackend.Notification;
+using WarrancyBackend.SupportTicket;
 
 namespace WarrancyBackend.Data
 {
@@ -39,6 +40,9 @@ namespace WarrancyBackend.Data
         // Notifications
         public DbSet<Notification.Notification> Notifications { get; set; } = null!;
         public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
+
+        // Support Tickets
+        public DbSet<SupportTicket.SupportTicket> SupportTickets { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -289,6 +293,28 @@ namespace WarrancyBackend.Data
                 entity.HasOne<User.User>()
                     .WithMany()
                     .HasForeignKey(p => p.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure SupportTicket entity
+            modelBuilder.Entity<SupportTicket.SupportTicket>(entity =>
+            {
+                entity.HasKey(t => t.Id);
+                entity.Property(t => t.UserId).IsRequired();
+                entity.Property(t => t.UserName).IsRequired().HasMaxLength(255);
+                entity.Property(t => t.UserEmail).IsRequired().HasMaxLength(255);
+                entity.Property(t => t.Message).IsRequired().HasMaxLength(500);
+                entity.Property(t => t.AppVersion).HasMaxLength(20);
+                entity.Property(t => t.Platform).HasMaxLength(100);
+                entity.Property(t => t.ScreenshotUrl).HasMaxLength(500);
+                entity.Property(t => t.CreatedAt).IsRequired();
+
+                entity.HasIndex(t => t.UserId);
+                entity.HasIndex(t => t.CreatedAt);
+
+                entity.HasOne<User.User>()
+                    .WithMany()
+                    .HasForeignKey(t => t.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

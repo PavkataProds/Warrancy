@@ -9,6 +9,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     private readonly AuthenticationService _authService;
     private readonly UserApiClient _userApiClient;
     private readonly SubscriptionApiClient _subscriptionApiClient;
+    private readonly SupportTicketApiClient _supportTicketApiClient;
     private UserInfo? _currentUser;
     private string _userName = "Loading...";
     private string _userEmail = "Loading...";
@@ -76,6 +77,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         _authService = AuthenticationService.Instance;
         _userApiClient = new UserApiClient();
         _subscriptionApiClient = new SubscriptionApiClient();
+        _supportTicketApiClient = new SupportTicketApiClient();
         BindingContext = this;
         LoadUserProfile();
 
@@ -685,11 +687,8 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         await Navigation.PushAsync(new HelpPage());
     }
 
-    // TODO: Replace with the real support email address before shipping
-    private const string SupportEmail = "support@warrancy.app";
-    private const string SupportLastTicketKey = "support_last_ticket_";
-    // Anti-spam: one ticket per 24 hours per account
-    private static readonly TimeSpan SupportCooldown = TimeSpan.FromHours(24);
+    private Stream? _screenshotStream;
+    private string? _screenshotFileName;
 
     private bool _isSupportExpanded = false;
     public bool IsSupportExpanded
@@ -733,6 +732,88 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             : Color.FromArgb("#4a3a6a");
     }
 
+    private async void OnAttachScreenshotClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var action = await DisplayActionSheet("Attach Screenshot", "Cancel", null, "Take Photo", "Choose from Gallery");
+
+            FileResult? photo = null;
+            if (action == "Take Photo")
+            {
+                if (MediaPicker.Default.IsCaptureSupported)
+                    photo = await MediaPicker.Default.CapturePhotoAsync();
+                else
+                    await DisplayAlert("Not Supported", "Camera is not available on this device.", "OK");
+            }
+            else if (action == "Choose from Gallery")
+            {
+                photo = await MediaPicker.Default.PickPhotoAsync();
+            }
+
+            if (photo == null) return;
+
+            // Validate file size (5 MB)
+            var stream = await photo.OpenReadAsync();
+            if (stream.Length > 5 * 1024 * 1024)
+            {
+                stream.Dispose();
+                await DisplayAlert("Too Large", "Screenshot must be under 5 MB.", "OK");
+                return;
+            }
+
+            // Dispose previous stream if any
+            _screenshotStream?.Dispose();
+
+            _screenshotStream = stream;
+            _screenshotFileName = photo.FileName;
+
+            // Update UI
+            ScreenshotFileNameLabel.Text = photo.FileName;
+            RemoveScreenshotButton.IsVisible = true;
+
+            // Show preview
+            ScreenshotPreviewBorder.IsVisible = true;
+            ScreenshotPreview.Source = ImageSource.FromStream(() =>
+            {
+                var previewStream = new MemoryStream();
+                _screenshotStream.Position = 0;
+                _screenshotStream.CopyTo(previewStream);
+                previewStream.Position = 0;
+                return previewStream;
+            });
+
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Screenshot attached: {photo.FileName} ({stream.Length} bytes)");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Screenshot attach error: {ex.Message}");
+        }
+    }
+
+    private void OnRemoveScreenshotClicked(object sender, EventArgs e)
+    {
+        _screenshotStream?.Dispose();
+        _screenshotStream = null;
+        _screenshotFileName = null;
+
+        ScreenshotFileNameLabel.Text = string.Empty;
+        RemoveScreenshotButton.IsVisible = false;
+        ScreenshotPreviewBorder.IsVisible = false;
+        ScreenshotPreview.Source = null;
+    }
+
+    private void ClearScreenshotState()
+    {
+        _screenshotStream?.Dispose();
+        _screenshotStream = null;
+        _screenshotFileName = null;
+        ScreenshotFileNameLabel.Text = string.Empty;
+        RemoveScreenshotButton.IsVisible = false;
+        ScreenshotPreviewBorder.IsVisible = false;
+        ScreenshotPreview.Source = null;
+    }
+
     private async void OnSendSupportTicketClicked(object sender, EventArgs e)
     {
         var message = SupportMessageEditor.Text?.Trim();
@@ -746,68 +827,65 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             return;
         }
 
-        // Anti-spam: check cooldown
-        var cooldownKey = SupportLastTicketKey + UserEmail;
-        var lastTicketTicks = Preferences.Get(cooldownKey, 0L);
-        if (lastTicketTicks > 0)
-        {
-            var lastTicket = new DateTime(lastTicketTicks, DateTimeKind.Utc);
-            var remaining = SupportCooldown - (DateTime.UtcNow - lastTicket);
-            if (remaining > TimeSpan.Zero)
-            {
-                var hours = (int)remaining.TotalHours;
-                var minutes = remaining.Minutes;
-                var waitMsg = hours > 0
-                    ? $"{hours}h {minutes}m"
-                    : $"{minutes} minute{(minutes != 1 ? "s" : "")}"
-;
-                await DisplayAlert("Please Wait",
-                    $"You already submitted a ticket recently.\nYou can send another in {waitMsg}.",
-                    "OK");
-                return;
-            }
-        }
-
+        // Button press animation
         await SendTicketButton.ScaleTo(0.95, 80);
         await SendTicketButton.ScaleTo(1.0, 80);
 
-        var subject = Uri.EscapeDataString($"[Warrancy Ticket] from {UserName}");
-        var body = Uri.EscapeDataString(
-            $"Name:     {UserName}\n" +
-            $"Email:    {UserEmail}\n" +
-            $"Version:  {AppVersion}\n" +
-            $"Platform: {DeviceInfo.Platform} {DeviceInfo.VersionString}\n" +
-            $"\n---\n\n{message}");
-
-        var mailUri = new Uri($"mailto:{SupportEmail}?subject={subject}&body={body}");
-
         try
         {
-            if (await Launcher.CanOpenAsync(mailUri))
+            // Prepare screenshot stream for upload (rewind if present)
+            Stream? uploadStream = null;
+            if (_screenshotStream != null)
             {
-                await Launcher.OpenAsync(mailUri);
-                // Record submission time for anti-spam
-                Preferences.Set(cooldownKey, DateTime.UtcNow.Ticks);
+                _screenshotStream.Position = 0;
+                uploadStream = _screenshotStream;
+            }
+
+            var request = new SupportTicketApiClient.SubmitTicketRequest
+            {
+                Message = message,
+                AppVersion = AppVersion,
+                Platform = $"{DeviceInfo.Platform} {DeviceInfo.VersionString}",
+                ScreenshotStream = uploadStream,
+                ScreenshotFileName = _screenshotFileName
+            };
+
+            var (ticketId, remainingSeconds, error) = await _supportTicketApiClient.SubmitTicketAsync(request);
+
+            if (ticketId.HasValue)
+            {
                 SupportMessageEditor.Text = string.Empty;
+                ClearScreenshotState();
                 // Collapse the card
                 await SupportExpandedSection.FadeTo(0, 180, Easing.CubicIn);
                 SupportExpandedSection.IsVisible = false;
                 IsSupportExpanded = false;
                 await DisplayAlert("Ticket Submitted",
-                    "Your mail app has been opened with your message pre-filled. Just hit Send!",
+                    "Thank you! Your support ticket has been received. We'll get back to you soon.",
+                    "OK");
+            }
+            else if (error == "rate_limited")
+            {
+                var minutes = remainingSeconds / 60;
+                var seconds = remainingSeconds % 60;
+                var waitMsg = minutes > 0
+                    ? $"{minutes}m {seconds}s"
+                    : $"{seconds} second{(seconds != 1 ? "s" : "")}";
+                await DisplayAlert("Please Wait",
+                    $"You already submitted a ticket recently.\nYou can send another in {waitMsg}.",
                     "OK");
             }
             else
             {
-                await DisplayAlert("No Mail App Found",
-                    $"You can reach us directly at:\n\n{SupportEmail}",
+                await DisplayAlert("Error",
+                    "Failed to submit your ticket. Please try again later.",
                     "OK");
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Support ticket error: {ex.Message}");
-            await DisplayAlert("Oops", "Something went wrong. Please try again or email us directly.", "OK");
+            await DisplayAlert("Oops", "Something went wrong. Please try again later.", "OK");
         }
     }
 
