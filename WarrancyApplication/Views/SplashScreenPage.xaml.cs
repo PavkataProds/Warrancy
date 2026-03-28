@@ -298,6 +298,11 @@ public partial class SplashScreenPage : ContentPage
                 // call is a no-op (token age < 4 min).
                 await authService.TryRefreshAccessTokenSilentlyAsync();
 
+                // Fire-and-forget: silently re-verify any active store purchase so
+                // that the backend ExpiresAt is extended after each auto-renewal.
+                // This runs in parallel with data loading and never blocks startup.
+                _ = StoreService.SyncSubscriptionWithBackendAsync(new SubscriptionApiClient());
+
                 // Update status
                 await MainThread.InvokeOnMainThreadAsync(() =>
                 {
