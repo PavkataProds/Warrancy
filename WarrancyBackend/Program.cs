@@ -1,4 +1,4 @@
-using WarrancyBackend.Repositories;
+﻿using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
 using WarrancyBackend.Data;
 using WarrancyBackend.Middleware;
@@ -297,30 +297,24 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Apply pending migrations in the background so the HTTP pipeline can start
-// accepting requests immediately. This avoids 10-30s+ of cold-start delay on
-// Azure when the SQL database connection is also waking up.
-// The health endpoint (AllowAnonymous, no DB) will respond instantly, unblocking
-// the MAUI client's ServerHealthService probe.
+// Apply pending migrations synchronously before accepting any requests.
+// This prevents race conditions where the first request arrives before the
+// schema is up-to-date (e.g. a newly deployed column not yet existing).
 if (app.Environment.IsProduction())
 {
-    _ = Task.Run(async () =>
+    try
     {
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
-
-            Console.WriteLine("[Database] Applying pending migrations (background)...");
-            await dbContext.Database.MigrateAsync();
-            Console.WriteLine("[Database] ✅ Migrations applied successfully");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Database] ❌ Error applying migrations: {ex.Message}");
-            // Don't crash the app if migrations fail
-        }
-    });
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
+        Console.WriteLine("[Database] Applying pending migrations...");
+        await dbContext.Database.MigrateAsync();
+        Console.WriteLine("[Database] Migrations applied successfully.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[Database] Error applying migrations: {ex.Message}");
+        // Don't crash the app -- log and continue
+    }
 }
 
 
