@@ -54,10 +54,18 @@ public partial class PremiumComparisonPage : ContentPage
             // Default to monthly; you can extend the UI to let the user pick yearly.
             var productId = StoreService.MonthlyProductId;
 
+            System.Diagnostics.Debug.WriteLine($"[PremiumPage] Starting purchase for {productId}...");
+
             var purchase = await StoreService.PurchaseSubscriptionAsync(productId);
             if (purchase == null)
             {
-                // User cancelled or purchase didn't complete
+                // User cancelled or store could not complete the purchase
+                System.Diagnostics.Debug.WriteLine("[PremiumPage] Purchase returned null");
+                await DisplayAlert(
+                    _loc["Premium_ConfirmTitle"],
+                    "Purchase was cancelled or could not be completed. " +
+                    "Please make sure you are signed in to the App Store and try again.",
+                    _loc["Alert_OK"]);
                 return;
             }
 
@@ -77,6 +85,9 @@ public partial class PremiumComparisonPage : ContentPage
                 // Acknowledge / finish the transaction so the store doesn't refund it
                 await StoreService.FinalizePurchaseAsync(purchase);
 
+                // Remember that this user has purchased so future syncs work
+                StoreService.MarkPurchaseCompleted();
+
                 await DisplayAlert(_loc["Premium_ThankYouTitle"], _loc["Premium_ThankYouMsg"], _loc["Alert_OK"]);
                 await Navigation.PopAsync();
             }
@@ -90,7 +101,9 @@ public partial class PremiumComparisonPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[PremiumPage] Purchase error: {ex.Message}");
-            await DisplayAlert("Error", "Something went wrong during the purchase. Please try again.", _loc["Alert_OK"]);
+            await DisplayAlert("Error",
+                $"Something went wrong during the purchase. Please try again.\n\nDetails: {ex.Message}",
+                _loc["Alert_OK"]);
         }
         finally
         {
@@ -125,6 +138,8 @@ public partial class PremiumComparisonPage : ContentPage
 
                 if (verification is { IsValid: true })
                 {
+                    StoreService.MarkPurchaseCompleted();
+
                     await DisplayAlert(_loc["Premium_RestorePurchase"],
                         "Your Premium subscription has been restored successfully!",
                         _loc["Alert_OK"]);

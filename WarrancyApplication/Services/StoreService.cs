@@ -17,6 +17,24 @@ public static class StoreService
     public const string MonthlyProductId  = "com.warrancy.mobile.premium.monthly";
     public const string YearlyProductId   = "com.warrancy.mobile.premium.yearly";
 
+    /// <summary>Preferences key that indicates the user has made at least one purchase.</summary>
+    private const string HasPurchasedKey = "has_purchased_subscription";
+
+    /// <summary>
+    /// Mark that the user has successfully purchased or restored a subscription.
+    /// This prevents the splash-screen sync from triggering an Apple sign-in
+    /// prompt for users who have never purchased anything.
+    /// </summary>
+    public static void MarkPurchaseCompleted()
+    {
+        Preferences.Set(HasPurchasedKey, true);
+    }
+
+    /// <summary>
+    /// Returns true if the user has previously completed a purchase.
+    /// </summary>
+    public static bool HasPreviousPurchase => Preferences.Get(HasPurchasedKey, false);
+
     /// <summary>
     /// Fetches store product metadata (localised price, title, etc.)
     /// for the subscription products.
@@ -61,13 +79,17 @@ public static class StoreService
         try
         {
             var billing = CrossInAppBilling.Current;
+
+            Debug.WriteLine($"[StoreService] Connecting to billing for product: {productId}...");
             var connected = await billing.ConnectAsync();
             if (!connected)
             {
                 Debug.WriteLine("[StoreService] Could not connect to billing service");
-                return null;
+                throw new InvalidOperationException(
+                    "Could not connect to the App Store. Please check your internet connection and ensure you are signed in to the App Store.");
             }
 
+            Debug.WriteLine("[StoreService] Connected. Starting PurchaseAsync...");
             var purchase = await billing.PurchaseAsync(
                 productId,
                 ItemType.Subscription);
@@ -86,12 +108,8 @@ public static class StoreService
         catch (InAppBillingPurchaseException pex)
         {
             Debug.WriteLine($"[StoreService] Purchase exception: {pex.PurchaseError} — {pex.Message}");
-            return null;
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[StoreService] PurchaseSubscriptionAsync error: {ex.Message}");
-            return null;
+            throw new InvalidOperationException(
+                $"Store error: {pex.PurchaseError}. {pex.Message}", pex);
         }
         finally
         {
@@ -193,6 +211,15 @@ public static class StoreService
     {
         try
         {
+            // Only attempt store sync if the user has previously purchased.
+            // On iOS, GetPurchasesAsync triggers a StoreKit sign-in prompt which
+            // we must avoid for users who have never subscribed.
+            if (!HasPreviousPurchase)
+            {
+                Debug.WriteLine("[StoreService] Sync skipped — no previous purchase recorded");
+                return;
+            }
+
             Debug.WriteLine("[StoreService] Starting background subscription sync...");
 
             var purchases = await RestorePurchasesAsync();
