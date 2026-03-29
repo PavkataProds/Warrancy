@@ -509,9 +509,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }
 
             // Update UI on main thread
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                try { UpdateStatistics(); }
+                try { await UpdateStatisticsAsync(); }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics error: {ex.Message}"); }
 
                 try { LoadRecentDocuments(); }
@@ -560,7 +560,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     /// Reads data from the static repositories (already loaded by SplashScreen)
     /// and updates the dashboard UI without making any API calls.
     /// </summary>
-    private void UsePreloadedData()
+    private async void UsePreloadedData()
     {
         _warranties = WarrantyRepository.Warranties.ToList();
         _contracts = ContractRepository.Contracts.ToList();
@@ -571,7 +571,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
         SetOutageState(ConnectivityStatusHelper.OutageKind.None);
 
-        try { UpdateStatistics(); }
+        try { await UpdateStatisticsAsync(); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics error: {ex.Message}"); }
 
         try { LoadRecentDocuments(); }
@@ -660,7 +660,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void UpdateStatistics()
+    private async Task UpdateStatisticsAsync()
     {
         var now = DateTime.Now;
         var oneMonthAgo = now.AddMonths(-1);
@@ -698,8 +698,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                          _contracts.Where(c => c.EndDate < now).Count();
         ExpiredCount = expiredDocs.ToString();
 
-        // Calculate storage size (simulated - in a real app, you'd check actual file sizes)
-        double totalSizeMB = CalculateStorageSize();
+        // Fetch real storage usage from backend
+        double totalSizeMB = await CalculateStorageSizeAsync();
         StorageSize = FormatStorageSize(totalSizeMB);
 
         // Document type counts
@@ -937,24 +937,21 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private double CalculateStorageSize()
+    private async Task<double> CalculateStorageSizeAsync()
     {
-        // Simulated storage calculation
-        var documentsWithAttachments = _warranties.Count(w => w.Elements?.Any() == true) +
-                                      _contracts.Count(c => c.Elements?.Any() == true) +
-                                      _invoices.Count(i => i.Elements?.Any() == true) +
-                                      _certificates.Count(c => c.Elements?.Any() == true) +
-                                      _fileDocuments.Count(f => f.Elements?.Any() == true) +
-                                      _templatedDocuments.Count(t => t.Elements?.Any() == true);
-        
-        var documentsWithoutAttachments = _warranties.Count(w => w.Elements?.Any() != true) +
-                                         _contracts.Count(c => c.Elements?.Any() != true) +
-                                         _invoices.Count(i => i.Elements?.Any() != true) +
-                                         _certificates.Count(c => c.Elements?.Any() != true) +
-                                         _fileDocuments.Count(f => f.Elements?.Any() != true) +
-                                         _templatedDocuments.Count(t => t.Elements?.Any() != true);
-        
-        return (documentsWithAttachments * 2.0) + (documentsWithoutAttachments * 0.1);
+        try
+        {
+            var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
+            if (subscription?.Features != null)
+            {
+                return subscription.Features.StorageUsedMB;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error fetching storage size: {ex.Message}");
+        }
+        return 0;
     }
 
     private string FormatStorageSize(double sizeMB)
@@ -1554,7 +1551,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            double totalSizeMB = CalculateStorageSize();
+            double totalSizeMB = await CalculateStorageSizeAsync();
             double percentUsed = (totalSizeMB / FREE_STORAGE_LIMIT_MB) * 100;
             
             string message = $"You are using {FormatStorageSize(totalSizeMB)} of {FormatStorageSize(FREE_STORAGE_LIMIT_MB)} ({percentUsed:F1}%)";
