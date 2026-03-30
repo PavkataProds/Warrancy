@@ -84,7 +84,7 @@ Defined in `WarrancyBackend/User/User.cs` and `UserSubscriptionExtensions.cs`.
 
 | Tier       | Value | Documents | Storage   | AI Scanning | Templates | Ad-Free | Support   |
 |------------|-------|-----------|-----------|-------------|-----------|---------|-----------|
-| `Free`     | 0     | 5         | 25 MB     | 3 scans     | —         | No      | Standard  |
+| `Free`     | 0     | 5         | 15 MB     | 3 scans     | —         | No      | Standard  |
 | `Premium`  | 1     | Unlimited | Unlimited | Unlimited   | Unlimited | Yes     | Priority  |
 | `Enterprise` | 2  | Unlimited | Unlimited | Unlimited   | Unlimited | Yes     | Dedicated |
 

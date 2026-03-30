@@ -7,7 +7,7 @@ namespace WarrancyBackend.User
     {
         // Feature limits for different tiers
         // Storage limits: Modern photos (2-8MB), Ultra HD (10-20MB), PDFs (1-5MB)
-        private const int FREE_STORAGE_LIMIT_MB = 25;       // Free tier: 25 MB
+        private const int FREE_STORAGE_LIMIT_MB = 15;       // Free tier: 15 MB
         private const int PREMIUM_STORAGE_LIMIT_MB = 5120;  // 5GB - ~500-1000 photos
         private const int ENTERPRISE_STORAGE_LIMIT_MB = -1; // Unlimited
         

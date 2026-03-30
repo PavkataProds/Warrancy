@@ -15,7 +15,7 @@ public partial class StorageDataPage : ContentPage
     private readonly LocalizationService _loc = LocalizationService.Instance;
 
     // Free-tier limits
-    private const int FreeStorageLimitMB = 25;
+    private const int FreeStorageLimitMB = 15;
     private const int FreeDocumentLimit = 5;
 
     public StorageDataPage()
@@ -86,12 +86,16 @@ public partial class StorageDataPage : ContentPage
         if (_isPremium)
         {
             StorageLabel.Text = $"{usedMB:F1} MB used";
-            StorageSubLabel.Text = "Unlimited storage with Premium";
-            SetBarWidth(StorageBar, 0.35); // show a small gold bar
-            SetGoldTheme(StorageBarStart, StorageBarEnd, StorageBarShadow);
+            StorageProgressBarContainer.IsVisible = false;
+            StorageSubLabel.IsVisible = false;
+            StorageUnlimitedLabel.IsVisible = true;
         }
         else
         {
+            StorageProgressBarContainer.IsVisible = true;
+            StorageSubLabel.IsVisible = true;
+            StorageUnlimitedLabel.IsVisible = false;
+
             double ratio = limitMB > 0 ? usedMB / limitMB : 0;
             ratio = Math.Min(ratio, 1.0);
             StorageLabel.Text = $"{usedMB:F1} / {limitMB} MB";
@@ -109,7 +113,6 @@ public partial class StorageDataPage : ContentPage
             else
             {
                 StorageSubLabel.Text = $"{limitMB - usedMB:F1} MB remaining";
-                // keep default purple theme
             }
 
             SetBarWidth(StorageBar, Math.Max(ratio, 0.03));
@@ -121,17 +124,26 @@ public partial class StorageDataPage : ContentPage
         if (_isPremium)
         {
             DocsLabel.Text = $"{count} documents";
-            DocsSubLabel.Text = "Unlimited documents with Premium";
-            SetBarWidth(DocsBar, 0.35);
-            SetGoldTheme(DocsBarStart, DocsBarEnd, DocsBarShadow);
+            DocsProgressBarContainer.IsVisible = false;
+            DocsSubLabel.IsVisible = false;
+            DocsUnlimitedLabel.IsVisible = true;
         }
         else
         {
+            DocsProgressBarContainer.IsVisible = true;
+            DocsUnlimitedLabel.IsVisible = false;
+            DocsSubLabel.IsVisible = true;
+
             double ratio = limit > 0 ? (double)count / limit : 0;
             ratio = Math.Min(ratio, 1.0);
             DocsLabel.Text = $"{count} / {limit}";
 
-            if (ratio >= 0.8)
+            if (count >= limit)
+            {
+                DocsSubLabel.Text = "Document limit reached!";
+                SetRedTheme(DocsBarStart, DocsBarEnd, DocsBarShadow);
+            }
+            else if (ratio >= 0.8)
             {
                 DocsSubLabel.Text = "Document limit almost reached!";
                 SetRedTheme(DocsBarStart, DocsBarEnd, DocsBarShadow);

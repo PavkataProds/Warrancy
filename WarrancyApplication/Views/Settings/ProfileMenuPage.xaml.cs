@@ -546,47 +546,51 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+            string[] options;
+            if (IsPremium)
+            {
+                options = new[]
+                {
+                    "View Plan Details",
+                    "Manage Subscription",
+                    "Remove Subscription"
+                };
+            }
+            else
+            {
+                options = new[]
+                {
+                    "View Plan Details",
+                    "Upgrade to Premium",
+                    "Remove Subscription"
+                };
+            }
+
             var action = await DisplayActionSheet(
-                "Subscription Management", 
-                "Cancel", 
+                "Subscription",
+                "Cancel",
                 null,
-                "View Plan Details",
-                "Upgrade/Downgrade (Coming Soon)",
-                "Billing History (Coming Soon)",
-                "Cancel Subscription (Coming Soon)"
-            );
+                options);
 
             switch (action)
             {
                 case "View Plan Details":
                     await ShowPlanDetails();
                     break;
-                case "Upgrade/Downgrade (Coming Soon)":
-                    await DisplayAlert("Upgrade/Downgrade", 
-                        "Plan management coming soon!\n\n" +
-                        "You'll be able to:\n" +
-                        "� Upgrade to higher tiers\n" +
-                        "� Downgrade to lower tiers\n" +
-                        "� Compare plan features\n" +
-                        "� See pricing options", 
-                        "OK");
+                case "Upgrade to Premium":
+                    await Navigation.PushAsync(new PremiumComparisonPage());
                     break;
-                case "Billing History (Coming Soon)":
-                    await DisplayAlert("Billing History", 
-                        "Billing history coming soon!\n\n" +
-                        "You'll be able to view:\n" +
-                        "� Past invoices\n" +
-                        "� Payment methods\n" +
-                        "� Transaction history\n" +
-                        "� Download receipts", 
-                        "OK");
+                case "Manage Subscription":
+#if IOS || MACCATALYST
+                    await Launcher.OpenAsync(new Uri("https://apps.apple.com/account/subscriptions"));
+#elif ANDROID
+                    await Launcher.OpenAsync(new Uri("https://play.google.com/store/account/subscriptions"));
+#else
+                    await DisplayAlert("Manage Subscription", "Please manage your subscription through the App Store or Google Play.", "OK");
+#endif
                     break;
-                case "Cancel Subscription (Coming Soon)":
-                    await DisplayAlert("Cancel Subscription", 
-                        "Subscription cancellation coming soon!\n\n" +
-                        "We hope you're enjoying Warrancy Premium!\n" +
-                        "If you have feedback, please contact support.", 
-                        "OK");
+                case "Remove Subscription":
+                    await RemoveSubscriptionAsync();
                     break;
             }
         }
@@ -597,42 +601,146 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async Task RemoveSubscriptionAsync()
+    {
+        var confirm = await DisplayAlert(
+            "Remove Subscription",
+            "Are you sure you want to remove your Premium subscription? You will lose access to premium features.",
+            "Remove", "Cancel");
+        if (!confirm) return;
+
+        try
+        {
+            var authService = AuthenticationService.Instance;
+            var userId = await authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                await DisplayAlert("Error", "User not authenticated", "OK");
+                return;
+            }
+
+            var userClient = new UserApiClient();
+            var userInfo = await userClient.GetUserByIdAsync(userId.Value);
+            if (userInfo == null)
+            {
+                await DisplayAlert("Error", "Could not retrieve user information", "OK");
+                return;
+            }
+
+            var success = await _subscriptionApiClient.UpdateSubscriptionAsync(userInfo.Email, "Free", null);
+
+            if (success)
+            {
+                await LoadSubscriptionStatusAsync();
+                await DisplayAlert("Success", "Subscription removed. You are now on the Free tier.", "OK");
+            }
+            else
+            {
+                await DisplayAlert("Error", "Failed to remove subscription. Please try again.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] RemoveSub error: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnUpgradeSimulatorClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var confirm = await DisplayAlert(
+                "Upgrade (Simulator)",
+                "This will set your account to Premium for 1 month via the backend (bypasses App Store). For testing only.",
+                "Grant Premium", "Cancel");
+            if (!confirm) return;
+
+            var authService = AuthenticationService.Instance;
+            var userId = await authService.GetUserIdAsync();
+            if (!userId.HasValue)
+            {
+                await DisplayAlert("Error", "User not authenticated", "OK");
+                return;
+            }
+
+            var userClient = new UserApiClient();
+            var userInfo = await userClient.GetUserByIdAsync(userId.Value);
+            if (userInfo == null)
+            {
+                await DisplayAlert("Error", "Could not retrieve user information", "OK");
+                return;
+            }
+
+            var expiresAt = DateTime.UtcNow.AddMonths(1);
+            var success = await _subscriptionApiClient.UpdateSubscriptionAsync(userInfo.Email, "Premium", expiresAt);
+
+            if (success)
+            {
+                await LoadSubscriptionStatusAsync();
+                await DisplayAlert("Success", $"Premium granted until {expiresAt:MMM dd, yyyy}", "OK");
+            }
+            else
+            {
+                await DisplayAlert("Error", "Failed to grant Premium", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] UpgradeSimulator error: {ex.Message}");
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
+
     private async Task ShowPlanDetails()
     {
-        var planInfo = IsPremium 
-            ? "Premium Plan\n\n" +
-              "Active Features:\n\n" +
-              "? Document Scanning with OCR\n" +
-              "  - Smart text recognition\n" +
-              "  - Auto-fill document fields\n\n" +
-              "? Template Library Access\n" +
-              "  - Pre-built templates\n" +
-              "  - Custom template creation\n\n" +
-              "? Unlimited Cloud Storage\n" +
-              "  - Store unlimited documents\n" +
-              "  - High-resolution images\n\n" +
-              "? Ad-Free Experience\n" +
-              "  - No advertisements\n" +
-              "  - Clean, distraction-free UI\n\n" +
-              "? Priority Support\n" +
-              "  - 24/7 customer service\n" +
-              "  - Faster response times\n\n" +
-              "Status: Active\n" +
-              "Renewal: Monthly (Auto-renew)"
-            : "Free Plan\n\n" +
-              "Available Features:\n\n" +
-              "? Basic document management\n" +
-              "? Up to 50 documents\n" +
-              "? 100MB storage\n" +
-              "? Standard support\n\n" +
-              "Upgrade to Premium for:\n\n" +
-              "? Document scanning\n" +
-              "? Template library\n" +
-              "? Unlimited storage\n" +
-              "? Ad-free experience\n" +
-              "? Priority support";
+        try
+        {
+            var status = await _subscriptionApiClient.GetSubscriptionStatusAsync();
 
-        await DisplayAlert("Plan Details", planInfo, "OK");
+            string planInfo;
+            if (status != null && status.SubscriptionTier != "Free" && status.IsActive)
+            {
+                var expiryLine = status.ExpiresAt.HasValue
+                    ? $"Expires: {status.ExpiresAt.Value:MMM dd, yyyy}\nDays remaining: {status.DaysRemaining}"
+                    : "Active (no expiry date)";
+
+                planInfo =
+                    $"\u2b50 Premium Plan\n\n" +
+                    $"Status: Active\n" +
+                    $"{expiryLine}\n\n" +
+                    "Your plan includes:\n" +
+                    "\u2713 Unlimited documents\n" +
+                    "\u2713 Unlimited cloud storage\n" +
+                    "\u2713 AI document scanning\n" +
+                    "\u2713 Template library\n" +
+                    "\u2713 Ad-free experience\n" +
+                    "\u2713 Priority support";
+            }
+            else
+            {
+                var usedMB = status?.Features?.StorageUsedMB ?? 0;
+                var docsCount = status?.Features?.CurrentDocumentCount ?? 0;
+
+                planInfo =
+                    "Free Plan\n\n" +
+                    $"Documents: {docsCount} / 5\n" +
+                    $"Storage: {usedMB:F1} / 15 MB\n\n" +
+                    "Upgrade to Premium for:\n" +
+                    "\u2192 Unlimited documents & storage\n" +
+                    "\u2192 AI document scanning\n" +
+                    "\u2192 Template library\n" +
+                    "\u2192 Ad-free experience\n" +
+                    "\u2192 Priority support";
+            }
+
+            await DisplayAlert("Your Plan", planInfo, "OK");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] ShowPlanDetails error: {ex.Message}");
+            await DisplayAlert("Error", "Could not load subscription details.", "OK");
+        }
     }
 
     private async void OnNotificationsClicked(object sender, EventArgs e)
@@ -770,6 +878,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
             // Update UI
             ScreenshotFileNameLabel.Text = photo.FileName;
+            ScreenshotInfoRow.IsVisible = true;
             RemoveScreenshotButton.IsVisible = true;
 
             // Show preview
@@ -798,6 +907,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         _screenshotFileName = null;
 
         ScreenshotFileNameLabel.Text = string.Empty;
+        ScreenshotInfoRow.IsVisible = false;
         RemoveScreenshotButton.IsVisible = false;
         ScreenshotPreviewBorder.IsVisible = false;
         ScreenshotPreview.Source = null;
@@ -809,6 +919,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         _screenshotStream = null;
         _screenshotFileName = null;
         ScreenshotFileNameLabel.Text = string.Empty;
+        ScreenshotInfoRow.IsVisible = false;
         RemoveScreenshotButton.IsVisible = false;
         ScreenshotPreviewBorder.IsVisible = false;
         ScreenshotPreview.Source = null;

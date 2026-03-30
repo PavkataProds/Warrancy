@@ -18,6 +18,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     private int _skip = 0;
     private const int _pageSize = 20;
     private bool _hasMore = false;
+    private bool _loaded = false;
 
     private bool _isRefreshing;
     public bool IsRefreshing
@@ -131,6 +132,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
             LoadingSection.IsVisible = false;
             ApplyFilter();
+            _loaded = true;
 
             Debug.WriteLine($"[InboxPage] Loaded {_allNotifications.Count} notifications, {UnreadCount} unread, hasMore={_hasMore}");
         }
@@ -711,7 +713,8 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
     {
         base.OnAppearing();
         UpdateFilterTabStyles();
-        await LoadNotificationsAsync();
+        if (!_loaded)
+            await LoadNotificationsAsync();
     }
 
     #endregion
