@@ -5,6 +5,9 @@ using System.Text.Json;
 using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
 using WarrancyBackend.User;
+using Google.Apis.AndroidPublisher.v3;
+using Google.Apis.Auth.OAuth2;
+using Google.Apis.Services;
 
 namespace WarrancyBackend.Controllers
 {
@@ -19,15 +22,18 @@ namespace WarrancyBackend.Controllers
         private readonly IUserRepository _userRepository;
         private readonly IStorageUsageService _storageUsageService;
         private readonly ILogger<SubscriptionController> _logger;
+        private readonly IConfiguration _configuration;
 
         public SubscriptionController(
             IUserRepository userRepository,
             IStorageUsageService storageUsageService,
-            ILogger<SubscriptionController> logger)
+            ILogger<SubscriptionController> logger,
+            IConfiguration configuration)
         {
             _userRepository = userRepository;
             _storageUsageService = storageUsageService;
             _logger = logger;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -116,53 +122,108 @@ namespace WarrancyBackend.Controllers
             if (user == null)
                 return NotFound(new { error = "User not found" });
 
-            // ─────────────────────────────────────────────────────────────
-            //  TODO: Implement real store receipt verification.
-            //
-            //  ANDROID (Google Play):
-            //    1. Add NuGet: Google.Apis.AndroidPublisher.v3
-            //    2. Use AndroidPublisherService to call
-            //       Purchases.Subscriptionsv2.Get(packageName, token)
-            //    3. Validate expiryTime, paymentState, acknowledgementState
-            //
-            //  iOS (App Store):
-            //    1. Call the App Store Server API v2:
-            //       POST https://api.storekit.itunes.apple.com/inApps/v2/verify
-            //    2. Or use the verifyReceipt legacy endpoint for sandbox testing
-            //    3. Decode the signed JWS transaction and check expiresDate
-            //
-            //  For now this endpoint trusts the client (acceptable for
-            //  internal testing). Replace with real verification before
-            //  shipping to production.
-            // ─────────────────────────────────────────────────────────────
+            if (request.Platform.Equals("Android", StringComparison.OrdinalIgnoreCase))
+                return await VerifyGooglePlayPurchaseAsync(user, request, email);
 
+            // ─────────────────────────────────────────────────────────────
+            //  TODO (iOS): Implement App Store Server API v2 verification.
+            //  Requires a .p8 private key, Issuer ID, and Key ID from
+            //  App Store Connect → Users and Access → Integrations → In-App Purchase.
+            // ─────────────────────────────────────────────────────────────
             _logger.LogWarning(
-                "STUB verification for user {Email}, platform={Platform}, product={Product}. " +
-                "Implement real store verification before production!",
-                email, request.Platform, request.ProductId);
+                "iOS purchase stub for user {Email}, product={Product}. Implement App Store verification before production!",
+                email, request.ProductId);
 
-            // Determine subscription duration from product ID
             var isYearly = request.ProductId.Contains("yearly", StringComparison.OrdinalIgnoreCase);
-            var expiresAt = isYearly
-                ? DateTime.UtcNow.AddYears(1)
-                : DateTime.UtcNow.AddMonths(1);
+            var expiresAt = isYearly ? DateTime.UtcNow.AddYears(1) : DateTime.UtcNow.AddMonths(1);
 
-            // Activate subscription
             user.SubscriptionTier = SubscriptionTier.Premium;
             user.SubscriptionExpiresAt = expiresAt;
             user.UpdatedAt = DateTime.UtcNow;
             await _userRepository.UpdateAsync(user);
 
-            _logger.LogInformation(
-                "Subscription activated for {Email}: Premium until {Expires}",
-                email, expiresAt);
+            _logger.LogInformation("Subscription activated (iOS stub) for {Email}: Premium until {Expires}", email, expiresAt);
 
-            return Ok(new VerifyPurchaseResponse
+            return Ok(new VerifyPurchaseResponse { IsValid = true, SubscriptionTier = "Premium", ExpiresAt = expiresAt });
+        }
+
+        private async Task<ActionResult<VerifyPurchaseResponse>> VerifyGooglePlayPurchaseAsync(
+            WarrancyBackend.User.User user, VerifyPurchaseRequest request, string email)
+        {
+            var packageName = _configuration["GooglePlay:PackageName"];
+
+            // Prefer inline JSON (Azure env var) over file path (local dev)
+            var serviceAccountJson = _configuration["GooglePlay:ServiceAccountJson"];
+            if (string.IsNullOrWhiteSpace(serviceAccountJson))
             {
-                IsValid = true,
-                SubscriptionTier = "Premium",
-                ExpiresAt = expiresAt
-            });
+                var jsonPath = _configuration["GooglePlay:ServiceAccountJsonPath"];
+                if (!string.IsNullOrEmpty(jsonPath) && System.IO.File.Exists(jsonPath))
+                    serviceAccountJson = await System.IO.File.ReadAllTextAsync(jsonPath);
+            }
+
+            if (string.IsNullOrWhiteSpace(serviceAccountJson))
+            {
+                _logger.LogError("Google Play service account JSON not configured");
+                return StatusCode(500, new { error = "Subscription verification not configured" });
+            }
+
+            try
+            {
+                using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(serviceAccountJson));
+                var credential = GoogleCredential.FromStream(stream)
+                    .CreateScoped(AndroidPublisherService.Scope.Androidpublisher);
+
+                var service = new AndroidPublisherService(new BaseClientService.Initializer
+                {
+                    HttpClientInitializer = credential,
+                    ApplicationName = "Warrancy"
+                });
+
+                var purchase = await service.Purchases.Subscriptionsv2
+                    .Get(packageName, request.ReceiptToken)
+                    .ExecuteAsync();
+
+                var isActive = purchase.SubscriptionState is
+                    "SUBSCRIPTION_STATE_ACTIVE" or
+                    "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
+
+                if (!isActive)
+                {
+                    _logger.LogWarning(
+                        "Google Play purchase not active for user {Email}: state={State}",
+                        email, purchase.SubscriptionState);
+                    return Ok(new VerifyPurchaseResponse { IsValid = false });
+                }
+
+                var expiryOffset = purchase.LineItems?.FirstOrDefault()?.ExpiryTimeDateTimeOffset;
+                var expiresAt = expiryOffset?.UtcDateTime ?? DateTime.UtcNow.AddMonths(1);
+
+                user.SubscriptionTier = SubscriptionTier.Premium;
+                user.SubscriptionExpiresAt = expiresAt;
+                user.UpdatedAt = DateTime.UtcNow;
+                await _userRepository.UpdateAsync(user);
+
+                _logger.LogInformation(
+                    "Google Play subscription verified for {Email}: Premium until {Expires}",
+                    email, expiresAt);
+
+                return Ok(new VerifyPurchaseResponse
+                {
+                    IsValid = true,
+                    SubscriptionTier = "Premium",
+                    ExpiresAt = expiresAt
+                });
+            }
+            catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                _logger.LogWarning("Google Play purchase token not found for user {Email}", email);
+                return Ok(new VerifyPurchaseResponse { IsValid = false });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Google Play verification failed for user {Email}", email);
+                return StatusCode(500, new { error = "Verification failed, please try again" });
+            }
         }
 
         /// <summary>
