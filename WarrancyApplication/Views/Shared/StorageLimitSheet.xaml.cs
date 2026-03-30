@@ -28,6 +28,6 @@ public partial class StorageLimitSheet : ContentPage
     private async void OnUpgradeClicked(object sender, EventArgs e)
     {
         await Navigation.PopModalAsync(false);
-        await Shell.Current.GoToAsync("SubscriptionTest");
+        await Shell.Current.Navigation.PushAsync(new WarrancyApplication.Views.Settings.PremiumComparisonPage());
     }
 }

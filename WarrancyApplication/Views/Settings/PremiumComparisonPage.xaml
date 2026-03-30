@@ -236,7 +236,7 @@
                         <!-- Row: Cloud Storage -->
                         <Grid ColumnDefinitions="5*,3*,3*" Padding="17,11" BackgroundColor="#0f0c19">
                             <Label x:Name="RowStorageLabel" Grid.Column="0" Text="Cloud Storage" FontSize="13" TextColor="#b8b0c8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="25 MB" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="15 MB" FontSize="13" TextColor="#6b6580" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="Unlimited" FontSize="13" FontAttributes="Bold" TextColor="#e8c547" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Grid>
                         <BoxView HeightRequest="0.5" Color="#1e1935" />
@@ -290,8 +290,8 @@
             </Border.Background>
             <VerticalStackLayout Spacing="12">
 
-                <!-- Monthly Upgrade Button -->
-                <Border x:Name="MonthlyButton" StrokeShape="RoundRectangle 16"
+                <!-- Single Upgrade Button -->
+                <Border x:Name="UpgradeButton" StrokeShape="RoundRectangle 16"
                         StrokeThickness="0"
                         Padding="0,16"
                         HeightRequest="56">
@@ -308,10 +308,10 @@
                         <Shadow Brush="#c9a84c" Offset="0,6" Radius="22" Opacity="0.45" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnUpgradeMonthlyClicked" />
+                        <TapGestureRecognizer Tapped="OnUpgradeClicked" />
                     </Border.GestureRecognizers>
-                    <Label x:Name="CTAMonthlyLabel" Text="Premium Monthly — 3.99€/month"
-                           FontSize="16"
+                    <Label x:Name="CTAUpgradeLabel" Text="Upgrade to Premium"
+                           FontSize="17"
                            FontAttributes="Bold"
                            TextColor="#1a150a"
                            HorizontalOptions="Center"
@@ -321,67 +321,6 @@
                         </Label.Shadow>
                     </Label>
                 </Border>
-
-                <!-- Yearly Upgrade Button -->
-                <Border x:Name="YearlyButton" StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1.5"
-                        Padding="0,16"
-                        HeightRequest="56">
-                    <Border.Stroke>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#a0863c" Offset="0.0" />
-                            <GradientStop Color="#c9a84c" Offset="0.5" />
-                            <GradientStop Color="#a0863c" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Stroke>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1a150a" Offset="0.0" />
-                            <GradientStop Color="#1f180e" Offset="0.5" />
-                            <GradientStop Color="#151008" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Shadow>
-                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="16" Opacity="0.25" />
-                    </Border.Shadow>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnUpgradeYearlyClicked" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="CTAYearlyLabel" Text="Premium Yearly — 38.99€/year (save 18%)"
-                           FontSize="15"
-                           FontAttributes="Bold"
-                           TextColor="#d4b85c"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center">
-                        <Label.Shadow>
-                            <Shadow Brush="#c9a84c" Opacity="0.4" Radius="4" Offset="0,0" />
-                        </Label.Shadow>
-                    </Label>
-                </Border>
-
-                <!-- DEV-ONLY: Test buttons (stripped in Release builds via code-behind) -->
-                <VerticalStackLayout x:Name="DevTestButtons" Spacing="8" IsVisible="False" Margin="0,6,0,0">
-                    <BoxView HeightRequest="1" Color="#2a2340" Opacity="0.5" Margin="0,2" />
-                    <Label Text="Developer Testing" FontSize="10" TextColor="#6b6580" HorizontalOptions="Center" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#10b981"
-                                Padding="0,12" BackgroundColor="#0d1a14">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDevGrantPremiumClicked" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Grant 1 Month" FontSize="13" FontAttributes="Bold" TextColor="#10b981"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#ef4444"
-                                Padding="0,12" BackgroundColor="#1a0d0d">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDevRemoveSubscriptionClicked" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Remove Sub" FontSize="13" FontAttributes="Bold" TextColor="#ef4444"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                    </Grid>
-                </VerticalStackLayout>
 
                 <!-- Active Subscription Section (shown for Premium users) -->
                 <VerticalStackLayout x:Name="ActiveSubSection" IsVisible="False" Spacing="10">

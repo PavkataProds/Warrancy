@@ -502,6 +502,18 @@ public partial class LoginPage : ContentPage
 
                 Debug.WriteLine($"[LoginPage] Final name being used: {userName}");
 
+                // Show language selection on first launch
+                if (string.IsNullOrEmpty(Preferences.Get("app_language", "")))
+                {
+                    var langChoice = await DisplayActionSheet(
+                        "Choose your language / Изберете език",
+                        null, null,
+                        "English", "Български");
+
+                    var langCode = langChoice == "Български" ? "bg" : "en";
+                    Services.LocalizationService.Instance.SetLanguage(langCode);
+                }
+
                 // Navigate to main app - use MainTabbedPage instead of AppShell
                 // Shell is broken on .NET 9 iOS (see SHELL_BUG_NET9_IOS.md)
                 Application.Current!.MainPage = new MainTabbedPage();

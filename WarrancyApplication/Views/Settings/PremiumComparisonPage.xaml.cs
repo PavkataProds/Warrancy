@@ -7,13 +7,14 @@ public partial class PremiumComparisonPage : ContentPage
     private readonly LocalizationService _loc = LocalizationService.Instance;
     private readonly SubscriptionApiClient _subscriptionApi = new();
     private bool _purchasing;
+    private readonly bool _viewOnly;
 
-    public PremiumComparisonPage()
+    public PremiumComparisonPage(bool viewOnly = false)
     {
         InitializeComponent();
+        _viewOnly = viewOnly;
         _loc.LanguageChanged += ApplyLocalization;
         ApplyLocalization();
-        DevTestButtons.IsVisible = true;
     }
 
     protected override async void OnAppearing()
@@ -29,9 +30,8 @@ public partial class PremiumComparisonPage : ContentPage
             var status = await _subscriptionApi.GetSubscriptionStatusAsync();
             var isPremium = status is { SubscriptionTier: "Premium", IsActive: true };
 
-            MonthlyButton.IsVisible = !isPremium;
-            YearlyButton.IsVisible = !isPremium;
-            RestoreRow.IsVisible = !isPremium;
+            UpgradeButton.IsVisible = !isPremium && !_viewOnly;
+            RestoreRow.IsVisible = !isPremium && !_viewOnly;
             ActiveSubSection.IsVisible = isPremium;
 
             if (isPremium && status != null)
@@ -65,8 +65,7 @@ public partial class PremiumComparisonPage : ContentPage
         RowTemplatesLabel.Text = _loc["Premium_RowTemplates"];
         RowAdFreeLabel.Text = _loc["Premium_RowAdFree"];
         RowSupportLabel.Text = _loc["Premium_RowSupport"];
-        CTAMonthlyLabel.Text = _loc["Premium_CTA_Monthly"] ?? "Premium Monthly \u2014 3.99\u20ac/month";
-        CTAYearlyLabel.Text = _loc["Premium_CTA_Yearly"] ?? "Premium Yearly \u2014 38.99\u20ac/year (save 18%)";
+        CTAUpgradeLabel.Text = "Upgrade";
         RestorePurchaseLabel.Text = _loc["Premium_RestorePurchase"];
         TermsLabel.Text = _loc["Premium_Terms"];
         PrivacyLabel.Text = _loc["Premium_Privacy"];
@@ -77,11 +76,20 @@ public partial class PremiumComparisonPage : ContentPage
         await Navigation.PopAsync();
     }
 
-    private async void OnUpgradeMonthlyClicked(object sender, EventArgs e)
-        => await PurchaseAsync(StoreService.MonthlyProductId);
+    private async void OnUpgradeClicked(object sender, EventArgs e)
+    {
+        var choice = await DisplayActionSheet(
+            "Choose Your Plan",
+            "Cancel",
+            null,
+            "Monthly — 3.99€/month",
+            "Yearly — 38.99€/year (save 18%)");
 
-    private async void OnUpgradeYearlyClicked(object sender, EventArgs e)
-        => await PurchaseAsync(StoreService.YearlyProductId);
+        if (choice == "Monthly — 3.99€/month")
+            await PurchaseAsync(StoreService.MonthlyProductId);
+        else if (choice == "Yearly — 38.99€/year (save 18%)")
+            await PurchaseAsync(StoreService.YearlyProductId);
+    }
 
     private async Task PurchaseAsync(string productId)
     {
@@ -144,91 +152,6 @@ public partial class PremiumComparisonPage : ContentPage
         finally
         {
             _purchasing = false;
-        }
-    }
-
-    private async void OnDevGrantPremiumClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var confirm = await DisplayAlert(
-                "Grant Premium",
-                "This will set your account to Premium for 1 month via the backend (bypasses App Store). For testing only.",
-                "Grant", "Cancel");
-            if (!confirm) return;
-
-            var authService = AuthenticationService.Instance;
-            var userId = await authService.GetUserIdAsync();
-            if (!userId.HasValue)
-            {
-                await DisplayAlert("Error", "User not authenticated", _loc["Alert_OK"]);
-                return;
-            }
-
-            var userClient = new UserApiClient();
-            var userInfo = await userClient.GetUserByIdAsync(userId.Value);
-            if (userInfo == null)
-            {
-                await DisplayAlert("Error", "Could not retrieve user information", _loc["Alert_OK"]);
-                return;
-            }
-
-            var expiresAt = DateTime.UtcNow.AddMonths(1);
-            var success = await _subscriptionApi.UpdateSubscriptionAsync(userInfo.Email, "Premium", expiresAt);
-
-            if (success) await RefreshSubscriptionStateAsync();
-
-            await DisplayAlert(
-                success ? "Success" : "Error",
-                success ? $"Premium granted until {expiresAt:MMM dd, yyyy}" : "Failed to grant Premium",
-                _loc["Alert_OK"]);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[PremiumPage] DevGrant error: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, _loc["Alert_OK"]);
-        }
-    }
-
-    private async void OnDevRemoveSubscriptionClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var confirm = await DisplayAlert(
-                "Remove Subscription",
-                "This will downgrade your account to Free via the backend (bypasses App Store). For testing only.",
-                "Remove", "Cancel");
-            if (!confirm) return;
-
-            var authService = AuthenticationService.Instance;
-            var userId = await authService.GetUserIdAsync();
-            if (!userId.HasValue)
-            {
-                await DisplayAlert("Error", "User not authenticated", _loc["Alert_OK"]);
-                return;
-            }
-
-            var userClient = new UserApiClient();
-            var userInfo = await userClient.GetUserByIdAsync(userId.Value);
-            if (userInfo == null)
-            {
-                await DisplayAlert("Error", "Could not retrieve user information", _loc["Alert_OK"]);
-                return;
-            }
-
-            var success = await _subscriptionApi.UpdateSubscriptionAsync(userInfo.Email, "Free", null);
-
-            if (success) await RefreshSubscriptionStateAsync();
-
-            await DisplayAlert(
-                success ? "Success" : "Error",
-                success ? "Subscription removed. You are now on the Free tier." : "Failed to remove subscription",
-                _loc["Alert_OK"]);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[PremiumPage] DevRemove error: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, _loc["Alert_OK"]);
         }
     }
 

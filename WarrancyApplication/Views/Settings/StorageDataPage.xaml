@@ -87,7 +87,7 @@
                         </Grid>
 
                         <!-- Progress Bar Background -->
-                        <Border StrokeThickness="0" HeightRequest="12"
+                        <Border x:Name="StorageProgressBarContainer" StrokeThickness="0" HeightRequest="12"
                                 StrokeShape="RoundRectangle 6"
                                 BackgroundColor="#1e1448">
                             <Grid>
@@ -112,6 +112,11 @@
 
                         <Label x:Name="StorageSubLabel"
                                FontSize="12" TextColor="#64748b" />
+                        <Label x:Name="StorageUnlimitedLabel"
+                               Text="Unlimited"
+                               FontSize="13" FontAttributes="Bold"
+                               TextColor="#c9a84c"
+                               IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -137,7 +142,7 @@
                         </Grid>
 
                         <!-- Progress Bar Background -->
-                        <Border StrokeThickness="0" HeightRequest="12"
+                        <Border x:Name="DocsProgressBarContainer" StrokeThickness="0" HeightRequest="12"
                                 StrokeShape="RoundRectangle 6"
                                 BackgroundColor="#1e1448">
                             <Grid>
@@ -161,6 +166,11 @@
 
                         <Label x:Name="DocsSubLabel"
                                FontSize="12" TextColor="#64748b" />
+                        <Label x:Name="DocsUnlimitedLabel"
+                               Text="Unlimited"
+                               FontSize="13" FontAttributes="Bold"
+                               TextColor="#c9a84c"
+                               IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
 

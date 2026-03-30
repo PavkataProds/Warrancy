@@ -11,6 +11,7 @@ public partial class NotificationPreferencesPage : ContentPage
     private List<NotificationPreference> _preferences = new();
     private bool _isLoading = true;
     private bool _hasChanges;
+    private bool _loaded;
 
     // Reminder day tag states for warranty (the most detailed one)
     private readonly HashSet<int> _warrantyReminderDays = new() { 30, 14, 1 };
@@ -51,7 +52,9 @@ public partial class NotificationPreferencesPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadPreferencesAsync();
+        // Only load from network on first appearance; subsequent tab switches use cached data
+        if (!_loaded)
+            await LoadPreferencesAsync();
     }
 
     private async Task LoadPreferencesAsync()
@@ -102,6 +105,7 @@ public partial class NotificationPreferencesPage : ContentPage
             PreferencesContent.IsVisible = true;
             _isLoading = false;
             _hasChanges = false;
+            _loaded = true;
             SaveButton.IsVisible = false;
 
             Debug.WriteLine($"[NotificationPreferences] Loaded {_preferences.Count} preferences");
