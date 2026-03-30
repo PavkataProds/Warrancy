@@ -375,6 +375,62 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Premium Member Card - Only visible for premium users -->
+            <Border StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20"
+                    IsVisible="{Binding IsPremium}">
+                <Border.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#10b981" Offset="0.0" />
+                        <GradientStop Color="#059669" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0d1a14" Offset="0.0" />
+                        <GradientStop Color="#0a1510" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#10b981" Offset="0,4" Radius="18" Opacity="0.25" />
+                </Border.Shadow>
+
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Grid.Column="0"
+                            WidthRequest="48" HeightRequest="48"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#10b981" Offset="0.0" />
+                                <GradientStop Color="#059669" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="&#x2713;" FontSize="24" FontAttributes="Bold" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2" Margin="14,0,0,0">
+                        <Label Text="Premium Member" FontSize="17" FontAttributes="Bold" TextColor="#10b981" />
+                        <Label Text="All features unlocked" FontSize="12" TextColor="#6b9e8a" />
+                    </VerticalStackLayout>
+
+                    <Border Grid.Column="2"
+                            StrokeShape="RoundRectangle 10"
+                            StrokeThickness="1"
+                            Stroke="#10b981"
+                            Padding="12,8"
+                            BackgroundColor="#0d1a14"
+                            VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnUpgradeCardClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Manage" FontSize="13" FontAttributes="Bold" TextColor="#10b981" />
+                    </Border>
+                </Grid>
+            </Border>
+
             <!-- ✉️ Support Ticket Card -->
             <Border x:Name="SupportTicketCard"
                     StrokeShape="RoundRectangle 22"

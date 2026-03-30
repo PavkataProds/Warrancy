@@ -290,8 +290,8 @@
             </Border.Background>
             <VerticalStackLayout Spacing="12">
 
-                <!-- Gold Upgrade Button -->
-                <Border StrokeShape="RoundRectangle 16"
+                <!-- Monthly Upgrade Button -->
+                <Border x:Name="MonthlyButton" StrokeShape="RoundRectangle 16"
                         StrokeThickness="0"
                         Padding="0,16"
                         HeightRequest="56">
@@ -308,9 +308,9 @@
                         <Shadow Brush="#c9a84c" Offset="0,6" Radius="22" Opacity="0.45" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnUpgradeToPremiumClicked" />
+                        <TapGestureRecognizer Tapped="OnUpgradeMonthlyClicked" />
                     </Border.GestureRecognizers>
-                    <Label x:Name="CTALabel" Text="Upgrade to Premium — 3.99€/month"
+                    <Label x:Name="CTAMonthlyLabel" Text="Premium Monthly — 3.99€/month"
                            FontSize="16"
                            FontAttributes="Bold"
                            TextColor="#1a150a"
@@ -322,8 +322,99 @@
                     </Label>
                 </Border>
 
+                <!-- Yearly Upgrade Button -->
+                <Border x:Name="YearlyButton" StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        Padding="0,16"
+                        HeightRequest="56">
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#a0863c" Offset="0.0" />
+                            <GradientStop Color="#c9a84c" Offset="0.5" />
+                            <GradientStop Color="#a0863c" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1a150a" Offset="0.0" />
+                            <GradientStop Color="#1f180e" Offset="0.5" />
+                            <GradientStop Color="#151008" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="16" Opacity="0.25" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnUpgradeYearlyClicked" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="CTAYearlyLabel" Text="Premium Yearly — 38.99€/year (save 18%)"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#d4b85c"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#c9a84c" Opacity="0.4" Radius="4" Offset="0,0" />
+                        </Label.Shadow>
+                    </Label>
+                </Border>
+
+                <!-- DEV-ONLY: Test buttons (stripped in Release builds via code-behind) -->
+                <VerticalStackLayout x:Name="DevTestButtons" Spacing="8" IsVisible="False" Margin="0,6,0,0">
+                    <BoxView HeightRequest="1" Color="#2a2340" Opacity="0.5" Margin="0,2" />
+                    <Label Text="Developer Testing" FontSize="10" TextColor="#6b6580" HorizontalOptions="Center" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#10b981"
+                                Padding="0,12" BackgroundColor="#0d1a14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDevGrantPremiumClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Grant 1 Month" FontSize="13" FontAttributes="Bold" TextColor="#10b981"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#ef4444"
+                                Padding="0,12" BackgroundColor="#1a0d0d">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDevRemoveSubscriptionClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Remove Sub" FontSize="13" FontAttributes="Bold" TextColor="#ef4444"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Active Subscription Section (shown for Premium users) -->
+                <VerticalStackLayout x:Name="ActiveSubSection" IsVisible="False" Spacing="10">
+                    <Border StrokeShape="RoundRectangle 14" StrokeThickness="1.5" Padding="16,14">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#10b981" Offset="0.0" />
+                                <GradientStop Color="#059669" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#0d1a14" Offset="0.0" />
+                                <GradientStop Color="#0a1510" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                            <Label Text="&#x2713; You are a Premium member" FontSize="16" FontAttributes="Bold" TextColor="#10b981" HorizontalOptions="Center" />
+                            <Label x:Name="ActiveSubExpiresLabel" Text="" FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#ef4444"
+                            Padding="0,14" BackgroundColor="#1a0d0d" HeightRequest="50">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnManageSubscriptionClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Manage Subscription" FontSize="15" FontAttributes="Bold" TextColor="#ef4444"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </VerticalStackLayout>
+
                 <!-- Restore / Terms row -->
-                <HorizontalStackLayout HorizontalOptions="Center" Spacing="14">
+                <HorizontalStackLayout x:Name="RestoreRow" HorizontalOptions="Center" Spacing="14">
                     <Label x:Name="RestorePurchaseLabel" Text="Restore Purchase" FontSize="11" TextColor="#8a7a42" TextDecorations="Underline">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRestorePurchaseClicked" />
