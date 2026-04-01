@@ -297,24 +297,28 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Apply pending migrations synchronously before accepting any requests.
-// This prevents race conditions where the first request arrives before the
-// schema is up-to-date (e.g. a newly deployed column not yet existing).
-if (app.Environment.IsProduction())
+// Migrations are no longer applied on every startup to avoid cold-start delays.
+// To apply migrations, set the environment variable APPLY_MIGRATIONS=true
+// (e.g. as a one-time App Setting in Azure, or in your CI/CD pipeline).
+var applyMigrations = Environment.GetEnvironmentVariable("APPLY_MIGRATIONS");
+if (string.Equals(applyMigrations, "true", StringComparison.OrdinalIgnoreCase))
 {
     try
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
-        Console.WriteLine("[Database] Applying pending migrations...");
+        Console.WriteLine("[Database] APPLY_MIGRATIONS=true — applying pending migrations...");
         await dbContext.Database.MigrateAsync();
         Console.WriteLine("[Database] Migrations applied successfully.");
     }
     catch (Exception ex)
     {
         Console.WriteLine($"[Database] Error applying migrations: {ex.Message}");
-        // Don't crash the app -- log and continue
     }
+}
+else
+{
+    Console.WriteLine("[Database] Skipping migrations (set APPLY_MIGRATIONS=true to apply).");
 }
 
 
