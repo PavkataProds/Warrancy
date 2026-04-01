@@ -321,6 +321,21 @@ else
     Console.WriteLine("[Database] Skipping migrations (set APPLY_MIGRATIONS=true to apply).");
 }
 
+// Warm up EF model compilation + SQL connection so the first real request is fast.
+// This runs the one-time model build and opens a connection to the DB during startup
+// instead of penalising the first user request.
+try
+{
+    using var warmupScope = app.Services.CreateScope();
+    var warmupDb = warmupScope.ServiceProvider.GetRequiredService<WarrancyDbContext>();
+    Console.WriteLine("[Database] Warming up EF model and SQL connection...");
+    await warmupDb.Database.ExecuteSqlRawAsync("SELECT 1");
+    Console.WriteLine("[Database] Warm-up complete.");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"[Database] Warm-up failed (non-fatal): {ex.Message}");
+}
 
 if (app.Environment.IsDevelopment())
 {
