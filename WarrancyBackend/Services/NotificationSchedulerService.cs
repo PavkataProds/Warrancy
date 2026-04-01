@@ -27,8 +27,9 @@ namespace WarrancyBackend.Services
         {
             Debug.WriteLine("[NotificationScheduler] Starting notification scheduler...");
 
-            // Wait a bit before the first run to let the app fully start
-            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+            // Wait before the first run so the heavy DB scan doesn't compete with
+            // user requests during the cold-start window.
+            await Task.Delay(TimeSpan.FromMinutes(2), stoppingToken);
 
             while (!stoppingToken.IsCancellationRequested)
             {
