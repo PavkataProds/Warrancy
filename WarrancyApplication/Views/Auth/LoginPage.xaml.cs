@@ -514,6 +514,19 @@ public partial class LoginPage : ContentPage
                     Services.LocalizationService.Instance.SetLanguage(langCode);
                 }
 
+                // Require ToS acceptance on first use
+                if (!Preferences.Get("tos_accepted", false))
+                {
+                    bool accepted = await ShowTosAcceptanceAsync();
+                    if (!accepted)
+                    {
+                        await ClearMsalCacheAsync();
+                        await ShowLoadingAsync(false);
+                        return;
+                    }
+                    Preferences.Set("tos_accepted", true);
+                }
+
                 // Navigate to main app - use MainTabbedPage instead of AppShell
                 // Shell is broken on .NET 9 iOS (see SHELL_BUG_NET9_IOS.md)
                 Application.Current!.MainPage = new MainTabbedPage();
@@ -695,13 +708,37 @@ public partial class LoginPage : ContentPage
         }
     }
 
+    /// <summary>Shows a native iOS (or MAUI fallback) ToS + Privacy acceptance dialog.</summary>
+    private async Task<bool> ShowTosAcceptanceAsync()
+    {
+#if IOS || MACCATALYST
+        var tcs = new TaskCompletionSource<bool>();
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            var alert = UIKit.UIAlertController.Create(
+                "Terms & Privacy Policy",
+                "By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue.",
+                UIKit.UIAlertControllerStyle.Alert);
+            alert.AddAction(UIKit.UIAlertAction.Create("Accept", UIKit.UIAlertActionStyle.Default, _ => tcs.TrySetResult(true)));
+            alert.AddAction(UIKit.UIAlertAction.Create("Decline", UIKit.UIAlertActionStyle.Destructive, _ => tcs.TrySetResult(false)));
+            Platform.GetCurrentUIViewController()?.PresentViewController(alert, animated: true, completionHandler: null);
+        });
+        return await tcs.Task;
+#else
+        return await DisplayAlert(
+            "Terms & Privacy Policy",
+            "By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue.",
+            "Accept", "Decline");
+#endif
+    }
+
     private async void OnTermsClicked(object sender, EventArgs e)
     {
-        await Navigation.PushAsync(new Settings.TermsOfServicePage());
+        await Navigation.PushModalAsync(new Settings.TermsOfServicePage());
     }
 
     private async void OnPrivacyClicked(object sender, EventArgs e)
     {
-        await Navigation.PushAsync(new Settings.PrivacyPolicyPage());
+        await Navigation.PushModalAsync(new Settings.PrivacyPolicyPage());
     }
 }

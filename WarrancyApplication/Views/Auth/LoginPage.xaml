@@ -34,16 +34,17 @@
                                  VerticalOptions="Center">
 
                 <!-- Logo and Branding -->
-                <VerticalStackLayout Spacing="12" Margin="0,0,0,0">
+                <VerticalStackLayout Spacing="0" Margin="0,0,0,0">
 
                     <!-- Big logo with glow -->
-                    <Grid WidthRequest="220"
-                          HeightRequest="220"
-                          HorizontalOptions="Center">
+                    <Grid WidthRequest="280"
+                          HeightRequest="260"
+                          HorizontalOptions="Center"
+                          Margin="0,0,0,-16">
 
                         <!-- Glow behind logo -->
-                        <Ellipse WidthRequest="220"
-                                 HeightRequest="220"
+                        <Ellipse WidthRequest="280"
+                                 HeightRequest="260"
                                  Opacity="0.3">
                             <Ellipse.Fill>
                                 <RadialGradientBrush>
@@ -56,25 +57,42 @@
 
                         <!-- Shield logo - large -->
                         <Image Source="shield_logo.png"
-                               WidthRequest="190"
-                               HeightRequest="190"
+                               WidthRequest="240"
+                               HeightRequest="240"
                                Aspect="AspectFit"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
                     </Grid>
 
                     <!-- App Title -->
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Warrancy"
-                               FontSize="38"
-                               FontFamily="OpenSansSemibold"
-                               FontAttributes="Bold"
-                               TextColor="White"
-                               HorizontalOptions="Center">
-                            <Label.Shadow>
-                                <Shadow Brush="#7c3aed" Opacity="0.5" Radius="12" Offset="0,2" />
-                            </Label.Shadow>
-                        </Label>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,0,16">
+                        <!-- Letter-by-letter gradient label matching splash screen -->
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="0">
+                            <Label Text="W" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#c4b5fd">
+                                <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.7" Radius="14" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="a" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#bba3fc">
+                                <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="r" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#b191fb">
+                                <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="r" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#a87efa">
+                                <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="a" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9f6bf9">
+                                <Label.Shadow><Shadow Brush="#8b5cf6" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="n" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9459f8">
+                                <Label.Shadow><Shadow Brush="#8b5cf6" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="c" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#8b49f6">
+                                <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="10" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                            <Label Text="y" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#7c3aed">
+                                <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="10" Offset="0,2" /></Label.Shadow>
+                            </Label>
+                        </HorizontalStackLayout>
 
                         <Label Text="Protect What Matters"
                                FontSize="16"
@@ -100,10 +118,10 @@
                                     HeightRequest="38"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 10">
-                                <Label Text="&#xf6be;"
-                                       FontFamily="FluentUI"
-                                       FontSize="20"
-                                       TextColor="#a78bfa"
+                                <Image Source="security.png"
+                                       WidthRequest="22"
+                                       HeightRequest="22"
+                                       Aspect="AspectFit"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center" />
                             </Border>
@@ -120,10 +138,10 @@
                                     HeightRequest="38"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 10">
-                                <Label Text="&#xf114;"
-                                       FontFamily="FluentUI"
-                                       FontSize="20"
-                                       TextColor="#a78bfa"
+                                <Image Source="notification.png"
+                                       WidthRequest="22"
+                                       HeightRequest="22"
+                                       Aspect="AspectFit"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center" />
                             </Border>
@@ -140,10 +158,10 @@
                                     HeightRequest="38"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 10">
-                                <Label Text="&#xf2e4;"
-                                       FontFamily="FluentUI"
-                                       FontSize="20"
-                                       TextColor="#a78bfa"
+                                <Image Source="cloud.png"
+                                       WidthRequest="22"
+                                       HeightRequest="22"
+                                       Aspect="AspectFit"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center" />
                             </Border>
@@ -177,33 +195,12 @@
                               VerticalOptions="Center"
                               ColumnSpacing="14">
                             <!-- Provider icons -->
-                            <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
-                                <!-- Google G -->
-                                <Border BackgroundColor="#ffffff"
-                                        WidthRequest="28"
-                                        HeightRequest="28"
-                                        StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 8">
-                                    <Label Text="G"
-                                           FontSize="16"
-                                           FontAttributes="Bold"
-                                           TextColor="#4285F4"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Border>
-                                <!-- Apple logo -->
-                                <Border BackgroundColor="#000000"
-                                        WidthRequest="28"
-                                        HeightRequest="28"
-                                        StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 8">
-                                    <Label Text="&#xf8ff;"
-                                           FontSize="16"
-                                           TextColor="White"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Border>
-                            </HorizontalStackLayout>
+                            <Image Grid.Column="0"
+                                   Source="google.png"
+                                   WidthRequest="28"
+                                   HeightRequest="28"
+                                   Aspect="AspectFit"
+                                   VerticalOptions="Center" />
                             <Label Grid.Column="1"
                                    Text="Sign In / Register"
                                    FontSize="17"
@@ -263,39 +260,36 @@
                     </HorizontalStackLayout>
 
                     <!-- Terms and Privacy -->
-                    <Label HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           LineHeight="1.5"
-                           Margin="8,0">
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span Text="By continuing, you agree to our "
-                                      TextColor="#4c1d95"
-                                      FontSize="12" />
-                                <Span Text="Terms of Service"
-                                      TextColor="#7c3aed"
-                                      FontSize="12"
-                                      FontAttributes="Bold"
-                                      TextDecorations="Underline">
-                                    <Span.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnTermsClicked" />
-                                    </Span.GestureRecognizers>
-                                </Span>
-                                <Span Text=" and "
-                                      TextColor="#4c1d95"
-                                      FontSize="12" />
-                                <Span Text="Privacy Policy"
-                                      TextColor="#7c3aed"
-                                      FontSize="12"
-                                      FontAttributes="Bold"
-                                      TextDecorations="Underline">
-                                    <Span.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnPrivacyClicked" />
-                                    </Span.GestureRecognizers>
-                                </Span>
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="By continuing, you agree to our"
+                               FontSize="12"
+                               TextColor="#4c1d95"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center" />
+                        <HorizontalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Label Text="Terms of Service"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#7c3aed"
+                                   TextDecorations="Underline">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnTermsClicked" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Text=" and "
+                                   FontSize="12"
+                                   TextColor="#4c1d95" />
+                            <Label Text="Privacy Policy"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#7c3aed"
+                                   TextDecorations="Underline">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnPrivacyClicked" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
             </VerticalStackLayout>

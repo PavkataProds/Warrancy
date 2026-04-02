@@ -91,7 +91,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         SettingsLabel.Text = _loc["Profile_AppSettings"];
         MembershipLabel.Text = _loc["Profile_Subscription"];
-        MembershipSubLabel.Text = _loc["Profile_ManageSubLong"];
         NotificationsLabel.Text = _loc["Profile_Notifications"];
         NotificationsSubLabel.Text = _loc["Profile_ManageAlerts"];
         LanguageLabel.Text = _loc["Profile_Language"];
@@ -552,7 +551,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 options = new[]
                 {
                     "View Plan Details",
-                    "Manage Subscription",
                     "Remove Subscription"
                 };
             }
@@ -579,15 +577,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     break;
                 case "Upgrade to Premium":
                     await Navigation.PushAsync(new PremiumComparisonPage());
-                    break;
-                case "Manage Subscription":
-#if IOS || MACCATALYST
-                    await Launcher.OpenAsync(new Uri("https://apps.apple.com/account/subscriptions"));
-#elif ANDROID
-                    await Launcher.OpenAsync(new Uri("https://play.google.com/store/account/subscriptions"));
-#else
-                    await DisplayAlert("Manage Subscription", "Please manage your subscription through the App Store or Google Play.", "OK");
-#endif
                     break;
                 case "Remove Subscription":
                     await RemoveSubscriptionAsync();

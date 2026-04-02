@@ -110,6 +110,9 @@
 		<MauiImage Include="Resources\Images\Inbox_page\*" />
 		<MauiImage Include="Resources\Images\Documents\*" />
 		<MauiImage Include="Resources\Images\avatars\*" />
+		<MauiImage Include="Resources\Images\Sign-in page\google.png" />
+		<MauiImage Include="Resources\Images\Sign-in page\security.png" />
+		<MauiImage Include="Resources\Images\Sign-in page\cloud.png" />
 		<MauiImage Remove="Resources\Images\logo\iconmark.png" />
 
 		<!-- Tab bar icons: set BaseSize so MAUI scales them to ~25pt (correct tab icon size) -->

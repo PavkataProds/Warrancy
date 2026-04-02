@@ -77,7 +77,6 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="🔒" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="IntroTitle" Text="Защита на вашите данни" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="IntroDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="Настоящото Уведомление за поверителност има за цел да Ви информира какви данни обработваме, на какво основание, за какви цели и какви са Вашите права. Съгласно приложимото законодателство, Вие сте субект на лични данни, а WarrantyVault се явява администратор на тези данни." />

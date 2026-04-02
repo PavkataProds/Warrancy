@@ -85,10 +85,13 @@ public partial class SplashScreenPage : ContentPage
             _ = AppNameContainer.TranslateTo(0, 0, 600, Easing.CubicOut);
             foreach (var letter in _letterLabels)
             {
-                _ = letter.FadeTo(1, 300, Easing.CubicOut);
-                _ = letter.ScaleTo(1.0, 300, Easing.CubicOut);
-                await Task.Delay(150); // delay between each letter
+                _ = letter.FadeTo(1, 280, Easing.CubicOut);
+                _ = letter.ScaleTo(1.0, 280, Easing.CubicOut);
+                await Task.Delay(120);
             }
+
+            // Shine pass: wave-like scale pulse sweeping left→right across all letters
+            _ = PlayLetterShineAsync();
 
             // Slight delay then tagline
             await Task.Delay(100);
@@ -179,6 +182,41 @@ public partial class SplashScreenPage : ContentPage
         }
     }
 
+    /// <summary>
+    /// One shine pass sweeping left→right, then repeats as a continuous wave pulse
+    /// while the app initialises.
+    /// </summary>
+    private async Task PlayLetterShineAsync()
+    {
+        try
+        {
+            // Give letters a moment to fully settle at scale 1.0
+            await Task.Delay(80);
+
+            while (_isAnimating)
+            {
+                if (!_isAnimating || Navigation.NavigationStack.LastOrDefault() != this)
+                    break;
+
+                // Wave: briefly scale each letter up then back, left→right
+                foreach (var letter in _letterLabels)
+                {
+                    if (!_isAnimating) break;
+                    _ = letter.ScaleTo(1.18, 120, Easing.CubicOut);
+                    await Task.Delay(60);
+                    _ = letter.ScaleTo(1.0, 120, Easing.CubicIn);
+                }
+
+                // Pause between wave cycles
+                await Task.Delay(1800);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SplashScreen] Letter shine animation error: {ex.Message}");
+        }
+    }
+
     private async Task AnimateGlowPulseAsync()
     {
         try
@@ -245,18 +283,20 @@ public partial class SplashScreenPage : ContentPage
 
                     var dot = dots[i];
 
-                    // Pulse up: scale + brighten
-                    _ = dot.FadeTo(1.0, 300, Easing.CubicOut);
-                    _ = dot.ScaleTo(1.4, 300, Easing.CubicOut);
+                    // Pop up — scale + brighten simultaneously
+                    await Task.WhenAll(
+                        dot.FadeTo(1.0, 160, Easing.CubicOut),
+                        dot.ScaleTo(2.0, 160, Easing.CubicOut)
+                    );
 
-                    await Task.Delay(300);
-
-                    // Pulse down: scale + dim
-                    _ = dot.FadeTo(0.3, 300, Easing.CubicIn);
-                    _ = dot.ScaleTo(1.0, 300, Easing.CubicIn);
+                    // Bounce back down — fully awaited before next dot starts
+                    await Task.WhenAll(
+                        dot.FadeTo(0.25, 200, Easing.CubicIn),
+                        dot.ScaleTo(1.0, 200, Easing.BounceOut)
+                    );
                 }
 
-                await Task.Delay(200); // pause before next cycle
+                await Task.Delay(80); // brief pause before next cycle
             }
         }
         catch (Exception ex)

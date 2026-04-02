@@ -612,12 +612,12 @@
                                    FontSize="17" 
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff" />
-                            <Label x:Name="MembershipSubLabel" Text="View plan, upgrade, or manage" 
+                            <Label x:Name="MembershipSubLabel" Text="View plan &amp; upgrade" 
                                    FontSize="13" 
                                    TextColor="#94a3b8" />
                         </VerticalStackLayout>
                         <Label Grid.Column="1"
-                               Text="›" 
+                               Text="&#x203a;" 
                                FontSize="32" 
                                TextColor="#64748b"
                                VerticalOptions="Center" />

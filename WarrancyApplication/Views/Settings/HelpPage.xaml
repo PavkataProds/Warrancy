@@ -77,7 +77,6 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="🚀" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="GettingStartedTitle" Text="Първи стъпки" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="GettingStartedDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="Инсталирайте WarrantyVault от App Store или Google Play. Натиснете 'Създай акаунт', въведете имейл и потвърдете адреса си. Готови сте — отнема под минута." />
@@ -96,7 +95,6 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="➕" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="AddWarrantyTitle" Text="Добавяне на гаранция" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="AddWarrantyDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="Натиснете бутона '+' на началния екран. Изберете ръчно въвеждане или сканиране на разписка. Попълнете името на продукта, датата на покупка, срока на гаранцията и прикачете разписка или снимка." />
@@ -115,10 +113,21 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="🔔" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="NotificationsTitle" Text="Напомняния и известия" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="NotificationsDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
-                               Text="Отидете в Настройки → Известия. Изберете кога да получавате напомняния: 30, 14, 7 или 1 ден преди изтичане. Три вида известия:&#10;&#10;🟡 Предупреждения — преди изтичане на гаранция&#10;🔴 Спешни сигнали — 7 и 1 ден преди изтичане&#10;✅ Потвърждения — при добавяне на документ" />
+                               Text="Отидете в Настройки → Известия. Изберете кога да получавате напомняния: 30, 14, 7 или 1 ден преди изтичане." />
+                        <Grid ColumnDefinitions="14,*" ColumnSpacing="8" Margin="0,2,0,0">
+                            <Label Text="•" TextColor="#7c3aed" FontSize="16" FontAttributes="Bold" VerticalOptions="Start" />
+                            <Label x:Name="NotificationsType1" Grid.Column="1" FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </Grid>
+                        <Grid ColumnDefinitions="14,*" ColumnSpacing="8">
+                            <Label Text="•" TextColor="#7c3aed" FontSize="16" FontAttributes="Bold" VerticalOptions="Start" />
+                            <Label x:Name="NotificationsType2" Grid.Column="1" FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </Grid>
+                        <Grid ColumnDefinitions="14,*" ColumnSpacing="8">
+                            <Label Text="•" TextColor="#7c3aed" FontSize="16" FontAttributes="Bold" VerticalOptions="Start" />
+                            <Label x:Name="NotificationsType3" Grid.Column="1" FontSize="13" TextColor="#94a3b8" LineHeight="1.4" />
+                        </Grid>
                     </VerticalStackLayout>
                 </Border>
 
@@ -134,29 +143,9 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="📸" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="ScannerTitle" Text="Съвети за скенера" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="ScannerDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="• Осигурете добро осветление — естествена светлина работи най-добре&#10;• Дръжте телефона стабилно, четирите ъгъла на разписката да са видими&#10;• За термични разписки (избледнели) увеличете яркостта на екрана&#10;&#10;💡 Сканирайте разписките веднага при покупката — термичните разписки избледняват бързо." />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Warranty Claim -->
-                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
-                    <Border.Shadow>
-                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="🆘" FontSize="28" HorizontalOptions="Start" />
-                        <Label x:Name="ClaimTitle" Text="Гаранционна рекламация" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
-                        <Label x:Name="ClaimDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
-                               Text="1. Отворете гаранцията и натиснете 'Виж детайли'&#10;2. Приложението показва контакти на производителя и доказателство за покупка&#10;3. Натиснете 'Експортирай' за PDF с всички документи&#10;4. Маркирайте датата на рекламация в приложението" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -172,7 +161,6 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="📁" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="CategoriesTitle" Text="Организация с категории" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="CategoriesDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="Използвайте категории като Електроника, Уреди, Превозно средство и Инструменти. Лентата за търсене открива всяка гаранция по име, марка или търговец." />
@@ -191,7 +179,6 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="📤" FontSize="28" HorizontalOptions="Start" />
                         <Label x:Name="ExportTitle" Text="Експорт и резервно копие" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="ExportDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="Експортирайте PDF резюме на всяка гаранция за застрахователни искове или препродажба. Ръчни резервни копия са налични от Настройки → Съхранение и данни." />
