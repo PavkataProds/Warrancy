@@ -59,17 +59,27 @@ namespace WarrancyApplication.Views.Shared
 
             try
             {
+#if IOS || MACCATALYST
+                // Use native iOS alert for session expired
+                await ReauthRequiredDialog.ShowNativeAsync();
+
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    BaseApiClient.ResetAuthRequiredNotification();
+                    Application.Current!.MainPage = new LoginPage();
+                });
+#else
                 await MainThread.InvokeOnMainThreadAsync(async () =>
                 {
                     var dialog = new ReauthRequiredDialog();
                     await Navigation.PushModalAsync(dialog);
-                    await dialog.ShowAsync(); // User acknowledged - just wait for them to tap
+                    await dialog.ShowAsync();
                     await Navigation.PopModalAsync();
 
-                    // Always navigate to login page for re-authentication
                     BaseApiClient.ResetAuthRequiredNotification();
                     Application.Current!.MainPage = new LoginPage();
                 });
+#endif
             }
             finally
             {

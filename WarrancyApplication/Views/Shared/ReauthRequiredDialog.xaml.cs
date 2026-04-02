@@ -27,6 +27,37 @@ public partial class ReauthRequiredDialog : ContentPage
         return await _tcs.Task;
     }
 
+    /// <summary>
+    /// Shows a native iOS alert for session expired, bypassing the MAUI modal.
+    /// Returns true when the user taps "Sign In Again".
+    /// </summary>
+    public static async Task<bool> ShowNativeAsync()
+    {
+#if IOS || MACCATALYST
+        var tcs = new TaskCompletionSource<bool>();
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            var alert = UIKit.UIAlertController.Create(
+                "Session Expired",
+                "Your session has expired. Please sign in again to continue accessing your documents securely.",
+                UIKit.UIAlertControllerStyle.Alert);
+
+            alert.AddAction(UIKit.UIAlertAction.Create("Sign In Again", UIKit.UIAlertActionStyle.Default, _ =>
+            {
+                tcs.TrySetResult(true);
+            }));
+
+            Platform.GetCurrentUIViewController()?.PresentViewController(alert, animated: true, completionHandler: null);
+        });
+
+        return await tcs.Task;
+#else
+        // Fallback: use the existing MAUI dialog on non-iOS platforms
+        return await Task.FromResult(false);
+#endif
+    }
+
     private void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
     {
         switch (e.StatusType)

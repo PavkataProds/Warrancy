@@ -23,10 +23,11 @@ public partial class HelpPage : ContentPage
         AddWarrantyDetail.Text = _loc["Help_AddWarrantyDetail"];
         NotificationsTitle.Text = _loc["Help_Notifications"];
         NotificationsDetail.Text = _loc["Help_NotificationsDetail"];
+        NotificationsType1.Text = _loc["Help_NotificationsType1"];
+        NotificationsType2.Text = _loc["Help_NotificationsType2"];
+        NotificationsType3.Text = _loc["Help_NotificationsType3"];
         ScannerTitle.Text = _loc["Help_Scanner"];
         ScannerDetail.Text = _loc["Help_ScannerDetail"];
-        ClaimTitle.Text = _loc["Help_Claim"];
-        ClaimDetail.Text = _loc["Help_ClaimDetail"];
         CategoriesTitle.Text = _loc["Help_Categories"];
         CategoriesDetail.Text = _loc["Help_CategoriesDetail"];
         ExportTitle.Text = _loc["Help_Export"];

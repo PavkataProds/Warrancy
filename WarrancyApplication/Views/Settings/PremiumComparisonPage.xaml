@@ -342,14 +342,6 @@
                             <Label x:Name="ActiveSubExpiresLabel" Text="" FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
-                    <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#ef4444"
-                            Padding="0,14" BackgroundColor="#1a0d0d" HeightRequest="50">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnManageSubscriptionClicked" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Manage Subscription" FontSize="15" FontAttributes="Bold" TextColor="#ef4444"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
                 </VerticalStackLayout>
 
                 <!-- Restore / Terms row -->

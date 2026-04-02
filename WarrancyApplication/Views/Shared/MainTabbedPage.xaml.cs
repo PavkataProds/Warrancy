@@ -50,20 +50,27 @@ namespace WarrancyApplication.Views.Shared
 
             try
             {
-                await MainThread.InvokeOnMainThreadAsync(async () =>
+#if IOS || MACCATALYST
+                // Use native iOS alert for session expired
+                await ReauthRequiredDialog.ShowNativeAsync();
+
+                await MainThread.InvokeOnMainThreadAsync(() =>
                 {
-                    var dialog = new ReauthRequiredDialog();
-
-                    // MainTabbedPage sits at the root (Application.Current.MainPage),
-                    // so push the dialog as a modal on the current page's Navigation.
-                    await Navigation.PushModalAsync(dialog);
-                    await dialog.ShowAsync(); // Wait for user to tap "Sign In Again"
-                    await Navigation.PopModalAsync();
-
-                    // Navigate to login page for re-authentication
                     BaseApiClient.ResetAuthRequiredNotification();
                     Application.Current!.MainPage = new LoginPage();
                 });
+#else
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    var dialog = new ReauthRequiredDialog();
+                    await Navigation.PushModalAsync(dialog);
+                    await dialog.ShowAsync();
+                    await Navigation.PopModalAsync();
+
+                    BaseApiClient.ResetAuthRequiredNotification();
+                    Application.Current!.MainPage = new LoginPage();
+                });
+#endif
             }
             finally
             {
