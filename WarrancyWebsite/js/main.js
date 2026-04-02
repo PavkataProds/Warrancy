@@ -224,4 +224,60 @@
         });
     });
 
+    // --- Contact Form ---
+    const supportForm = document.getElementById('supportForm');
+    const messageInput = document.getElementById('supportMessage');
+    const charCount = document.getElementById('charCount');
+    const fileInput = document.getElementById('supportScreenshot');
+    const preview = document.getElementById('screenshotPreview');
+    const previewImg = document.getElementById('screenshotImg');
+    const removeBtn = document.getElementById('removeScreenshot');
+    const attachLabel = document.querySelector('.attach-label');
+
+    if (messageInput && charCount) {
+        messageInput.addEventListener('input', () => {
+            charCount.textContent = messageInput.value.length;
+        });
+    }
+
+    if (attachLabel && fileInput) {
+        attachLabel.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    if (removeBtn) {
+        removeBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            preview.style.display = 'none';
+            previewImg.src = '';
+        });
+    }
+
+    if (supportForm) {
+        supportForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = supportForm.querySelector('.submit-btn');
+            btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Sent!';
+            btn.style.background = 'linear-gradient(135deg, #059669, #34d399)';
+            setTimeout(() => {
+                btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit Ticket';
+                btn.style.background = '';
+                supportForm.reset();
+                charCount.textContent = '0';
+                preview.style.display = 'none';
+            }, 2500);
+        });
+    }
+
 })();

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Notice — Warrancy</title>
+    <meta name="description" content="Privacy Notice for Warrancy — GDPR compliant data protection statement under Regulation (EU) 2016/679.">
+    <link rel="canonical" href="https://warrancy.com/privacy.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+    <style>
+        .legal-page { padding: 140px 0 80px; position: relative; z-index: 1; }
+        .legal-header { text-align: center; margin-bottom: 48px; }
+        .legal-header h1 { font-family: var(--font-display); font-size: 40px; font-weight: 800; margin-bottom: 8px; }
+        .legal-version { color: var(--text-muted); font-size: 14px; }
+        .legal-content { max-width: 720px; margin: 0 auto; }
+        .legal-section { margin-bottom: 36px; padding: 28px 32px; border-radius: 16px; background: rgba(21, 14, 43, 0.5); border: 1px solid var(--border-subtle); backdrop-filter: blur(12px); }
+        .legal-section h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary); }
+        .legal-section p, .legal-section ul { font-size: 15px; line-height: 1.75; color: var(--text-secondary); }
+        .legal-section ul { padding-left: 20px; margin-top: 8px; }
+        .legal-section ul li { margin-bottom: 6px; }
+        .legal-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 24px; font-size: 14px; color: var(--indigo-400); text-decoration: none; transition: color 0.3s; }
+        .legal-back:hover { color: var(--text-primary); }
+        .gdpr-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 8px; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); font-size: 12px; color: var(--indigo-400); font-weight: 600; }
+        @media (max-width: 768px) {
+            .legal-page { padding: 120px 20px 60px; }
+            .legal-header h1 { font-size: 28px; }
+            .legal-section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <nav class="navbar scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <img src="assets/images/shield_logo.png" alt="Warrancy" class="logo-img" width="36" height="36">
+                <span class="logo-text">Warrancy</span>
+            </a>
+            <div class="nav-actions">
+                <a href="index.html" class="btn btn-outline btn-sm">Back to Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="legal-page" id="gdpr">
+        <div class="container">
+            <a href="index.html" class="legal-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to Home
+            </a>
+            <div class="legal-header">
+                <h1><span class="gradient-text">Privacy Notice</span></h1>
+                <p class="legal-version"><span class="gdpr-badge">GDPR</span> Pursuant to Regulation (EU) 2016/679</p>
+            </div>
+            <div class="legal-content">
+                <div class="legal-section animate-on-scroll">
+                    <h2>Protection of Your Data</h2>
+                    <p>This Privacy Notice informs you about what personal data we process, on what legal basis, for what purposes, and what rights you have. Under applicable law, you are the data subject and Warrancy acts as the data controller.</p>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>What Data We Process</h2>
+                    <ul>
+                        <li>Name and email address — collected upon account creation</li>
+                        <li>Warranty and document data that you upload</li>
+                        <li>Technical information: IP address, device type, operating system</li>
+                        <li>Payment information (we do not store full card details)</li>
+                        <li>Information voluntarily provided during communication with us</li>
+                    </ul>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>How We Use Your Data</h2>
+                    <p>We process your data to: provide our services, send reminders for expiring documents, improve service quality, and communicate with you. Legal bases: performance of a contract, legal obligations, legitimate interest, and your explicit consent.</p>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>Who We Share Data With</h2>
+                    <p>Your data may be shared with: hosting providers, payment processors, and analytics tools — solely for the purpose of delivering the service. All third parties process data in accordance with GDPR. When data is transferred outside the EU, appropriate safeguards are applied.</p>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>Security &amp; Retention</h2>
+                    <p>We implement technical and organisational security measures including encryption, access controls, and secure servers. Data is retained for the period necessary to fulfil the purposes for which it was collected. Marketing data is retained until consent is withdrawn.</p>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>Your Rights</h2>
+                    <ul>
+                        <li>Right of access to your personal data</li>
+                        <li>Right to rectification and erasure</li>
+                        <li>Right to restriction of processing</li>
+                        <li>Right to data portability</li>
+                        <li>Right to object to processing</li>
+                        <li>Right to withdraw consent at any time</li>
+                        <li>Right to lodge a complaint with the supervisory authority (CPDP in Bulgaria)</li>
+                    </ul>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>Children's Personal Data</h2>
+                    <p>We do not knowingly collect personal data from individuals under the age of 16.</p>
+                </div>
+                <div class="legal-section animate-on-scroll">
+                    <h2>Contact Us</h2>
+                    <p>Data Controller: Warrancy<br>
+                    Address: 42 Vitosha Blvd, Sofia 1000, Bulgaria<br>
+                    Email: warrancy.mobile@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Warrancy. All rights reserved.</p>
+                <div style="display:flex;gap:16px;font-size:13px">
+                    <a href="privacy.html" style="color:var(--text-muted)">Privacy Policy</a>
+                    <a href="terms.html" style="color:var(--text-muted)">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/particles.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+    (function() {
+        if (localStorage.getItem('warrancy-lang') !== 'bg') return;
+        document.documentElement.lang = 'bg';
+        document.title = 'Политика за поверителност — Warrancy';
+        var backLinks = document.querySelectorAll('.legal-back');
+        backLinks.forEach(function(l){ l.lastChild.textContent = ' Обратно към началото'; });
+        var navBtn = document.querySelector('.nav-actions a');
+        if (navBtn) navBtn.textContent = 'Към началото';
+        var h1span = document.querySelector('.legal-header h1 span');
+        if (h1span) h1span.textContent = 'Политика за поверителност';
+        var ver = document.querySelector('.legal-version');
+        if (ver) ver.innerHTML = '<span class="gdpr-badge">GDPR</span> Съгласно Регламент (ЕС) 2016/679';
+        var sections = document.querySelectorAll('.legal-section');
+        var bg = [
+            { h: 'Защита на вашите данни', p: 'Тази политика ви информира какви лични данни обработваме, на какво правно основание, за какви цели и какви права имате. По приложимото законодателство вие сте субект на данните, а Warrancy действа като администратор на лични данни.' },
+            { h: 'Какви данни обработваме', ul: ['Имена и имейл адрес — събирани при създаване на акаунт', 'Данни за гаранции и документи, които качвате', 'Техническа информация: IP адрес, тип устройство, операционна система', 'Платежна информация (не съхраняваме пълни данни на карта)', 'Информация, предоставена доброволно при комуникация с нас'] },
+            { h: 'Как използваме вашите данни', p: 'Обработваме данните ви, за да: предоставяме услугите си, изпращаме напомняния за изтичащи документи, подобряваме качеството на услугите и комуникираме с вас. Правни основания: изпълнение на договор, законово задължение, легитимен интерес и изричното ви съгласие.' },
+            { h: 'С кого споделяме данни', p: 'Данните ви могат да бъдат споделяни с: доставчици на хостинг, платежни системи и инструменти за анализ — единствено с цел предоставяне на услугата. Всички трети страни обработват данни в съответствие с GDPR. При предаване на данни извън ЕС се прилагат подходящи защитни механизми.' },
+            { h: 'Сигурност и съхранение', p: 'Прилагаме технически и организационни мерки за сигурност, включително криптиране, контрол на достъпа и защитени сървъри. Данните се съхраняват за периода, необходим за изпълнение на целите, за които са събрани. Маркетинговите данни се съхраняват до оттегляне на съгласието.' },
+            { h: 'Вашите права', ul: ['Право на достъп до личните ви данни', 'Право на коригиране и изтриване', 'Право на ограничаване на обработването', 'Право на преносимост на данните', 'Право на възражение срещу обработването', 'Право по всяко време да оттеглите съгласието си', 'Право да подадете жалба до надзорния орган (КЗЛД в България)'] },
+            { h: 'Лични данни на деца', p: 'Не събираме съзнателно лични данни от лица под 16-годишна възраст.' },
+            { h: 'Свържете се с нас', p: 'Администратор на данни: Warrancy<br>Адрес: бул. Витоша 42, София 1000, България<br>Имейл: warrancy.mobile@gmail.com' }
+        ];
+        sections.forEach(function(sec, i) {
+            if (!bg[i]) return;
+            var h2 = sec.querySelector('h2');
+            if (h2) h2.textContent = bg[i].h;
+            if (bg[i].p) { var p = sec.querySelector('p'); if (p) p.innerHTML = bg[i].p; }
+            if (bg[i].ul) { var ul = sec.querySelector('ul'); if (ul) { ul.innerHTML = ''; bg[i].ul.forEach(function(item){ var li = document.createElement('li'); li.textContent = item; ul.appendChild(li); }); } }
+        });
+        var footerLinks = document.querySelectorAll('.footer-bottom a');
+        if (footerLinks[0]) footerLinks[0].textContent = 'Политика за поверителност';
+        if (footerLinks[1]) footerLinks[1].textContent = 'Условия за ползване';
+        var footerCopy = document.querySelector('.footer-bottom > p');
+        if (footerCopy) footerCopy.textContent = '\u00A9 2026 Warrancy. Всички права запазени.';
+    })();
+    </script>
+</body>
+</html>
