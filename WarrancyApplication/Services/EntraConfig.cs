@@ -69,10 +69,10 @@ public static class EntraConfig
 
                     var app = builder.Build();
 
-                    // Persist the token cache to disk so refresh tokens survive app restarts.
-                    // Without this, the in-memory cache is lost when the OS kills the process
-                    // and the user is forced to re-authenticate interactively.
-                    TokenCacheHelper.EnableSerialization(app.UserTokenCache);
+                    // On mobile, MSAL.NET persists the token cache natively:
+                    //   iOS  ? Keychain (via WithIosKeychainSecurityGroup above)
+                    //   Android ? SharedPreferences (automatic)
+                    // No custom SetBeforeAccess/SetAfterAccess is needed or allowed.
 
                     System.Diagnostics.Debug.WriteLine("[EntraConfig] MSAL Public Client Application created successfully");
 

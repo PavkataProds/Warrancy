@@ -217,9 +217,6 @@ public class AuthenticationService
             // Clear SecureStorage
             await ClearAuthenticationAsync();
 
-            // Clear persisted token cache file
-            TokenCacheHelper.Clear();
-
             // Clear MSAL token cache (allows account switching)
             var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
             Debug.WriteLine($"[AuthService] Found {accounts.Count()} MSAL accounts to remove");
