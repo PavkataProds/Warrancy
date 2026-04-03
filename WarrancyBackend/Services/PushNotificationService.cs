@@ -57,7 +57,7 @@ namespace WarrancyBackend.Services
                         installation.Platform = NotificationPlatform.FcmV1;
                         installation.Templates["default"] = new InstallationTemplate
                         {
-                            Body = "{\"message\":{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}}"
+                            Body = "{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}"
                         };
                         break;
 
@@ -66,7 +66,12 @@ namespace WarrancyBackend.Services
                         installation.Platform = NotificationPlatform.Apns;
                         installation.Templates["default"] = new InstallationTemplate
                         {
-                            Body = "{\"aps\":{\"alert\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"sound\":\"default\",\"badge\":$(badge)},\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}"
+                            Body = "{\"aps\":{\"alert\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"sound\":\"default\",\"badge\":$(badge),\"content-available\":1},\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}",
+                            Headers = new Dictionary<string, string>
+                            {
+                                { "apns-priority", "10" },
+                                { "apns-push-type", "alert" }
+                            }
                         };
                         break;
 

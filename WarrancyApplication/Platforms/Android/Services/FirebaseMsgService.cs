@@ -87,6 +87,6 @@ public class FirebaseMsgService : FirebaseMessagingService
             .SetContentIntent(pendingIntent)
             .Build();
 
-        notificationManager.Notify(notificationId + new Random().Next(0, 9999), notification);
+        notificationManager.Notify(new Random().Next(int.MinValue, int.MaxValue), notification);
     }
 }
