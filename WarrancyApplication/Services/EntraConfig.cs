@@ -68,10 +68,14 @@ public static class EntraConfig
 #endif
 
                     var app = builder.Build();
-                    
-                    // For iOS Simulator, try to use alternative token storage
+
+                    // Persist the token cache to disk so refresh tokens survive app restarts.
+                    // Without this, the in-memory cache is lost when the OS kills the process
+                    // and the user is forced to re-authenticate interactively.
+                    TokenCacheHelper.EnableSerialization(app.UserTokenCache);
+
                     System.Diagnostics.Debug.WriteLine("[EntraConfig] MSAL Public Client Application created successfully");
-                    
+
                     _publicClientApp = app;
                 }
                 catch (Exception ex)
