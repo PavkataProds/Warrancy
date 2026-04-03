@@ -336,7 +336,17 @@ public partial class SplashScreenPage : ContentPage
                 // but still add sequential latency. Doing it once up-front means
                 // the token is fresh and every subsequent EnsureAuthenticatedAsync
                 // call is a no-op (token age < 4 min).
-                await authService.TryRefreshAccessTokenSilentlyAsync();
+                var refreshed = await authService.TryRefreshAccessTokenSilentlyAsync();
+
+                if (!refreshed)
+                {
+                    // Refresh token is gone or expired (e.g. revoked, >90 days idle).
+                    // Clear stale auth state so NavigateToMainApp sends the user to login.
+                    Debug.WriteLine("[SplashScreen] Silent token refresh failed — redirecting to login");
+                    await authService.ClearAuthenticationAsync();
+                    _dataLoaded = true;
+                    return;
+                }
 
                 // Fire-and-forget: silently re-verify any active store purchase so
                 // that the backend ExpiresAt is extended after each auto-renewal.
