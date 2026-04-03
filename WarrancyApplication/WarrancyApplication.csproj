@@ -22,7 +22,7 @@
 		<CodesignProvision Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$([System.String]::Copy(&quot;$(RuntimeIdentifier)&quot;).StartsWith(&quot;iossimulator&quot;))' != 'True'">Automatic</CodesignProvision>
 		<!-- Team ID is required for ALL iOS builds (simulator + device) so $(AppIdentifierPrefix) resolves correctly for keychain -->
 		<CodesignTeamId Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">S2J2N93Z5J</CodesignTeamId>
-		<CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+		<!-- Debug builds use sandbox APNs; Release builds use production APNs -->
 
 		<!-- StoreKit Configuration for local/simulator IAP testing (Debug only) -->
 		<StoreKitConfigurationFile Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(Configuration)' == 'Debug'">Platforms/iOS/Products.storekit</StoreKitConfigurationFile>
