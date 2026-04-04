@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows.Input;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
 
@@ -377,9 +378,35 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         View iconContent;
         if (!string.IsNullOrEmpty(notification.DocumentImageUrl))
         {
+            ImageSource imgSource;
+            if (ImageUrlResolver.NeedsSasToken(notification.DocumentImageUrl))
+            {
+                imgSource = new StreamImageSource
+                {
+                    Stream = async (ct) =>
+                    {
+                        try
+                        {
+                            var sasUrl = await ImageUrlResolver.ResolveAsync(notification.DocumentImageUrl);
+                            using var httpClient = new HttpClient();
+                            return await httpClient.GetStreamAsync(sasUrl, ct);
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"[InboxPage] SAS stream error: {ex.Message}");
+                            return Stream.Null;
+                        }
+                    }
+                };
+            }
+            else
+            {
+                imgSource = ImageSource.FromUri(new Uri(notification.DocumentImageUrl!));
+            }
+
             var img = new Image
             {
-                Source = ImageSource.FromUri(new Uri(notification.DocumentImageUrl!)),
+                Source = imgSource,
                 WidthRequest = 50,
                 HeightRequest = 50,
                 Aspect = Aspect.AspectFill

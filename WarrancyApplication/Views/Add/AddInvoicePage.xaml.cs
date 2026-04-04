@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
@@ -324,7 +325,8 @@ public partial class AddInvoicePage : ContentPage
             _hasUnsavedChanges = true;
 
             // Update UI
-            PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 

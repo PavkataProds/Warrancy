@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
@@ -323,7 +324,7 @@ public partial class EditWarrantyPage : ContentPage
         }
     }
 
-    private void UpdateImagesList()
+    private async void UpdateImagesList()
     {
         ProductImagesList.Children.Clear();
         DocumentImagesList.Children.Clear();
@@ -332,13 +333,13 @@ public partial class EditWarrantyPage : ContentPage
         DocumentImagesSection.IsVisible = _documentImages.Any();
 
         foreach (var img in _productImages)
-            ProductImagesList.Children.Add(CreateImageListItem(img.localPath, img.blobUrl, "product"));
+            ProductImagesList.Children.Add(await CreateImageListItemAsync(img.localPath, img.blobUrl, "product"));
 
         foreach (var img in _documentImages)
-            DocumentImagesList.Children.Add(CreateImageListItem(img.localPath, img.blobUrl, "document"));
+            DocumentImagesList.Children.Add(await CreateImageListItemAsync(img.localPath, img.blobUrl, "document"));
     }
 
-    private Border CreateImageListItem(string localPath, string blobUrl, string category)
+    private async Task<Border> CreateImageListItemAsync(string localPath, string blobUrl, string category)
     {
         var card = new Border
         {
@@ -349,11 +350,19 @@ public partial class EditWarrantyPage : ContentPage
             BackgroundColor = Color.FromArgb("#0a0e1a")
         };
 
+        ImageSource? imageSource;
+        if (!string.IsNullOrEmpty(localPath) && File.Exists(localPath))
+        {
+            imageSource = ImageSource.FromFile(localPath);
+        }
+        else
+        {
+            imageSource = await ImageUrlResolver.ResolveImageSourceAsync(blobUrl, _blobStorageService);
+        }
+
         var image = new Image
         {
-            Source = !string.IsNullOrEmpty(localPath) && File.Exists(localPath)
-                ? ImageSource.FromFile(localPath)
-                : ImageSource.FromUri(new Uri(blobUrl)),
+            Source = imageSource,
             Aspect = Aspect.AspectFill
         };
         image.Clip = new RoundRectangleGeometry { Rect = new Rect(0, 0, 5000, 160), CornerRadius = 12 };

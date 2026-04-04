@@ -1,6 +1,7 @@
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Graphics;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -422,9 +423,9 @@ public partial class EditTemplatedDocumentPage : ContentPage
         {
             _uploadedUrls[field.Id] = existingValue;
             _originalUrls[field.Id] = existingValue;
-            previewImage.Source = ImageSource.FromUri(new Uri(existingValue));
             previewBorder.IsVisible = true;
             statusLabel.Text = "Current image";
+            _ = ResolveAndSetImageAsync(previewImage, existingValue);
         }
 
         // Camera + Gallery buttons in 2-column grid
@@ -618,6 +619,12 @@ public partial class EditTemplatedDocumentPage : ContentPage
         return container;
     }
 
+    private async Task ResolveAndSetImageAsync(Image image, string url)
+    {
+        var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(url, _blobStorageService);
+        image.Source = resolvedSource;
+    }
+
     private async Task PickImageForField(TemplateField field, Image previewImage, Border previewBorder, Label statusLabel)
     {
         try
@@ -672,7 +679,8 @@ public partial class EditTemplatedDocumentPage : ContentPage
             if (!string.IsNullOrEmpty(url))
             {
                 _uploadedUrls[field.Id] = url;
-                previewImage.Source = ImageSource.FromUri(new Uri(url));
+                var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(url, _blobStorageService);
+                previewImage.Source = resolvedSource;
                 previewBorder.IsVisible = true;
                 statusLabel.Text = photo.FileName;
                 ShowRemoveButton(field);

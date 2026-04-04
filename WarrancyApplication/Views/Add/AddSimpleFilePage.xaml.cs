@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
@@ -304,7 +305,8 @@ public partial class AddSimpleFilePage : ContentPage
             }
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Image uploaded to: {uploadedImageUrl}");
 
-            PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 
