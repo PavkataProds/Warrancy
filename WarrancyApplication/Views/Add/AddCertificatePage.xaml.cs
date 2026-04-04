@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
@@ -316,7 +317,8 @@ public partial class AddCertificatePage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Image uploaded to: {uploadedImageUrl}");
 
             // Update UI
-            PreviewImage.Source = ImageSource.FromUri(new Uri(uploadedImageUrl));
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
 

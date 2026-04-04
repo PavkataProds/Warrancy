@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
@@ -255,25 +256,11 @@ public partial class EditCertificatePage : ContentPage
             StatusPicker.SelectedIndex = statusIndex;
         }
 
-        // Load existing image if available - Use UriImageSource to avoid caching issues
+        // Load existing image if available - resolve SAS URL for private blob storage
         if (!string.IsNullOrEmpty(_originalImageUrl))
         {
             System.Diagnostics.Debug.WriteLine($"[EditCertificatePage] Loading original image: {_originalImageUrl}");
-            
-            // Add timestamp to URL to bypass cache
-            var imageUri = new Uri(_originalImageUrl);
-            var uriWithTimestamp = new Uri($"{_originalImageUrl}?t={DateTime.UtcNow.Ticks}");
-            
-            PreviewImage.Source = new UriImageSource
-            {
-                Uri = uriWithTimestamp,
-                CachingEnabled = false // Disable caching
-            };
-            
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            _ = LoadExistingImagePreviewAsync(_originalImageUrl);
         }
         
         // Load existing documents
@@ -292,6 +279,16 @@ public partial class EditCertificatePage : ContentPage
             
             UpdateDocumentsList();
         }
+    }
+
+    private async Task LoadExistingImagePreviewAsync(string imageUrl)
+    {
+        var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(imageUrl, _blobStorageService);
+        PreviewImage.Source = resolvedSource;
+        ImagePreviewFrame.IsVisible = true;
+        RemoveImageButton.IsVisible = true;
+        TakePhotoButton.Text = "Camera";
+        PickPhotoButton.Text = "Gallery";
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -363,12 +360,8 @@ public partial class EditCertificatePage : ContentPage
             await Task.Delay(1000);
             LoadingIndicator.IsVisible = false;
 
-            var uriWithTimestamp = new Uri($"{uploadedImageUrl}?t={DateTime.UtcNow.Ticks}");
-            PreviewImage.Source = new UriImageSource
-            {
-                Uri = uriWithTimestamp,
-                CachingEnabled = false
-            };
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;

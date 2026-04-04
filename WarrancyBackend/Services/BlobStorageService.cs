@@ -33,9 +33,9 @@ namespace WarrancyBackend.Services
         {
             var container = containerName ?? _defaultContainerName;
             
-            // Ensure container exists
+            // Ensure container exists (no public access - storage account is private)
             var containerClient = _blobServiceClient.GetBlobContainerClient(container);
-            await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob);
+            await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
 
             // Generate unique file name to avoid collisions
             var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
@@ -104,7 +104,20 @@ namespace WarrancyBackend.Services
         public async Task<string> GetSasUrlAsync(string blobUrl, int expiryMinutes = 60)
         {
             var uri = new Uri(blobUrl);
-            var blobClient = new BlobClient(uri);
+
+            // Extract container name and blob name from URL
+            var pathSegments = uri.AbsolutePath.TrimStart('/').Split('/', 2);
+            if (pathSegments.Length < 2)
+            {
+                throw new ArgumentException($"Invalid blob URL format: {blobUrl}");
+            }
+
+            var containerName = pathSegments[0];
+            var blobName = pathSegments[1];
+
+            // Use _blobServiceClient so the BlobClient inherits storage account credentials
+            var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+            var blobClient = containerClient.GetBlobClient(blobName);
 
             // Check if blob exists
             if (!await blobClient.ExistsAsync())
@@ -115,17 +128,17 @@ namespace WarrancyBackend.Services
             // Generate SAS token
             var sasBuilder = new BlobSasBuilder
             {
-                BlobContainerName = blobClient.BlobContainerName,
-                BlobName = blobClient.Name,
+                BlobContainerName = containerName,
+                BlobName = blobName,
                 Resource = "b",
-                StartsOn = DateTimeOffset.UtcNow.AddMinutes(-5), // Start 5 minutes ago to account for clock skew
+                StartsOn = DateTimeOffset.UtcNow.AddMinutes(-5),
                 ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(expiryMinutes)
             };
 
             sasBuilder.SetPermissions(BlobSasPermissions.Read);
 
-            var sasToken = blobClient.GenerateSasUri(sasBuilder);
-            return sasToken.ToString();
+            var sasUri = blobClient.GenerateSasUri(sasBuilder);
+            return sasUri.ToString();
         }
     }
 }

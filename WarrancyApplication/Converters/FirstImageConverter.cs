@@ -1,4 +1,5 @@
 using System.Globalization;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models.Types;
 
@@ -20,7 +21,28 @@ namespace WarrancyApplication.Converters
                         {
                             return ImageSource.FromFile(firstImage.ImageUrl);
                         }
-                        // Check if it's a valid URL
+                        // Blob storage URLs need a SAS token — use StreamImageSource for async resolution
+                        else if (ImageUrlResolver.NeedsSasToken(firstImage.ImageUrl))
+                        {
+                            return new StreamImageSource
+                            {
+                                Stream = async (ct) =>
+                                {
+                                    try
+                                    {
+                                        var sasUrl = await ImageUrlResolver.ResolveAsync(firstImage.ImageUrl);
+                                        using var httpClient = new HttpClient();
+                                        return await httpClient.GetStreamAsync(sasUrl, ct);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        System.Diagnostics.Debug.WriteLine($"[FirstImageConverter] SAS stream error: {ex.Message}");
+                                        return Stream.Null;
+                                    }
+                                }
+                            };
+                        }
+                        // Check if it's a valid URL (non-blob)
                         else if (Uri.TryCreate(firstImage.ImageUrl, UriKind.Absolute, out var uri) && 
                                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
                         {
@@ -33,7 +55,7 @@ namespace WarrancyApplication.Converters
                     }
                 }
             }
-            
+
             // Return null - icons are now handled by DocumentIconTemplates in XAML
             return null;
         }

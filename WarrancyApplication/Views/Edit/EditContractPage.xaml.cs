@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
@@ -274,16 +275,7 @@ public partial class EditContractPage : ContentPage
 
         if (!string.IsNullOrEmpty(_originalImageUrl))
         {
-            var uriWithTimestamp = new Uri($"{_originalImageUrl}?t={DateTime.UtcNow.Ticks}");
-            PreviewImage.Source = new UriImageSource
-            {
-                Uri = uriWithTimestamp,
-                CachingEnabled = false
-            };
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            _ = LoadExistingImagePreviewAsync(_originalImageUrl);
         }
         
         // Load existing documents
@@ -302,6 +294,16 @@ public partial class EditContractPage : ContentPage
             
             UpdateDocumentsList();
         }
+    }
+
+    private async Task LoadExistingImagePreviewAsync(string imageUrl)
+    {
+        var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(imageUrl, _blobStorageService);
+        PreviewImage.Source = resolvedSource;
+        ImagePreviewFrame.IsVisible = true;
+        RemoveImageButton.IsVisible = true;
+        TakePhotoButton.Text = "Camera";
+        PickPhotoButton.Text = "Gallery";
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -373,12 +375,8 @@ public partial class EditContractPage : ContentPage
             await Task.Delay(1000);
             LoadingIndicator.IsVisible = false;
 
-            var uriWithTimestamp = new Uri($"{uploadedImageUrl}?t={DateTime.UtcNow.Ticks}");
-            PreviewImage.Source = new UriImageSource
-            {
-                Uri = uriWithTimestamp,
-                CachingEnabled = false
-            };
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;

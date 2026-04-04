@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
 
@@ -523,7 +524,8 @@ public partial class AddTemplatedDocumentPage : ContentPage
             if (!string.IsNullOrEmpty(url))
             {
                 _uploadedUrls[field.Id] = url;
-                previewImage.Source = ImageSource.FromUri(new Uri(url));
+                var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(url, _blobStorageService);
+                previewImage.Source = resolvedSource;
                 previewImage.IsVisible = true;
                 statusLabel.Text = photo.FileName;
 

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
@@ -211,8 +212,8 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         // Populate summary based on document type
         PopulateSummary();
         
-        // Setup image section if image exists (at bottom)
-        SetupImageSection();
+        // Setup image section if image exists (at bottom, resolves SAS URLs async)
+        _ = SetupImageSectionAsync();
         
         // Setup document attachments section if documents exist
         SetupDocumentAttachmentsSection();
@@ -262,7 +263,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void SetupImageSection()
+    private async Task SetupImageSectionAsync()
     {
         var allImages = GetAllImageUrls();
         if (!allImages.Any()) return;
@@ -275,7 +276,10 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         imagesContainer.Children.Clear();
 
         foreach (var img in allImages)
-            imagesContainer.Children.Add(CreateImageCardForDetail(img.url));
+        {
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(img.url);
+            imagesContainer.Children.Add(CreateImageCardForDetail(img.url, resolvedSource));
+        }
     }
 
     private List<(string url, string category)> GetAllImageUrls()
@@ -294,7 +298,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             .ToList() ?? new List<(string, string)>();
     }
 
-    private View CreateImageCardForDetail(string imageUrl)
+    private View CreateImageCardForDetail(string imageUrl, ImageSource? resolvedSource = null)
     {
         var imageBorder = new Border
         {
@@ -326,7 +330,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 
         var image = new Image { Aspect = Aspect.AspectFill };
         image.Clip = new RoundRectangleGeometry { Rect = new Rect(0, 0, 500, 180), CornerRadius = 18 };
-        image.Source = imageUrl;
+        image.Source = resolvedSource ?? imageUrl;
 
         var downloadBtn = new Border
         {

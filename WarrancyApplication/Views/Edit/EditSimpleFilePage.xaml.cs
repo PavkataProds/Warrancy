@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models.Element;
 using WarrancyApplication.Models;
@@ -197,13 +198,10 @@ public partial class EditSimpleFilePage : ContentPage
         // Set file date
         FileDatePicker.Date = _existingDocument.FileDate?.Date ?? DateTime.Now.Date;
 
-        // Load existing image
+        // Load existing image - resolve SAS URL for private blob storage
         if (!string.IsNullOrEmpty(_originalImageUrl))
         {
-            var uriWithTimestamp = new Uri($"{_originalImageUrl}?t={DateTime.UtcNow.Ticks}");
-            PreviewImage.Source = new UriImageSource { Uri = uriWithTimestamp, CachingEnabled = false };
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
+            _ = LoadExistingImagePreviewAsync(_originalImageUrl);
         }
 
         // Load existing documents
@@ -220,6 +218,14 @@ public partial class EditSimpleFilePage : ContentPage
             }
             UpdateDocumentsList();
         }
+    }
+
+    private async Task LoadExistingImagePreviewAsync(string imageUrl)
+    {
+        var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(imageUrl, _blobStorageService);
+        PreviewImage.Source = resolvedSource;
+        ImagePreviewFrame.IsVisible = true;
+        RemoveImageButton.IsVisible = true;
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -280,8 +286,8 @@ public partial class EditSimpleFilePage : ContentPage
             await Task.Delay(1000);
             LoadingIndicator.IsVisible = false;
 
-            var uriWithTimestamp = new Uri($"{_uploadedImageUrl}?t={DateTime.UtcNow.Ticks}");
-            PreviewImage.Source = new UriImageSource { Uri = uriWithTimestamp, CachingEnabled = false };
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(_uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
             ImagePreviewFrame.IsVisible = true;
             RemoveImageButton.IsVisible = true;
             TakePhotoButton.Text = "Camera";
