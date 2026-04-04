@@ -823,15 +823,15 @@
                                                            Stroke="#35ffffff"
                                                            StrokeShape="RoundRectangle 10">
                                                         <Grid>
-                                                            <Image Source="{Binding ImageUrl}"
-                                                                   Aspect="AspectFill"
-                                                                   IsVisible="{Binding HasImage}">
-                                                                <Image.Clip>
-                                                                    <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
-                                                                </Image.Clip>
-                                                            </Image>
-                                                            <!-- Use document icon template when no image -->
-                                                            <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                            <Image Source="{Binding ImageUrl, Converter={StaticResource SasImageUrlConverter}}"
+                                                                    Aspect="AspectFill"
+                                                                    IsVisible="{Binding HasImage}">
+                                                                 <Image.Clip>
+                                                                     <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
+                                                                 </Image.Clip>
+                                                             </Image>
+                                                             <!-- Use document icon template when no image -->
+                                                             <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
                                                                        HorizontalOptions="Center"
                                                                        VerticalOptions="Center">
                                                                 <ContentView.Resources>
@@ -1007,24 +1007,24 @@
                                                            BackgroundColor="#25ffffff"
                                                            StrokeThickness="1"
                                                            Stroke="#35ffffff"
-                                                           StrokeShape="RoundRectangle 10">
-                                                        <Grid>
-                                                            <Image Source="{Binding ImageUrl}"
-                                                                   Aspect="AspectFill"
-                                                                   IsVisible="{Binding HasImage}">
-                                                                <Image.Clip>
-                                                                    <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
-                                                                </Image.Clip>
-                                                            </Image>
-                                                            <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
-                                                                       HorizontalOptions="Center"
-                                                                       VerticalOptions="Center">
-                                                                <ContentView.Resources>
-                                                                    <ResourceDictionary>
-                                                                        <ContentView x:Key="WarrantyIcon" 
-                                                                                   ControlTemplate="{StaticResource WarrantyIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
+                                                               StrokeShape="RoundRectangle 10">
+                                                           <Grid>
+                                                                <Image Source="{Binding ImageUrl, Converter={StaticResource SasImageUrlConverter}}"
+                                                                       Aspect="AspectFill"
+                                                                       IsVisible="{Binding HasImage}">
+                                                                    <Image.Clip>
+                                                                        <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
+                                                                    </Image.Clip>
+                                                                </Image>
+                                                                <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                                           HorizontalOptions="Center"
+                                                                           VerticalOptions="Center">
+                                                                    <ContentView.Resources>
+                                                                        <ResourceDictionary>
+                                                                            <ContentView x:Key="WarrantyIcon" 
+                                                                                       ControlTemplate="{StaticResource WarrantyIconTemplate}" 
+                                                                                       WidthRequest="40" 
+                                                                                       HeightRequest="40" />
                                                                         <ContentView x:Key="ContractIcon" 
                                                                                    ControlTemplate="{StaticResource ContractIconTemplate}" 
                                                                                    WidthRequest="40" 

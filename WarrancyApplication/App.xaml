@@ -17,6 +17,7 @@
             <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
             <converters:StatusToGradientStartConverter x:Key="StatusToGradientStartConverter" />
             <converters:StatusToGradientEndConverter x:Key="StatusToGradientEndConverter" />
+            <converters:SasImageUrlConverter x:Key="SasImageUrlConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

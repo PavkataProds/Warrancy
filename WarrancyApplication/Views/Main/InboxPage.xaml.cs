@@ -389,7 +389,8 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
                         {
                             var sasUrl = await ImageUrlResolver.ResolveAsync(notification.DocumentImageUrl);
                             using var httpClient = new HttpClient();
-                            return await httpClient.GetStreamAsync(sasUrl, ct);
+                            var bytes = await httpClient.GetByteArrayAsync(sasUrl, ct);
+                            return new MemoryStream(bytes);
                         }
                         catch (Exception ex)
                         {

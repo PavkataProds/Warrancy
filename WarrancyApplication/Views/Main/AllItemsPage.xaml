@@ -484,9 +484,9 @@
                                                 </Border.Shadow>
                                                 <!-- Show uploaded image if available -->
                                                 <Grid>
-                                                    <Image Source="{Binding ImageUrl}"
-                                                           Aspect="AspectFill"
-                                                           IsVisible="{Binding HasImage}">
+                                                    <Image Source="{Binding ImageUrl, Converter={StaticResource SasImageUrlConverter}}"
+                                                               Aspect="AspectFill"
+                                                               IsVisible="{Binding HasImage}">
                                                         <Image.Clip>
                                                             <RoundRectangleGeometry Rect="0,0,62,62" CornerRadius="16" />
                                                         </Image.Clip>
