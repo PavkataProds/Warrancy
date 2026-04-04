@@ -32,7 +32,8 @@ namespace WarrancyApplication.Converters
                                     {
                                         var sasUrl = await ImageUrlResolver.ResolveAsync(firstImage.ImageUrl);
                                         using var httpClient = new HttpClient();
-                                        return await httpClient.GetStreamAsync(sasUrl, ct);
+                                        var bytes = await httpClient.GetByteArrayAsync(sasUrl, ct);
+                                        return new MemoryStream(bytes);
                                     }
                                     catch (Exception ex)
                                     {
