@@ -51,6 +51,31 @@ namespace WarrancyBackend.Controllers
             await _pushService.UnregisterDeviceAsync(userId);
             return Ok(new { message = "Device unregistered successfully." });
         }
+
+        /// <summary>
+        /// Sends a test push notification to the given user.
+        /// Usage: POST /api/push/test?userId={guid}
+        /// </summary>
+        [HttpPost("test")]
+        public async Task<IActionResult> TestPush([FromQuery] Guid userId)
+        {
+            if (userId == Guid.Empty)
+                return BadRequest(new { error = "userId query parameter is required." });
+
+            Debug.WriteLine($"[Backend] POST /api/push/test -> sending test push to user {userId}");
+
+            await _pushService.SendPushAsync(
+                userId,
+                "Push Test",
+                "If you see this, push notifications are working!",
+                new Dictionary<string, string>
+                {
+                    { "notificationId", Guid.NewGuid().ToString() },
+                    { "type", "Test" }
+                });
+
+            return Ok(new { message = $"Test push sent to user {userId}." });
+        }
     }
 
     public class DeviceRegistrationRequest
