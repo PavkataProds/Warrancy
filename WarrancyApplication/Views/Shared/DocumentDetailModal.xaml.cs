@@ -12,7 +12,8 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
 {
     private readonly object _originalDocument;
     private readonly LocalizationService _loc = LocalizationService.Instance;
-    
+    private static readonly HttpClient _downloadClient = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
+
     private string _icon = "";
     public string Icon
     {
@@ -558,10 +559,11 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             // Show loading state
             SetDownloadButtonLoadingState(downloadButton, true);
 
+            // Resolve SAS token for private blob storage URLs before downloading
+            var resolvedFileUrl = await ImageUrlResolver.ResolveAsync(fileUrl);
+
             // Download the file
-            using var httpClient = new HttpClient();
-            httpClient.Timeout = TimeSpan.FromMinutes(2);
-            var fileBytes = await httpClient.GetByteArrayAsync(fileUrl);
+            var fileBytes = await _downloadClient.GetByteArrayAsync(resolvedFileUrl);
 
             System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Downloaded {fileBytes.Length} bytes");
 
@@ -1251,10 +1253,12 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
         {
             SetDownloadButtonLoadingState(downloadButton, true);
 
-            using var httpClient = new HttpClient();
-            var imageBytes = await httpClient.GetByteArrayAsync(imageUrl);
+            // Resolve SAS token for private blob storage URLs before downloading
+            var resolvedImageUrl = await ImageUrlResolver.ResolveAsync(imageUrl);
 
-            var fileName = System.IO.Path.GetFileName(new Uri(imageUrl).LocalPath);
+            var imageBytes = await _downloadClient.GetByteArrayAsync(resolvedImageUrl);
+
+            var fileName = System.IO.Path.GetFileName(new Uri(resolvedImageUrl).LocalPath);
             if (string.IsNullOrEmpty(fileName) || !fileName.Contains('.'))
                 fileName = $"document_image_{DateTime.Now:yyyyMMdd_HHmmss}.jpg";
 
@@ -1585,13 +1589,16 @@ private void SetDownloadButtonLoadingState(Border downloadButton, bool isLoading
     /// <returns>Path where file was saved, or null if failed</returns>
     private async Task<string?> SaveToAndroidDownloads(string fileName, byte[] fileBytes, Border downloadButton, bool isImage = false)
     {
-        // Request permission first
-        var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
-        if (status != PermissionStatus.Granted)
+        // WRITE_EXTERNAL_STORAGE is required only on Android 9 and below; MediaStore API (API 29+) is self-permissioned
+        if (Android.OS.Build.VERSION.SdkInt < Android.OS.BuildVersionCodes.Q)
         {
-            SetDownloadButtonLoadingState(downloadButton, false);
-            await ToastService.ShowErrorAsync($"Storage permission is required to download {(isImage ? "images" : "files")}.");
-            return null;
+            var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
+            if (status != PermissionStatus.Granted)
+            {
+                SetDownloadButtonLoadingState(downloadButton, false);
+                await ToastService.ShowErrorAsync($"Storage permission is required to download {(isImage ? "images" : "files")}.");
+                return null;
+            }
         }
 
         string savedPath = null;
@@ -1604,26 +1611,39 @@ private void SetDownloadButtonLoadingState(Border downloadButton, bool isLoading
             var contentValues = new Android.Content.ContentValues();
             contentValues.Put(Android.Provider.MediaStore.IMediaColumns.DisplayName, fileName);
             contentValues.Put(Android.Provider.MediaStore.IMediaColumns.MimeType, GetMimeType(fileName));
-            contentValues.Put(Android.Provider.MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryDownloads);
+            // Images go to Pictures so they appear in the Gallery app; other files go to Downloads
+            Android.Net.Uri? collectionUri;
+            if (isImage)
+            {
+                contentValues.Put(Android.Provider.MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryPictures);
+                collectionUri = Android.Provider.MediaStore.Images.Media.ExternalContentUri;
+            }
+            else
+            {
+                contentValues.Put(Android.Provider.MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryDownloads);
+                collectionUri = Android.Provider.MediaStore.Downloads.ExternalContentUri;
+            }
 
-            var uri = contentResolver.Insert(Android.Provider.MediaStore.Downloads.ExternalContentUri, contentValues);
+            var uri = contentResolver.Insert(collectionUri, contentValues);
             if (uri != null)
             {
                 using (var outputStream = contentResolver.OpenOutputStream(uri))
                 {
                     if (outputStream != null)
                     {
-                        await outputStream.WriteAsync(fileBytes, 0, fileBytes.Length);
-                        await outputStream.FlushAsync();
+                        outputStream.Write(fileBytes, 0, fileBytes.Length);
+                        outputStream.Flush();
                     }
                 }
                 savedPath = uri.ToString();
 
-                System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] {fileType} saved to: {savedPath}");
+                System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] {fileType} saved to: {savedPath} ({fileBytes.Length} bytes)");
 
                 await MainThread.InvokeOnMainThreadAsync(async () =>
                 {
-                    await ToastService.ShowSuccessAsync($"{(isImage ? "Image" : "Downloaded to")} Downloads/{fileName}");
+                    await ToastService.ShowSuccessAsync(isImage
+                            ? $"Image saved to Pictures/{fileName}"
+                            : $"Downloaded to Downloads/{fileName}");
                 });
             }
             else

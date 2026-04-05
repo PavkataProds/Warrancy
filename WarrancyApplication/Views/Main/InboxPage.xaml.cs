@@ -1,8 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows.Input;
-using WarrancyApplication.Helpers;
+using WarrancyApplication.Converters;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
 
@@ -378,32 +379,8 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         View iconContent;
         if (!string.IsNullOrEmpty(notification.DocumentImageUrl))
         {
-            ImageSource imgSource;
-            if (ImageUrlResolver.NeedsSasToken(notification.DocumentImageUrl))
-            {
-                imgSource = new StreamImageSource
-                {
-                    Stream = async (ct) =>
-                    {
-                        try
-                        {
-                            var sasUrl = await ImageUrlResolver.ResolveAsync(notification.DocumentImageUrl);
-                            using var httpClient = new HttpClient();
-                            var bytes = await httpClient.GetByteArrayAsync(sasUrl, ct);
-                            return new MemoryStream(bytes);
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.WriteLine($"[InboxPage] SAS stream error: {ex.Message}");
-                            return Stream.Null;
-                        }
-                    }
-                };
-            }
-            else
-            {
-                imgSource = ImageSource.FromUri(new Uri(notification.DocumentImageUrl!));
-            }
+            var converter = new SasImageUrlConverter();
+            var imgSource = converter.Convert(notification.DocumentImageUrl, typeof(ImageSource), null, CultureInfo.CurrentCulture) as ImageSource;
 
             var img = new Image
             {

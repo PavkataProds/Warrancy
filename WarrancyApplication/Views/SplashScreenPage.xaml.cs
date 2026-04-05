@@ -1,3 +1,5 @@
+using WarrancyApplication.Converters;
+using WarrancyApplication.Models.Element;
 using WarrancyApplication.Services;
 using WarrancyApplication.Views.Shared;
 using WarrancyApplication.Models;
@@ -81,12 +83,9 @@ public partial class SplashScreenPage : ContentPage
             _ = AnimatePulseRingAsync();
 
             // Phase 3: Letter-by-letter typewriter animation for "Warrancy"
-            // Slide the container up while letters appear
-            _ = AppNameContainer.TranslateTo(0, 0, 600, Easing.CubicOut);
             foreach (var letter in _letterLabels)
             {
                 _ = letter.FadeTo(1, 280, Easing.CubicOut);
-                _ = letter.ScaleTo(1.0, 280, Easing.CubicOut);
                 await Task.Delay(120);
             }
 
@@ -95,10 +94,7 @@ public partial class SplashScreenPage : ContentPage
 
             // Slight delay then tagline
             await Task.Delay(100);
-            await Task.WhenAll(
-                AppTagline.FadeTo(1, 350, Easing.CubicOut),
-                AppTagline.TranslateTo(0, 0, 350, Easing.CubicOut)
-            );
+            await AppTagline.FadeTo(1, 350, Easing.CubicOut);
 
             // Phase 4: Show loading indicator and other elements
             await Task.WhenAll(
@@ -416,6 +412,29 @@ public partial class SplashScreenPage : ContentPage
             Debug.WriteLine($"[SplashScreen] Loaded certificates: {CertificateRepository.Certificates.Count}");
             Debug.WriteLine($"[SplashScreen] Loaded file documents: {SimpleFileDocumentRepository.FileDocuments.Count}");
             Debug.WriteLine($"[SplashScreen] Loaded templated documents: {TemplatedDocumentRepository.TemplatedDocuments.Count}");
+
+            // Collect every image URL from all repositories and pre-warm the disk cache.
+            // This runs fire-and-forget during the splash animations so all tabs show
+            // images instantly — even on the very first launch.
+            var imageUrls = new List<string?>();
+
+            // Standard docs: images are ImageElement entries inside the Elements list
+            imageUrls.AddRange(WarrantyRepository.Warranties
+                .SelectMany(d => d.Elements.OfType<ImageElement>().Select(e => e.ImageUrl)));
+            imageUrls.AddRange(ContractRepository.Contracts
+                .SelectMany(d => d.Elements.OfType<ImageElement>().Select(e => e.ImageUrl)));
+            imageUrls.AddRange(InvoiceRepository.Invoices
+                .SelectMany(d => d.Elements.OfType<ImageElement>().Select(e => e.ImageUrl)));
+            imageUrls.AddRange(CertificateRepository.Certificates
+                .SelectMany(d => d.Elements.OfType<ImageElement>().Select(e => e.ImageUrl)));
+            imageUrls.AddRange(SimpleFileDocumentRepository.FileDocuments
+                .SelectMany(d => d.Elements.OfType<ImageElement>().Select(e => e.ImageUrl)));
+
+            // Templated docs: images are string values inside the FieldValues dictionary
+            imageUrls.AddRange(TemplatedDocumentRepository.TemplatedDocuments
+                .SelectMany(d => d.FieldValues?.Values.OfType<string>() ?? Enumerable.Empty<string>()));
+
+            _ = SasImageUrlConverter.PrewarmAsync(imageUrls);
         }
         catch (Exception ex)
         {
@@ -474,9 +493,15 @@ public partial class SplashScreenPage : ContentPage
                 if (isAuthenticated)
                 {
                     Debug.WriteLine("[SplashScreen] Navigating to main app");
-                    // Use MainTabbedPage instead of AppShell - Shell is broken on .NET 9 iOS
-                    // See SHELL_BUG_NET9_IOS.md for details
+#if ANDROID
+                    // Use AppShell on Android — Shell renders the tab bar at the bottom
+                    // via BottomNavigationView, which is the correct Android UX pattern.
+                    Application.Current!.MainPage = new AppShell();
+#else
+                    // Use MainTabbedPage on iOS — Shell has a rendering bug on .NET 9 iOS.
+                    // See SHELL_BUG_NET9_IOS.md for details.
                     Application.Current!.MainPage = new MainTabbedPage();
+#endif
                 }
                 else
                 {

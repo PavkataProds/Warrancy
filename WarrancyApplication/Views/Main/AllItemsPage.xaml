@@ -118,8 +118,8 @@
                                 <Border StrokeShape="RoundRectangle 22"
                                         StrokeThickness="1"
                                         Stroke="#4d3880"
-                                        Padding="18,6"
-                                        HeightRequest="40">
+                                        Padding="18,0"
+                                        HeightRequest="48">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                             <GradientStop Color="#C01e1248" Offset="0.0" />
@@ -132,6 +132,7 @@
                                            PlaceholderColor="#64748b"
                                            TextColor="#e0e7ff"
                                            HorizontalOptions="FillAndExpand"
+                                           VerticalOptions="Center"
                                            FontSize="14"
                                            Text="{Binding SearchText}" />
                                 </Border>

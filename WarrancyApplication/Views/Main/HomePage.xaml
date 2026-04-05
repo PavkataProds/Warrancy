@@ -713,76 +713,62 @@
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                                 <!-- Recent History Tab -->
                                 <Border Grid.Column="0"
-                                        StrokeThickness="{Binding HistoryTabSelected, FallbackValue=0}"
-                                        StrokeShape="RoundRectangle 14"
-                                        Padding="14,12">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="{Binding HistoryTabBackground}" Offset="0.0" />
-                                            <GradientStop Color="{Binding HistoryTabBackground}" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.Stroke>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#30ffffff" Offset="0.0" />
-                                            <GradientStop Color="#10ffffff" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Stroke>
+                                        BackgroundColor="Transparent"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 14">
                                     <Border.Shadow>
                                         <Shadow Brush="#7c3aed" Offset="0,2" Radius="12" Opacity="0.2" />
                                     </Border.Shadow>
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnHistoryTabClicked" />
-                                    </Border.GestureRecognizers>
-                                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                                        <Image Source="recent_history.png"
-                                               WidthRequest="20"
-                                               HeightRequest="20"
-                                               Aspect="AspectFit"
-                                               VerticalOptions="Center" />
-                                        <Label x:Name="RecentHistoryLabel" Text="Recent History" 
-                                               FontSize="13" 
-                                               FontAttributes="Bold"
-                                               TextColor="{Binding HistoryTabTextColor}"
-                                               VerticalOptions="Center" />
-                                    </HorizontalStackLayout>
+                                    <Grid>
+                                        <BoxView x:Name="HistorySelectedPill" Color="#35295e" CornerRadius="14" IsVisible="{Binding IsHistoryTabSelected}" InputTransparent="True" />
+                                        <Grid Padding="14,12" BackgroundColor="Transparent">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnHistoryTabClicked" />
+                                            </Grid.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                                <Image Source="recent_history.png"
+                                                       WidthRequest="20"
+                                                       HeightRequest="20"
+                                                       Aspect="AspectFit"
+                                                       VerticalOptions="Center" />
+                                                <Label x:Name="RecentHistoryLabel" Text="Recent History" 
+                                                       FontSize="13" 
+                                                       FontAttributes="Bold"
+                                                       TextColor="{Binding HistoryTabTextColor}"
+                                                       VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </Grid>
                                 </Border>
                                 
                                 <!-- Expiring Soon Tab -->
                                 <Border Grid.Column="1"
-                                        StrokeThickness="{Binding ExpiringTabSelected, FallbackValue=0}"
-                                        StrokeShape="RoundRectangle 14"
-                                        Padding="14,12">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="{Binding ExpiringTabBackground}" Offset="0.0" />
-                                            <GradientStop Color="{Binding ExpiringTabBackground}" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.Stroke>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#30ffffff" Offset="0.0" />
-                                            <GradientStop Color="#10ffffff" Offset="1.0" />
-                                        </LinearGradientBrush>
-                                    </Border.Stroke>
+                                        BackgroundColor="Transparent"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 14">
                                     <Border.Shadow>
                                         <Shadow Brush="#7c3aed" Offset="0,2" Radius="12" Opacity="0.2" />
                                     </Border.Shadow>
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnExpiringTabClicked" />
-                                    </Border.GestureRecognizers>
-                                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                                        <Image Source="expired.png"
-                                               WidthRequest="20"
-                                               HeightRequest="20"
-                                               Aspect="AspectFit"
-                                               VerticalOptions="Center" />
-                                        <Label x:Name="ExpiringSoonLabel" Text="Expiring Soon" 
-                                               FontSize="13" 
-                                               FontAttributes="Bold"
-                                               TextColor="{Binding ExpiringTabTextColor}"
-                                               VerticalOptions="Center" />
-                                    </HorizontalStackLayout>
+                                    <Grid>
+                                        <BoxView x:Name="ExpiringSelectedPill" Color="#35295e" CornerRadius="14" IsVisible="{Binding IsExpiringTabSelected}" InputTransparent="True" />
+                                        <Grid Padding="14,12" BackgroundColor="Transparent">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnExpiringTabClicked" />
+                                            </Grid.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                                <Image Source="expired.png"
+                                                       WidthRequest="20"
+                                                       HeightRequest="20"
+                                                       Aspect="AspectFit"
+                                                       VerticalOptions="Center" />
+                                                <Label x:Name="ExpiringSoonLabel" Text="Expiring Soon" 
+                                                       FontSize="13" 
+                                                       FontAttributes="Bold"
+                                                       TextColor="{Binding ExpiringTabTextColor}"
+                                                       VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </Grid>
                                 </Border>
                             </Grid>
                         </Border>
@@ -830,55 +816,33 @@
                                                                      <RoundRectangleGeometry Rect="0,0,40,40" CornerRadius="10" />
                                                                  </Image.Clip>
                                                              </Image>
-                                                             <!-- Use document icon template when no image -->
-                                                             <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
-                                                                       HorizontalOptions="Center"
-                                                                       VerticalOptions="Center">
-                                                                <ContentView.Resources>
-                                                                    <ResourceDictionary>
-                                                                        <ContentView x:Key="WarrantyIcon" 
-                                                                                   ControlTemplate="{StaticResource WarrantyIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                        <ContentView x:Key="ContractIcon" 
-                                                                                   ControlTemplate="{StaticResource ContractIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                        <ContentView x:Key="InvoiceIcon" 
-                                                                                   ControlTemplate="{StaticResource InvoiceIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                        <ContentView x:Key="CertificateIcon" 
-                                                                                   ControlTemplate="{StaticResource CertificateIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                    </ResourceDictionary>
-                                                                </ContentView.Resources>
-                                                                <ContentView>
-                                                                    <ContentView.Triggers>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Warranty">
-                                                                            <Setter Property="Content" Value="{StaticResource WarrantyIcon}" />
-                                                                        </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Contract">
-                                                                            <Setter Property="Content" Value="{StaticResource ContractIcon}" />
-                                                                        </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Invoice">
-                                                                            <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
-                                                                        </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Certificate">
-                                                                            <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
-                                                                        </DataTrigger>
-                                                                    </ContentView.Triggers>
-                                                                </ContentView>
-                                                            </ContentView>
+                                                              <!-- Use document icon template when no image -->
+                                                              <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
+                                                                        HorizontalOptions="Center"
+                                                                        VerticalOptions="Center"
+                                                                        WidthRequest="40"
+                                                                        HeightRequest="40">
+                                                                 <ContentView.Triggers>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Warranty">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource WarrantyIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Contract">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource ContractIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Invoice">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource InvoiceIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Certificate">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource CertificateIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="SimpleFileDocument">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource SimpleFileDocumentIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="TemplatedDocument">
+                                                                         <Setter Property="ControlTemplate" Value="{StaticResource TemplatedDocumentIconTemplate}" />
+                                                                     </DataTrigger>
+                                                                 </ContentView.Triggers>
+                                                             </ContentView>
                                                         </Grid>
                                                     </Border>
                                    
@@ -978,9 +942,9 @@
                             </VerticalStackLayout>
 
                             <!-- Expiring Soon Content - Using BindableLayout instead of CollectionView to avoid iOS measurement bug -->
-                            <VerticalStackLayout IsVisible="{Binding IsExpiringTabSelected}" Spacing="8">
+                            <VerticalStackLayout x:Name="ExpiringContentStack" IsVisible="{Binding IsExpiringTabSelected}" Spacing="8">
                                 <!-- Items list using BindableLayout -->
-                                <VerticalStackLayout Spacing="12"
+                                <VerticalStackLayout x:Name="ExpiringItemsStack" Spacing="12"
                                                      BindableLayout.ItemsSource="{Binding ExpiringDocuments}"
                                                      IsVisible="{Binding HasExpiringDocuments}">
                                     <BindableLayout.ItemTemplate>
@@ -1018,52 +982,27 @@
                                                                 </Image>
                                                                 <ContentView IsVisible="{Binding HasImage, Converter={StaticResource InvertedBoolConverter}}"
                                                                            HorizontalOptions="Center"
-                                                                           VerticalOptions="Center">
-                                                                    <ContentView.Resources>
-                                                                        <ResourceDictionary>
-                                                                            <ContentView x:Key="WarrantyIcon" 
-                                                                                       ControlTemplate="{StaticResource WarrantyIconTemplate}" 
-                                                                                       WidthRequest="40" 
-                                                                                       HeightRequest="40" />
-                                                                        <ContentView x:Key="ContractIcon" 
-                                                                                   ControlTemplate="{StaticResource ContractIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                        <ContentView x:Key="InvoiceIcon" 
-                                                                                   ControlTemplate="{StaticResource InvoiceIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                        <ContentView x:Key="CertificateIcon" 
-                                                                                   ControlTemplate="{StaticResource CertificateIconTemplate}" 
-                                                                                   WidthRequest="40" 
-                                                                                   HeightRequest="40" />
-                                                                    </ResourceDictionary>
-                                                                </ContentView.Resources>
-                                                                <ContentView>
+                                                                           VerticalOptions="Center"
+                                                                           WidthRequest="40"
+                                                                           HeightRequest="40">
                                                                     <ContentView.Triggers>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Warranty">
-                                                                            <Setter Property="Content" Value="{StaticResource WarrantyIcon}" />
+                                                                        <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Warranty">
+                                                                            <Setter Property="ControlTemplate" Value="{StaticResource WarrantyIconTemplate}" />
                                                                         </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Contract">
-                                                                            <Setter Property="Content" Value="{StaticResource ContractIcon}" />
+                                                                        <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Contract">
+                                                                            <Setter Property="ControlTemplate" Value="{StaticResource ContractIconTemplate}" />
                                                                         </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Invoice">
-                                                                            <Setter Property="Content" Value="{StaticResource InvoiceIcon}" />
+                                                                        <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Invoice">
+                                                                            <Setter Property="ControlTemplate" Value="{StaticResource InvoiceIconTemplate}" />
                                                                         </DataTrigger>
-                                                                        <DataTrigger TargetType="ContentView" 
-                                                                                   Binding="{Binding DocumentType}" 
-                                                                                   Value="Certificate">
-                                                                            <Setter Property="Content" Value="{StaticResource CertificateIcon}" />
+                                                                        <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Certificate">
+                                                                            <Setter Property="ControlTemplate" Value="{StaticResource CertificateIconTemplate}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Custom">
+                                                                            <Setter Property="ControlTemplate" Value="{StaticResource TemplatedDocumentIconTemplate}" />
                                                                         </DataTrigger>
                                                                     </ContentView.Triggers>
                                                                 </ContentView>
-                                                            </ContentView>
                                                         </Grid>
                                                     </Border>
                                    
@@ -1097,7 +1036,7 @@
                                 </VerticalStackLayout>
 
                                 <!-- Empty view (shown when no expiring documents) -->
-                                <VerticalStackLayout Padding="40,80" Spacing="20" HorizontalOptions="Center"
+                                <VerticalStackLayout x:Name="ExpiringEmptyStack" Padding="40,80" Spacing="20" HorizontalOptions="Center"
                                                      IsVisible="{Binding HasExpiringDocuments, Converter={StaticResource InvertedBoolConverter}}">
                                     <Border WidthRequest="80" HeightRequest="80"
                                             StrokeThickness="3"
