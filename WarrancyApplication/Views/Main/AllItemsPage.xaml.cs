@@ -887,11 +887,16 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Status filter tap event handlers
     private void OnAllFilterTapped(object sender, TappedEventArgs e)
     {
-        // Clear all filters
+        // Clear all filters including More sheet filters
         _selectedStatusFilters.Clear();
         _selectedDocumentTypeFilters.Clear();
+        _moreSheetSortOption = 0;
+        _moreSheetDateFilter = null;
+        _sheetDateFrom       = null;
+        _sheetDateTo         = null;
         ApplyFilters();
         UpdateFilterButtons();
+        UpdateMoreFilterBadge();
     }
 
     private void OnActiveFilterTapped(object sender, TappedEventArgs e)
@@ -1094,7 +1099,55 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     }
 
     private void OnMoreFiltersTapped(object sender, TappedEventArgs e)
-        => MainThread.BeginInvokeOnMainThread(async () => await ShowMoreSheet());
+    {
+        if (DeviceInfo.Platform == DevicePlatform.Android)
+        {
+            MainThread.BeginInvokeOnMainThread(async () => await ShowMoreFiltersModal());
+        }
+        else
+        {
+            MainThread.BeginInvokeOnMainThread(async () => await ShowMoreSheet());
+        }
+    }
+
+    /// <summary>
+    /// Android-only: opens filters/sort as a modal page (AddDocumentModal pattern)
+    /// because the in-page overlay has rendering issues on Android.
+    /// </summary>
+    private async Task ShowMoreFiltersModal()
+    {
+        _suppressAppearingLoadCount++;
+
+        var modal = new Views.Shared.MoreFiltersModal(
+            _moreSheetSortOption,
+            _selectedStatusFilters,
+            _selectedDocumentTypeFilters,
+            _moreSheetDateFilter,
+            _sheetDateFrom,
+            _sheetDateTo);
+
+        await Navigation.PushModalAsync(modal);
+
+        // Wait for the modal to be dismissed (same polling pattern as AddDocumentModal)
+        while (Navigation.ModalStack.Contains(modal))
+        {
+            await Task.Delay(100);
+        }
+
+        if (modal.WasApplied)
+        {
+            _moreSheetSortOption          = modal.SortOption;
+            _selectedStatusFilters        = modal.StatusFilters;
+            _selectedDocumentTypeFilters  = modal.DocTypeFilters;
+            _moreSheetDateFilter          = modal.DateFilter;
+            _sheetDateFrom                = modal.DateFrom;
+            _sheetDateTo                  = modal.DateTo;
+
+            ApplyFilters();
+            UpdateFilterButtons();
+            UpdateMoreFilterBadge();
+        }
+    }
 
     // Document type filter tap event handlers
     private void OnWarrantyFilterTapped(object sender, TappedEventArgs e)
@@ -1744,8 +1797,11 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         ResetFilterButton(expiringFilter);
         ResetFilterButton(overdueFilter);
 
-        // "All" glows when nothing is selected
-        bool hasAnyFilters = _selectedStatusFilters.Count > 0 || _selectedDocumentTypeFilters.Count > 0;
+        // "All" glows only when nothing at all is selected (including More sheet filters)
+        bool hasAnyFilters = _selectedStatusFilters.Count > 0
+                          || _selectedDocumentTypeFilters.Count > 0
+                          || _moreSheetSortOption != 0
+                          || _moreSheetDateFilter != null;
         if (!hasAnyFilters)
         {
             SetActiveFilterButton(allFilter);
@@ -2948,11 +3004,47 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
               + (_moreSheetDateFilter != null ? 1 : 0)
               + (_selectedStatusFilters.Contains("Expired") ? 1 : 0); // Expired only in More sheet
 
-        var badge = FindByName("MoreFilterBadge") as Border;
-        var lbl   = FindByName("MoreFilterBadgeLabel") as Label;
-        if (badge == null || lbl == null) return;
-        badge.IsVisible = n > 0;
-        lbl.Text = n.ToString();
+        // Never show the yellow badge — style the button itself as active/inactive instead
+        if (FindByName("MoreFilterBadge") is Border badge)
+            badge.IsVisible = false;
+
+        var btn      = FindByName("MoreFiltersButton") as Border;
+        var btnLabel = FindByName("MoreFilterLabel")   as Label;
+        if (btn == null || btnLabel == null) return;
+
+        if (n > 0)
+        {
+            // Match SetActiveFilterButton: gradient background, no stroke, shadow, white bold text
+            var gradient = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint   = new Point(1, 0)
+            };
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#4838b8"), Offset = 0.0f });
+            gradient.GradientStops.Add(new GradientStop { Color = Color.FromArgb("#3d2fa0"), Offset = 1.0f });
+            btn.Background      = gradient;
+            btn.Stroke          = new SolidColorBrush(Colors.Transparent);
+            btn.StrokeThickness = 0;
+            btn.Shadow = new Shadow
+            {
+                Brush   = Color.FromArgb("#6366f1"),
+                Offset  = new Point(0, 3),
+                Radius  = 10,
+                Opacity = 0.35f
+            };
+            btnLabel.TextColor      = Colors.White;
+            btnLabel.FontAttributes = FontAttributes.Bold;
+        }
+        else
+        {
+            // Restore original "More" button inactive style
+            btn.Background      = new SolidColorBrush(Color.FromArgb("#18ffffff"));
+            btn.Stroke          = new SolidColorBrush(Color.FromArgb("#6366f1"));
+            btn.StrokeThickness = 2;
+            btn.Shadow          = null;
+            btnLabel.TextColor      = Color.FromArgb("#6366f1");
+            btnLabel.FontAttributes = FontAttributes.Bold;
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
