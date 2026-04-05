@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content;
+using Android.Media;
 using Firebase.Messaging;
 using System.Diagnostics;
 using WarrancyApplication.Services;
@@ -44,7 +45,7 @@ public class FirebaseMsgService : FirebaseMessagingService
         var title = message.GetNotification()?.Title ?? "Warrancy";
         var body = message.GetNotification()?.Body ?? "";
 
-        Debug.WriteLine($"[FCM] Message received — title: {title}, body: {body}");
+        Debug.WriteLine($"[FCM] Message received ï¿½ title: {title}, body: {body}");
 
         ShowLocalNotification(title, body, message.Data);
     }
@@ -64,6 +65,12 @@ public class FirebaseMsgService : FirebaseMessagingService
             {
                 Description = "Notifications from Warrancy about expiring documents"
             };
+            channel.EnableVibration(true);
+            channel.SetSound(global::Android.Provider.Settings.System.DefaultNotificationUri,
+                new AudioAttributes.Builder()
+                    .SetUsage(AudioUsageKind.Notification)!
+                    .SetContentType(AudioContentType.Sonification)!
+                    .Build());
             notificationManager.CreateNotificationChannel(channel);
         }
 
@@ -85,6 +92,7 @@ public class FirebaseMsgService : FirebaseMessagingService
             .SetSmallIcon(Resource.Mipmap.appicon)
             .SetAutoCancel(true)
             .SetContentIntent(pendingIntent)
+            .SetDefaults(NotificationDefaults.Sound | NotificationDefaults.Vibrate)
             .Build();
 
         notificationManager.Notify(new Random().Next(int.MinValue, int.MaxValue), notification);

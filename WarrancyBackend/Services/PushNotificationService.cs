@@ -1,30 +1,32 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading.Tasks;
 using Microsoft.Azure.NotificationHubs;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace WarrancyBackend.Services
 {
     public class PushNotificationService : IPushNotificationService
     {
         private readonly NotificationHubClient _hubClient;
+        private readonly ILogger<PushNotificationService> _logger;
 
-        public PushNotificationService(IConfiguration configuration)
+        public PushNotificationService(IConfiguration configuration, ILogger<PushNotificationService> logger)
         {
+            _logger = logger;
             var connectionString = configuration["AzureNotificationHub:ConnectionString"];
             var hubName = configuration["AzureNotificationHub:HubName"];
 
             if (string.IsNullOrEmpty(connectionString) || string.IsNullOrEmpty(hubName))
             {
-                Debug.WriteLine("[PushService] WARNING: Azure Notification Hub is not configured. Push notifications will be disabled.");
+                _logger.LogWarning("[PushService] Azure Notification Hub is not configured. Push notifications will be disabled.");
                 _hubClient = null!;
             }
             else
             {
                 _hubClient = NotificationHubClient.CreateClientFromConnectionString(connectionString, hubName);
-                Debug.WriteLine($"[PushService] Initialized with hub: {hubName}");
+                _logger.LogInformation("[PushService] Initialized with hub: {HubName}", hubName);
             }
         }
 
@@ -32,16 +34,14 @@ namespace WarrancyBackend.Services
         {
             if (_hubClient == null)
             {
-                Debug.WriteLine("[PushService] Hub not configured — skipping device registration.");
+                _logger.LogWarning("[PushService] Hub not configured - skipping device registration.");
                 return;
             }
 
             var tag = $"userId:{userId}";
-            var tags = new HashSet<string> { tag };
 
             try
             {
-                // Use an installation-based approach (recommended by Azure NH)
                 var installation = new Installation
                 {
                     InstallationId = $"{userId}-{platform}",
@@ -57,7 +57,7 @@ namespace WarrancyBackend.Services
                         installation.Platform = NotificationPlatform.FcmV1;
                         installation.Templates["default"] = new InstallationTemplate
                         {
-                            Body = "{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}"
+                            Body = "{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\",\"sound\":\"default\"},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}"
                         };
                         break;
 
@@ -89,16 +89,18 @@ namespace WarrancyBackend.Services
                         break;
 
                     default:
-                        Debug.WriteLine($"[PushService] Unknown platform: {platform}");
+                        _logger.LogWarning("[PushService] Unknown platform: {Platform}", platform);
                         return;
                 }
 
                 await _hubClient.CreateOrUpdateInstallationAsync(installation);
-                Debug.WriteLine($"[PushService] Device registered for user {userId} on {platform}");
+                _logger.LogInformation("[PushService] Device registered for user {UserId} on {Platform} (installationId: {InstallationId})",
+                    userId, platform, installation.InstallationId);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[PushService] Error registering device: {ex.Message}");
+                _logger.LogError(ex, "[PushService] Error registering device for user {UserId} on {Platform}", userId, platform);
+                throw;
             }
         }
 
@@ -106,7 +108,7 @@ namespace WarrancyBackend.Services
         {
             if (_hubClient == null)
             {
-                Debug.WriteLine("[PushService] Hub not configured — skipping push send.");
+                _logger.LogWarning("[PushService] Hub not configured - skipping push send.");
                 return;
             }
 
@@ -123,11 +125,12 @@ namespace WarrancyBackend.Services
                 };
 
                 var outcome = await _hubClient.SendTemplateNotificationAsync(properties, tag);
-                Debug.WriteLine($"[PushService] Push sent to user {userId}: {title} (TrackingId: {outcome.TrackingId})");
+                _logger.LogInformation("[PushService] Push sent to user {UserId}: {Title} (TrackingId: {TrackingId})",
+                    userId, title, outcome.TrackingId);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[PushService] Error sending push to user {userId}: {ex.Message}");
+                _logger.LogError(ex, "[PushService] Error sending push to user {UserId}", userId);
             }
         }
 
@@ -135,30 +138,29 @@ namespace WarrancyBackend.Services
         {
             if (_hubClient == null)
             {
-                Debug.WriteLine("[PushService] Hub not configured — skipping device unregistration.");
+                _logger.LogWarning("[PushService] Hub not configured - skipping device unregistration.");
                 return;
             }
 
             try
             {
-                // Remove installations for all platforms
                 foreach (var platform in new[] { "fcm", "apns", "wns" })
                 {
                     var installationId = $"{userId}-{platform}";
                     try
                     {
                         await _hubClient.DeleteInstallationAsync(installationId);
-                        Debug.WriteLine($"[PushService] Unregistered {platform} device for user {userId}");
+                        _logger.LogInformation("[PushService] Unregistered {Platform} device for user {UserId}", platform, userId);
                     }
                     catch (Exception)
                     {
-                        // Installation may not exist for all platforms — that's fine
+                        // Installation may not exist for all platforms - that's fine
                     }
                 }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[PushService] Error unregistering devices for user {userId}: {ex.Message}");
+                _logger.LogError(ex, "[PushService] Error unregistering devices for user {UserId}", userId);
             }
         }
     }
