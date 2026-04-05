@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.MoreFiltersModal"
+             BackgroundColor="Transparent">
+
+    <!-- Semi-transparent overlay -->
+    <Grid BackgroundColor="#DD000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+
+        <!-- Modal Content with entrance animation and swipe gesture -->
+        <Border x:Name="ModalBorder"
+                VerticalOptions="End"
+                HorizontalOptions="Fill"
+                StrokeShape="RoundRectangle 28,28,0,0"
+                StrokeThickness="1"
+                Stroke="#3d2070"
+                MaximumHeightRequest="620"
+                Padding="0">
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnPanUpdated" />
+            </Border.GestureRecognizers>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1a1040" Offset="0.0" />
+                    <GradientStop Color="#110b2d" Offset="0.5" />
+                    <GradientStop Color="#0c0820" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,-8" Radius="32" Opacity="0.6" />
+            </Border.Shadow>
+
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
+
+                <!-- ── Header ── -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="10" Padding="20,20,16,12">
+
+                    <!-- Drag indicator -->
+                    <Image Grid.Column="0" Grid.ColumnSpan="3"
+                           Source="drag_handle.png"
+                           WidthRequest="36"
+                           HeightRequest="36"
+                           Aspect="AspectFit"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Start"
+                           Margin="0,-14,0,0" />
+
+                    <!-- Title -->
+                    <VerticalStackLayout Grid.Column="0" Grid.ColumnSpan="2"
+                                        Spacing="1" VerticalOptions="Center"
+                                        Margin="0,8,0,0">
+                        <Label x:Name="FilterSortTitleLabel" Text="Filter &amp; Sort"
+                               FontSize="20" FontAttributes="Bold" TextColor="#c4b5fd">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label x:Name="FilterSortSubLabel" Text="Mix and match to find what you need"
+                               FontSize="12" TextColor="#64748b" />
+                    </VerticalStackLayout>
+
+                    <!-- Clear All -->
+                    <Border Grid.Column="2"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1" Stroke="#3d2a6b"
+                            Padding="12,7"
+                            BackgroundColor="#10ffffff"
+                            VerticalOptions="Center"
+                            Margin="0,8,0,0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnClearAllTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="FilterClearAllLabel" Text="Clear All" FontSize="12" TextColor="#94a3b8" />
+                    </Border>
+                </Grid>
+
+                <!-- ── Scrollable content ── -->
+                <ScrollView Grid.Row="1" Padding="20,0,20,0">
+                    <VerticalStackLayout Spacing="22" Padding="0,4,0,8">
+
+                        <!-- ─────────── Sort By ─────────── -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Sort By" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="SortNewestChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortNewestTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Newest First" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="SortOldestChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortOldestTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Oldest First" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="SortAZChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortAZTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="A → Z" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="SortZAChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortZATapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Z → A" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="SortExpirySoonChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortExpirySoonTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Expiry Soonest" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="SortExpiryLatestChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnSortExpiryLatestTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Expiry Latest" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Purple gradient divider -->
+                        <Grid HeightRequest="1" Margin="8,0">
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0.0" />
+                                    <GradientStop Color="#4c1d95" Offset="0.2" />
+                                    <GradientStop Color="#6d28d9" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="0.8" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                        </Grid>
+
+                        <!-- ─────────── Status ─────────── -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Status" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="StatusAllChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStatusAllTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="All" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="StatusActiveChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStatusActiveTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Active" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="StatusExpiringChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStatusExpiringTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Expiring" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="StatusOverdueChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStatusOverdueTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Overdue" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="StatusExpiredChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnStatusExpiredTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Expired" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Purple gradient divider -->
+                        <Grid HeightRequest="1" Margin="8,0">
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0.0" />
+                                    <GradientStop Color="#4c1d95" Offset="0.2" />
+                                    <GradientStop Color="#6d28d9" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="0.8" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                        </Grid>
+
+                        <!-- ─────────── Document Type ─────────── -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Document Type" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="TypeWarrantyChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeWarrantyTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Warranties" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="TypeContractChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeContractTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Contracts" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="TypeInvoiceChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeInvoiceTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Invoices" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border x:Name="TypeCertificateChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeCertificateTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Certificates" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="TypeTemplateChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeTemplateTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Templates" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                    <Border x:Name="TypeOtherChip"
+                                            StrokeShape="RoundRectangle 16"
+                                            Stroke="#25ffffff" StrokeThickness="1"
+                                            Padding="14,8" BackgroundColor="#10ffffff">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTypeOtherTapped" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Other" FontSize="12" TextColor="#94a3b8" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Purple gradient divider -->
+                        <Grid HeightRequest="1" Margin="8,0">
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0.0" />
+                                    <GradientStop Color="#4c1d95" Offset="0.2" />
+                                    <GradientStop Color="#6d28d9" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="0.8" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                        </Grid>
+
+                        <!-- ─────────── Date Range ─────────── -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Expiry Date Range" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Border x:Name="DateWeekChip"
+                                        StrokeShape="RoundRectangle 16"
+                                        Stroke="#25ffffff" StrokeThickness="1"
+                                        Padding="14,8" BackgroundColor="#10ffffff">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDateWeekTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="This Week" FontSize="12" TextColor="#94a3b8" />
+                                </Border>
+                                <Border x:Name="DateMonthChip"
+                                        StrokeShape="RoundRectangle 16"
+                                        Stroke="#25ffffff" StrokeThickness="1"
+                                        Padding="14,8" BackgroundColor="#10ffffff">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDateMonthTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="This Month" FontSize="12" TextColor="#94a3b8" />
+                                </Border>
+                                <Border x:Name="DateYearChip"
+                                        StrokeShape="RoundRectangle 16"
+                                        Stroke="#25ffffff" StrokeThickness="1"
+                                        Padding="14,8" BackgroundColor="#10ffffff">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDateYearTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="This Year" FontSize="12" TextColor="#94a3b8" />
+                                </Border>
+                                <Border x:Name="DateCustomChip"
+                                        StrokeShape="RoundRectangle 16"
+                                        Stroke="#25ffffff" StrokeThickness="1"
+                                        Padding="14,8" BackgroundColor="#10ffffff">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDateCustomTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="Custom" FontSize="12" TextColor="#94a3b8" />
+                                </Border>
+                            </HorizontalStackLayout>
+
+                            <!-- Custom date pickers -->
+                            <Grid x:Name="CustomDateGrid"
+                                  IsVisible="False"
+                                  ColumnDefinitions="*,*"
+                                  ColumnSpacing="12"
+                                  Margin="0,4,0,0">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="From" FontSize="11" TextColor="#64748b" />
+                                    <Border StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="1" Stroke="#3d2a6b"
+                                            Padding="12,6" BackgroundColor="#0a0e1a">
+                                        <DatePicker x:Name="FromDatePicker"
+                                                    TextColor="#e0e7ff"
+                                                    BackgroundColor="Transparent"
+                                                    Format="dd.MM.yyyy" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="To" FontSize="11" TextColor="#64748b" />
+                                    <Border StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="1" Stroke="#3d2a6b"
+                                            Padding="12,6" BackgroundColor="#0a0e1a">
+                                        <DatePicker x:Name="ToDatePicker"
+                                                    TextColor="#e0e7ff"
+                                                    BackgroundColor="Transparent"
+                                                    Format="dd.MM.yyyy" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- ── Apply button ── -->
+                <Border Grid.Row="2"
+                        StrokeShape="RoundRectangle 100"
+                        StrokeThickness="1.5"
+                        Margin="20,12,20,24" HeightRequest="54">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                            <GradientStop Color="#1e1a3a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnApplyTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Apply Filters"
+                           FontSize="15" FontAttributes="Bold"
+                           TextColor="#a5b4fc"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

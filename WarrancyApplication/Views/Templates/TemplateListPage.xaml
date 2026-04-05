@@ -217,8 +217,8 @@
                                 <Border StrokeShape="RoundRectangle 22"
                                         StrokeThickness="1"
                                         Stroke="#30c9a84c"
-                                        Padding="10,6"
-                                        HeightRequest="40">
+                                        Padding="18,0"
+                                        HeightRequest="48">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                             <GradientStop Color="#A012091f" Offset="0.0" />
@@ -231,6 +231,7 @@
                                            PlaceholderColor="#7a6d50"
                                            TextColor="#c9a84c"
                                            HorizontalOptions="FillAndExpand"
+                                           VerticalOptions="Center"
                                            FontSize="14"
                                            TextChanged="OnSearchTextChanged" />
                                 </Border>
@@ -245,12 +246,13 @@
                          x:Name="RefreshView"
                          IsRefreshing="{Binding IsRefreshing}"
                          Refreshing="OnRefreshing"
-                         RefreshColor="#a78bfa">
+                         RefreshColor="#a78bfa"
+                         Margin="20,0,20,0">
                 <CollectionView x:Name="TemplatesCollectionView"
                                 ItemsSource="{Binding FilteredTemplates}"
                                 BackgroundColor="Transparent"
                                 SelectionMode="None"
-                                Margin="16,0,16,0">
+                                Margin="0">
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout Orientation="Vertical" ItemSpacing="14" />
                     </CollectionView.ItemsLayout>
