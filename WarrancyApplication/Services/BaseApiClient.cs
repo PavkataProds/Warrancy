@@ -22,12 +22,12 @@ public abstract class BaseApiClient
     #elif WINDOWS
         protected readonly string _baseUrl = "https://localhost:7292"; // Windows local development
     #elif IOS || MACCATALYST
-        protected readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Mac: always use Azure
+        protected readonly string _baseUrl = "https://api.warrancy.com"; // Mac: always use Azure
     #else
         protected readonly string _baseUrl = "https://localhost:7292"; // Default for other platforms
     #endif
 #else
-    protected readonly string _baseUrl = "https://warrancy-axd6evfde0hmh9he.italynorth-01.azurewebsites.net"; // Azure production URL
+    protected readonly string _baseUrl = "https://api.warrancy.com"; // Production URL
 #endif
 
     protected BaseApiClient()
