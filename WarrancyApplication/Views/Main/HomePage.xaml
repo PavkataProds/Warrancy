@@ -713,14 +713,11 @@
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                                 <!-- Recent History Tab -->
                                 <Border Grid.Column="0"
-                                        BackgroundColor="Transparent"
-                                        StrokeThickness="0"
+                                        BackgroundColor="{Binding HistoryTabBackground}"
+                                        Stroke="#30ffffff"
+                                        StrokeThickness="{Binding HistoryTabStrokeThickness}"
                                         StrokeShape="RoundRectangle 14">
-                                    <Border.Shadow>
-                                        <Shadow Brush="#7c3aed" Offset="0,2" Radius="12" Opacity="0.2" />
-                                    </Border.Shadow>
                                     <Grid>
-                                        <BoxView x:Name="HistorySelectedPill" Color="#35295e" CornerRadius="14" IsVisible="{Binding IsHistoryTabSelected}" InputTransparent="True" />
                                         <Grid Padding="14,12" BackgroundColor="Transparent">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnHistoryTabClicked" />
@@ -743,14 +740,11 @@
                                 
                                 <!-- Expiring Soon Tab -->
                                 <Border Grid.Column="1"
-                                        BackgroundColor="Transparent"
-                                        StrokeThickness="0"
+                                        BackgroundColor="{Binding ExpiringTabBackground}"
+                                        Stroke="#30ffffff"
+                                        StrokeThickness="{Binding ExpiringTabStrokeThickness}"
                                         StrokeShape="RoundRectangle 14">
-                                    <Border.Shadow>
-                                        <Shadow Brush="#7c3aed" Offset="0,2" Radius="12" Opacity="0.2" />
-                                    </Border.Shadow>
                                     <Grid>
-                                        <BoxView x:Name="ExpiringSelectedPill" Color="#35295e" CornerRadius="14" IsVisible="{Binding IsExpiringTabSelected}" InputTransparent="True" />
                                         <Grid Padding="14,12" BackgroundColor="Transparent">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnExpiringTabClicked" />

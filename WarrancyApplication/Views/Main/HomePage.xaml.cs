@@ -75,12 +75,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private Color _expiringTabTextColor = Color.FromArgb("#7c3aed");
     private Color _historyIconBackground = Color.FromArgb("#7c3aed");
     private Color _expiringIconBackground = Colors.Transparent;
-
-    // Cached pill references for imperative visibility control
-    private BoxView? _historyPill;
-    private BoxView? _expiringPill;
-    private BoxView HistoryPill => _historyPill ??= (BoxView)FindByName("HistorySelectedPill");
-    private BoxView ExpiringPill => _expiringPill ??= (BoxView)FindByName("ExpiringSelectedPill");
+    private double _historyTabStrokeThickness = 1;
+    private double _expiringTabStrokeThickness = 0;
 
     // Refresh state
     private bool _isRefreshing;
@@ -218,6 +214,18 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         get => _expiringIconBackground;
         set => SetProperty(ref _expiringIconBackground, value);
+    }
+
+    public double HistoryTabStrokeThickness
+    {
+        get => _historyTabStrokeThickness;
+        set => SetProperty(ref _historyTabStrokeThickness, value);
+    }
+
+    public double ExpiringTabStrokeThickness
+    {
+        get => _expiringTabStrokeThickness;
+        set => SetProperty(ref _expiringTabStrokeThickness, value);
     }
 
     public ObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
@@ -1131,8 +1139,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringTabTextColor = Color.FromArgb("#7c3aed");
         HistoryIconBackground = Color.FromArgb("#7c3aed");
         ExpiringIconBackground = Colors.Transparent;
-        HistoryPill.IsVisible = true;
-        ExpiringPill.IsVisible = false;
+        HistoryTabStrokeThickness = 1;
+        ExpiringTabStrokeThickness = 0;
     }
 
     private void OnExpiringTabClicked(object sender, EventArgs e)
@@ -1145,8 +1153,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringTabTextColor = Color.FromArgb("#f0e6ff");
         HistoryIconBackground = Colors.Transparent;
         ExpiringIconBackground = Color.FromArgb("#7c3aed");
-        HistoryPill.IsVisible = false;
-        ExpiringPill.IsVisible = true;
+        HistoryTabStrokeThickness = 0;
+        ExpiringTabStrokeThickness = 1;
 #if ANDROID
         // Delay until after Android has completed the GONE→VISIBLE layout pass on ExpiringContentStack,
         // then reload items so BindableLayout measures them with the correct parent dimensions.
