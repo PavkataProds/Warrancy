@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using WarrancyBackend.Services;
 
 namespace WarrancyBackend.Controllers
@@ -13,35 +14,49 @@ namespace WarrancyBackend.Controllers
     public class PushController : ControllerBase
     {
         private readonly IPushNotificationService _pushService;
+        private readonly ILogger<PushController> _logger;
 
-        public PushController(IPushNotificationService pushService)
+        public PushController(IPushNotificationService pushService, ILogger<PushController> logger)
         {
             _pushService = pushService;
+            _logger = logger;
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> RegisterDevice([FromBody] DeviceRegistrationRequest request)
         {
-            Debug.WriteLine($"[Backend] POST /api/push/register — platform: {request.Platform}");
+            _logger.LogInformation("[PushController] POST /api/push/register - platform: {Platform}, userId: {UserId}, tokenLength: {TokenLength}",
+                request.Platform, request.UserId, request.PushToken?.Length ?? 0);
 
             if (string.IsNullOrWhiteSpace(request.Platform) || string.IsNullOrWhiteSpace(request.PushToken))
             {
+                _logger.LogWarning("[PushController] Bad request: missing platform or token");
                 return BadRequest(new { error = "Platform and PushToken are required." });
             }
 
             if (request.UserId == Guid.Empty)
             {
+                _logger.LogWarning("[PushController] Bad request: empty userId");
                 return BadRequest(new { error = "UserId is required." });
             }
 
-            await _pushService.RegisterDeviceAsync(request.UserId, request.Platform, request.PushToken);
-            return Ok(new { message = "Device registered successfully." });
+            try
+            {
+                await _pushService.RegisterDeviceAsync(request.UserId, request.Platform, request.PushToken);
+                _logger.LogInformation("[PushController] Device registered successfully for user {UserId} on {Platform}", request.UserId, request.Platform);
+                return Ok(new { message = "Device registered successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[PushController] Failed to register device for user {UserId}", request.UserId);
+                return StatusCode(500, new { error = "Failed to register device.", detail = ex.Message });
+            }
         }
 
         [HttpDelete("unregister")]
         public async Task<IActionResult> UnregisterDevice([FromQuery] Guid userId)
         {
-            Debug.WriteLine($"[Backend] DELETE /api/push/unregister — userId: {userId}");
+            _logger.LogInformation("[PushController] DELETE /api/push/unregister - userId: {UserId}", userId);
 
             if (userId == Guid.Empty)
             {
@@ -62,7 +77,7 @@ namespace WarrancyBackend.Controllers
             if (userId == Guid.Empty)
                 return BadRequest(new { error = "userId query parameter is required." });
 
-            Debug.WriteLine($"[Backend] POST /api/push/test -> sending test push to user {userId}");
+            _logger.LogInformation("[PushController] POST /api/push/test -> sending test push to user {UserId}", userId);
 
             await _pushService.SendPushAsync(
                 userId,

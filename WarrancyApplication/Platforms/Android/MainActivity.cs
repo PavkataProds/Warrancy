@@ -1,9 +1,11 @@
 ﻿using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Gms.Tasks;
 using Android.OS;
 using AndroidX.Core.App;
 using AndroidX.Core.Content;
+using Firebase.Messaging;
 using Microsoft.Identity.Client;
 using WarrancyApplication.Services;
 using Debug = System.Diagnostics.Debug;
@@ -27,6 +29,17 @@ namespace WarrancyApplication
 
             // Create the notification channel early so the system is ready
             CreateNotificationChannel();
+
+            // Explicitly fetch the FCM token on every app start.
+            // OnNewToken() only fires on first install or token rotation,
+            // so we must also proactively fetch it here.
+            FetchFcmToken();
+        }
+
+        private void FetchFcmToken()
+        {
+            FirebaseMessaging.Instance.GetToken()
+                .AddOnCompleteListener(new TokenCompleteListener());
         }
 
         private void RequestNotificationPermission()
@@ -89,6 +102,36 @@ namespace WarrancyApplication
 
             // Pass the activity result to MSAL
             AuthenticationContinuationHelper.SetAuthenticationContinuationEventArgs(requestCode, resultCode, data);
+        }
+    }
+
+    /// <summary>
+    /// Listener that receives the FCM token from FirebaseMessaging.Instance.GetToken().
+    /// </summary>
+    internal class TokenCompleteListener : Java.Lang.Object, IOnCompleteListener
+    {
+        public void OnComplete(Android.Gms.Tasks.Task task)
+        {
+            if (!task.IsSuccessful || task.Result == null)
+            {
+                Debug.WriteLine($"[FCM] GetToken() failed: {task.Exception?.Message}");
+                return;
+            }
+
+            var token = task.Result.ToString();
+            Debug.WriteLine($"[FCM] Token fetched on startup: {token[..Math.Min(20, token.Length)]}...");
+
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                try
+                {
+                    await PushRegistrationService.Instance.RegisterTokenAsync("fcm", token);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[FCM] Error registering token on startup: {ex.Message}");
+                }
+            });
         }
     }
 }
