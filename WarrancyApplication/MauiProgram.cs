@@ -22,7 +22,7 @@ namespace WarrancyApplication
                     // Replace the default TabbedRenderer with our custom one that
                     // fixes iOS 18+ tab bar text label displacement.
                     handlers.AddHandler<TabbedPage, WarrancyApplication.Platforms.iOS.CustomTabbedRenderer>();
-                    
+
                     // Remove native iOS Entry border/underline
                     Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
                     {
@@ -41,6 +41,37 @@ namespace WarrancyApplication
                     {
                         handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
                         handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                    });
+#endif
+#if ANDROID
+                    // Remove the Material Design bottom underline from all text-input controls.
+                    // BackgroundTintList drives the bottom-line colour on AppCompatEditText;
+                    // setting it to Transparent removes the line without affecting the text.
+                    Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+                    {
+                        handler.PlatformView.BackgroundTintList =
+                            Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                    });
+
+                    Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+                    {
+                        handler.PlatformView.BackgroundTintList =
+                            Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                    });
+
+                    // Picker renders as an AppCompatEditText on Android and inherits the same
+                    // tinted bottom line — remove it for Category, Status, Currency, Type, etc.
+                    Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+                    {
+                        handler.PlatformView.BackgroundTintList =
+                            Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                    });
+
+                    // DatePicker (Start Date, End Date, etc.) has the same native treatment.
+                    Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+                    {
+                        handler.PlatformView.BackgroundTintList =
+                            Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
                     });
 #endif
                 });

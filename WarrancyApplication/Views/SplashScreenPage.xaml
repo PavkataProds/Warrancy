@@ -130,42 +130,40 @@
             <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                 <HorizontalStackLayout x:Name="AppNameContainer"
                                        HorizontalOptions="Center"
-                                       TranslationY="20">
-                    <!-- All letters same size; colors evenly stepped across a single purple ramp -->
-                    <Label x:Name="Letter0" Text="W" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#c4b5fd" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.7" Radius="16" Offset="0,2" /></Label.Shadow>
+                                       Spacing="0">
+                    <Label x:Name="Letter0" Text="W" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#c4b5fd" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.7" Radius="14" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter1" Text="a" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#bba3fc" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.6" Radius="14" Offset="0,2" /></Label.Shadow>
+                    <Label x:Name="Letter1" Text="a" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#bba3fc" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#a78bfa" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter2" Text="r" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#b191fb" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="14" Offset="0,2" /></Label.Shadow>
+                    <Label x:Name="Letter2" Text="r" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#b191fb" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter3" Text="r" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#a87efa" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="14" Offset="0,2" /></Label.Shadow>
+                    <Label x:Name="Letter3" Text="r" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#a87efa" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#9b6df4" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter4" Text="a" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9f6bf9" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#8b5cf6" Opacity="0.6" Radius="14" Offset="0,2" /></Label.Shadow>
-                    </Label>
-                    <Label x:Name="Letter5" Text="n" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9459f8" Opacity="0" Scale="0.5">
+                    <Label x:Name="Letter4" Text="a" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9f6bf9" Opacity="0">
                         <Label.Shadow><Shadow Brush="#8b5cf6" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter6" Text="c" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#8b49f6" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
+                    <Label x:Name="Letter5" Text="n" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#9459f8" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#8b5cf6" Opacity="0.6" Radius="12" Offset="0,2" /></Label.Shadow>
                     </Label>
-                    <Label x:Name="Letter7" Text="y" FontSize="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#7c3aed" Opacity="0" Scale="0.5">
-                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="14" Offset="0,2" /></Label.Shadow>
+                    <Label x:Name="Letter6" Text="c" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#8b49f6" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="10" Offset="0,2" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="Letter7" Text="y" FontSize="42" FontFamily="OpenSansSemibold" FontAttributes="Bold" TextColor="#7c3aed" Opacity="0">
+                        <Label.Shadow><Shadow Brush="#7c3aed" Opacity="0.6" Radius="10" Offset="0,2" /></Label.Shadow>
                     </Label>
                 </HorizontalStackLayout>
 
                 <Label x:Name="AppTagline"
                        Text="Protect What Matters"
-                       FontSize="15"
+                       FontSize="16"
                        TextColor="#a78bfa"
                        HorizontalOptions="Center"
-                       TranslationY="20"
                        Opacity="0"
-                       CharacterSpacing="2" />
+                       CharacterSpacing="1.5" />
             </VerticalStackLayout>
 
             <!-- Loading Indicator - Three pulsing dots -->

@@ -3,11 +3,13 @@ using WarrancyApplication.Models.Types;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Globalization;
 using Microsoft.Maui.Graphics;
 using System.Windows.Input;
 using System.Diagnostics;
 using WarrancyApplication.Services;
 using WarrancyApplication.Views.Add;
+using WarrancyApplication.Helpers;
 
 namespace WarrancyApplication.Views.Main;
 
@@ -21,6 +23,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private UIKit.UIAlertController? _scanningAlert;
 #endif
     private Guid _userId = Guid.Parse("789e4567-e89b-12d3-a456-426614174000");
+    private static readonly HttpClient _imageClient = new HttpClient();
 
     private bool _isOutageVisible;
     private string _outageTitle = string.Empty;
@@ -72,6 +75,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private Color _expiringTabTextColor = Color.FromArgb("#7c3aed");
     private Color _historyIconBackground = Color.FromArgb("#7c3aed");
     private Color _expiringIconBackground = Colors.Transparent;
+
+    // Cached pill references for imperative visibility control
+    private BoxView? _historyPill;
+    private BoxView? _expiringPill;
+    private BoxView HistoryPill => _historyPill ??= (BoxView)FindByName("HistorySelectedPill");
+    private BoxView ExpiringPill => _expiringPill ??= (BoxView)FindByName("ExpiringSelectedPill");
 
     // Refresh state
     private bool _isRefreshing;
@@ -514,10 +523,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 try { await UpdateStatisticsAsync(); }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics error: {ex.Message}"); }
 
-                try { LoadRecentDocuments(); }
+                try { await LoadRecentDocuments(); }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadRecentDocuments error: {ex.Message}"); }
 
-                try { LoadExpiringDocuments(); }
+                try { await LoadExpiringDocuments(); }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadExpiringDocuments error: {ex.Message}"); }
 
                 SetOutageState(ConnectivityStatusHelper.OutageKind.None);
@@ -540,6 +549,26 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                     // outage banner already covers it; no extra alert needed
                 });
             }
+        }
+    }
+
+    /// <summary>
+    /// Resolves a blob URL to a SAS URL, downloads the image bytes, and sets the ImageSource
+    /// on the main thread. Fire-and-forget safe — exceptions are swallowed and logged.
+    /// </summary>
+    private static async Task LoadAndSetImageAsync(string imageUrl, Action<ImageSource> setSource)
+    {
+        try
+        {
+            var sasUrl = await ImageUrlResolver.ResolveAsync(imageUrl);
+            var bytes = await _imageClient.GetByteArrayAsync(sasUrl);
+            var captured = bytes;
+            var source = ImageSource.FromStream(() => new MemoryStream(captured));
+            MainThread.BeginInvokeOnMainThread(() => setSource(source));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Image load failed for {imageUrl}: {ex.Message}");
         }
     }
 
@@ -574,10 +603,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         try { await UpdateStatisticsAsync(); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] UpdateStatistics error: {ex.Message}"); }
 
-        try { LoadRecentDocuments(); }
+        try { await LoadRecentDocuments(); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadRecentDocuments error: {ex.Message}"); }
 
-        try { LoadExpiringDocuments(); }
+        try { await LoadExpiringDocuments(); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[HomePage] LoadExpiringDocuments error: {ex.Message}"); }
     }
 
@@ -736,7 +765,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void LoadRecentDocuments()
+    private Task LoadRecentDocuments()
     {
         RecentDocuments.Clear();
         var recentItems = new List<DocumentItem>();
@@ -845,66 +874,173 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Title = templatedDoc.Title,
                 Subtitle = _loc.Get("Home_CustomType", templatedDoc.TemplateName),
                 Date = GetTimeAgo(templatedDoc.CreatedAt),
-                ImageUrl = null,
+                ImageUrl = GetTemplatedDocImageUrl(templatedDoc),
                 DocumentType = "TemplatedDocument",
                 Status = "Active"
             });
         }
 
-        // Add sorted by date
-        foreach (var item in recentItems.OrderByDescending(i => i.Date).Take(10))
-        {
+        // Add items to collection immediately so the list renders without delay
+        var sorted = recentItems.OrderByDescending(i => i.Date).Take(10).ToList();
+        foreach (var item in sorted)
             RecentDocuments.Add(item);
-        }
+
+        return Task.CompletedTask;
     }
 
-    private void LoadExpiringDocuments()
+    private Task LoadExpiringDocuments()
     {
         ExpiringDocuments.Clear();
         var now = DateTime.Now;
         var thirtyDaysFromNow = now.AddDays(30);
 
-        // Expiring warranties
-        var expiringWarranties = _warranties
-            .Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow)
-            .OrderBy(w => w.ExpirationDate)
-            .Select(w => {
-                var daysLeft = (w.ExpirationDate - now).Days;
-                return new ExpiringDocumentItem
-                {
-                    Icon = "???",
-                    Title = w.ProductName,
-                    Subtitle = _loc.Get("Home_ExpiresOn", w.ExpirationDate.ToString("dd.MM.yyyy")),
-                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
-                    ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
-                    DocumentType = "Warranty",
-                    Status = daysLeft <= 7 ? "Expiring" : "Active"
-                };
-            });
+        var all = new List<(DateTime expiry, ExpiringDocumentItem item)>();
 
-        // Expiring contracts
-        var expiringContracts = _contracts
-            .Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow)
-            .OrderBy(c => c.EndDate)
-            .Select(c => {
-                var daysLeft = (c.EndDate - now).Days;
-                return new ExpiringDocumentItem
-                {
-                    Icon = "??",
-                    Title = c.ContractNumber,
-                    Subtitle = _loc.Get("Home_ExpiresOn", c.EndDate.ToString("dd.MM.yyyy")),
-                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
-                    ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
-                    DocumentType = "Contract",
-                    Status = daysLeft <= 7 ? "Expiring" : "Active"
-                };
-            });
-
-        foreach (var item in expiringWarranties.Concat(expiringContracts).Take(10))
+        // Warranties
+        foreach (var w in _warranties.Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow))
         {
-            ExpiringDocuments.Add(item);
+            var daysLeft = (w.ExpirationDate - now).Days;
+            all.Add((w.ExpirationDate, new ExpiringDocumentItem
+            {
+                Title = w.ProductName,
+                Subtitle = _loc.Get("Home_ExpiresOn", w.ExpirationDate.ToString("dd.MM.yyyy")),
+                DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Warranty",
+                Status = daysLeft <= 7 ? "Expiring" : "Active"
+            }));
         }
+
+        // Contracts
+        foreach (var c in _contracts.Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow))
+        {
+            var daysLeft = (c.EndDate - now).Days;
+            all.Add((c.EndDate, new ExpiringDocumentItem
+            {
+                Title = c.ContractNumber,
+                Subtitle = _loc.Get("Home_ExpiresOn", c.EndDate.ToString("dd.MM.yyyy")),
+                DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Contract",
+                Status = daysLeft <= 7 ? "Expiring" : "Active"
+            }));
+        }
+
+        // Certificates
+        foreach (var cert in _certificates.Where(cert => cert.ExpirationDate > now && cert.ExpirationDate <= thirtyDaysFromNow))
+        {
+            var daysLeft = (cert.ExpirationDate - now).Days;
+            all.Add((cert.ExpirationDate, new ExpiringDocumentItem
+            {
+                Title = cert.Title,
+                Subtitle = _loc.Get("Home_ExpiresOn", cert.ExpirationDate.ToString("dd.MM.yyyy")),
+                DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                ImageUrl = cert.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Certificate",
+                Status = daysLeft <= 7 ? "Expiring" : "Active"
+            }));
+        }
+
+        // Invoices (unpaid, overdue within window)
+        foreach (var inv in _invoices.Where(inv =>
+            !string.Equals(inv.Status, "Paid", StringComparison.OrdinalIgnoreCase) &&
+            inv.DueDate > now && inv.DueDate <= thirtyDaysFromNow))
+        {
+            var daysLeft = (inv.DueDate - now).Days;
+            all.Add((inv.DueDate, new ExpiringDocumentItem
+            {
+                Title = inv.Title,
+                Subtitle = _loc.Get("Home_ExpiresOn", inv.DueDate.ToString("dd.MM.yyyy")),
+                DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                ImageUrl = inv.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
+                DocumentType = "Invoice",
+                Status = daysLeft <= 7 ? "Expiring" : "Active"
+            }));
+        }
+
+        // Templated documents (any Date-type field expiring within window)
+        foreach (var doc in _templatedDocuments)
+        {
+            var expiry = GetTemplatedDocDate(doc);
+            if (expiry.HasValue && expiry.Value > now && expiry.Value <= thirtyDaysFromNow)
+            {
+                var daysLeft = (expiry.Value - now).Days;
+                all.Add((expiry.Value, new ExpiringDocumentItem
+                {
+                    Title = doc.Title,
+                    Subtitle = _loc.Get("Home_ExpiresOn", expiry.Value.ToString("dd.MM.yyyy")),
+                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                    ImageUrl = GetTemplatedDocImageUrl(doc),
+                    DocumentType = "Custom",
+                    Status = daysLeft <= 7 ? "Expiring" : "Active"
+                }));
+            }
+        }
+
+        // Add items immediately
+        var sortedExpiring = all.OrderBy(x => x.expiry).Take(10).ToList();
+        foreach (var (_, item) in sortedExpiring)
+            ExpiringDocuments.Add(item);
+
         HasExpiringDocuments = ExpiringDocuments.Count > 0;
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Finds the first Date-type field value in a TemplatedDocument's FieldValues.
+    /// Mirrors the same logic in AllItemsPage.
+    /// </summary>
+    private static DateTime? GetTemplatedDocDate(TemplatedDocument doc)
+    {
+        if (doc.FieldValues == null || doc.FieldValues.Count == 0)
+            return null;
+
+        DocumentTemplate? template = doc.TemplateId.HasValue
+            ? TemplateRepository.Templates.FirstOrDefault(t => t.Id == doc.TemplateId.Value)
+            : null;
+
+        foreach (var kvp in doc.FieldValues)
+        {
+            var strVal = kvp.Value?.ToString();
+            if (string.IsNullOrEmpty(strVal)) continue;
+            if (strVal.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+
+            if (template != null && Guid.TryParse(kvp.Key, out var fid))
+            {
+                var field = template.Fields.FirstOrDefault(f => f.Id == fid);
+                if (field == null || field.Type != FieldType.Date) continue;
+                if (DateTime.TryParse(strVal, out var templatedDate))
+                    return templatedDate;
+            }
+            else
+            {
+                if (DateTime.TryParseExact(strVal, "o", CultureInfo.InvariantCulture,
+                        DateTimeStyles.RoundtripKind, out var isoDate))
+                    return isoDate;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? GetTemplatedDocImageUrl(TemplatedDocument doc)
+    {
+        if (doc.FieldValues == null || doc.FieldValues.Count == 0) return null;
+        foreach (var kvp in doc.FieldValues)
+        {
+            var val = kvp.Value?.ToString();
+            if (string.IsNullOrEmpty(val)) continue;
+            if (!val.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+            if (val.Contains("/warrancy-images/", StringComparison.OrdinalIgnoreCase) ||
+                val.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                val.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                val.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                val.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                val.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                return val;
+        }
+        return null;
     }
 
     private async Task ExecuteRefreshCommand()
@@ -995,6 +1131,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringTabTextColor = Color.FromArgb("#7c3aed");
         HistoryIconBackground = Color.FromArgb("#7c3aed");
         ExpiringIconBackground = Colors.Transparent;
+        HistoryPill.IsVisible = true;
+        ExpiringPill.IsVisible = false;
     }
 
     private void OnExpiringTabClicked(object sender, EventArgs e)
@@ -1007,6 +1145,21 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringTabTextColor = Color.FromArgb("#f0e6ff");
         HistoryIconBackground = Colors.Transparent;
         ExpiringIconBackground = Color.FromArgb("#7c3aed");
+        HistoryPill.IsVisible = false;
+        ExpiringPill.IsVisible = true;
+#if ANDROID
+        // Delay until after Android has completed the GONE→VISIBLE layout pass on ExpiringContentStack,
+        // then reload items so BindableLayout measures them with the correct parent dimensions.
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100), async () =>
+        {
+            await LoadExpiringDocuments();
+            var hasItems = HasExpiringDocuments;
+            var itemsStack = FindByName("ExpiringItemsStack") as VerticalStackLayout;
+            var emptyStack = FindByName("ExpiringEmptyStack") as VerticalStackLayout;
+            if (itemsStack != null) itemsStack.IsVisible = hasItems;
+            if (emptyStack != null) emptyStack.IsVisible = !hasItems;
+        });
+#endif
     }
 
     // Quick action handlers
@@ -1519,11 +1672,16 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+#if ANDROID
+            // On Android the app uses AppShell — navigate to the All Items tab via Shell.
+            await Shell.Current.GoToAsync("//AllItems");
+#else
             // Switch to "All Items" tab (index 1) in the parent TabbedPage
             if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
             {
                 tabbedPage.CurrentPage = tabbedPage.Children[1];
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -1535,11 +1693,16 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+#if ANDROID
+            // On Android the app uses AppShell — navigate to the All Items tab via Shell.
+            await Shell.Current.GoToAsync("//AllItems");
+#else
             // Switch to "All Items" tab (index 1) in the parent TabbedPage
             if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
             {
                 tabbedPage.CurrentPage = tabbedPage.Children[1];
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -1792,14 +1955,15 @@ public class DonutChartDrawable : IDrawable
 public class DocumentItem : INotifyPropertyChanged
 {
     private string _imageUrl;
-    
+    private ImageSource? _resolvedImageSource;
+
     public string Icon { get; set; }
     public string Title { get; set; }
     public string Subtitle { get; set; }
     public string Date { get; set; }
     public string DocumentType { get; set; }
     public string Status { get; set; } = "Active"; // Default status
-    
+
     public string ImageUrl
     {
         get => _imageUrl;
@@ -1810,11 +1974,22 @@ public class DocumentItem : INotifyPropertyChanged
             OnPropertyChanged(nameof(HasImage));
         }
     }
-    
+
+    public ImageSource? ResolvedImageSource
+    {
+        get => _resolvedImageSource;
+        set
+        {
+            _resolvedImageSource = value;
+            OnPropertyChanged(nameof(ResolvedImageSource));
+            OnPropertyChanged(nameof(HasImage));
+        }
+    }
+
     public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 
     public event PropertyChangedEventHandler PropertyChanged;
-    
+
     protected void OnPropertyChanged(string propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -1824,14 +1999,15 @@ public class DocumentItem : INotifyPropertyChanged
 public class ExpiringDocumentItem : INotifyPropertyChanged
 {
     private string _imageUrl;
-    
+    private ImageSource? _resolvedImageSource;
+
     public string Icon { get; set; }
     public string Title { get; set; }
     public string Subtitle { get; set; }
     public string DaysLeft { get; set; }
     public string DocumentType { get; set; }
     public string Status { get; set; } = "Expiring"; // Default expiring status
-    
+
     public string ImageUrl
     {
         get => _imageUrl;
@@ -1842,11 +2018,22 @@ public class ExpiringDocumentItem : INotifyPropertyChanged
             OnPropertyChanged(nameof(HasImage));
         }
     }
-    
+
+    public ImageSource? ResolvedImageSource
+    {
+        get => _resolvedImageSource;
+        set
+        {
+            _resolvedImageSource = value;
+            OnPropertyChanged(nameof(ResolvedImageSource));
+            OnPropertyChanged(nameof(HasImage));
+        }
+    }
+
     public bool HasImage => !string.IsNullOrEmpty(ImageUrl);
 
     public event PropertyChangedEventHandler PropertyChanged;
-    
+
     protected void OnPropertyChanged(string propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

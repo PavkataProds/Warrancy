@@ -7,6 +7,8 @@ namespace WarrancyApplication.Converters
 {
     public class FirstImageConverter : IValueConverter
     {
+        private static readonly HttpClient _sharedClient = new HttpClient();
+
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is List<DocumentElement> elements)
@@ -31,9 +33,8 @@ namespace WarrancyApplication.Converters
                                     try
                                     {
                                         var sasUrl = await ImageUrlResolver.ResolveAsync(firstImage.ImageUrl);
-                                        using var httpClient = new HttpClient();
-                                        var bytes = await httpClient.GetByteArrayAsync(sasUrl, ct);
-                                        return new MemoryStream(bytes);
+                                                    var bytes = await _sharedClient.GetByteArrayAsync(sasUrl, ct);
+                                                    return new MemoryStream(bytes);
                                     }
                                     catch (Exception ex)
                                     {
