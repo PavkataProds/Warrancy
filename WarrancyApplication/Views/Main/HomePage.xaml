@@ -852,11 +852,25 @@
                                                                TextColor="#94a3b8" />
                                                     </VerticalStackLayout>
                                    
-                                                    <Label Grid.Column="2"
-                                                           Text="{Binding Date}"
-                                                           FontSize="11"
-                                                           TextColor="#64748b"
-                                                           VerticalOptions="Center" />
+                                                    <VerticalStackLayout Grid.Column="2"
+                                                                         VerticalOptions="Center"
+                                                                         HorizontalOptions="End"
+                                                                         Spacing="4">
+                                                        <Label Text="{Binding Date}"
+                                                               FontSize="11"
+                                                               TextColor="#64748b"
+                                                               HorizontalOptions="End" />
+                                                        <Border StrokeThickness="0"
+                                                                BackgroundColor="{Binding BadgeBgColor}"
+                                                                StrokeShape="RoundRectangle 8"
+                                                                Padding="8,4"
+                                                                HorizontalOptions="End">
+                                                            <Label Text="{Binding BadgeLabel}"
+                                                                   FontSize="10"
+                                                                   FontAttributes="Bold"
+                                                                   TextColor="{Binding BadgeTextColor}" />
+                                                        </Border>
+                                                    </VerticalStackLayout>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>

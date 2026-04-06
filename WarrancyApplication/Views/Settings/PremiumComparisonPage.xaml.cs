@@ -65,7 +65,7 @@ public partial class PremiumComparisonPage : ContentPage
         RowTemplatesLabel.Text = _loc["Premium_RowTemplates"];
         RowAdFreeLabel.Text = _loc["Premium_RowAdFree"];
         RowSupportLabel.Text = _loc["Premium_RowSupport"];
-        CTAUpgradeLabel.Text = "Upgrade";
+        CTAUpgradeLabel.Text = _loc["Premium_CTA"];
         RestorePurchaseLabel.Text = _loc["Premium_RestorePurchase"];
         TermsLabel.Text = _loc["Premium_Terms"];
         PrivacyLabel.Text = _loc["Premium_Privacy"];
@@ -107,8 +107,7 @@ public partial class PremiumComparisonPage : ContentPage
                 System.Diagnostics.Debug.WriteLine("[PremiumPage] Purchase returned null");
                 await DisplayAlert(
                     _loc["Premium_ConfirmTitle"],
-                    "Purchase was cancelled or could not be completed. " +
-                    "Please make sure you are signed in to the App Store and try again.",
+                    _loc["Premium_PurchaseCancelled"],
                     _loc["Alert_OK"]);
                 return;
             }
@@ -118,7 +117,7 @@ public partial class PremiumComparisonPage : ContentPage
             if (string.IsNullOrEmpty(receiptToken))
             {
                 await DisplayAlert(_loc["Premium_ConfirmTitle"],
-                    "Purchase completed but receipt was empty. Please try restoring your purchase.",
+                    _loc["Premium_ReceiptEmpty"],
                     _loc["Alert_OK"]);
                 return;
             }
@@ -138,15 +137,15 @@ public partial class PremiumComparisonPage : ContentPage
             else
             {
                 await DisplayAlert(_loc["Premium_ConfirmTitle"],
-                    "We could not verify your purchase right now. Please try again or restore your purchase later.",
+                    _loc["Premium_VerifyFailed"],
                     _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[PremiumPage] Purchase error: {ex.Message}");
-            await DisplayAlert("Error",
-                $"Something went wrong during the purchase. Please try again.\n\nDetails: {ex.Message}",
+            await DisplayAlert(_loc["Premium_Error"],
+                _loc["Premium_PurchaseError"],
                 _loc["Alert_OK"]);
         }
         finally
@@ -164,13 +163,13 @@ public partial class PremiumComparisonPage : ContentPage
 #elif ANDROID
             await Launcher.OpenAsync(new Uri("https://play.google.com/store/account/subscriptions"));
 #else
-            await DisplayAlert("Manage Subscription", "Please manage your subscription through the App Store or Google Play.", _loc["Alert_OK"]);
+            await DisplayAlert(_loc["Profile_Subscription"], _loc["Premium_ManageSubMsg"], _loc["Alert_OK"]);
 #endif
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[PremiumPage] ManageSub error: {ex.Message}");
-            await DisplayAlert("Error", "Could not open subscription management.", _loc["Alert_OK"]);
+            await DisplayAlert(_loc["Premium_Error"], _loc["Premium_ManageSubError"], _loc["Alert_OK"]);
         }
     }
 
@@ -187,7 +186,7 @@ public partial class PremiumComparisonPage : ContentPage
             if (activePurchase == null)
             {
                 await DisplayAlert(_loc["Premium_RestorePurchase"],
-                    "No active subscription found. If you believe this is an error, contact support.",
+                    _loc["Premium_NoActiveSub"],
                     _loc["Alert_OK"]);
                 return;
             }
@@ -204,7 +203,7 @@ public partial class PremiumComparisonPage : ContentPage
                     StoreService.MarkPurchaseCompleted();
 
                     await DisplayAlert(_loc["Premium_RestorePurchase"],
-                        "Your Premium subscription has been restored successfully!",
+                        _loc["Premium_RestoreSuccess"],
                         _loc["Alert_OK"]);
                     await Navigation.PopAsync();
                     return;
@@ -212,13 +211,13 @@ public partial class PremiumComparisonPage : ContentPage
             }
 
             await DisplayAlert(_loc["Premium_RestorePurchase"],
-                "Could not verify restored purchase. Please contact support.",
+                _loc["Premium_RestoreVerifyFailed"],
                 _loc["Alert_OK"]);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[PremiumPage] Restore error: {ex.Message}");
-            await DisplayAlert("Error", "Something went wrong while restoring. Please try again.", _loc["Alert_OK"]);
+            await DisplayAlert(_loc["Premium_Error"], _loc["Premium_RestoreError"], _loc["Alert_OK"]);
         }
         finally
         {

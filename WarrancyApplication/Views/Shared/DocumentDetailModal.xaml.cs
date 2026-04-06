@@ -1141,10 +1141,13 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
             bgTap.Tapped += async (s, e) => await Navigation.PopModalAsync();
             grid.GestureRecognizers.Add(bgTap);
 
+            // Resolve SAS URL before displaying (blob URLs require a token)
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(imageUrl);
+
             // Pinch to zoom image
             var image = new Image
             {
-                Source = imageUrl,
+                Source = resolvedSource ?? ImageSource.FromUri(new Uri(imageUrl)),
                 Aspect = Aspect.AspectFit,
                 HorizontalOptions = LayoutOptions.Fill,
                 VerticalOptions = LayoutOptions.Fill

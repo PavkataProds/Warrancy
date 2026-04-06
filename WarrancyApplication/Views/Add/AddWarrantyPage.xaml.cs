@@ -245,6 +245,46 @@ public partial class AddWarrantyPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await ProcessPendingScanImageAsync();
+    }
+
+    private async Task ProcessPendingScanImageAsync()
+    {
+        if (string.IsNullOrEmpty(_pendingScanImagePath) || !File.Exists(_pendingScanImagePath))
+            return;
+
+        var imagePath = _pendingScanImagePath;
+        _pendingScanImagePath = null;
+
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Uploading scanned image: {imagePath}");
+            LoadingIndicator.IsVisible = true;
+            UploadStatusLabel.Text = "Uploading scanned image...";
+            UploadStatusLabel.IsVisible = true;
+
+            using var stream = File.OpenRead(imagePath);
+            var fileName = System.IO.Path.GetFileName(imagePath);
+            var blobUrl = await _blobStorageService.UploadImageAsync(stream, fileName);
+
+            _documentImages.Add((localPath: imagePath, blobUrl: blobUrl));
+            _hasUnsavedChanges = true;
+
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Scanned image uploaded: {blobUrl}");
+
+            UploadStatusLabel.Text = "Upload complete!";
+            await Task.Delay(1000);
+            LoadingIndicator.IsVisible = false;
+            UploadStatusLabel.IsVisible = false;
+
+            UpdateImagesList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error uploading scanned image: {ex.Message}");
+            LoadingIndicator.IsVisible = false;
+            UploadStatusLabel.IsVisible = false;
+        }
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)

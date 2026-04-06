@@ -156,7 +156,7 @@
                 </Border>
 
                 <!-- Your rights -->
-                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
+                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20" Margin="0,0,0,30">
                     <Border.Shadow>
                         <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
                     </Border.Shadow>
@@ -170,42 +170,6 @@
                         <Label x:Name="RightsTitle" Text="Вашите права" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
                         <Label x:Name="RightsDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
                                Text="• Право на достъп до Вашите лични данни&#10;• Право на коригиране и изтриване&#10;• Право на ограничаване на обработването&#10;• Право на преносимост на данните&#10;• Право да възразите срещу обработването&#10;• Право да оттеглите съгласието си по всяко време&#10;• Право да подадете жалба до надзорния орган (КЗЛД)" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Children -->
-                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20">
-                    <Border.Shadow>
-                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <VerticalStackLayout Spacing="10">
-                        <Label x:Name="ChildrenTitle" Text="Лични данни на деца" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
-                        <Label x:Name="ChildrenDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
-                               Text="Ние не събираме съзнателно лични данни на лица под 16 години." />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Contact -->
-                <Border StrokeThickness="1" Stroke="#2d1f5e" StrokeShape="RoundRectangle 20" Padding="24,20" Margin="0,0,0,30">
-                    <Border.Shadow>
-                        <Shadow Brush="#4c1d95" Offset="0,6" Radius="18" Opacity="0.3" />
-                    </Border.Shadow>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#150e2b" Offset="0.0" />
-                            <GradientStop Color="#120a24" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <VerticalStackLayout Spacing="10">
-                        <Label x:Name="PContactTitle" Text="Как да се свържете с нас" FontSize="17" FontAttributes="Bold" TextColor="#c4b5fd" />
-                        <Label x:Name="PContactDetail" FontSize="13" TextColor="#94a3b8" LineHeight="1.5"
-                               Text="Администратор на лични данни: WarrantyVault&#10;ЕИК: 123456789&#10;Адрес: бул. 'Витоша' 42, София 1000, България&#10;Имейл: privacy@warrantyvault.app" />
                     </VerticalStackLayout>
                 </Border>
 

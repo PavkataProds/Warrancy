@@ -13,7 +13,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     private UserInfo? _currentUser;
     private string _userName = "Loading...";
     private string _userEmail = "Loading...";
-    private string _appVersion = "1.0.0";
+    private string _appVersion = "1.0";
     private bool _isPremium = false;
     
     public string UserName
@@ -91,6 +91,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         SettingsLabel.Text = _loc["Profile_AppSettings"];
         MembershipLabel.Text = _loc["Profile_Subscription"];
+        MembershipSubLabel.Text = _loc["Profile_SubViewPlan"];
         NotificationsLabel.Text = _loc["Profile_Notifications"];
         NotificationsSubLabel.Text = _loc["Profile_ManageAlerts"];
         LanguageLabel.Text = _loc["Profile_Language"];
@@ -208,7 +209,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             // Load premium status from subscription API
             await LoadSubscriptionStatusAsync();
             
-            AppVersion = "1.0.0";
+            AppVersion = "1.0";
         }
         catch (Exception ex)
         {

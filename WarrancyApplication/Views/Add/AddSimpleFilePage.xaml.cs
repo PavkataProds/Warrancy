@@ -216,6 +216,43 @@ public partial class AddSimpleFilePage : ContentPage
         }
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ProcessPendingScanImageAsync();
+    }
+
+    private async Task ProcessPendingScanImageAsync()
+    {
+        if (string.IsNullOrEmpty(selectedImagePath) || !File.Exists(selectedImagePath))
+            return;
+
+        if (!string.IsNullOrEmpty(uploadedImageUrl))
+            return;
+
+        var imagePath = selectedImagePath;
+
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Uploading scanned image: {imagePath}");
+
+            using var stream = File.OpenRead(imagePath);
+            var fileName = System.IO.Path.GetFileName(imagePath);
+            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, fileName);
+
+            System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Scanned image uploaded: {uploadedImageUrl}");
+
+            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
+            PreviewImage.Source = resolvedSource;
+            ImagePreviewFrame.IsVisible = true;
+            RemoveImageButton.IsVisible = true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error uploading scanned image: {ex.Message}");
+        }
+    }
+
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
