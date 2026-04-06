@@ -29,10 +29,6 @@ public partial class PrivacyPolicyPage : ContentPage
         SecurityDetail.Text = _loc["Privacy_SecurityDetail"];
         RightsTitle.Text = _loc["Privacy_RightsTitle"];
         RightsDetail.Text = _loc["Privacy_RightsDetail"];
-        ChildrenTitle.Text = _loc["Privacy_ChildrenTitle"];
-        ChildrenDetail.Text = _loc["Privacy_ChildrenDetail"];
-        PContactTitle.Text = _loc["Privacy_ContactTitle"];
-        PContactDetail.Text = _loc["Privacy_ContactDetail"];
     }
 
     private async void OnBackClicked(object sender, EventArgs e)

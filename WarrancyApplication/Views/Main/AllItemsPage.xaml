@@ -322,7 +322,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnTemplateFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label x:Name="TemplateFilterLabel" Text="Templates" 
+                                                <Label x:Name="TemplateFilterLabel" Text="Custom" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -962,7 +962,7 @@
                     </Grid>
 
                     <!-- ── Scrollable content ── -->
-                    <ScrollView Grid.Row="1" Padding="20,0,20,0">
+                    <ScrollView x:Name="MoreSheetScrollView" Grid.Row="1" Padding="20,0,20,0">
                         <VerticalStackLayout Spacing="22" Padding="0,4,0,8">
 
                             <!-- ─────────── Sort By ─────────── -->
@@ -1165,7 +1165,7 @@
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnSheetTypeTemplateTapped" />
                                             </Border.GestureRecognizers>
-                                            <Label Text="Templates" FontSize="12" TextColor="#94a3b8" />
+                                            <Label Text="Custom" FontSize="12" TextColor="#94a3b8" />
                                         </Border>
                                         <Border x:Name="SheetTypeOtherChip"
                                                 StrokeShape="RoundRectangle 16"
@@ -1225,6 +1225,8 @@
                                         </Border.GestureRecognizers>
                                         <Label Text="This Year" FontSize="12" TextColor="#94a3b8" />
                                     </Border>
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="8">
                                     <Border x:Name="DateCustomChip"
                                             StrokeShape="RoundRectangle 16"
                                             Stroke="#25ffffff" StrokeThickness="1"
@@ -1232,7 +1234,7 @@
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnDateCustomTapped" />
                                         </Border.GestureRecognizers>
-                                        <Label Text="Custom" FontSize="12" TextColor="#94a3b8" />
+                                        <Label Text="Date Range" FontSize="12" TextColor="#94a3b8" />
                                     </Border>
                                 </HorizontalStackLayout>
 
@@ -1243,25 +1245,29 @@
                                       ColumnSpacing="12"
                                       Margin="0,4,0,0">
                                     <VerticalStackLayout Grid.Column="0" Spacing="4">
-                                        <Label x:Name="SheetFromLabel" Text="From" FontSize="11" TextColor="#64748b" />
-                                        <Border StrokeShape="RoundRectangle 12"
-                                                StrokeThickness="1" Stroke="#3d2a6b"
-                                                Padding="12,6" BackgroundColor="#0a0e1a">
+                                        <Label x:Name="SheetFromLabel" Text="From" FontSize="11" TextColor="#94a3b8" />
+                                        <Border x:Name="SheetFromBorder"
+                                                StrokeShape="RoundRectangle 20"
+                                                StrokeThickness="1" Stroke="#4f46e5"
+                                                Padding="10,4" BackgroundColor="#1e1b4b">
                                             <DatePicker x:Name="SheetFromDatePicker"
                                                         TextColor="#e0e7ff"
                                                         BackgroundColor="Transparent"
-                                                        Format="dd.MM.yyyy" />
+                                                        Format="dd.MM.yyyy"
+                                                        DateSelected="OnSheetFromDateSelected" />
                                         </Border>
                                     </VerticalStackLayout>
                                     <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                        <Label x:Name="SheetToLabel" Text="To" FontSize="11" TextColor="#64748b" />
-                                        <Border StrokeShape="RoundRectangle 12"
-                                                StrokeThickness="1" Stroke="#3d2a6b"
-                                                Padding="12,6" BackgroundColor="#0a0e1a">
+                                        <Label x:Name="SheetToLabel" Text="To" FontSize="11" TextColor="#94a3b8" />
+                                        <Border x:Name="SheetToBorder"
+                                                StrokeShape="RoundRectangle 20"
+                                                StrokeThickness="1" Stroke="#4f46e5"
+                                                Padding="10,4" BackgroundColor="#1e1b4b">
                                             <DatePicker x:Name="SheetToDatePicker"
                                                         TextColor="#e0e7ff"
                                                         BackgroundColor="Transparent"
-                                                        Format="dd.MM.yyyy" />
+                                                        Format="dd.MM.yyyy"
+                                                        DateSelected="OnSheetToDateSelected" />
                                         </Border>
                                     </VerticalStackLayout>
                                 </Grid>

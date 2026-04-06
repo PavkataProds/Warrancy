@@ -780,18 +780,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var now = DateTime.Now;
 
         // Recent warranties
-        foreach (var warranty in _warranties.OrderByDescending(w => w.CreatedAt).Take(5))
+        foreach (var warranty in _warranties.OrderByDescending(w => w.UpdatedAt > w.CreatedAt ? w.UpdatedAt : w.CreatedAt).Take(5))
         {
             var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             var daysUntilExpiration = (warranty.ExpirationDate - now).Days;
             string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
+            var activityDate = warranty.UpdatedAt > warranty.CreatedAt ? warranty.UpdatedAt : warranty.CreatedAt;
+            var isEdited = warranty.UpdatedAt > warranty.CreatedAt;
             
             recentItems.Add(new DocumentItem
             {
                 Icon = "???",
                 Title = warranty.ProductName,
                 Subtitle = _loc["Doc_Warranty"],
-                Date = GetTimeAgo(warranty.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Warranty",
                 Status = status
@@ -799,18 +806,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
 
         // Recent contracts
-        foreach (var contract in _contracts.OrderByDescending(c => c.CreatedAt).Take(3))
+        foreach (var contract in _contracts.OrderByDescending(c => c.UpdatedAt > c.CreatedAt ? c.UpdatedAt : c.CreatedAt).Take(3))
         {
             var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             var daysUntilEnd = (contract.EndDate - now).Days;
             string status = daysUntilEnd < 0 ? "Expired" : (daysUntilEnd <= 30 ? "Expiring" : "Active");
+            var activityDate = contract.UpdatedAt > contract.CreatedAt ? contract.UpdatedAt : contract.CreatedAt;
+            var isEdited = contract.UpdatedAt > contract.CreatedAt;
             
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = contract.ContractNumber,
                 Subtitle = _loc["Doc_Contract"],
-                Date = GetTimeAgo(contract.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Contract",
                 Status = status
@@ -818,18 +832,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
 
         // Recent invoices
-        foreach (var invoice in _invoices.OrderByDescending(i => i.CreatedAt).Take(3))
+        foreach (var invoice in _invoices.OrderByDescending(i => i.UpdatedAt > i.CreatedAt ? i.UpdatedAt : i.CreatedAt).Take(3))
         {
             var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             var daysUntilDue = (invoice.DueDate - now).Days;
             string status = daysUntilDue < 0 ? "Overdue" : (daysUntilDue <= 7 ? "Expiring" : "Active");
+            var activityDate = invoice.UpdatedAt > invoice.CreatedAt ? invoice.UpdatedAt : invoice.CreatedAt;
+            var isEdited = invoice.UpdatedAt > invoice.CreatedAt;
             
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = invoice.InvoiceNumber,
                 Subtitle = _loc["Doc_Invoice"],
-                Date = GetTimeAgo(invoice.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Invoice",
                 Status = status
@@ -837,18 +858,25 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
 
         // Recent certificates
-        foreach (var certificate in _certificates.OrderByDescending(c => c.CreatedAt).Take(3))
+        foreach (var certificate in _certificates.OrderByDescending(c => c.UpdatedAt > c.CreatedAt ? c.UpdatedAt : c.CreatedAt).Take(3))
         {
             var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
             var daysUntilExpiration = (certificate.ExpirationDate - now).Days;
             string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
+            var activityDate = certificate.UpdatedAt > certificate.CreatedAt ? certificate.UpdatedAt : certificate.CreatedAt;
+            var isEdited = certificate.UpdatedAt > certificate.CreatedAt;
             
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = certificate.CertificateNumber,
                 Subtitle = _loc["Doc_Certificate"],
-                Date = GetTimeAgo(certificate.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Certificate",
                 Status = status
@@ -856,17 +884,24 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
 
         // Recent file documents
-        foreach (var fileDoc in _fileDocuments.OrderByDescending(f => f.CreatedAt).Take(3))
+        foreach (var fileDoc in _fileDocuments.OrderByDescending(f => f.UpdatedAt > f.CreatedAt ? f.UpdatedAt : f.CreatedAt).Take(3))
         {
             var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
             var fileInfo = fileElement != null ? fileElement.FileName : "No file";
+            var activityDate = fileDoc.UpdatedAt > fileDoc.CreatedAt ? fileDoc.UpdatedAt : fileDoc.CreatedAt;
+            var isEdited = fileDoc.UpdatedAt > fileDoc.CreatedAt;
             
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = fileDoc.Title,
                 Subtitle = _loc["Doc_File"],
-                Date = GetTimeAgo(fileDoc.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = null, // Files don't have preview images
                 DocumentType = "SimpleFileDocument",
                 Status = "Active"
@@ -874,22 +909,30 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
 
         // Recent templated documents
-        foreach (var templatedDoc in _templatedDocuments.OrderByDescending(t => t.CreatedAt).Take(3))
+        foreach (var templatedDoc in _templatedDocuments.OrderByDescending(t => t.UpdatedAt > t.CreatedAt ? t.UpdatedAt : t.CreatedAt).Take(3))
         {
+            var activityDate = templatedDoc.UpdatedAt > templatedDoc.CreatedAt ? templatedDoc.UpdatedAt : templatedDoc.CreatedAt;
+            var isEdited = templatedDoc.UpdatedAt > templatedDoc.CreatedAt;
+            
             recentItems.Add(new DocumentItem
             {
                 Icon = "??",
                 Title = templatedDoc.Title,
                 Subtitle = _loc.Get("Home_CustomType", templatedDoc.TemplateName),
-                Date = GetTimeAgo(templatedDoc.CreatedAt),
+                Date = GetTimeAgo(activityDate),
+                SortDate = activityDate,
+                IsEdited = isEdited,
+                BadgeLabel = isEdited ? _loc["Home_Edited"] : _loc["Home_New"],
+                BadgeBgColor = isEdited ? Color.FromArgb("#6b21a8") : Color.FromArgb("#6366f1"),
+                BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = GetTemplatedDocImageUrl(templatedDoc),
                 DocumentType = "TemplatedDocument",
                 Status = "Active"
             });
         }
 
-        // Add items to collection immediately so the list renders without delay
-        var sorted = recentItems.OrderByDescending(i => i.Date).Take(10).ToList();
+        // Sort by actual DateTime, not string
+        var sorted = recentItems.OrderByDescending(i => i.SortDate).Take(10).ToList();
         foreach (var item in sorted)
             RecentDocuments.Add(item);
 
@@ -900,14 +943,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     {
         ExpiringDocuments.Clear();
         var now = DateTime.Now;
-        var thirtyDaysFromNow = now.AddDays(30);
 
         var all = new List<(DateTime expiry, ExpiringDocumentItem item)>();
 
-        // Warranties
-        foreach (var w in _warranties.Where(w => w.ExpirationDate > now && w.ExpirationDate <= thirtyDaysFromNow))
+        // Warranties — matches AllItemsPage: (date - now).Days in [0, 30]
+        foreach (var w in _warranties)
         {
             var daysLeft = (w.ExpirationDate - now).Days;
+            if (daysLeft < 0 || daysLeft > 30) continue;
             all.Add((w.ExpirationDate, new ExpiringDocumentItem
             {
                 Title = w.ProductName,
@@ -919,10 +962,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }));
         }
 
-        // Contracts
-        foreach (var c in _contracts.Where(c => c.EndDate > now && c.EndDate <= thirtyDaysFromNow))
+        // Contracts — matches AllItemsPage: (date - now).Days in [0, 30]
+        foreach (var c in _contracts)
         {
             var daysLeft = (c.EndDate - now).Days;
+            if (daysLeft < 0 || daysLeft > 30) continue;
             all.Add((c.EndDate, new ExpiringDocumentItem
             {
                 Title = c.ContractNumber,
@@ -934,10 +978,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }));
         }
 
-        // Certificates
-        foreach (var cert in _certificates.Where(cert => cert.ExpirationDate > now && cert.ExpirationDate <= thirtyDaysFromNow))
+        // Certificates — matches AllItemsPage: (date - now).Days in [0, 30]
+        foreach (var cert in _certificates)
         {
             var daysLeft = (cert.ExpirationDate - now).Days;
+            if (daysLeft < 0 || daysLeft > 30) continue;
             all.Add((cert.ExpirationDate, new ExpiringDocumentItem
             {
                 Title = cert.Title,
@@ -949,12 +994,12 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }));
         }
 
-        // Invoices (unpaid, overdue within window)
-        foreach (var inv in _invoices.Where(inv =>
-            !string.Equals(inv.Status, "Paid", StringComparison.OrdinalIgnoreCase) &&
-            inv.DueDate > now && inv.DueDate <= thirtyDaysFromNow))
+        // Invoices — matches AllItemsPage: (date - now).Days in [0, 7], unpaid only
+        foreach (var inv in _invoices)
         {
+            if (string.Equals(inv.Status, "Paid", StringComparison.OrdinalIgnoreCase)) continue;
             var daysLeft = (inv.DueDate - now).Days;
+            if (daysLeft < 0 || daysLeft > 7) continue;
             all.Add((inv.DueDate, new ExpiringDocumentItem
             {
                 Title = inv.Title,
@@ -966,23 +1011,22 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             }));
         }
 
-        // Templated documents (any Date-type field expiring within window)
+        // Templated documents — matches AllItemsPage: (date.Date - now.Date).Days in [0, 30]
         foreach (var doc in _templatedDocuments)
         {
             var expiry = GetTemplatedDocDate(doc);
-            if (expiry.HasValue && expiry.Value > now && expiry.Value <= thirtyDaysFromNow)
+            if (!expiry.HasValue) continue;
+            var daysLeft = (expiry.Value.Date - now.Date).Days;
+            if (daysLeft < 0 || daysLeft > 30) continue;
+            all.Add((expiry.Value, new ExpiringDocumentItem
             {
-                var daysLeft = (expiry.Value - now).Days;
-                all.Add((expiry.Value, new ExpiringDocumentItem
-                {
-                    Title = doc.Title,
-                    Subtitle = _loc.Get("Home_ExpiresOn", expiry.Value.ToString("dd.MM.yyyy")),
-                    DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
-                    ImageUrl = GetTemplatedDocImageUrl(doc),
-                    DocumentType = "Custom",
-                    Status = daysLeft <= 7 ? "Expiring" : "Active"
-                }));
-            }
+                Title = doc.Title,
+                Subtitle = _loc.Get("Home_ExpiresOn", expiry.Value.ToString("dd.MM.yyyy")),
+                DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
+                ImageUrl = GetTemplatedDocImageUrl(doc),
+                DocumentType = "Custom",
+                Status = daysLeft <= 7 ? "Expiring" : "Active"
+            }));
         }
 
         // Add items immediately
@@ -1969,6 +2013,11 @@ public class DocumentItem : INotifyPropertyChanged
     public string Title { get; set; }
     public string Subtitle { get; set; }
     public string Date { get; set; }
+    public DateTime SortDate { get; set; }
+    public bool IsEdited { get; set; }
+    public string BadgeLabel { get; set; }
+    public Color BadgeBgColor { get; set; }
+    public Color BadgeTextColor { get; set; }
     public string DocumentType { get; set; }
     public string Status { get; set; } = "Active"; // Default status
 

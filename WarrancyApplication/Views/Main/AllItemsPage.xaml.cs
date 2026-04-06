@@ -111,6 +111,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
     // Flag to prevent concurrent refresh-data calls
     private bool _isRefreshingData = false;
+    private bool _autoOpenToPicker  = false;
 
     // Advanced filter settings
     // Resolved date range set when the More sheet is applied
@@ -1291,6 +1292,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = warranty.ProductName,
                     Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
+                    CreatedAt = warranty.CreatedAt,
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
                     Icon = GetCategoryIcon(warranty.Category),
@@ -1309,6 +1311,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = contract.Title,
                     Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
                     DocumentType = "Contract",
+                    CreatedAt = contract.CreatedAt,
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
                     Icon = "CT",
@@ -1327,6 +1330,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = invoice.Title,
                     Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
+                    CreatedAt = invoice.CreatedAt,
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
                     Icon = "IN",
@@ -1345,6 +1349,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = certificate.Title,
                     Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
+                    CreatedAt = certificate.CreatedAt,
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
                     Icon = "CR",
@@ -1364,6 +1369,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = fileDoc.Title,
                     Subtitle = $"{_loc["Doc_File"]} • {fileInfo}",
                     DocumentType = "SimpleFileDocument",
+                    CreatedAt = fileDoc.CreatedAt,
                     ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
                     Status = "Active",
                     Icon = "F",
@@ -1397,6 +1403,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = templatedDoc.Title,
                     Subtitle = $"{_loc["Doc_Custom"]} • {templatedDoc.TemplateName}",
                     DocumentType = "TemplatedDocument",
+                    CreatedAt = templatedDoc.CreatedAt,
                     ExpirationDate = templatedExpiration,
                     Status = templatedStatus,
                     Icon = "T",
@@ -1512,6 +1519,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = warranty.ProductName,
                     Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
+                    CreatedAt = warranty.CreatedAt,
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
                     Icon = GetCategoryIcon(warranty.Category),
@@ -1533,6 +1541,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = contract.Title,
                     Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
                     DocumentType = "Contract",
+                    CreatedAt = contract.CreatedAt,
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
                     Icon = "CT",
@@ -1554,6 +1563,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = invoice.Title,
                     Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
+                    CreatedAt = invoice.CreatedAt,
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
                     Icon = "IN",
@@ -1575,6 +1585,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = certificate.Title,
                     Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
+                    CreatedAt = certificate.CreatedAt,
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
                     Icon = "CR",
@@ -1596,6 +1607,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = fileDoc.Title,
                     Subtitle = $"{_loc["Doc_File"]} • {fileInfo}",
                     DocumentType = "SimpleFileDocument",
+                    CreatedAt = fileDoc.CreatedAt,
                     ExpirationDate = fileDoc.FileDate ?? DateTime.Now,
                     Status = "Active",
                     Icon = "F",
@@ -1635,6 +1647,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = templatedDoc.Title,
                     Subtitle = $"{_loc["Doc_Custom"]} • {templatedDoc.TemplateName}",
                     DocumentType = "TemplatedDocument",
+                    CreatedAt = templatedDoc.CreatedAt,
                     ExpirationDate = templatedExpiration,
                     Status = templatedStatus,
                     Icon = "T",
@@ -1716,7 +1729,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     switch (statusFilter)
                     {
                         case "Active":
-                            if (d.Status == "Active") return true;
+                            // Documents with no date field (e.g. TemplatedDocuments without a date)
+                            // store Status = "" — treat them as Active so they're not hidden.
+                            if (d.Status == "Active" || string.IsNullOrEmpty(d.Status)) return true;
                             break;
                         case "Expiring":
                             if (d.Status == "Expiring" || d.Status == "Due Soon") return true;
@@ -1740,25 +1755,27 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     return true;
                 if (_selectedDocumentTypeFilters.Contains("Template") && d.DocumentType == "TemplatedDocument")
                     return true;
-                if (_selectedDocumentTypeFilters.Contains("Attachment") && d.DocumentType == "SimpleFileDocument")
+                if (_selectedDocumentTypeFilters.Contains("Attachment") && (d.DocumentType == "SimpleFileDocument" || d.DocumentType == "TemplatedDocument"))
                     return true;
                 return false;
             });
         }
 
         // Apply date range from More sheet (resolved on Apply tap)
+        // Match docs created in range OR with expiry falling in range (ignoring MaxValue sentinel)
         if (_sheetDateFrom.HasValue && _sheetDateTo.HasValue)
         {
+            var rangeEnd = _sheetDateTo.Value.Date.AddDays(1).AddTicks(-1);
             filtered = filtered.Where(d =>
-                d.ExpirationDate >= _sheetDateFrom.Value &&
-                d.ExpirationDate <= _sheetDateTo.Value);
+                (d.CreatedAt.Date >= _sheetDateFrom.Value.Date && d.CreatedAt.Date <= _sheetDateTo.Value.Date) ||
+                (d.ExpirationDate != DateTime.MaxValue && d.ExpirationDate >= _sheetDateFrom.Value && d.ExpirationDate <= rangeEnd));
         }
 
         // Apply sort from More sheet
         filtered = _moreSheetSortOption switch
         {
-            1 => filtered.OrderByDescending(d => d.ExpirationDate), // Newest expiry first
-            2 => filtered.OrderBy(d => d.ExpirationDate),           // Oldest expiry first
+            1 => filtered.OrderByDescending(d => d.CreatedAt),      // Newest created first
+            2 => filtered.OrderBy(d => d.CreatedAt),                // Oldest created first
             3 => filtered.OrderBy(d => d.Title),                    // A → Z
             4 => filtered.OrderByDescending(d => d.Title),          // Z → A
             5 => filtered.OrderBy(d => d.ExpirationDate),           // Expiry soonest
@@ -2514,6 +2531,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = warranty.ProductName,
                     Subtitle = $"{LocalizeCategory(warranty.Category)} • {warranty.SerialNumber ?? _loc["Doc_NoSN"]}",
                     DocumentType = "Warranty",
+                    CreatedAt = warranty.CreatedAt,
                     ExpirationDate = warranty.ExpirationDate,
                     Status = GetWarrantyStatus(warranty),
                     Icon = GetCategoryIcon(warranty.Category),
@@ -2532,6 +2550,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = contract.Title,
                     Subtitle = $"{contract.ContractType} • {contract.ContractNumber}",
                     DocumentType = "Contract",
+                    CreatedAt = contract.CreatedAt,
                     ExpirationDate = contract.EndDate,
                     Status = GetContractStatus(contract),
                     Icon = "CT",
@@ -2550,6 +2569,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = invoice.Title,
                     Subtitle = $"{_loc["Doc_Invoice"]} • {invoice.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
                     DocumentType = "Invoice",
+                    CreatedAt = invoice.CreatedAt,
                     ExpirationDate = invoice.DueDate,
                     Status = GetInvoiceStatus(invoice),
                     Icon = "IN",
@@ -2568,6 +2588,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = certificate.Title,
                     Subtitle = $"{certificate.CertificateType} • {certificate.IssuingAuthority}",
                     DocumentType = "Certificate",
+                    CreatedAt = certificate.CreatedAt,
                     ExpirationDate = certificate.ExpirationDate,
                     Status = GetCertificateStatus(certificate),
                     Icon = "CR",
@@ -2599,6 +2620,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     Title = td.Title,
                     Subtitle = $"{_loc["Doc_Custom"]} • {td.TemplateName}",
                     DocumentType = "TemplatedDocument",
+                    CreatedAt = td.CreatedAt,
                     ExpirationDate = expiration,
                     Status = status,
                     Icon = "T",
@@ -3192,10 +3214,54 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         SyncSheetToCurrentState();
     }
 
-    private void OnDateCustomTapped(object s, TappedEventArgs e)
+    private async void OnDateCustomTapped(object s, TappedEventArgs e)
     {
-        _moreSheetDateFilter = _moreSheetDateFilter == "Custom" ? null : "Custom";
+        if (_moreSheetDateFilter == "Custom")
+        {
+            // Already active — collapse and deselect
+            _moreSheetDateFilter = null;
+            _autoOpenToPicker = false;
+            SetDateBorderHighlight("SheetFromBorder", false);
+            SetDateBorderHighlight("SheetToBorder", false);
+            SyncSheetToCurrentState();
+            return;
+        }
+
+        _moreSheetDateFilter = "Custom";
         SyncSheetToCurrentState();
+        _autoOpenToPicker = true;
+        SetDateBorderHighlight("SheetFromBorder", true);
+        SetDateBorderHighlight("SheetToBorder", false);
+        await Task.Delay(150);
+        if (FindByName("SheetFromDatePicker") is DatePicker fromPicker)
+        {
+            fromPicker.Unfocus();
+            await Task.Delay(50);
+            fromPicker.Focus();
+        }
+    }
+
+    private void OnSheetFromDateSelected(object s, DateChangedEventArgs e)
+    {
+        SetDateBorderHighlight("SheetFromBorder", false);
+        if (!_autoOpenToPicker) return;
+        _autoOpenToPicker = false;
+        SetDateBorderHighlight("SheetToBorder", true);
+        if (FindByName("SheetToDatePicker") is DatePicker toPicker)
+            toPicker.Focus();
+    }
+
+    private void OnSheetToDateSelected(object s, DateChangedEventArgs e)
+    {
+        SetDateBorderHighlight("SheetToBorder", false);
+    }
+
+    private void SetDateBorderHighlight(string name, bool highlight)
+    {
+        if (FindByName(name) is not Border b) return;
+        b.Stroke          = new SolidColorBrush(highlight ? Color.FromArgb("#a5b4fc") : Color.FromArgb("#4f46e5"));
+        b.BackgroundColor = highlight ? Color.FromArgb("#2d2b6b") : Color.FromArgb("#1e1b4b");
+        b.StrokeThickness = highlight ? 2 : 1;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -3246,6 +3312,7 @@ public class DocumentViewModel
     public string Title { get; set; } = "";
     public string Subtitle { get; set; } = "";
     public string DocumentType { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
     public DateTime ExpirationDate { get; set; }
     public string Status { get; set; } = "";
     public string Icon { get; set; } = ""; // For category/type icon display

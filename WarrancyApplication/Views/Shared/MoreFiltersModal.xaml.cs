@@ -28,6 +28,8 @@ public partial class MoreFiltersModal : ContentPage
     public DateTime? DateFrom { get; private set; }
     public DateTime? DateTo { get; private set; }
 
+    private bool _autoOpenToPicker = false;
+
     // ── Swipe-to-dismiss ──
     private double _startY;
     private const double SwipeThreshold = 120;
@@ -237,10 +239,49 @@ public partial class MoreFiltersModal : ContentPage
         SyncAllChips();
     }
 
-    private void OnDateCustomTapped(object s, TappedEventArgs e)
+    private async void OnDateCustomTapped(object s, TappedEventArgs e)
     {
-        DateFilter = DateFilter == "Custom" ? null : "Custom";
+        if (DateFilter == "Custom")
+        {
+            // Already active — collapse and deselect
+            DateFilter = null;
+            _autoOpenToPicker = false;
+            SetDateBorderHighlight(FromBorder, false);
+            SetDateBorderHighlight(ToBorder, false);
+            SyncAllChips();
+            return;
+        }
+
+        DateFilter = "Custom";
         SyncAllChips();
+        _autoOpenToPicker = true;
+        SetDateBorderHighlight(FromBorder, true);
+        SetDateBorderHighlight(ToBorder, false);
+        await Task.Delay(150);
+        FromDatePicker.Unfocus();
+        await Task.Delay(50);
+        FromDatePicker.Focus();
+    }
+
+    private void OnFromDateSelected(object s, DateChangedEventArgs e)
+    {
+        SetDateBorderHighlight(FromBorder, false);
+        if (!_autoOpenToPicker) return;
+        _autoOpenToPicker = false;
+        SetDateBorderHighlight(ToBorder, true);
+        ToDatePicker.Focus();
+    }
+
+    private void OnToDateSelected(object s, DateChangedEventArgs e)
+    {
+        SetDateBorderHighlight(ToBorder, false);
+    }
+
+    private static void SetDateBorderHighlight(Border b, bool highlight)
+    {
+        b.Stroke          = new SolidColorBrush(highlight ? Color.FromArgb("#a5b4fc") : Color.FromArgb("#4f46e5"));
+        b.BackgroundColor = highlight ? Color.FromArgb("#2d2b6b") : Color.FromArgb("#1e1b4b");
+        b.StrokeThickness = highlight ? 2 : 1;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
