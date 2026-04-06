@@ -288,7 +288,7 @@
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnTypeOtherTapped" />
                                         </Border.GestureRecognizers>
-                                        <Label Text="Other" FontSize="12" TextColor="#94a3b8" />
+                                        <Label Text="File" FontSize="12" TextColor="#94a3b8" />
                                     </Border>
                                 </HorizontalStackLayout>
                             </VerticalStackLayout>

@@ -327,7 +327,7 @@
                                                        TextColor="#c4b5fd" />
                                             </Border>
                                             
-                                            <!-- Other (formerly Attachments) -->
+                                            <!-- File documents -->
                                             <Border x:Name="AttachmentFilter"
                                                     Background="#38a78bfa" 
                                                     StrokeShape="RoundRectangle 18"
@@ -337,7 +337,7 @@
                                                 <Border.GestureRecognizers>
                                                     <TapGestureRecognizer Tapped="OnAttachmentFilterTapped" />
                                                 </Border.GestureRecognizers>
-                                                <Label x:Name="OtherFilterLabel" Text="Other" 
+                                                <Label x:Name="OtherFilterLabel" Text="File" 
                                                        FontSize="12"
                                                        TextColor="#c4b5fd" />
                                             </Border>
@@ -1174,7 +1174,7 @@
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnSheetTypeOtherTapped" />
                                             </Border.GestureRecognizers>
-                                            <Label Text="Other" FontSize="12" TextColor="#94a3b8" />
+                                            <Label Text="File" FontSize="12" TextColor="#94a3b8" />
                                         </Border>
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
