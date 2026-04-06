@@ -781,6 +781,48 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Resets scroll tracking state and forces the header and filter section
+    /// back to their expanded state. Called after modal filter application on
+    /// Android where the RecyclerView may report stale scroll offsets after an
+    /// ObservableCollection rebuild, preventing the auto-expand logic from
+    /// triggering when the user scrolls back to the top.
+    /// </summary>
+    private void ResetHeaderAndScrollState()
+    {
+        _lastScrollY = 0;
+        _currentScrollY = 0;
+        _lastTriggerScrollY = 0;
+        _isAnimatingFilterSection = false;
+
+        if (!_isHeaderExpanded)
+            AnimateHeaderExpand();
+
+        if (!_isFilterSectionExpanded)
+        {
+            _isFilterSectionExpanded = true;
+
+            var collapsibleSection = FindByName("CollapsibleFilterSection") as StackLayout;
+            if (collapsibleSection != null)
+            {
+                collapsibleSection.IsVisible = true;
+                collapsibleSection.Opacity = 1;
+                collapsibleSection.TranslationY = 0;
+            }
+
+            var subtitleLabel = FindByName("SubtitleLabel") as Label;
+            if (subtitleLabel != null)
+            {
+                subtitleLabel.IsVisible = true;
+                subtitleLabel.Opacity = 0.8;
+                subtitleLabel.Text = _loc["AllItems_AllYourDocs"];
+            }
+        }
+
+        if (FilteredDocuments.Count > 0)
+            DocumentsCollectionView.ScrollTo(0, position: ScrollToPosition.Start, animate: false);
+    }
+
     private void AnimateHeaderShrink()
     {
         _isHeaderExpanded = false;
@@ -1147,6 +1189,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             ApplyFilters();
             UpdateFilterButtons();
             UpdateMoreFilterBadge();
+
+            ResetHeaderAndScrollState();
         }
     }
 
@@ -1755,7 +1799,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     return true;
                 if (_selectedDocumentTypeFilters.Contains("Template") && d.DocumentType == "TemplatedDocument")
                     return true;
-                if (_selectedDocumentTypeFilters.Contains("Attachment") && (d.DocumentType == "SimpleFileDocument" || d.DocumentType == "TemplatedDocument"))
+                if (_selectedDocumentTypeFilters.Contains("Attachment") && d.DocumentType == "SimpleFileDocument")
                     return true;
                 return false;
             });

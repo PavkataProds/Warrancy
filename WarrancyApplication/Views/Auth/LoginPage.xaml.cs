@@ -502,8 +502,12 @@ public partial class LoginPage : ContentPage
 
                 Debug.WriteLine($"[LoginPage] Final name being used: {userName}");
 
-                // Show language selection on first launch
-                if (string.IsNullOrEmpty(Preferences.Get("app_language", "")))
+                // Show language selection on first sign-in only.
+                // We use a dedicated boolean flag instead of checking whether
+                // "app_language" is empty, because LocalizationService.SetLanguage
+                // has an early-return when the requested language matches the
+                // current one (default "en") and would skip persisting the value.
+                if (!Preferences.Get("language_chosen", false))
                 {
                     var langChoice = await DisplayActionSheet(
                         "Choose your language / Изберете език",
@@ -511,6 +515,8 @@ public partial class LoginPage : ContentPage
                         "English", "Български");
 
                     var langCode = langChoice == "Български" ? "bg" : "en";
+                    Preferences.Set("app_language", langCode);
+                    Preferences.Set("language_chosen", true);
                     Services.LocalizationService.Instance.SetLanguage(langCode);
                 }
 
@@ -527,9 +533,16 @@ public partial class LoginPage : ContentPage
                     Preferences.Set("tos_accepted", true);
                 }
 
-                // Navigate to main app - use MainTabbedPage instead of AppShell
-                // Shell is broken on .NET 9 iOS (see SHELL_BUG_NET9_IOS.md)
+                // Navigate to main app
+#if ANDROID
+                // Use AppShell on Android — Shell renders the tab bar at the bottom
+                // via BottomNavigationView, which is the correct Android UX pattern.
+                Application.Current!.MainPage = new AppShell();
+#else
+                // Use MainTabbedPage on iOS — Shell has a rendering bug on .NET 9 iOS.
+                // See SHELL_BUG_NET9_IOS.md for details.
                 Application.Current!.MainPage = new MainTabbedPage();
+#endif
             }
             else
             {
