@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -221,9 +222,10 @@ public partial class StorageDataPage : ContentPage
 
     private async void OnClearCacheClicked(object sender, EventArgs e)
     {
-        bool confirm = await DisplayAlert(_loc["Storage_ClearCache"],
+        bool confirm = await this.ShowStyledConfirmAsync(_loc["Storage_ClearCache"],
             _loc["Storage_ClearCacheMsg"],
-            _loc["Storage_ClearConfirm"], _loc["Alert_Cancel"]);
+            _loc["Storage_ClearConfirm"], _loc["Alert_Cancel"],
+            isDangerous: true);
 
         if (!confirm) return;
 
@@ -239,18 +241,18 @@ public partial class StorageDataPage : ContentPage
                 }
             }
             UpdateCacheSize();
-            await DisplayAlert(_loc["Alert_Done"], _loc["Storage_ClearDone"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Done"], _loc["Storage_ClearDone"], _loc["Alert_OK"]);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[StorageDataPage] Error clearing cache: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc["Storage_ClearError"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Storage_ClearError"], _loc["Alert_OK"]);
         }
     }
 
     private async void OnExportDocumentsClicked(object sender, EventArgs e)
     {
-        bool confirm = await DisplayAlert(_loc["Storage_ExportTitle"],
+        bool confirm = await this.ShowStyledConfirmAsync(_loc["Storage_ExportTitle"],
             _loc["Storage_ExportMsg"],
             _loc["Storage_ExportConfirm"], _loc["Alert_Cancel"]);
 
@@ -336,7 +338,7 @@ public partial class StorageDataPage : ContentPage
         {
             Debug.WriteLine($"[StorageDataPage] Export error: {ex.Message}");
             ExportingOverlay.IsVisible = false;
-            await DisplayAlert(_loc["Alert_Error"], _loc["Storage_ExportError"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Storage_ExportError"], _loc["Alert_OK"]);
         }
     }
 }

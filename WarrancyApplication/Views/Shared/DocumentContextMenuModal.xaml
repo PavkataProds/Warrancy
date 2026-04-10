@@ -3,135 +3,143 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="WarrancyApplication.Views.Shared.DocumentContextMenuModal"
              BackgroundColor="Transparent">
-    
-    <!-- Semi-transparent dark background overlay -->
-    <Grid BackgroundColor="#90000000">
+
+    <!-- Semi-transparent overlay -->
+    <Grid BackgroundColor="#DD000000">
         <Grid.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnBackgroundTapped" />
         </Grid.GestureRecognizers>
-        
-        <!-- Centered compact menu card -->
+
+        <!-- Centered compact modal -->
         <Border x:Name="MenuBorder"
                 VerticalOptions="Center"
                 HorizontalOptions="Center"
-                WidthRequest="320"
-                Margin="28"
+                WidthRequest="300"
                 StrokeShape="RoundRectangle 22"
                 StrokeThickness="1"
-                Stroke="#2d1f5e"
+                Stroke="#3d2070"
                 Padding="0">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#1a1040" Offset="0.0" />
-                    <GradientStop Color="#120a24" Offset="1.0" />
+                    <GradientStop Color="#110b2d" Offset="0.5" />
+                    <GradientStop Color="#0c0820" Offset="1.0" />
                 </LinearGradientBrush>
             </Border.Background>
             <Border.Shadow>
-                <Shadow Brush="{StaticResource Black}"
-                        Offset="0,10"
-                        Radius="40"
-                        Opacity="0.7" />
+                <Shadow Brush="#000000" Offset="0,8" Radius="32" Opacity="0.6" />
             </Border.Shadow>
 
-            <StackLayout Spacing="0">
-                <!-- Header: title + type -->
-                <StackLayout Spacing="5" Padding="24,20,24,16">
+            <VerticalStackLayout Spacing="0">
+
+                <!-- ── Header: Title + Document Type ── -->
+                <VerticalStackLayout Spacing="2" Padding="22,18,22,0">
                     <Label Text="{Binding DocumentTitle}"
-                           FontSize="19"
+                           FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#FFFFFF"
+                           TextColor="#c4b5fd"
                            LineBreakMode="TailTruncation"
                            MaxLines="1"
-                           HorizontalTextAlignment="Center" />
+                           HorizontalTextAlignment="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
+                        </Label.Shadow>
+                    </Label>
                     <Label Text="{Binding DocumentType}"
-                           FontSize="13"
-                           TextColor="#94a3b8"
+                           FontSize="12"
+                           TextColor="#64748b"
                            HorizontalTextAlignment="Center" />
-                    <!-- Purple shimmer line -->
-                    <Border HeightRequest="2" Margin="0,6,0,0" StrokeThickness="0" Padding="0">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="Transparent" Offset="0.0" />
-                                <GradientStop Color="#503d2a6b" Offset="0.15" />
-                                <GradientStop Color="#907c3aed" Offset="0.5" />
-                                <GradientStop Color="#503d2a6b" Offset="0.85" />
-                                <GradientStop Color="Transparent" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                </StackLayout>
+                </VerticalStackLayout>
 
-                <!-- Action buttons -->
-                <StackLayout Spacing="8" Padding="16,0,16,8">
+                <!-- ── Purple gradient divider line ── -->
+                <Grid HeightRequest="1.5" Margin="18,12,18,0">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="Transparent" Offset="0.0" />
+                            <GradientStop Color="#4c1d95" Offset="0.15" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4c1d95" Offset="0.85" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                </Grid>
+
+                <!-- ── Action buttons ── -->
+                <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
+
                     <!-- Edit button -->
                     <Border x:Name="EditButton"
-                            StrokeShape="RoundRectangle 50"
+                            StrokeShape="RoundRectangle 100"
                             StrokeThickness="1"
-                            Padding="0,13"
-                            BackgroundColor="Transparent">
-                        <Border.Stroke>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#40ffffff" Offset="0.0" />
-                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
-                                <GradientStop Color="#40ffffff" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Stroke>
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnEditTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Edit Document"
-                               FontSize="15"
+                        <Label x:Name="EditLabel"
+                               Text="Edit Document"
+                               FontSize="14"
+                               FontAttributes="Bold"
                                TextColor="#e0e7ff"
                                HorizontalOptions="Center" />
                     </Border>
 
                     <!-- Delete button -->
                     <Border x:Name="DeleteButton"
-                            StrokeShape="RoundRectangle 50"
+                            StrokeShape="RoundRectangle 100"
                             StrokeThickness="1"
-                            Padding="0,13"
-                            BackgroundColor="Transparent">
-                        <Border.Stroke>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#40ffffff" Offset="0.0" />
-                                <GradientStop Color="#70c0b8ff" Offset="0.5" />
-                                <GradientStop Color="#40ffffff" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Stroke>
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnDeleteTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Delete Document"
-                               FontSize="15"
+                        <Label x:Name="DeleteLabel"
+                               Text="Delete Document"
+                               FontSize="14"
+                               FontAttributes="Bold"
                                TextColor="#e0e7ff"
                                HorizontalOptions="Center" />
                     </Border>
-                </StackLayout>
 
-                <!-- Cancel -->
+                </VerticalStackLayout>
+
+                <!-- ── Cancel button ── -->
                 <Border x:Name="CancelButton"
-                        StrokeShape="RoundRectangle 50"
-                        StrokeThickness="2"
-                        Padding="0,13"
-                        BackgroundColor="Transparent"
-                        Margin="16,14,16,16">
+                        StrokeShape="RoundRectangle 100"
+                        StrokeThickness="1.5"
+                        Margin="16,12,16,18"
+                        HeightRequest="44">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                            <GradientStop Color="#1e1a3a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
                     <Border.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#60ffffff" Offset="0.0" />
-                            <GradientStop Color="#90c0b8ff" Offset="0.5" />
-                            <GradientStop Color="#60ffffff" Offset="1.0" />
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
                         </LinearGradientBrush>
                     </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                    </Border.Shadow>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnCancelTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="Cancel"
+                    <Label x:Name="CancelLabel"
+                           Text="Cancel"
                            FontSize="15"
                            FontAttributes="Bold"
-                           TextColor="#94a3b8"
-                           HorizontalOptions="Center" />
+                           TextColor="#a5b4fc"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
                 </Border>
-            </StackLayout>
+
+            </VerticalStackLayout>
         </Border>
     </Grid>
 </ContentPage>

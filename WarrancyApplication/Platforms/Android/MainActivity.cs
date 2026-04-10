@@ -21,6 +21,12 @@ namespace WarrancyApplication
         {
             base.OnCreate(savedInstanceState);
 
+            // Set the window background to the app's dark color so that
+            // returning from camera/gallery activities doesn't flash white.
+            Window?.SetBackgroundDrawable(
+                new Android.Graphics.Drawables.ColorDrawable(
+                    Android.Graphics.Color.ParseColor("#0a0e1a")));
+
             // Set parent window for MSAL authentication
             EntraConfig.ParentWindow = this;
 

@@ -290,13 +290,13 @@ public partial class AddTemplatedDocumentPage : ContentPage
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
-            await DisplayAlert("Validation", "Please enter a document title.", "OK");
+            await this.ShowStyledAlertAsync("Validation", "Please enter a document title.", "OK");
             return;
         }
 
         if (!ValidateFields())
         {
-            await DisplayAlert("Validation", "Please fill in all required fields.", "OK");
+            await this.ShowStyledAlertAsync("Validation", "Please fill in all required fields.", "OK");
             return;
         }
 
@@ -307,7 +307,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in.", "OK");
+                await this.ShowStyledAlertAsync("Error", "You must be logged in.", "OK");
                 _isSaving = false;
                 return;
             }
@@ -329,13 +329,13 @@ public partial class AddTemplatedDocumentPage : ContentPage
             }
             else
             {
-                await DisplayAlert("Error", "Failed to save document. Please try again.", "OK");
+                await this.ShowStyledAlertAsync("Error", "Failed to save document. Please try again.", "OK");
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error: {ex.Message}");
-            await DisplayAlert("Error", $"An error occurred: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"An error occurred: {ex.Message}", "OK");
         }
         finally
         {
@@ -481,7 +481,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error picking image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to pick image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to pick image: {ex.Message}", "OK");
         }
     }
 
@@ -491,7 +491,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert(_loc["Alert_Error"], _loc["TDoc_CameraNotSupported"], "OK");
+                await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["TDoc_CameraNotSupported"], "OK");
                 return;
             }
             var result = await MediaPicker.Default.CapturePhotoAsync();
@@ -501,7 +501,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error capturing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to capture image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to capture image: {ex.Message}", "OK");
         }
     }
 
@@ -554,7 +554,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error uploading image: {ex.Message}");
             statusLabel.Text = _loc["TDoc_UploadFailed"];
-            await DisplayAlert("Upload Error", $"Failed to upload image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Upload Error", $"Failed to upload image: {ex.Message}", "OK");
         }
     }
 
@@ -620,7 +620,7 @@ public partial class AddTemplatedDocumentPage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine($"[AddTemplatedDocumentPage] Error picking file: {ex.Message}");
             statusLabel.Text = _loc["TDoc_UploadFailed"];
-            await DisplayAlert("Upload Error", $"Failed to upload file: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Upload Error", $"Failed to upload file: {ex.Message}", "OK");
         }
     }
 

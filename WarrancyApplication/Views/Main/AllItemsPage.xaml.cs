@@ -2084,7 +2084,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine("[AllItemsPage] Context menu already showing, ignoring click");
             return;
         }
-        
+
         try
         {
             if (e.Parameter is not DocumentViewModel document)
@@ -2093,6 +2093,34 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             _isShowingContextMenu = true;
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Context menu clicked for: {document.Title}");
 
+#if ANDROID
+            // Use custom bottom sheet modal on Android
+            var contextMenu = new DocumentContextMenuModal(document.Title, document.DocumentType);
+            await Navigation.PushModalAsync(contextMenu, false);
+
+            // Wait for modal to close
+            var tcs = new TaskCompletionSource<bool>();
+            contextMenu.Unloaded += (s, args) => tcs.TrySetResult(true);
+
+            // If modal was already unloaded before we subscribed, handle that
+            if (!contextMenu.IsLoaded && contextMenu.SelectedAction != DocumentContextMenuModal.MenuAction.None)
+                tcs.TrySetResult(true);
+
+            await tcs.Task;
+
+            switch (contextMenu.SelectedAction)
+            {
+                case DocumentContextMenuModal.MenuAction.Edit:
+                    await EditDocument(document);
+                    break;
+                case DocumentContextMenuModal.MenuAction.Delete:
+                    await DeleteDocument(document);
+                    break;
+                default:
+                    System.Diagnostics.Debug.WriteLine("[AllItemsPage] User cancelled context menu");
+                    break;
+            }
+#else
             // Show native iOS action sheet
             var action = await DisplayActionSheet(document.Title, _loc["Menu_Cancel"], _loc["Menu_DeleteDocument"], _loc["Menu_EditDocument"]);
 
@@ -2112,6 +2140,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     System.Diagnostics.Debug.WriteLine("[AllItemsPage] User cancelled context menu");
                     break;
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -2350,10 +2379,14 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                                 TemplatedDocumentRepository.TemplatedDocuments.Count;
                 if (totalDocs >= FREE_DOCUMENT_LIMIT)
                 {
+#if ANDROID
+                    await ShowDocLimitOverlayAsync();
+#else
                     await DisplayAlert(
                         "Document Limit Reached",
                         $"You have reached the limit of {FREE_DOCUMENT_LIMIT} free documents.\n\nUpgrade to Premium for unlimited document storage and all other premium features.",
                         "OK");
+#endif
                     return;
                 }
             }
@@ -3347,6 +3380,50 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         UpdateMoreFilterBadge();
         await HideMoreSheet();
     }
+
+    #region Document Limit Overlay (Android)
+
+    private TaskCompletionSource<bool>? _docLimitTcs;
+
+    private async Task ShowDocLimitOverlayAsync()
+    {
+        _docLimitTcs = new TaskCompletionSource<bool>();
+
+        DocLimitOverlayTitle.Text = "Document Limit Reached";
+        DocLimitOverlayMessage.Text = $"You have reached the limit of {FREE_DOCUMENT_LIMIT} free documents.\n\nUpgrade to Premium for unlimited document storage and all other premium features.";
+        DocLimitOverlayOkLabel.Text = _loc["Alert_OK"];
+
+        DocLimitOverlay.IsVisible = true;
+        DocLimitOverlay.Opacity = 0;
+        DocLimitDialogBorder.Opacity = 0;
+        DocLimitDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            DocLimitOverlay.FadeTo(1, 200, Easing.CubicOut),
+            DocLimitDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            DocLimitDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _docLimitTcs.Task;
+    }
+
+    private async Task HideDocLimitOverlayAsync()
+    {
+        await Task.WhenAll(
+            DocLimitDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            DocLimitDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await DocLimitOverlay.FadeTo(0, 150, Easing.CubicIn);
+        DocLimitOverlay.IsVisible = false;
+    }
+
+    private async void OnDocLimitOverlayOkClicked(object sender, EventArgs e)
+    {
+        await HideDocLimitOverlayAsync();
+        _docLimitTcs?.TrySetResult(true);
+    }
+
+    #endregion
 
 }
 

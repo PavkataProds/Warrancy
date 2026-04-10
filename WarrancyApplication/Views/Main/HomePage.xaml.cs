@@ -1241,10 +1241,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                                 _certificates.Count + _fileDocuments.Count + _templatedDocuments.Count;
                 if (totalDocs >= FREE_DOCUMENT_LIMIT)
                 {
+#if ANDROID
+                    await ShowDocLimitOverlayAsync();
+#else
                     await DisplayAlert(
                         "Document Limit Reached",
                         _loc.Get("DocLimit_Msg", FREE_DOCUMENT_LIMIT),
                         _loc["Alert_OK"]);
+#endif
                     return;
                 }
             }
@@ -1346,10 +1350,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 case Views.Shared.AddDocumentModal.DocumentTypeSelection.Custom:
                     if (subscription?.Features?.CanUseCustomTemplates != true)
                     {
+#if ANDROID
+                        await ShowPremiumFeatureOverlayAsync();
+#else
                         await DisplayAlert(
                             "Premium Feature",
                             _loc["Premium_TemplateMsg"],
                             _loc["Alert_OK"]);
+#endif
                         break;
                     }
                     System.Diagnostics.Debug.WriteLine("[HomePage] Navigating to TemplateListPage");
@@ -1381,13 +1389,24 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
             if (!isPremium)
             {
+                // If the user once had a premium subscription that has since expired,
+                // they are not entitled to any free scans — even if the local counter
+                // was reset (e.g. app reinstall or data clear).
+                bool hadPremium = subscription != null &&
+                                  !string.Equals(subscription.SubscriptionTier, "Free", StringComparison.OrdinalIgnoreCase) &&
+                                  !subscription.IsActive;
+
                 int used = GetUsedScanCount();
-                if (used >= FREE_SCAN_LIMIT)
+                if (hadPremium || used >= FREE_SCAN_LIMIT)
                 {
+#if ANDROID
+                    await ShowScanLimitOverlayAsync();
+#else
                     await DisplayAlert(
                         _loc["Scan_LimitReached_Title"],
                         _loc.Get("Scan_LimitReached_Msg", FREE_SCAN_LIMIT),
                         _loc["Alert_OK"]);
+#endif
                     return;
                 }
             }
@@ -1401,6 +1420,17 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
             if (status == PermissionStatus.Granted)
             {
+#if ANDROID
+                var scanChoice = await ShowScanActionOverlayAsync();
+                if (scanChoice == "TakePhoto")
+                {
+                    await TakePhotoAsync();
+                }
+                else if (scanChoice == "Gallery")
+                {
+                    await PickPhotoAsync();
+                }
+#else
                 var action = await DisplayActionSheet(_loc["Scan_Title"], _loc["Scan_Cancel"], null, _loc["Scan_TakePhoto"], _loc["Scan_ChooseGallery"]);
 
                 if (action == _loc["Scan_TakePhoto"])
@@ -1411,11 +1441,16 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 {
                     await PickPhotoAsync();
                 }
+#endif
             }
             else
             {
+#if ANDROID
+                await ShowCameraDeniedOverlayAsync();
+#else
                 await DisplayAlert(_loc["Perm_CameraDenied_Title"], 
                     _loc["Perm_CameraDenied_Msg"], _loc["Alert_OK"]);
+#endif
             }
         }
         catch (Exception ex)
@@ -1429,10 +1464,14 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         var subscription = await _subscriptionClient.GetSubscriptionStatusAsync();
         if (subscription?.Features?.CanUseCustomTemplates != true)
         {
+#if ANDROID
+            await ShowPremiumFeatureOverlayAsync();
+#else
             await DisplayAlert(
                 _loc["Premium_Feature"],
                 _loc["Premium_TemplateMsg"],
                 _loc["Alert_OK"]);
+#endif
             return;
         }
 
@@ -1773,9 +1812,13 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             
             if (totalSizeMB >= FREE_STORAGE_LIMIT_MB)
             {
-                message += "\n\n? You've reached your storage limit! Consider upgrading to premium for unlimited storage.";
-                
+                message += "\n\nYou've reached your storage limit! Consider upgrading to premium for unlimited storage.";
+
+#if ANDROID
+                bool upgrade = await ShowStorageFullOverlayAsync(message);
+#else
                 bool upgrade = await DisplayAlert("Storage Full", message, "Upgrade", "Cancel");
+#endif
                 if (upgrade)
                 {
                     // Navigate to premium/membership page
@@ -1797,6 +1840,298 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             await DisplayAlert("Error", $"Unable to check storage: {ex.Message}", "OK");
         }
     }
+
+    #region Scan Limit Overlay (Android)
+
+    private TaskCompletionSource<bool>? _scanLimitTcs;
+
+    private async Task ShowScanLimitOverlayAsync()
+    {
+        _scanLimitTcs = new TaskCompletionSource<bool>();
+
+        ScanLimitOverlayTitle.Text = _loc["Scan_LimitReached_Title"];
+        ScanLimitOverlayMessage.Text = _loc.Get("Scan_LimitReached_Msg", FREE_SCAN_LIMIT);
+        ScanLimitOverlayOkLabel.Text = _loc["Alert_OK"];
+
+        ScanLimitOverlay.IsVisible = true;
+        ScanLimitOverlay.Opacity = 0;
+        ScanLimitDialogBorder.Opacity = 0;
+        ScanLimitDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            ScanLimitOverlay.FadeTo(1, 200, Easing.CubicOut),
+            ScanLimitDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            ScanLimitDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _scanLimitTcs.Task;
+    }
+
+    private async Task HideScanLimitOverlayAsync()
+    {
+        await Task.WhenAll(
+            ScanLimitDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            ScanLimitDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await ScanLimitOverlay.FadeTo(0, 150, Easing.CubicIn);
+        ScanLimitOverlay.IsVisible = false;
+    }
+
+    private async void OnScanLimitOverlayOkClicked(object sender, EventArgs e)
+    {
+        await HideScanLimitOverlayAsync();
+        _scanLimitTcs?.TrySetResult(true);
+    }
+
+    #endregion
+
+    #region Storage Full Overlay (Android)
+
+    private TaskCompletionSource<bool>? _storageFullTcs;
+
+    private async Task<bool> ShowStorageFullOverlayAsync(string message)
+    {
+        _storageFullTcs = new TaskCompletionSource<bool>();
+
+        StorageFullOverlayTitle.Text = "Storage Full";
+        StorageFullOverlayMessage.Text = message;
+        StorageFullOverlayUpgradeLabel.Text = "Upgrade";
+        StorageFullOverlayCancelLabel.Text = _loc["Alert_Cancel"];
+
+        StorageFullOverlay.IsVisible = true;
+        StorageFullOverlay.Opacity = 0;
+        StorageFullDialogBorder.Opacity = 0;
+        StorageFullDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            StorageFullOverlay.FadeTo(1, 200, Easing.CubicOut),
+            StorageFullDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            StorageFullDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        return await _storageFullTcs.Task;
+    }
+
+    private async Task HideStorageFullOverlayAsync()
+    {
+        await Task.WhenAll(
+            StorageFullDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            StorageFullDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await StorageFullOverlay.FadeTo(0, 150, Easing.CubicIn);
+        StorageFullOverlay.IsVisible = false;
+    }
+
+    private async void OnStorageFullOverlayUpgradeClicked(object sender, EventArgs e)
+    {
+        await HideStorageFullOverlayAsync();
+        _storageFullTcs?.TrySetResult(true);
+    }
+
+    private async void OnStorageFullOverlayCancelClicked(object sender, EventArgs e)
+    {
+        await HideStorageFullOverlayAsync();
+        _storageFullTcs?.TrySetResult(false);
+    }
+
+    #endregion
+
+    #region Document Limit Overlay (Android)
+
+    private TaskCompletionSource<bool>? _docLimitTcs;
+
+    private async Task ShowDocLimitOverlayAsync()
+    {
+        _docLimitTcs = new TaskCompletionSource<bool>();
+
+        DocLimitOverlayTitle.Text = "Document Limit Reached";
+        DocLimitOverlayMessage.Text = _loc.Get("DocLimit_Msg", FREE_DOCUMENT_LIMIT);
+        DocLimitOverlayOkLabel.Text = _loc["Alert_OK"];
+
+        DocLimitOverlay.IsVisible = true;
+        DocLimitOverlay.Opacity = 0;
+        DocLimitDialogBorder.Opacity = 0;
+        DocLimitDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            DocLimitOverlay.FadeTo(1, 200, Easing.CubicOut),
+            DocLimitDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            DocLimitDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _docLimitTcs.Task;
+    }
+
+    private async Task HideDocLimitOverlayAsync()
+    {
+        await Task.WhenAll(
+            DocLimitDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            DocLimitDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await DocLimitOverlay.FadeTo(0, 150, Easing.CubicIn);
+        DocLimitOverlay.IsVisible = false;
+    }
+
+    private async void OnDocLimitOverlayOkClicked(object sender, EventArgs e)
+    {
+        await HideDocLimitOverlayAsync();
+        _docLimitTcs?.TrySetResult(true);
+    }
+
+    #endregion
+
+    #region Camera Denied Overlay (Android)
+
+    private TaskCompletionSource<bool>? _cameraDeniedTcs;
+
+    private async Task ShowCameraDeniedOverlayAsync()
+    {
+        _cameraDeniedTcs = new TaskCompletionSource<bool>();
+
+        CameraDeniedOverlayTitle.Text = _loc["Perm_CameraDenied_Title"];
+        CameraDeniedOverlayMessage.Text = _loc["Perm_CameraDenied_Msg"];
+        CameraDeniedSettingsLabel.Text = _loc["Alert_OpenSettings"];
+        CameraDeniedOkLabel.Text = _loc["Alert_OK"];
+
+        CameraDeniedOverlay.IsVisible = true;
+        CameraDeniedOverlay.Opacity = 0;
+        CameraDeniedDialogBorder.Opacity = 0;
+        CameraDeniedDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            CameraDeniedOverlay.FadeTo(1, 200, Easing.CubicOut),
+            CameraDeniedDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            CameraDeniedDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _cameraDeniedTcs.Task;
+    }
+
+    private async Task HideCameraDeniedOverlayAsync()
+    {
+        await Task.WhenAll(
+            CameraDeniedDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            CameraDeniedDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await CameraDeniedOverlay.FadeTo(0, 150, Easing.CubicIn);
+        CameraDeniedOverlay.IsVisible = false;
+    }
+
+    private async void OnCameraDeniedSettingsClicked(object sender, EventArgs e)
+    {
+        await HideCameraDeniedOverlayAsync();
+        _cameraDeniedTcs?.TrySetResult(true);
+        try { AppInfo.ShowSettingsUI(); } catch { }
+    }
+
+    private async void OnCameraDeniedOkClicked(object sender, EventArgs e)
+    {
+        await HideCameraDeniedOverlayAsync();
+        _cameraDeniedTcs?.TrySetResult(false);
+    }
+
+    #endregion
+
+    #region Premium Feature Overlay (Android)
+
+    private TaskCompletionSource<bool>? _premiumFeatureTcs;
+
+    private async Task ShowPremiumFeatureOverlayAsync()
+    {
+        _premiumFeatureTcs = new TaskCompletionSource<bool>();
+
+        PremiumFeatureOverlayTitle.Text = _loc["Premium_Feature"];
+        PremiumFeatureOverlayMessage.Text = _loc["Premium_TemplateMsg"];
+        PremiumFeatureOverlayOkLabel.Text = _loc["Alert_OK"];
+
+        PremiumFeatureOverlay.IsVisible = true;
+        PremiumFeatureOverlay.Opacity = 0;
+        PremiumFeatureDialogBorder.Opacity = 0;
+        PremiumFeatureDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            PremiumFeatureOverlay.FadeTo(1, 200, Easing.CubicOut),
+            PremiumFeatureDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            PremiumFeatureDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _premiumFeatureTcs.Task;
+    }
+
+    private async Task HidePremiumFeatureOverlayAsync()
+    {
+        await Task.WhenAll(
+            PremiumFeatureDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            PremiumFeatureDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await PremiumFeatureOverlay.FadeTo(0, 150, Easing.CubicIn);
+        PremiumFeatureOverlay.IsVisible = false;
+    }
+
+    private async void OnPremiumFeatureOverlayOkClicked(object sender, EventArgs e)
+    {
+        await HidePremiumFeatureOverlayAsync();
+        _premiumFeatureTcs?.TrySetResult(true);
+    }
+
+    #endregion
+
+    #region Scan Action Overlay (Android)
+
+    private TaskCompletionSource<string>? _scanActionTcs;
+
+    private async Task<string> ShowScanActionOverlayAsync()
+    {
+        _scanActionTcs = new TaskCompletionSource<string>();
+
+        ScanActionOverlayTitle.Text = _loc["Scan_Title"];
+        ScanActionTakePhotoLabel.Text = _loc["Scan_TakePhoto"];
+        ScanActionGalleryLabel.Text = _loc["Scan_ChooseGallery"];
+        ScanActionCancelLabel.Text = _loc["Scan_Cancel"];
+
+        ScanActionOverlay.IsVisible = true;
+        ScanActionOverlay.Opacity = 0;
+        ScanActionDialogBorder.Opacity = 0;
+        ScanActionDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            ScanActionOverlay.FadeTo(1, 200, Easing.CubicOut),
+            ScanActionDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            ScanActionDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        return await _scanActionTcs.Task;
+    }
+
+    private async Task HideScanActionOverlayAsync()
+    {
+        await Task.WhenAll(
+            ScanActionDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            ScanActionDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await ScanActionOverlay.FadeTo(0, 150, Easing.CubicIn);
+        ScanActionOverlay.IsVisible = false;
+    }
+
+    private async void OnScanActionTakePhotoClicked(object sender, EventArgs e)
+    {
+        await HideScanActionOverlayAsync();
+        _scanActionTcs?.TrySetResult("TakePhoto");
+    }
+
+    private async void OnScanActionGalleryClicked(object sender, EventArgs e)
+    {
+        await HideScanActionOverlayAsync();
+        _scanActionTcs?.TrySetResult("Gallery");
+    }
+
+    private async void OnScanActionCancelClicked(object sender, EventArgs e)
+    {
+        await HideScanActionOverlayAsync();
+        _scanActionTcs?.TrySetResult("Cancel");
+    }
+
+    #endregion
 
     // INotifyPropertyChanged implementation
     public new event PropertyChangedEventHandler? PropertyChanged;

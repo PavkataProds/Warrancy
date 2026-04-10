@@ -960,5 +960,274 @@
 
         </VerticalStackLayout>
     </ScrollView>
+
+        <!-- ══════ Sign-Out Overlay (Android) ══════ -->
+        <Grid x:Name="SignOutOverlay"
+              IsVisible="False"
+              BackgroundColor="#DD000000"
+              InputTransparent="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnSignOutOverlayCancelClicked" />
+            </Grid.GestureRecognizers>
+
+            <Border x:Name="SignOutDialogBorder"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    WidthRequest="300"
+                    StrokeShape="RoundRectangle 22"
+                    StrokeThickness="1"
+                    Stroke="#3d2070"
+                    Padding="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#1a1040" Offset="0.0" />
+                        <GradientStop Color="#110b2d" Offset="0.5" />
+                        <GradientStop Color="#0c0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,8" Radius="32" Opacity="0.6" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="0">
+
+                    <!-- Header -->
+                    <VerticalStackLayout Spacing="2" Padding="22,18,22,0">
+                        <Label x:Name="SignOutDialogTitle"
+                               Text="Sign Out"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalTextAlignment="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label x:Name="SignOutDialogMessage"
+                               Text="Are you sure you want to sign out?"
+                               FontSize="12"
+                               TextColor="#64748b"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Purple gradient divider -->
+                    <Grid HeightRequest="1.5" Margin="18,12,18,0">
+                        <Grid.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4c1d95" Offset="0.15" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4c1d95" Offset="0.85" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Grid.Background>
+                    </Grid>
+
+                    <!-- Sign Out button -->
+                    <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
+                        <Border x:Name="SignOutDialogButton"
+                                StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                Padding="0,12"
+                                BackgroundColor="#10ffffff">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSignOutOverlayConfirmClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Sign Out"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Cancel button -->
+                    <Border x:Name="SignOutDialogCancelButton"
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1.5"
+                            Margin="16,12,16,18"
+                            HeightRequest="44">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                <GradientStop Color="#1e1a3a" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#4f46e5" Offset="0.0" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4f46e5" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.Shadow>
+                            <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSignOutOverlayCancelClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Cancel"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#a5b4fc"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- ══════ Subscription Overlay (Android) ══════ -->
+        <Grid x:Name="SubscriptionOverlay"
+              IsVisible="False"
+              BackgroundColor="#DD000000"
+              InputTransparent="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnSubscriptionOverlayCancelClicked" />
+            </Grid.GestureRecognizers>
+
+            <Border x:Name="SubscriptionDialogBorder"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    WidthRequest="300"
+                    StrokeShape="RoundRectangle 22"
+                    StrokeThickness="1"
+                    Stroke="#3d2070"
+                    Padding="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#1a1040" Offset="0.0" />
+                        <GradientStop Color="#110b2d" Offset="0.5" />
+                        <GradientStop Color="#0c0820" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,8" Radius="32" Opacity="0.6" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="0">
+
+                    <!-- Header -->
+                    <VerticalStackLayout Spacing="2" Padding="22,18,22,0">
+                        <Label x:Name="SubscriptionDialogTitle"
+                               Text="Subscription"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalTextAlignment="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
+                            </Label.Shadow>
+                        </Label>
+                        <Label x:Name="SubscriptionDialogMessage"
+                               Text="Manage your plan"
+                               FontSize="12"
+                               TextColor="#64748b"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Purple gradient divider -->
+                    <Grid HeightRequest="1.5" Margin="18,12,18,0">
+                        <Grid.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4c1d95" Offset="0.15" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4c1d95" Offset="0.85" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Grid.Background>
+                    </Grid>
+
+                    <!-- Action buttons -->
+                    <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
+                        <!-- View Plan Details -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                Padding="0,12"
+                                BackgroundColor="#10ffffff">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSubscriptionOverlayViewPlanClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="View Plan Details"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center" />
+                        </Border>
+
+                        <!-- Upgrade to Premium (only visible when not premium) -->
+                        <Border x:Name="SubscriptionUpgradeButton"
+                                StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                Padding="0,12"
+                                BackgroundColor="#10ffffff">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSubscriptionOverlayUpgradeClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Upgrade to Premium"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center" />
+                        </Border>
+
+                        <!-- Remove Subscription -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                Padding="0,12"
+                                BackgroundColor="#10ffffff">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSubscriptionOverlayRemoveClicked" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Remove Subscription"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Cancel button -->
+                    <Border StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1.5"
+                            Margin="16,12,16,18"
+                            HeightRequest="44">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                <GradientStop Color="#1e1a3a" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#4f46e5" Offset="0.0" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4f46e5" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.Shadow>
+                            <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSubscriptionOverlayCancelClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Cancel"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#a5b4fc"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
     </Grid>
 </ContentPage>

@@ -575,12 +575,18 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 
     #region Notification Actions
 
+    private AppNotification? _overlayNotification;
+
     private async Task OnNotificationTapped(AppNotification notification)
     {
         try
         {
             Debug.WriteLine($"[InboxPage] Notification tapped: {notification.Id} - {notification.Title}");
 
+#if ANDROID
+            _overlayNotification = notification;
+            await ShowNotificationOverlayAsync(notification);
+#else
             var markReadText = notification.IsRead ? _loc["Inbox_MarkAsUnread"] : _loc["Inbox_MarkAsRead"];
             var action = await DisplayActionSheet(
                 notification.Title,
@@ -628,6 +634,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
                     }
                 }
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -635,6 +642,98 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
         }
     }
+
+    #region Notification Action Overlay (Android)
+
+    private async Task ShowNotificationOverlayAsync(AppNotification notification)
+    {
+        NotificationOverlayTitle.Text = notification.Title;
+        NotificationOverlayMarkReadLabel.Text = notification.IsRead
+            ? _loc["Inbox_MarkAsUnread"]
+            : _loc["Inbox_MarkAsRead"];
+        NotificationOverlayDeleteLabel.Text = _loc["Inbox_Delete"];
+        NotificationOverlayCancelLabel.Text = _loc["Alert_Cancel"];
+
+        NotificationActionOverlay.IsVisible = true;
+        NotificationActionOverlay.Opacity = 0;
+        NotificationActionDialogBorder.Opacity = 0;
+        NotificationActionDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            NotificationActionOverlay.FadeTo(1, 200, Easing.CubicOut),
+            NotificationActionDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            NotificationActionDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+    }
+
+    private async Task HideNotificationOverlayAsync()
+    {
+        await Task.WhenAll(
+            NotificationActionDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            NotificationActionDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await NotificationActionOverlay.FadeTo(0, 150, Easing.CubicIn);
+        NotificationActionOverlay.IsVisible = false;
+    }
+
+    private async void OnNotificationOverlayMarkReadClicked(object sender, EventArgs e)
+    {
+        var notification = _overlayNotification;
+        await HideNotificationOverlayAsync();
+        if (notification == null) return;
+
+        if (!notification.IsRead)
+        {
+            var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
+            if (readSuccess)
+            {
+                notification.IsRead = true;
+                notification.ReadAt = DateTime.UtcNow;
+                UnreadCount = Math.Max(0, UnreadCount - 1);
+                ApplyFilter();
+            }
+        }
+        else
+        {
+            await LoadNotificationsAsync();
+        }
+    }
+
+    private async void OnNotificationOverlayDeleteClicked(object sender, EventArgs e)
+    {
+        var notification = _overlayNotification;
+        await HideNotificationOverlayAsync();
+        if (notification == null) return;
+
+        bool confirm = await DisplayAlert(
+            _loc["Alert_Delete"], _loc["Inbox_DeleteConfirm"],
+            _loc["Alert_Yes"], _loc["Alert_No"]);
+        if (confirm)
+        {
+            var deleteSuccess = await _notificationApi.DeleteNotificationAsync(notification.Id);
+            if (deleteSuccess)
+            {
+                _allNotifications.Remove(notification);
+                if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
+                TotalCount = _allNotifications.Count;
+                ExpiringCount = _allNotifications.Count(n =>
+                    n.Type is NotificationType.WarrantyExpiring or
+                        NotificationType.CertificateExpiring or
+                        NotificationType.ContractEnding or
+                        NotificationType.InvoiceDue or
+                        NotificationType.SubscriptionExpiring);
+                ApplyFilter();
+            }
+        }
+    }
+
+    private async void OnNotificationOverlayCancelClicked(object sender, EventArgs e)
+    {
+        _overlayNotification = null;
+        await HideNotificationOverlayAsync();
+    }
+
+    #endregion
 
     private async void OnLoadMoreClicked(object sender, EventArgs e)
     {
@@ -677,16 +776,24 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         {
             if (UnreadCount == 0)
             {
+#if ANDROID
+                await ShowAllCaughtUpOverlayAsync();
+#else
                 await DisplayAlert(_loc["Inbox_AllCaughtUp"], _loc["Inbox_NoUnread"], _loc["Alert_OK"]);
+#endif
                 return;
             }
 
+#if ANDROID
+            var confirm = await ShowMarkAllReadOverlayAsync();
+#else
             bool confirm = await DisplayAlert(
                 _loc["Inbox_MarkAsRead"],
                 _loc.Get("Inbox_MarkAllRead"),
                 _loc["Alert_Yes"],
                 _loc["Alert_No"]
             );
+#endif
 
             if (confirm)
             {
@@ -709,6 +816,101 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
         }
     }
+
+    #region Mark All Read Overlay (Android)
+
+    private TaskCompletionSource<bool>? _markAllReadTcs;
+
+    private async Task<bool> ShowMarkAllReadOverlayAsync()
+    {
+        _markAllReadTcs = new TaskCompletionSource<bool>();
+
+        MarkAllReadOverlayTitle.Text = _loc["Inbox_MarkAsRead"];
+        MarkAllReadOverlayMessage.Text = _loc.Get("Inbox_MarkAllRead");
+        MarkAllReadOverlayConfirmLabel.Text = _loc["Alert_Yes"];
+        MarkAllReadOverlayCancelLabel.Text = _loc["Alert_No"];
+
+        MarkAllReadOverlay.IsVisible = true;
+        MarkAllReadOverlay.Opacity = 0;
+        MarkAllReadDialogBorder.Opacity = 0;
+        MarkAllReadDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            MarkAllReadOverlay.FadeTo(1, 200, Easing.CubicOut),
+            MarkAllReadDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            MarkAllReadDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        return await _markAllReadTcs.Task;
+    }
+
+    private async Task HideMarkAllReadOverlayAsync()
+    {
+        await Task.WhenAll(
+            MarkAllReadDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            MarkAllReadDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await MarkAllReadOverlay.FadeTo(0, 150, Easing.CubicIn);
+        MarkAllReadOverlay.IsVisible = false;
+    }
+
+    private async void OnMarkAllReadOverlayConfirmClicked(object sender, EventArgs e)
+    {
+        await HideMarkAllReadOverlayAsync();
+        _markAllReadTcs?.TrySetResult(true);
+    }
+
+    private async void OnMarkAllReadOverlayCancelClicked(object sender, EventArgs e)
+    {
+        await HideMarkAllReadOverlayAsync();
+        _markAllReadTcs?.TrySetResult(false);
+    }
+
+    #endregion
+
+    #region All Caught Up Overlay (Android)
+
+    private TaskCompletionSource<bool>? _allCaughtUpTcs;
+
+    private async Task ShowAllCaughtUpOverlayAsync()
+    {
+        _allCaughtUpTcs = new TaskCompletionSource<bool>();
+
+        AllCaughtUpOverlayTitle.Text = _loc["Inbox_AllCaughtUp"];
+        AllCaughtUpOverlayMessage.Text = _loc["Inbox_NoUnread"];
+        AllCaughtUpOverlayOkLabel.Text = _loc["Alert_OK"];
+
+        AllCaughtUpOverlay.IsVisible = true;
+        AllCaughtUpOverlay.Opacity = 0;
+        AllCaughtUpDialogBorder.Opacity = 0;
+        AllCaughtUpDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            AllCaughtUpOverlay.FadeTo(1, 200, Easing.CubicOut),
+            AllCaughtUpDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            AllCaughtUpDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        await _allCaughtUpTcs.Task;
+    }
+
+    private async Task HideAllCaughtUpOverlayAsync()
+    {
+        await Task.WhenAll(
+            AllCaughtUpDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            AllCaughtUpDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await AllCaughtUpOverlay.FadeTo(0, 150, Easing.CubicIn);
+        AllCaughtUpOverlay.IsVisible = false;
+    }
+
+    private async void OnAllCaughtUpOverlayOkClicked(object sender, EventArgs e)
+    {
+        await HideAllCaughtUpOverlayAsync();
+        _allCaughtUpTcs?.TrySetResult(true);
+    }
+
+    #endregion
 
     #endregion
 
