@@ -149,11 +149,12 @@ public partial class AddWarrantyPage : ContentPage
     private async Task ShowUnsavedChangesDialog()
     {
         var loc = LocalizationService.Instance;
-        var discard = await DisplayAlert(
+        var discard = await this.ShowStyledConfirmAsync(
             loc["Form_DiscardTitle"],
             loc["Form_DiscardMsg"],
             loc["Form_Discard"],
-            loc["Form_ContinueEditing"]);
+            loc["Form_ContinueEditing"],
+            isDangerous: true);
 
         if (discard)
         {
@@ -296,7 +297,7 @@ public partial class AddWarrantyPage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await this.ShowStyledAlertAsync("Not Supported", "Camera capture is not supported on this device.", "OK");
                 return;
             }
 
@@ -308,7 +309,7 @@ public partial class AddWarrantyPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to take photo: {ex.Message}", "OK");
         }
     }
 
@@ -327,7 +328,7 @@ public partial class AddWarrantyPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to pick photo: {ex.Message}", "OK");
         }
     }
 
@@ -372,7 +373,7 @@ public partial class AddWarrantyPage : ContentPage
             LoadingIndicator.IsVisible = false;
             UploadStatusLabel.IsVisible = false;
 
-            await DisplayAlert("Upload Error",
+            await this.ShowStyledAlertAsync("Upload Error",
                 $"Unable to process image: {ex.Message}",
                 "OK");
         }
@@ -494,7 +495,7 @@ public partial class AddWarrantyPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to remove image: {ex.Message}", "OK");
         }
     }
 
@@ -527,7 +528,7 @@ public partial class AddWarrantyPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error picking document: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to pick document: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to pick document: {ex.Message}", "OK");
         }
     }
 
@@ -566,7 +567,7 @@ public partial class AddWarrantyPage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error processing document: {ex.Message}");
             DocumentLoadingIndicator.IsVisible = false;
 
-            await DisplayAlert("Upload Error",
+            await this.ShowStyledAlertAsync("Upload Error",
                 $"Unable to upload document: {ex.Message}",
                 "OK");
         }
@@ -685,7 +686,7 @@ public partial class AddWarrantyPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddWarrantyPage] Error removing document: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to remove document: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to remove document: {ex.Message}", "OK");
         }
     }
 
@@ -706,7 +707,7 @@ public partial class AddWarrantyPage : ContentPage
             !int.TryParse(WarrantyLengthEntry.Text, out int warrantyMonths) ||
             warrantyMonths <= 0)
         {
-            await DisplayAlert("Validation", "Please enter valid data. Title, Product Name, Category, and Warranty Length are required.", "OK");
+            await this.ShowStyledAlertAsync("Validation", "Please enter valid data. Title, Product Name, Category, and Warranty Length are required.", "OK");
             return;
         }
 
@@ -720,7 +721,7 @@ public partial class AddWarrantyPage : ContentPage
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in to add a warranty.", "OK");
+                await this.ShowStyledAlertAsync("Error", "You must be logged in to add a warranty.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] No authenticated user found");
                 _isSaving = false;
                 SaveButtonLabel.Text = "Save Warranty";
@@ -789,7 +790,7 @@ public partial class AddWarrantyPage : ContentPage
                         try { await _blobStorageService.DeleteFileAsync(doc.fileUrl); } catch { }
                     }
                     
-                    await DisplayAlert("Error", "Failed to save warranty. Please try again.", "OK");
+                    await this.ShowStyledAlertAsync("Error", "Failed to save warranty. Please try again.", "OK");
                     return;
                 }
                 System.Diagnostics.Debug.WriteLine("[AddWarrantyPage] Successfully added warranty");
@@ -817,7 +818,7 @@ public partial class AddWarrantyPage : ContentPage
                 try { await _blobStorageService.DeleteFileAsync(doc.fileUrl); } catch { }
             }
             
-            await DisplayAlert("Error", $"An error occurred while saving the warranty: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"An error occurred while saving the warranty: {ex.Message}", "OK");
         }
     }
 }

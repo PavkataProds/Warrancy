@@ -119,11 +119,12 @@ public partial class AddSimpleFilePage : ContentPage
     private async Task ShowUnsavedChangesDialog()
     {
         var loc = LocalizationService.Instance;
-        var discard = await DisplayAlert(
+        var discard = await this.ShowStyledConfirmAsync(
             loc["Form_DiscardTitle"],
             loc["Form_DiscardMsg"],
             loc["Form_Discard"],
-            loc["Form_ContinueEditing"]);
+            loc["Form_ContinueEditing"],
+            isDangerous: true);
 
         if (discard)
         {
@@ -260,7 +261,7 @@ public partial class AddSimpleFilePage : ContentPage
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                await DisplayAlert("Not Supported", "Camera capture is not supported on this device.", "OK");
+                await this.ShowStyledAlertAsync("Not Supported", "Camera capture is not supported on this device.", "OK");
                 return;
             }
 
@@ -272,7 +273,7 @@ public partial class AddSimpleFilePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to take photo: {ex.Message}", "OK");
         }
     }
 
@@ -289,7 +290,7 @@ public partial class AddSimpleFilePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to pick photo: {ex.Message}", "OK");
         }
     }
 
@@ -302,7 +303,7 @@ public partial class AddSimpleFilePage : ContentPage
             var token = await _authService.GetAuthTokenAsync();
             if (string.IsNullOrEmpty(token))
             {
-                await DisplayAlert("Authentication Required", "Please sign in to upload images.", "OK");
+                await this.ShowStyledAlertAsync("Authentication Required", "Please sign in to upload images.", "OK");
                 return;
             }
             
@@ -355,12 +356,12 @@ public partial class AddSimpleFilePage : ContentPage
         catch (UnauthorizedAccessException authEx)
         {
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Authentication error: {authEx.Message}");
-            await DisplayAlert("Authentication Required", authEx.Message, "OK");
+            await this.ShowStyledAlertAsync("Authentication Required", authEx.Message, "OK");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error processing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to process image: {ex.Message}", "OK");
         }
     }
 
@@ -388,7 +389,7 @@ public partial class AddSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error removing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to remove image: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to remove image: {ex.Message}", "OK");
         }
     }
 
@@ -419,7 +420,7 @@ public partial class AddSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error picking document: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to pick document: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to pick document: {ex.Message}", "OK");
         }
     }
 
@@ -451,7 +452,7 @@ public partial class AddSimpleFilePage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error processing document: {ex.Message}");
             DocumentLoadingIndicator.IsVisible = false;
 
-            await DisplayAlert("Upload Error",
+            await this.ShowStyledAlertAsync("Upload Error",
                 $"Unable to upload document: {ex.Message}",
                 "OK");
         }
@@ -563,7 +564,7 @@ public partial class AddSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AddSimpleFilePage] Error removing document: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to remove document: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"Unable to remove document: {ex.Message}", "OK");
         }
     }
 
@@ -579,13 +580,13 @@ public partial class AddSimpleFilePage : ContentPage
         // Validate required fields
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
-            await DisplayAlert("Validation", "Please enter a title.", "OK");
+            await this.ShowStyledAlertAsync("Validation", "Please enter a title.", "OK");
             return;
         }
 
         if (!_uploadedDocuments.Any())
         {
-            await DisplayAlert("Validation", "Please attach at least one file. This is a file document!", "OK");
+            await this.ShowStyledAlertAsync("Validation", "Please attach at least one file. This is a file document!", "OK");
             return;
         }
 
@@ -598,7 +599,7 @@ public partial class AddSimpleFilePage : ContentPage
             var userId = await _authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "You must be logged in to add a file document.", "OK");
+                await this.ShowStyledAlertAsync("Error", "You must be logged in to add a file document.", "OK");
                 System.Diagnostics.Debug.WriteLine("[AddSimpleFilePage] No authenticated user found");
                 _isSaving = false;
                 SaveButtonLabel.Text = "Save File";
@@ -677,7 +678,7 @@ public partial class AddSimpleFilePage : ContentPage
                         catch { }
                     }
                     
-                    await DisplayAlert("Error", "Failed to save file document. Please try again.", "OK");
+                    await this.ShowStyledAlertAsync("Error", "Failed to save file document. Please try again.", "OK");
                     return;
                 }
                 System.Diagnostics.Debug.WriteLine("[AddSimpleFilePage] Successfully added file document");
@@ -716,7 +717,7 @@ public partial class AddSimpleFilePage : ContentPage
                 catch { }
             }
             
-            await DisplayAlert("Error", $"An error occurred while saving the file document: {ex.Message}", "OK");
+            await this.ShowStyledAlertAsync("Error", $"An error occurred while saving the file document: {ex.Message}", "OK");
         }
     }
 }

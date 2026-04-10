@@ -113,11 +113,12 @@ public partial class EditCertificatePage : ContentPage
     private async Task ShowUnsavedChangesDialog()
     {
         var loc = Services.LocalizationService.Instance;
-        var discard = await DisplayAlert(
+        var discard = await this.ShowStyledConfirmAsync(
             loc["Form_DiscardTitle"],
             loc["Form_DiscardMsg"],
             loc["Form_Discard"],
-            loc["Form_ContinueEditing"]);
+            loc["Form_ContinueEditing"],
+            isDangerous: true);
 
         if (discard)
             await DiscardChanges();

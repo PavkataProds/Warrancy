@@ -38,13 +38,12 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
     public DocumentContextMenuModal(string documentTitle, string documentType)
     {
         InitializeComponent();
-        
+
         DocumentTitle = documentTitle;
         DocumentType = documentType;
-        
+
         BindingContext = this;
-        
-        // Animate modal entrance
+
         Loaded += OnPageLoaded;
     }
 
@@ -54,12 +53,10 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
         {
             MenuBorder.Opacity = 0;
             MenuBorder.Scale = 0.88;
-            MenuBorder.TranslationY = 20;
 
             await Task.WhenAll(
                 MenuBorder.FadeTo(1, 260, Easing.CubicIn),
-                MenuBorder.ScaleTo(1.0, 300, Easing.SpringOut),
-                MenuBorder.TranslateTo(0, 0, 300, Easing.CubicOut)
+                MenuBorder.ScaleTo(1.0, 300, Easing.SpringOut)
             );
         }
     }
@@ -95,7 +92,6 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
     {
         if (button == null) return;
 
-        // Press feedback - scale down then back up
         await button.ScaleTo(0.95, 100, Easing.CubicOut);
         await button.ScaleTo(1.0, 100, Easing.SpringOut);
     }
@@ -106,8 +102,7 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
         {
             await Task.WhenAll(
                 MenuBorder.FadeTo(0, 220, Easing.CubicIn),
-                MenuBorder.ScaleTo(0.88, 220, Easing.CubicIn),
-                MenuBorder.TranslateTo(0, 16, 220, Easing.CubicIn)
+                MenuBorder.ScaleTo(0.88, 220, Easing.CubicIn)
             );
         }
 

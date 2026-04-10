@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.Maui.Controls;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -120,7 +121,7 @@ public partial class TemplateListPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error loading templates: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc["Template_LoadError"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Template_LoadError"], _loc["Alert_OK"]);
         }
         finally
         {
@@ -202,14 +203,14 @@ public partial class TemplateListPage : ContentPage
         {
             Debug.WriteLine($"[TemplateListPage] Menu tapped for template: {template.Name}");
 
-            var action = await DisplayActionSheet(template.Name, _loc["Template_Cancel"], null,
+            var action = await this.ShowStyledActionSheetAsync(template.Name, _loc["Template_Cancel"],
                 _loc["Template_EditTemplate"], _loc["Template_Duplicate"],
                 _loc["Template_CreateDocument"], _loc["Template_Delete"]);
 
             if (action == _loc["Template_EditTemplate"])
             {
                 try { await Navigation.PushAsync(new TemplateBuilderPage(template.Id)); }
-                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+                catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
             else if (action == _loc["Template_Duplicate"])
             {
@@ -219,7 +220,7 @@ public partial class TemplateListPage : ContentPage
                     var userId = await authService.GetUserIdAsync();
                     if (userId.HasValue) await DuplicateTemplateAsync(template, userId.Value);
                 }
-                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+                catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
             else if (action == _loc["Template_CreateDocument"])
             {
@@ -231,7 +232,7 @@ public partial class TemplateListPage : ContentPage
                         return success;
                     }));
                 }
-                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+                catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
             else if (action == _loc["Template_Delete"])
             {
@@ -241,7 +242,7 @@ public partial class TemplateListPage : ContentPage
                     var userId = await authService.GetUserIdAsync();
                     if (userId.HasValue) await DeleteTemplateAsync(template, userId.Value);
                 }
-                catch (Exception ex) { await DisplayAlert(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
+                catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
         }
     }
@@ -258,14 +259,14 @@ public partial class TemplateListPage : ContentPage
             if (duplicated != null)
             {
                 Debug.WriteLine($"[TemplateListPage] Template duplicated successfully: {duplicated.Name}");
-                await DisplayAlert(_loc["Alert_Success"], _loc.Get("Template_DuplicateSuccess", template.Name), _loc["Alert_OK"]);
+                await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc.Get("Template_DuplicateSuccess", template.Name), _loc["Alert_OK"]);
                 await LoadTemplatesAsync();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error duplicating template: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Template_DuplicateError", ex.Message), _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc.Get("Template_DuplicateError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {
@@ -275,11 +276,12 @@ public partial class TemplateListPage : ContentPage
 
     private async Task DeleteTemplateAsync(DocumentTemplate template, Guid userId)
     {
-        var confirm = await DisplayAlert(
+        var confirm = await this.ShowStyledConfirmAsync(
             _loc["Template_DeleteTitle"],
             _loc.Get("Template_DeleteConfirmMsg", template.Name),
             _loc["Alert_Delete"],
-            _loc["Alert_Cancel"]);
+            _loc["Alert_Cancel"],
+            isDangerous: true);
 
         if (!confirm) return;
 
@@ -293,14 +295,14 @@ public partial class TemplateListPage : ContentPage
             if (success)
             {
                 Debug.WriteLine($"[TemplateListPage] Template deleted successfully");
-                await DisplayAlert(_loc["Alert_Success"], _loc["Template_DeletedSuccess"], _loc["Alert_OK"]);
+                await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc["Template_DeletedSuccess"], _loc["Alert_OK"]);
                 await LoadTemplatesAsync();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateListPage] Error deleting template: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Template_DeleteError", ex.Message), _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc.Get("Template_DeleteError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {

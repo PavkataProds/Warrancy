@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Services;
 using WarrancyApplication.Models;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Settings;
 
@@ -546,6 +548,9 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
+#if ANDROID
+            await ShowSubscriptionOverlayAsync();
+#else
             string[] options;
             if (IsPremium)
             {
@@ -583,20 +588,22 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     await RemoveSubscriptionAsync();
                     break;
             }
+#endif
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error: {ex.Message}");
-            await DisplayAlert("Error", "An error occurred.", "OK");
+            await this.ShowStyledAlertAsync("Error", "An error occurred.", "OK");
         }
     }
 
     private async Task RemoveSubscriptionAsync()
     {
-        var confirm = await DisplayAlert(
+        var confirm = await this.ShowStyledConfirmAsync(
             "Remove Subscription",
             "Are you sure you want to remove your Premium subscription? You will lose access to premium features.",
-            "Remove", "Cancel");
+            "Remove", "Cancel",
+            isDangerous: true);
         if (!confirm) return;
 
         try
@@ -605,7 +612,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             var userId = await authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "User not authenticated", "OK");
+                await this.ShowStyledAlertAsync("Error", "User not authenticated", "OK");
                 return;
             }
 
@@ -613,7 +620,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             var userInfo = await userClient.GetUserByIdAsync(userId.Value);
             if (userInfo == null)
             {
-                await DisplayAlert("Error", "Could not retrieve user information", "OK");
+                await this.ShowStyledAlertAsync("Error", "Could not retrieve user information", "OK");
                 return;
             }
 
@@ -622,17 +629,17 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             if (success)
             {
                 await LoadSubscriptionStatusAsync();
-                await DisplayAlert("Success", "Subscription removed. You are now on the Free tier.", "OK");
+                await this.ShowStyledAlertAsync("Success", "Subscription removed. You are now on the Free tier.", "OK");
             }
             else
             {
-                await DisplayAlert("Error", "Failed to remove subscription. Please try again.", "OK");
+                await this.ShowStyledAlertAsync("Error", "Failed to remove subscription. Please try again.", "OK");
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] RemoveSub error: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
+            await this.ShowStyledAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -640,7 +647,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var confirm = await DisplayAlert(
+            var confirm = await this.ShowStyledConfirmAsync(
                 "Upgrade (Simulator)",
                 "This will set your account to Premium for 1 month via the backend (bypasses App Store). For testing only.",
                 "Grant Premium", "Cancel");
@@ -650,7 +657,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             var userId = await authService.GetUserIdAsync();
             if (!userId.HasValue)
             {
-                await DisplayAlert("Error", "User not authenticated", "OK");
+                await this.ShowStyledAlertAsync("Error", "User not authenticated", "OK");
                 return;
             }
 
@@ -658,7 +665,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             var userInfo = await userClient.GetUserByIdAsync(userId.Value);
             if (userInfo == null)
             {
-                await DisplayAlert("Error", "Could not retrieve user information", "OK");
+                await this.ShowStyledAlertAsync("Error", "Could not retrieve user information", "OK");
                 return;
             }
 
@@ -668,17 +675,17 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             if (success)
             {
                 await LoadSubscriptionStatusAsync();
-                await DisplayAlert("Success", $"Premium granted until {expiresAt:MMM dd, yyyy}", "OK");
+                await this.ShowStyledAlertAsync("Success", $"Premium granted until {expiresAt:MMM dd, yyyy}", "OK");
             }
             else
             {
-                await DisplayAlert("Error", "Failed to grant Premium", "OK");
+                await this.ShowStyledAlertAsync("Error", "Failed to grant Premium", "OK");
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] UpgradeSimulator error: {ex.Message}");
-            await DisplayAlert("Error", ex.Message, "OK");
+            await this.ShowStyledAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -724,12 +731,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                     "\u2192 Priority support";
             }
 
-            await DisplayAlert("Your Plan", planInfo, "OK");
+            await this.ShowStyledAlertAsync("Your Plan", planInfo, "OK");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] ShowPlanDetails error: {ex.Message}");
-            await DisplayAlert("Error", "Could not load subscription details.", "OK");
+            await this.ShowStyledAlertAsync("Error", "Could not load subscription details.", "OK");
         }
     }
 
@@ -742,7 +749,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to NotificationPreferencesPage: {ex.Message}");
-            await DisplayAlert("Error", "Could not open notification preferences.", "OK");
+            await this.ShowStyledAlertAsync("Error", "Could not open notification preferences.", "OK");
         }
     }
 
@@ -759,7 +766,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to LanguageRegionPage: {ex.Message}");
-            await DisplayAlert("Error", "Could not open language settings.", "OK");
+            await this.ShowStyledAlertAsync("Error", "Could not open language settings.", "OK");
         }
     }
 
@@ -772,7 +779,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error navigating to StorageDataPage: {ex.Message}");
-            await DisplayAlert("Error", "Could not open storage settings.", "OK");
+            await this.ShowStyledAlertAsync("Error", "Could not open storage settings.", "OK");
         }
     }
 
@@ -834,7 +841,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var action = await DisplayActionSheet("Attach Screenshot", "Cancel", null, "Take Photo", "Choose from Gallery");
+            var action = await this.ShowStyledActionSheetAsync("Attach Screenshot", "Cancel", "Take Photo", "Choose from Gallery");
 
             FileResult? photo = null;
             if (action == "Take Photo")
@@ -842,7 +849,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 if (MediaPicker.Default.IsCaptureSupported)
                     photo = await MediaPicker.Default.CapturePhotoAsync();
                 else
-                    await DisplayAlert("Not Supported", "Camera is not available on this device.", "OK");
+                    await this.ShowStyledAlertAsync("Not Supported", "Camera is not available on this device.", "OK");
             }
             else if (action == "Choose from Gallery")
             {
@@ -856,7 +863,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             if (stream.Length > 5 * 1024 * 1024)
             {
                 stream.Dispose();
-                await DisplayAlert("Too Large", "Screenshot must be under 5 MB.", "OK");
+                await this.ShowStyledAlertAsync("Too Large", "Screenshot must be under 5 MB.", "OK");
                 return;
             }
 
@@ -924,7 +931,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             await SupportMessageEditor.TranslateTo(8, 0, 60);
             await SupportMessageEditor.TranslateTo(-4, 0, 50);
             await SupportMessageEditor.TranslateTo(0, 0, 50);
-            await DisplayAlert("Empty Message", "Please write something before submitting.", "OK");
+            await this.ShowStyledAlertAsync("Empty Message", "Please write something before submitting.", "OK");
             return;
         }
 
@@ -961,7 +968,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 await SupportExpandedSection.FadeTo(0, 180, Easing.CubicIn);
                 SupportExpandedSection.IsVisible = false;
                 IsSupportExpanded = false;
-                await DisplayAlert("Ticket Submitted",
+                await this.ShowStyledAlertAsync("Ticket Submitted",
                     "Thank you! Your support ticket has been received. We'll get back to you soon.",
                     "OK");
             }
@@ -972,13 +979,13 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 var waitMsg = minutes > 0
                     ? $"{minutes}m {seconds}s"
                     : $"{seconds} second{(seconds != 1 ? "s" : "")}";
-                await DisplayAlert("Please Wait",
+                await this.ShowStyledAlertAsync("Please Wait",
                     $"You already submitted a ticket recently.\nYou can send another in {waitMsg}.",
                     "OK");
             }
             else
             {
-                await DisplayAlert("Error",
+                await this.ShowStyledAlertAsync("Error",
                     "Failed to submit your ticket. Please try again later.",
                     "OK");
             }
@@ -986,7 +993,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Support ticket error: {ex.Message}");
-            await DisplayAlert("Oops", "Something went wrong. Please try again later.", "OK");
+            await this.ShowStyledAlertAsync("Oops", "Something went wrong. Please try again later.", "OK");
         }
     }
 
@@ -1009,15 +1016,114 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #region Authentication
 
+    private TaskCompletionSource<bool>? _signOutTcs;
+
     private async void OnSignOutClicked(object sender, EventArgs e)
     {
+#if ANDROID
+        var confirm = await ShowSignOutOverlayAsync();
+#else
         var confirm = await DisplayAlert(_loc["Profile_SignOut"], _loc["Profile_SignOutConfirm"], _loc["Profile_SignOut"], _loc["Alert_Cancel"]);
+#endif
 
         if (confirm)
         {
             await _authService.SignOutAsync();
             Application.Current!.MainPage = new Views.Auth.LoginPage();
         }
+    }
+
+    private async Task<bool> ShowSignOutOverlayAsync()
+    {
+        _signOutTcs = new TaskCompletionSource<bool>();
+
+        SignOutOverlay.IsVisible = true;
+        SignOutOverlay.Opacity = 0;
+        SignOutDialogBorder.Opacity = 0;
+        SignOutDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            SignOutOverlay.FadeTo(1, 200, Easing.CubicOut),
+            SignOutDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            SignOutDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+
+        return await _signOutTcs.Task;
+    }
+
+    private async Task HideSignOutOverlayAsync()
+    {
+        await Task.WhenAll(
+            SignOutDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            SignOutDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await SignOutOverlay.FadeTo(0, 150, Easing.CubicIn);
+        SignOutOverlay.IsVisible = false;
+    }
+
+    private async void OnSignOutOverlayConfirmClicked(object sender, EventArgs e)
+    {
+        await HideSignOutOverlayAsync();
+        _signOutTcs?.TrySetResult(true);
+    }
+
+    private async void OnSignOutOverlayCancelClicked(object sender, EventArgs e)
+    {
+        await HideSignOutOverlayAsync();
+        _signOutTcs?.TrySetResult(false);
+    }
+
+    #endregion
+
+    #region Subscription Overlay (Android)
+
+    private async Task ShowSubscriptionOverlayAsync()
+    {
+        SubscriptionUpgradeButton.IsVisible = !IsPremium;
+
+        SubscriptionOverlay.IsVisible = true;
+        SubscriptionOverlay.Opacity = 0;
+        SubscriptionDialogBorder.Opacity = 0;
+        SubscriptionDialogBorder.Scale = 0.88;
+
+        await Task.WhenAll(
+            SubscriptionOverlay.FadeTo(1, 200, Easing.CubicOut),
+            SubscriptionDialogBorder.FadeTo(1, 260, Easing.CubicIn),
+            SubscriptionDialogBorder.ScaleTo(1.0, 300, Easing.SpringOut)
+        );
+    }
+
+    private async Task HideSubscriptionOverlayAsync()
+    {
+        await Task.WhenAll(
+            SubscriptionDialogBorder.FadeTo(0, 220, Easing.CubicIn),
+            SubscriptionDialogBorder.ScaleTo(0.88, 220, Easing.CubicIn)
+        );
+        await SubscriptionOverlay.FadeTo(0, 150, Easing.CubicIn);
+        SubscriptionOverlay.IsVisible = false;
+    }
+
+    private async void OnSubscriptionOverlayViewPlanClicked(object sender, EventArgs e)
+    {
+        await HideSubscriptionOverlayAsync();
+        await ShowPlanDetails();
+    }
+
+    private async void OnSubscriptionOverlayUpgradeClicked(object sender, EventArgs e)
+    {
+        await HideSubscriptionOverlayAsync();
+        await Navigation.PushAsync(new PremiumComparisonPage());
+    }
+
+    private async void OnSubscriptionOverlayRemoveClicked(object sender, EventArgs e)
+    {
+        await HideSubscriptionOverlayAsync();
+        await RemoveSubscriptionAsync();
+    }
+
+    private async void OnSubscriptionOverlayCancelClicked(object sender, EventArgs e)
+    {
+        await HideSubscriptionOverlayAsync();
     }
 
     #endregion

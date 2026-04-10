@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using WarrancyApplication.Helpers;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -98,7 +99,7 @@ public partial class TemplateBuilderPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateBuilder] Error loading template: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_LoadError"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Builder_LoadError"], _loc["Alert_OK"]);
         }
     }
 
@@ -459,13 +460,13 @@ public partial class TemplateBuilderPage : ContentPage
         // Validate
         if (string.IsNullOrWhiteSpace(TemplateNameEntry.Text))
         {
-            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ValidationName"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Builder_ValidationName"], _loc["Alert_OK"]);
             return;
         }
 
         if (_fields.Count == 0)
         {
-            await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ValidationField"], _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Builder_ValidationField"], _loc["Alert_OK"]);
             return;
         }
 
@@ -479,7 +480,7 @@ public partial class TemplateBuilderPage : ContentPage
             
             if (!userId.HasValue)
             {
-                await DisplayAlert(_loc["Alert_Error"], _loc["Builder_ErrorAuth"], _loc["Alert_OK"]);
+                await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Builder_ErrorAuth"], _loc["Alert_OK"]);
                 return;
             }
 
@@ -503,7 +504,7 @@ public partial class TemplateBuilderPage : ContentPage
                 var success = await TemplateRepository.UpdateTemplateAsync(template, userId.Value);
                 if (success)
                 {
-                    await DisplayAlert(_loc["Alert_Success"], _loc["Builder_UpdatedSuccess"], _loc["Alert_OK"]);
+                    await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc["Builder_UpdatedSuccess"], _loc["Alert_OK"]);
                     await Navigation.PopAsync();
                 }
             }
@@ -512,7 +513,7 @@ public partial class TemplateBuilderPage : ContentPage
                 var created = await TemplateRepository.AddTemplateAsync(template, userId.Value);
                 if (created != null)
                 {
-                    await DisplayAlert(_loc["Alert_Success"], _loc["Builder_CreatedSuccess"], _loc["Alert_OK"]);
+                    await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc["Builder_CreatedSuccess"], _loc["Alert_OK"]);
                     await Navigation.PopAsync();
                 }
             }
@@ -520,7 +521,7 @@ public partial class TemplateBuilderPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[TemplateBuilder] Error saving template: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc.Get("Builder_SaveError", ex.Message), _loc["Alert_OK"]);
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc.Get("Builder_SaveError", ex.Message), _loc["Alert_OK"]);
         }
         finally
         {
@@ -535,11 +536,12 @@ public partial class TemplateBuilderPage : ContentPage
         
         if (hasChanges)
         {
-            var confirm = await DisplayAlert(
+            var confirm = await this.ShowStyledConfirmAsync(
                 _loc["Builder_DiscardTitle"],
                 _loc["Builder_DiscardMsg"],
                 _loc["Builder_Discard"],
-                _loc["Builder_ContinueEditing"]);
+                _loc["Builder_ContinueEditing"],
+                isDangerous: true);
 
             if (!confirm) return;
         }
@@ -550,14 +552,15 @@ public partial class TemplateBuilderPage : ContentPage
     private async void OnBackClicked(object sender, EventArgs e)
     {
         var hasChanges = !string.IsNullOrWhiteSpace(TemplateNameEntry?.Text) || _fields.Count > 0;
-        
+
         if (hasChanges)
         {
-            var confirm = await DisplayAlert(
+            var confirm = await this.ShowStyledConfirmAsync(
                 _loc["Builder_DiscardTitle"],
                 _loc["Builder_DiscardMsg"],
                 _loc["Builder_Discard"],
-                _loc["Builder_ContinueEditing"]);
+                _loc["Builder_ContinueEditing"],
+                isDangerous: true);
 
             if (!confirm) return;
         }

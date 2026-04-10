@@ -1110,19 +1110,33 @@
             <Grid x:Name="ScanningOverlay"
                   IsVisible="False"
                   InputTransparent="False"
+                  BackgroundColor="#40000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
                   ZIndex="999">
-                <!-- Very light scrim so content is still readable -->
-                <BoxView Color="#000000" Opacity="0.25" />
 
                 <!-- Floating card -->
                 <Border HorizontalOptions="Center"
                         VerticalOptions="Center"
                         Padding="32,28"
-                        StrokeThickness="0"
-                        BackgroundColor="#1e1b4b">
+                        StrokeThickness="1.5">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="20" />
+                        <RoundRectangle CornerRadius="22" />
                     </Border.StrokeShape>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
                     <Border.Shadow>
                         <Shadow Brush="#7c3aed"
                                 Offset="0,8"
@@ -1144,6 +1158,662 @@
                                TextColor="#6d6d8a"
                                FontSize="12"
                                HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- ═══════════════════════════════════════════════ -->
+            <!-- Scan Limit Overlay (Android)                   -->
+            <!-- ═══════════════════════════════════════════════ -->
+            <Grid x:Name="ScanLimitOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  CascadeInputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="200">
+
+                <Border x:Name="ScanLimitDialogBorder"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1"
+                        Padding="0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="30" Opacity="0.35" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0">
+
+                        <VerticalStackLayout Spacing="6" Padding="24,22,24,14"
+                                             HorizontalOptions="Center">
+                            <Label x:Name="ScanLimitOverlayTitle"
+                                   Text="Scan Limit Reached"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center">
+                                <Label.TextColor>#c4b5fd</Label.TextColor>
+                                <Label.Shadow>
+                                    <Shadow Brush="#a78bfa" Offset="0,0" Radius="12" Opacity="0.35" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label x:Name="ScanLimitOverlayMessage"
+                                   Text=""
+                                   FontSize="12"
+                                   TextColor="#64748b"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <Grid HeightRequest="1.5" Margin="18,12,18,0">
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0.0" />
+                                    <GradientStop Color="#4c1d95" Offset="0.15" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="0.85" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                        </Grid>
+
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1.5"
+                                Margin="16,16,16,18"
+                                HeightRequest="44">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#1e1a3a" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4f46e5" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnScanLimitOverlayOkClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="ScanLimitOverlayOkLabel"
+                                   Text="OK"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#a5b4fc"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- ═══════════════════════════════════════════════ -->
+            <!-- Storage Full Overlay (Android)                 -->
+            <!-- ═══════════════════════════════════════════════ -->
+            <Grid x:Name="StorageFullOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  CascadeInputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="200">
+
+                <Border x:Name="StorageFullDialogBorder"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1"
+                        Padding="0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="30" Opacity="0.35" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0">
+
+                        <VerticalStackLayout Spacing="6" Padding="24,22,24,14"
+                                             HorizontalOptions="Center">
+                            <Label x:Name="StorageFullOverlayTitle"
+                                   Text="Storage Full"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center">
+                                <Label.TextColor>#c4b5fd</Label.TextColor>
+                                <Label.Shadow>
+                                    <Shadow Brush="#a78bfa" Offset="0,0" Radius="12" Opacity="0.35" />
+                                </Label.Shadow>
+                            </Label>
+                            <Label x:Name="StorageFullOverlayMessage"
+                                   Text=""
+                                   FontSize="12"
+                                   TextColor="#64748b"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <Grid HeightRequest="1.5" Margin="18,12,18,0">
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0.0" />
+                                    <GradientStop Color="#4c1d95" Offset="0.15" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="0.85" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
+                            <Border StrokeShape="RoundRectangle 100"
+                                    StrokeThickness="1"
+                                    Stroke="#25ffffff"
+                                    Padding="0,12"
+                                    BackgroundColor="#10ffffff">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnStorageFullOverlayUpgradeClicked" />
+                                </Border.GestureRecognizers>
+                                <Label x:Name="StorageFullOverlayUpgradeLabel"
+                                       Text="Upgrade"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#e0e7ff"
+                                       HorizontalOptions="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1.5"
+                                Margin="16,12,16,18"
+                                HeightRequest="44">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#1e1a3a" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4f46e5" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnStorageFullOverlayCancelClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="StorageFullOverlayCancelLabel"
+                                   Text="Cancel"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#a5b4fc"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- DOCUMENT LIMIT OVERLAY (Android) -->
+            <Grid x:Name="DocLimitOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="9999">
+                <Border x:Name="DocLimitDialogBorder"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1.5"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="24" Opacity="0.4" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0" Padding="0">
+
+                        <Label x:Name="DocLimitOverlayTitle"
+                               Text="Document Limit Reached"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center"
+                               Margin="24,22,24,6" />
+
+                        <Label x:Name="DocLimitOverlayMessage"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#64748b"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="24,0,24,18"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- Purple divider -->
+                        <BoxView HeightRequest="1.5" Margin="32,0,32,14">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4c1d95" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <!-- OK button -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                BackgroundColor="#10ffffff"
+                                Margin="16,0,16,18"
+                                HeightRequest="44">
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,2" Radius="10" Opacity="0.18" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDocLimitOverlayOkClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="DocLimitOverlayOkLabel"
+                                   Text="OK"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- CAMERA DENIED OVERLAY (Android) -->
+            <Grid x:Name="CameraDeniedOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="9999">
+                <Border x:Name="CameraDeniedDialogBorder"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1.5"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="24" Opacity="0.4" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0" Padding="0">
+
+                        <Label x:Name="CameraDeniedOverlayTitle"
+                               Text="Camera Access Denied"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center"
+                               Margin="24,22,24,6" />
+
+                        <Label x:Name="CameraDeniedOverlayMessage"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#64748b"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="24,0,24,18"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- Purple divider -->
+                        <BoxView HeightRequest="1.5" Margin="32,0,32,14">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4c1d95" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <!-- Go to Settings button -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                BackgroundColor="#10ffffff"
+                                Margin="16,0,16,10"
+                                HeightRequest="44">
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,2" Radius="10" Opacity="0.18" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCameraDeniedSettingsClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="CameraDeniedSettingsLabel"
+                                   Text="Go to Settings"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Cancel / OK button -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1.5"
+                                Margin="16,0,16,18"
+                                HeightRequest="44">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#1e1a3a" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4f46e5" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCameraDeniedOkClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="CameraDeniedOkLabel"
+                                   Text="OK"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#a5b4fc"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- PREMIUM FEATURE OVERLAY (Android) -->
+            <Grid x:Name="PremiumFeatureOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="9999">
+                <Border x:Name="PremiumFeatureDialogBorder"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1.5"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="24" Opacity="0.4" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0" Padding="0">
+
+                        <Label x:Name="PremiumFeatureOverlayTitle"
+                               Text="Premium Feature"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center"
+                               Margin="24,22,24,6" />
+
+                        <Label x:Name="PremiumFeatureOverlayMessage"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#64748b"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="24,0,24,18"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- Purple divider -->
+                        <BoxView HeightRequest="1.5" Margin="32,0,32,14">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4c1d95" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <!-- OK button -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                BackgroundColor="#10ffffff"
+                                Margin="16,0,16,18"
+                                HeightRequest="44">
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,2" Radius="10" Opacity="0.18" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPremiumFeatureOverlayOkClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="PremiumFeatureOverlayOkLabel"
+                                   Text="OK"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- SCAN ACTION OVERLAY (Android) -->
+            <Grid x:Name="ScanActionOverlay"
+                  IsVisible="False"
+                  InputTransparent="False"
+                  BackgroundColor="#DD000000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Fill"
+                  ZIndex="9999">
+                <Border x:Name="ScanActionDialogBorder"
+                        StrokeShape="RoundRectangle 22"
+                        StrokeThickness="1.5"
+                        WidthRequest="300"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a1040" Offset="0.0" />
+                            <GradientStop Color="#110b2d" Offset="0.5" />
+                            <GradientStop Color="#0c0820" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4f46e5" Offset="0.0" />
+                            <GradientStop Color="#7c3aed" Offset="0.5" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#7c3aed" Offset="0,8" Radius="24" Opacity="0.4" />
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="0" Padding="0">
+
+                        <!-- Title -->
+                        <Label x:Name="ScanActionOverlayTitle"
+                               Text="Scan Document"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center"
+                               Margin="24,22,24,16" />
+
+                        <!-- Purple divider -->
+                        <BoxView HeightRequest="1.5" Margin="32,0,32,6">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4c1d95" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4c1d95" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <!-- Take Photo option -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                BackgroundColor="#10ffffff"
+                                Margin="16,10,16,0"
+                                HeightRequest="44">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnScanActionTakePhotoClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="ScanActionTakePhotoLabel"
+                                   Text="Take Photo"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Choose from Gallery option -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1"
+                                Stroke="#25ffffff"
+                                BackgroundColor="#10ffffff"
+                                Margin="16,8,16,0"
+                                HeightRequest="44">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnScanActionGalleryClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="ScanActionGalleryLabel"
+                                   Text="Choose from Gallery"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#e0e7ff"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Cancel button -->
+                        <Border StrokeShape="RoundRectangle 100"
+                                StrokeThickness="1.5"
+                                Margin="16,14,16,18"
+                                HeightRequest="44">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#1e1a3a" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4f46e5" Offset="0.0" />
+                                    <GradientStop Color="#7c3aed" Offset="0.5" />
+                                    <GradientStop Color="#4f46e5" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            <Border.Shadow>
+                                <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnScanActionCancelClicked" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="ScanActionCancelLabel"
+                                   Text="Cancel"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#a5b4fc"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
                     </VerticalStackLayout>
                 </Border>
             </Grid>
