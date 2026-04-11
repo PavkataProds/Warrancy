@@ -254,7 +254,7 @@ public class AuthenticationService
 
     /// <summary>
     /// Attempts to refresh the access token via MSAL silent auth.
-    /// Concurrent callers are coalesced — only one MSAL network call runs at a time;
+    /// Concurrent callers are coalesced ï¿½ only one MSAL network call runs at a time;
     /// subsequent callers await the same in-flight result.
     /// Returns true if a new token was obtained and stored.
     /// Returns false if UI is required (expired session, revoked consent, etc.).
@@ -265,7 +265,7 @@ public class AuthenticationService
         var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
         if (tokenAge.TotalMinutes <= 4)
         {
-            Debug.WriteLine($"[AuthService] Skipping silent refresh — token is only {tokenAge.TotalSeconds:F0}s old");
+            Debug.WriteLine($"[AuthService] Skipping silent refresh ï¿½ token is only {tokenAge.TotalSeconds:F0}s old");
             return true;
         }
 
@@ -273,7 +273,7 @@ public class AuthenticationService
         await _refreshGate.WaitAsync();
         try
         {
-            // Re-check after acquiring the lock — another thread may have just refreshed.
+            // Re-check after acquiring the lock ï¿½ another thread may have just refreshed.
             tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
             if (tokenAge.TotalMinutes <= 4)
             {
@@ -291,7 +291,7 @@ public class AuthenticationService
         }
     }
 
-    private async Task<bool> RefreshTokenCoreAsync()
+    private async Task<bool> RefreshTokenCoreAsync(bool forceServerRefresh = false)
     {
         try
         {
@@ -305,9 +305,19 @@ public class AuthenticationService
                 return false;
             }
 
-            Debug.WriteLine("[AuthService] Attempting silent token refresh...");
+            Debug.WriteLine($"[AuthService] Attempting silent token refresh (account: {account.Username})...");
+
+            // Force a server round-trip (using the refresh token) when:
+            //  - The caller explicitly requests it (e.g. app resume keep-alive), OR
+            //  - The cached access token is likely expired (> 50 min old).
+            // This ensures the server-side CIAM session stays alive and issues a
+            // new refresh token, resetting its sliding-window inactivity timer.
+            var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
+            bool forceRefresh = forceServerRefresh || tokenAge.TotalMinutes > 50;
+
             var result = await publicClientApp
                 .AcquireTokenSilent(EntraConfig.Scopes, account)
+                .WithForceRefresh(forceRefresh)
                 .ExecuteAsync();
 
             if (result == null || string.IsNullOrEmpty(result.AccessToken))
@@ -315,6 +325,9 @@ public class AuthenticationService
                 Debug.WriteLine("[AuthService] Silent token refresh returned no access token");
                 return false;
             }
+
+            Debug.WriteLine($"[AuthService] Token refreshed â€” expires: {result.ExpiresOn:u}, " +
+                            $"forceRefresh={forceRefresh}, scopes=[{string.Join(", ", result.Scopes)}]");
 
             var userId = await GetUserIdAsync();
             var userName = await GetUserNameAsync();
@@ -334,11 +347,19 @@ public class AuthenticationService
         catch (MsalUiRequiredException ex)
         {
             Debug.WriteLine($"[AuthService] Silent token refresh requires UI: {ex.ErrorCode} - {ex.Message}");
+            Debug.WriteLine($"[AuthService] Classification: {ex.Classification}, StatusCode: {ex.StatusCode}");
+            if (ex.Message.Contains("AADSTS700084", StringComparison.OrdinalIgnoreCase))
+                Debug.WriteLine("[AuthService] >>> REFRESH TOKEN EXPIRED â€” CIAM token lifetime policy is too short (default 24h)");
+            else if (ex.Message.Contains("AADSTS50133", StringComparison.OrdinalIgnoreCase))
+                Debug.WriteLine("[AuthService] >>> SESSION EXPIRED â€” Conditional Access sign-in frequency may not be applied");
+            else if (ex.Message.Contains("AADSTS50076", StringComparison.OrdinalIgnoreCase) ||
+                     ex.Message.Contains("AADSTS50079", StringComparison.OrdinalIgnoreCase))
+                Debug.WriteLine("[AuthService] >>> MFA/CLAIMS CHALLENGE required");
             return false;
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[AuthService] Error refreshing token silently: {ex.Message}");
+            Debug.WriteLine($"[AuthService] Error refreshing token silently: {ex.GetType().Name} - {ex.Message}");
             return false;
         }
     }
