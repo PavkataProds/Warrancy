@@ -259,29 +259,35 @@ public class AuthenticationService
     /// Returns true if a new token was obtained and stored.
     /// Returns false if UI is required (expired session, revoked consent, etc.).
     /// </summary>
-    public async Task<bool> TryRefreshAccessTokenSilentlyAsync()
+    public async Task<bool> TryRefreshAccessTokenSilentlyAsync(bool forceServerRefresh = false)
     {
-        // Fast path: if we already hold a fresh token, skip entirely.
-        var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
-        if (tokenAge.TotalMinutes <= 4)
+        // Fast path: if we already hold a fresh token and no forced refresh, skip.
+        if (!forceServerRefresh)
         {
-            Debug.WriteLine($"[AuthService] Skipping silent refresh � token is only {tokenAge.TotalSeconds:F0}s old");
-            return true;
+            var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
+            if (tokenAge.TotalMinutes <= 4)
+            {
+                Debug.WriteLine($"[AuthService] Skipping silent refresh — token is only {tokenAge.TotalSeconds:F0}s old");
+                return true;
+            }
         }
 
         // Coalesce concurrent callers behind a single network call.
         await _refreshGate.WaitAsync();
         try
         {
-            // Re-check after acquiring the lock � another thread may have just refreshed.
-            tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
-            if (tokenAge.TotalMinutes <= 4)
+            // Re-check after acquiring the lock — another thread may have just refreshed.
+            if (!forceServerRefresh)
             {
-                Debug.WriteLine($"[AuthService] Token was refreshed by another caller ({tokenAge.TotalSeconds:F0}s ago)");
-                return true;
+                var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
+                if (tokenAge.TotalMinutes <= 4)
+                {
+                    Debug.WriteLine($"[AuthService] Token was refreshed by another caller ({tokenAge.TotalSeconds:F0}s ago)");
+                    return true;
+                }
             }
 
-            _inflightRefresh = RefreshTokenCoreAsync();
+            _inflightRefresh = RefreshTokenCoreAsync(forceServerRefresh);
             return await _inflightRefresh;
         }
         finally
