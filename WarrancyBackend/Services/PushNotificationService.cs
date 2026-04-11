@@ -115,10 +115,15 @@ namespace WarrancyBackend.Services
             try
             {
                 var tag = $"userId:{userId}";
+
+                // Azure NH template substitution does a literal string replacement —
+                // it does NOT JSON-escape values.  If title or body contain characters
+                // like " or \ the resulting payload becomes invalid JSON and the push
+                // is silently rejected by FCM / APNs.  Escape them here.
                 var properties = new Dictionary<string, string>
                 {
-                    { "title", title },
-                    { "body", body },
+                    { "title", JsonEscape(title) },
+                    { "body", JsonEscape(body) },
                     { "badge", "1" },
                     { "notificationId", data?.GetValueOrDefault("notificationId") ?? "" },
                     { "type", data?.GetValueOrDefault("type") ?? "" }
@@ -132,6 +137,22 @@ namespace WarrancyBackend.Services
             {
                 _logger.LogError(ex, "[PushService] Error sending push to user {UserId}", userId);
             }
+        }
+
+        /// <summary>
+        /// Escapes a string so it is safe inside a JSON string value.
+        /// Azure NH template substitution is a raw text replacement, so we
+        /// must pre-escape any characters that would break the JSON payload.
+        /// </summary>
+        private static string JsonEscape(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"")
+                .Replace("\n", "\\n")
+                .Replace("\r", "\\r")
+                .Replace("\t", "\\t");
         }
 
         public async Task UnregisterDeviceAsync(Guid userId)
