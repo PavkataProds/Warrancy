@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using WarrancyBackend.Document.Element;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Notification;
@@ -16,16 +16,18 @@ namespace WarrancyBackend.Services
     public class NotificationSchedulerService : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly ILogger<NotificationSchedulerService> _logger;
         private readonly TimeSpan _checkInterval = TimeSpan.FromHours(12);
 
-        public NotificationSchedulerService(IServiceScopeFactory scopeFactory)
+        public NotificationSchedulerService(IServiceScopeFactory scopeFactory, ILogger<NotificationSchedulerService> logger)
         {
             _scopeFactory = scopeFactory;
+            _logger = logger;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            Debug.WriteLine("[NotificationScheduler] Starting notification scheduler...");
+            _logger.LogInformation("[NotificationScheduler] Starting notification scheduler...");
 
             // Wait before the first run so the heavy DB scan doesn't compete with
             // user requests during the cold-start window.
@@ -35,9 +37,9 @@ namespace WarrancyBackend.Services
             {
                 try
                 {
-                    Debug.WriteLine("[NotificationScheduler] Running scheduled notification check...");
+                    _logger.LogInformation("[NotificationScheduler] Running scheduled notification check...");
                     await CheckAndCreateNotificationsAsync(stoppingToken);
-                    Debug.WriteLine("[NotificationScheduler] Scheduled notification check completed.");
+                    _logger.LogInformation("[NotificationScheduler] Scheduled notification check completed.");
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -45,14 +47,13 @@ namespace WarrancyBackend.Services
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[NotificationScheduler] Error during scheduled check: {ex.Message}");
-                    Debug.WriteLine($"[NotificationScheduler] Stack trace: {ex.StackTrace}");
+                    _logger.LogError(ex, "[NotificationScheduler] Error during scheduled check");
                 }
 
                 await Task.Delay(_checkInterval, stoppingToken);
             }
 
-            Debug.WriteLine("[NotificationScheduler] Notification scheduler stopped.");
+            _logger.LogInformation("[NotificationScheduler] Notification scheduler stopped.");
         }
 
         private async Task CheckAndCreateNotificationsAsync(CancellationToken stoppingToken)
@@ -66,7 +67,7 @@ namespace WarrancyBackend.Services
 
             var users = await userRepo.GetAllAsync();
             var userList = users.ToList();
-            Debug.WriteLine($"[NotificationScheduler] Checking notifications for {userList.Count} users");
+            _logger.LogInformation("[NotificationScheduler] Checking notifications for {UserCount} users", userList.Count);
 
             foreach (var user in userList)
             {
@@ -209,7 +210,7 @@ namespace WarrancyBackend.Services
                     if (newNotifications.Count > 0)
                     {
                         await notificationRepo.AddRangeAsync(newNotifications);
-                        Debug.WriteLine($"[NotificationScheduler] Created {newNotifications.Count} notifications for user {user.Id}");
+                        _logger.LogInformation("[NotificationScheduler] Created {Count} notifications for user {UserId}", newNotifications.Count, user.Id);
 
                         // Send push notifications for each new notification where user has PushEnabled
                         foreach (var notification in newNotifications)
@@ -228,18 +229,20 @@ namespace WarrancyBackend.Services
                                             { "notificationId", notification.Id.ToString() },
                                             { "type", notification.Type.ToString() }
                                         });
+                                    _logger.LogInformation("[NotificationScheduler] Push sent for notification {NotificationId} to user {UserId}",
+                                        notification.Id, user.Id);
                                 }
                             }
                             catch (Exception pushEx)
                             {
-                                Debug.WriteLine($"[NotificationScheduler] Failed to send push for notification {notification.Id}: {pushEx.Message}");
+                                _logger.LogError(pushEx, "[NotificationScheduler] Failed to send push for notification {NotificationId}", notification.Id);
                             }
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[NotificationScheduler] Error processing user {user.Id}: {ex.Message}");
+                    _logger.LogError(ex, "[NotificationScheduler] Error processing user {UserId}", user.Id);
                 }
             }
         }
