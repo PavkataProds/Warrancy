@@ -33,9 +33,9 @@ namespace WarrancyApplication
             window.Title = "Warrancy - Warranty Management";
 
             // Proactive token refresh: every time the app returns to the foreground,
-            // silently refresh the access token. This keeps the server-side session
-            // alive and prevents the refresh token from being rejected due to session
-            // inactivity (CIAM defaults to 24-hour inactive window for non-persistent sessions).
+            // refresh backend tokens to keep the session alive.
+            // With backend-issued tokens (365-day refresh token lifetime), this is
+            // no longer dependent on CIAM's 24-hour inactivity window.
             window.Resumed += async (s, e) =>
             {
                 try
@@ -43,7 +43,7 @@ namespace WarrancyApplication
                     var auth = AuthenticationService.Instance;
                     if (await auth.IsAuthenticatedAsync())
                     {
-                        Debug.WriteLine("[App] Resumed — proactively refreshing token to keep session alive");
+                        Debug.WriteLine("[App] Resumed — refreshing backend token");
                         await auth.TryRefreshAccessTokenSilentlyAsync(forceServerRefresh: true);
                     }
                 }

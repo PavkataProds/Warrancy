@@ -51,6 +51,24 @@ namespace WarrancyBackend.Middleware
                 var allClaims = context.User.Claims.Select(c => $"{c.Type}={c.Value}").ToList();
                 _logger.LogInformation($"[UserSync] Available claims: {string.Join(", ", allClaims)}");
                 
+                // Backend-issued tokens: sub is already the user's DB GUID.
+                // No upsert needed — user was already created during their initial Entra login.
+                var tokenSource = context.User.FindFirst("token_source")?.Value;
+                if (tokenSource == "warrancy_backend")
+                {
+                    var sub = context.User.FindFirst("sub")?.Value;
+                    if (!string.IsNullOrEmpty(sub) && Guid.TryParse(sub, out var backendUserId))
+                    {
+                        _logger.LogInformation("[UserSync] Backend token — user {UserId}", backendUserId);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("[UserSync] Backend token missing valid sub claim");
+                    }
+                    await _next(context);
+                    return;
+                }
+                
                 try
                 {
                     var oidValue = context.User.FindFirst("oid")?.Value ??
