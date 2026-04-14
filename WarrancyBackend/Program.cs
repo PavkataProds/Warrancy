@@ -76,6 +76,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
 builder.Services.AddHostedService<NotificationSchedulerService>();
 builder.Services.AddScoped<ISupportEmailService, SmtpSupportEmailService>();
+builder.Services.AddScoped<TokenService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
 var clientId = builder.Configuration["AzureAdB2C:ClientId"];
@@ -90,7 +91,77 @@ Console.WriteLine($"[Auth] Tenant ID: {tenantId}");
 Console.WriteLine($"[Auth] Client ID: {clientId}");
 Console.WriteLine($"[Auth] CIAM Domain: {ciamDomain}");
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+// JWT secret for backend-issued tokens
+var jwtSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("Jwt:Secret is not configured.");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "warrancy-backend";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "warrancy-app";
+
+builder.Services.AddAuthentication(options =>
+    {
+        // Use a policy scheme that dynamically selects the right JWT handler
+        options.DefaultAuthenticateScheme = "Smart";
+        options.DefaultChallengeScheme = "Smart";
+    })
+    .AddPolicyScheme("Smart", "CIAM or Backend JWT", options =>
+    {
+        // Inspect the token and forward to the correct handler
+        options.ForwardDefaultSelector = context =>
+        {
+            var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+            if (authHeader != null && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                var token = authHeader["Bearer ".Length..].Trim();
+                // Backend tokens are HMAC-SHA256 signed JWTs — peek at the payload
+                try
+                {
+                    var parts = token.Split('.');
+                    if (parts.Length == 3)
+                    {
+                        var payload = System.Text.Encoding.UTF8.GetString(
+                            Convert.FromBase64String(parts[1]
+                                .Replace('-', '+').Replace('_', '/')
+                                .PadRight(parts[1].Length + (4 - parts[1].Length % 4) % 4, '=')));
+                        if (payload.Contains("\"token_source\":\"warrancy_backend\""))
+                            return "Backend";
+                    }
+                }
+                catch { /* fall through to CIAM */ }
+            }
+            return JwtBearerDefaults.AuthenticationScheme;
+        };
+    })
+    .AddJwtBearer("Backend", options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtSecret)),
+            ClockSkew = TimeSpan.FromMinutes(2),
+            NameClaimType = "sub",
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = ctx =>
+            {
+                var sub = ctx.Principal?.FindFirst("sub")?.Value ?? "?";
+                Console.WriteLine($"[Auth] ✅ Backend token validated for user {sub}");
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = ctx =>
+            {
+                Console.WriteLine($"[Auth] ❌ Backend token failed: {ctx.Exception.Message}");
+                return Task.CompletedTask;
+            }
+        };
+    })
     .AddJwtBearer(options =>
     {
         // Disable ASP.NET Core's default inbound claim type mapping.

@@ -44,6 +44,9 @@ namespace WarrancyBackend.Data
         // Support Tickets
         public DbSet<SupportTicket.SupportTicket> SupportTickets { get; set; } = null!;
 
+        // Backend-issued refresh tokens (long-lived, independent of Entra CIAM session)
+        public DbSet<User.RefreshToken> RefreshTokens { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -315,6 +318,27 @@ namespace WarrancyBackend.Data
                 entity.HasOne<User.User>()
                     .WithMany()
                     .HasForeignKey(t => t.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Configure RefreshToken entity
+            modelBuilder.Entity<User.RefreshToken>(entity =>
+            {
+                entity.HasKey(r => r.Id);
+                entity.Property(r => r.UserId).IsRequired();
+                entity.Property(r => r.TokenHash).IsRequired().HasMaxLength(128);
+                entity.Property(r => r.ExpiresAt).IsRequired();
+                entity.Property(r => r.CreatedAt).IsRequired();
+                entity.Property(r => r.RevokedAt).IsRequired(false);
+                entity.Property(r => r.DeviceInfo).HasMaxLength(200);
+                entity.Ignore(r => r.IsActive);
+
+                entity.HasIndex(r => r.TokenHash).IsUnique();
+                entity.HasIndex(r => r.UserId);
+
+                entity.HasOne<User.User>()
+                    .WithMany()
+                    .HasForeignKey(r => r.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }
