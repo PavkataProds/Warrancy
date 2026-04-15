@@ -9,5 +9,6 @@ namespace WarrancyBackend.Services
         Task RegisterDeviceAsync(Guid userId, string platform, string pushToken);
         Task SendPushAsync(Guid userId, string title, string body, Dictionary<string, string>? data = null);
         Task UnregisterDeviceAsync(Guid userId);
+        Task<Dictionary<string, object?>> GetDiagnosticsAsync(Guid userId);
     }
 }

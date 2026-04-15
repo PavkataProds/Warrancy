@@ -57,7 +57,7 @@ namespace WarrancyBackend.Services
                         installation.Platform = NotificationPlatform.FcmV1;
                         installation.Templates["default"] = new InstallationTemplate
                         {
-                            Body = "{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\",\"sound\":\"default\"},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}"
+                            Body = "{\"message\":{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"android\":{\"notification\":{\"sound\":\"default\"}},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}}"
                         };
                         break;
 
@@ -94,12 +94,25 @@ namespace WarrancyBackend.Services
                 }
 
                 await _hubClient.CreateOrUpdateInstallationAsync(installation);
-                _logger.LogInformation("[PushService] Device registered for user {UserId} on {Platform} (installationId: {InstallationId})",
-                    userId, platform, installation.InstallationId);
+                _logger.LogInformation("[PushService] Device registered for user {UserId} on {Platform} (installationId: {InstallationId}, tag: {Tag}, templateBody: {TemplateBody})",
+                    userId, platform, installation.InstallationId, tag, installation.Templates["default"].Body);
+
+                // Verify the installation was persisted
+                try
+                {
+                    var saved = await _hubClient.GetInstallationAsync(installation.InstallationId);
+                    _logger.LogInformation("[PushService] Verified installation {InstallationId} exists in hub — platform: {Platform}, pushChannel length: {PushChannelLength}",
+                        saved.InstallationId, saved.Platform, saved.PushChannel?.Length ?? 0);
+                }
+                catch (Exception verifyEx)
+                {
+                    _logger.LogWarning(verifyEx, "[PushService] Could not verify installation {InstallationId} — it may not have propagated yet", installation.InstallationId);
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[PushService] Error registering device for user {UserId} on {Platform}", userId, platform);
+                _logger.LogError(ex, "[PushService] Error registering device for user {UserId} on {Platform}. Token length: {TokenLength}",
+                    userId, platform, pushToken?.Length ?? 0);
                 throw;
             }
         }
@@ -130,8 +143,23 @@ namespace WarrancyBackend.Services
                 };
 
                 var outcome = await _hubClient.SendTemplateNotificationAsync(properties, tag);
-                _logger.LogInformation("[PushService] Push sent to user {UserId}: {Title} (TrackingId: {TrackingId})",
-                    userId, title, outcome.TrackingId);
+
+                _logger.LogInformation(
+                    "[PushService] Push sent to user {UserId}: {Title} (TrackingId: {TrackingId}, State: {State}, Success: {Success}, Failure: {Failure})",
+                    userId, title, outcome.TrackingId, outcome.State, outcome.Success, outcome.Failure);
+
+                if (outcome.Results != null)
+                {
+                    foreach (var result in outcome.Results)
+                    {
+                        _logger.LogInformation("[PushService]   -> Platform: {Platform}, RegistrationId: {RegId}, Outcome: {Outcome}",
+                            result.ApplicationPlatform, result.RegistrationId, result.Outcome);
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning("[PushService] No per-device results returned (this is normal on Free/Basic tier). Enable Per Message Telemetry on Standard tier for detailed delivery info.");
+                }
             }
             catch (Exception ex)
             {
@@ -183,6 +211,61 @@ namespace WarrancyBackend.Services
             {
                 _logger.LogError(ex, "[PushService] Error unregistering devices for user {UserId}", userId);
             }
+        }
+
+        public async Task<Dictionary<string, object?>> GetDiagnosticsAsync(Guid userId)
+        {
+            var diagnostics = new Dictionary<string, object?>
+            {
+                { "hubConfigured", _hubClient != null },
+                { "userId", userId },
+                { "timestamp", DateTime.UtcNow }
+            };
+
+            if (_hubClient == null)
+                return diagnostics;
+
+            var installations = new List<Dictionary<string, object?>>();
+            foreach (var platform in new[] { "fcm", "apns", "wns" })
+            {
+                var installationId = $"{userId}-{platform}";
+                try
+                {
+                    var inst = await _hubClient.GetInstallationAsync(installationId);
+                    installations.Add(new Dictionary<string, object?>
+                    {
+                        { "installationId", inst.InstallationId },
+                        { "platform", inst.Platform.ToString() },
+                        { "pushChannelLength", inst.PushChannel?.Length ?? 0 },
+                        { "pushChannelPrefix", inst.PushChannel?[..Math.Min(20, inst.PushChannel.Length)] + "..." },
+                        { "tags", inst.Tags },
+                        { "templates", inst.Templates?.Keys },
+                        { "expirationTime", inst.ExpirationTime }
+                    });
+                }
+                catch (Microsoft.Azure.NotificationHubs.Messaging.MessagingEntityNotFoundException)
+                {
+                    installations.Add(new Dictionary<string, object?>
+                    {
+                        { "installationId", installationId },
+                        { "platform", platform },
+                        { "status", "NOT_FOUND" }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    installations.Add(new Dictionary<string, object?>
+                    {
+                        { "installationId", installationId },
+                        { "platform", platform },
+                        { "status", "ERROR" },
+                        { "error", ex.Message }
+                    });
+                }
+            }
+
+            diagnostics["installations"] = installations;
+            return diagnostics;
         }
     }
 }

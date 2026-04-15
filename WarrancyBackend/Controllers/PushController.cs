@@ -91,6 +91,22 @@ namespace WarrancyBackend.Controllers
 
             return Ok(new { message = $"Test push sent to user {userId}." });
         }
+
+        /// <summary>
+        /// Returns diagnostic info about a user's push notification installations
+        /// in Azure Notification Hub. Use this to verify device registration.
+        /// Usage: GET /api/push/diagnostics?userId={guid}
+        /// </summary>
+        [HttpGet("diagnostics")]
+        public async Task<IActionResult> Diagnostics([FromQuery] Guid userId)
+        {
+            if (userId == Guid.Empty)
+                return BadRequest(new { error = "userId query parameter is required." });
+
+            _logger.LogInformation("[PushController] GET /api/push/diagnostics for user {UserId}", userId);
+            var diagnostics = await _pushService.GetDiagnosticsAsync(userId);
+            return Ok(diagnostics);
+        }
     }
 
     public class DeviceRegistrationRequest
