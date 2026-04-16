@@ -70,7 +70,8 @@ namespace WarrancyBackend.Services
                             Headers = new Dictionary<string, string>
                             {
                                 { "apns-priority", "10" },
-                                { "apns-push-type", "alert" }
+                                { "apns-push-type", "alert" },
+                                { "apns-topic", "com.warrancy.mobile" }
                             }
                         };
                         break;
