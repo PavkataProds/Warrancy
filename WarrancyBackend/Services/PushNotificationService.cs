@@ -126,45 +126,45 @@ namespace WarrancyBackend.Services
                 return;
             }
 
+            var tag = $"userId:{userId}";
+            var escapedTitle = JsonEscape(title);
+            var escapedBody = JsonEscape(body);
+            var notificationId = data?.GetValueOrDefault("notificationId") ?? "";
+            var type = data?.GetValueOrDefault("type") ?? "";
+
+            // Send native notifications per platform instead of using templates.
+            // Template sends fail because Azure NH SDK does not reliably persist
+            // template headers (like apns-topic) through the installation API,
+            // causing APNs to silently drop messages.
+
+            // APNs (iOS)
             try
             {
-                var tag = $"userId:{userId}";
+                var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{escapedTitle}\",\"body\":\"{escapedBody}\"}},\"sound\":\"default\",\"badge\":1,\"content-available\":1}},\"notificationId\":\"{notificationId}\",\"type\":\"{type}\"}}";
 
-                // Azure NH template substitution does a literal string replacement —
-                // it does NOT JSON-escape values.  If title or body contain characters
-                // like " or \ the resulting payload becomes invalid JSON and the push
-                // is silently rejected by FCM / APNs.  Escape them here.
-                var properties = new Dictionary<string, string>
-                {
-                    { "title", JsonEscape(title) },
-                    { "body", JsonEscape(body) },
-                    { "badge", "1" },
-                    { "notificationId", data?.GetValueOrDefault("notificationId") ?? "" },
-                    { "type", data?.GetValueOrDefault("type") ?? "" }
-                };
-
-                var outcome = await _hubClient.SendTemplateNotificationAsync(properties, tag);
-
+                var apnsOutcome = await _hubClient.SendAppleNativeNotificationAsync(apnsPayload, tag);
                 _logger.LogInformation(
-                    "[PushService] Push sent to user {UserId}: {Title} (TrackingId: {TrackingId}, State: {State}, Success: {Success}, Failure: {Failure})",
-                    userId, title, outcome.TrackingId, outcome.State, outcome.Success, outcome.Failure);
-
-                if (outcome.Results != null)
-                {
-                    foreach (var result in outcome.Results)
-                    {
-                        _logger.LogInformation("[PushService]   -> Platform: {Platform}, RegistrationId: {RegId}, Outcome: {Outcome}",
-                            result.ApplicationPlatform, result.RegistrationId, result.Outcome);
-                    }
-                }
-                else
-                {
-                    _logger.LogWarning("[PushService] No per-device results returned (this is normal on Free/Basic tier). Enable Per Message Telemetry on Standard tier for detailed delivery info.");
-                }
+                    "[PushService] APNs push to {UserId}: TrackingId={TrackingId}, State={State}, Success={Success}, Failure={Failure}",
+                    userId, apnsOutcome.TrackingId, apnsOutcome.State, apnsOutcome.Success, apnsOutcome.Failure);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[PushService] Error sending push to user {UserId}", userId);
+                _logger.LogError(ex, "[PushService] APNs send failed for user {UserId}", userId);
+            }
+
+            // FCM V1 (Android)
+            try
+            {
+                var fcmPayload = $"{{\"message\":{{\"notification\":{{\"title\":\"{escapedTitle}\",\"body\":\"{escapedBody}\"}},\"android\":{{\"notification\":{{\"sound\":\"default\"}}}},\"data\":{{\"notificationId\":\"{notificationId}\",\"type\":\"{type}\"}}}}}}";
+
+                var fcmOutcome = await _hubClient.SendFcmV1NativeNotificationAsync(fcmPayload, tag);
+                _logger.LogInformation(
+                    "[PushService] FCM push to {UserId}: TrackingId={TrackingId}, State={State}, Success={Success}, Failure={Failure}",
+                    userId, fcmOutcome.TrackingId, fcmOutcome.State, fcmOutcome.Success, fcmOutcome.Failure);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[PushService] FCM send failed for user {UserId}", userId);
             }
         }
 
