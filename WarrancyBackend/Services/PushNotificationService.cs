@@ -168,6 +168,34 @@ namespace WarrancyBackend.Services
             }
         }
 
+        public async Task SendNativePushAsync(Guid userId, string title, string body)
+        {
+            if (_hubClient == null)
+            {
+                _logger.LogWarning("[PushService] Hub not configured - skipping native push send.");
+                return;
+            }
+
+            var tag = $"userId:{userId}";
+
+            // Send native APNs notification (same format that works from portal)
+            var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{JsonEscape(title)}\",\"body\":\"{JsonEscape(body)}\"}},\"sound\":\"default\",\"badge\":1}}}}";
+
+            _logger.LogInformation("[PushService] Sending NATIVE APNs push to tag {Tag}. Payload: {Payload}", tag, apnsPayload);
+
+            try
+            {
+                var apnsOutcome = await _hubClient.SendAppleNativeNotificationAsync(apnsPayload, tag);
+                _logger.LogInformation(
+                    "[PushService] Native APNs result: TrackingId={TrackingId}, State={State}, Success={Success}, Failure={Failure}",
+                    apnsOutcome.TrackingId, apnsOutcome.State, apnsOutcome.Success, apnsOutcome.Failure);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[PushService] Native APNs send failed for user {UserId}", userId);
+            }
+        }
+
         /// <summary>
         /// Escapes a string so it is safe inside a JSON string value.
         /// Azure NH template substitution is a raw text replacement, so we
