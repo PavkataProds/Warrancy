@@ -94,6 +94,27 @@ namespace WarrancyBackend.Controllers
         }
 
         /// <summary>
+        /// Sends a NATIVE (non-template) APNs push to isolate template issues.
+        /// Usage: POST /api/push/test-native?userId={guid}
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("test-native")]
+        public async Task<IActionResult> TestNativePush([FromQuery] Guid userId)
+        {
+            if (userId == Guid.Empty)
+                return BadRequest(new { error = "userId query parameter is required." });
+
+            _logger.LogInformation("[PushController] POST /api/push/test-native -> sending NATIVE push to user {UserId}", userId);
+
+            await _pushService.SendNativePushAsync(
+                userId,
+                "Native Push Test",
+                "If you see this, native APNs push works!");
+
+            return Ok(new { message = $"Native test push sent to user {userId}." });
+        }
+
+        /// <summary>
         /// Returns diagnostic info about a user's push notification installations
         /// in Azure Notification Hub. Use this to verify device registration.
         /// Usage: GET /api/push/diagnostics?userId={guid}
