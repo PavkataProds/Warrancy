@@ -71,7 +71,6 @@ namespace WarrancyBackend.Controllers
         /// Sends a test push notification to the given user.
         /// Usage: POST /api/push/test?userId={guid}
         /// </summary>
-        [AllowAnonymous]
         [HttpPost("test")]
         public async Task<IActionResult> TestPush([FromQuery] Guid userId)
         {
@@ -94,49 +93,10 @@ namespace WarrancyBackend.Controllers
         }
 
         /// <summary>
-        /// Sends a NATIVE (non-template) APNs push to isolate template issues.
-        /// Usage: POST /api/push/test-native?userId={guid}
-        /// </summary>
-        [AllowAnonymous]
-        [HttpPost("test-native")]
-        public async Task<IActionResult> TestNativePush([FromQuery] Guid userId)
-        {
-            if (userId == Guid.Empty)
-                return BadRequest(new { error = "userId query parameter is required." });
-
-            _logger.LogInformation("[PushController] POST /api/push/test-native -> sending NATIVE push to user {UserId}", userId);
-
-            await _pushService.SendNativePushAsync(
-                userId,
-                "Native Push Test",
-                "If you see this, native APNs push works!");
-
-            return Ok(new { message = $"Native test push sent to user {userId}." });
-        }
-
-        /// <summary>
-        /// Force-updates the templates on existing installations for a user.
-        /// Use this to fix templates without requiring the app to re-register.
-        /// Usage: POST /api/push/force-update-templates?userId={guid}
-        /// </summary>
-        [AllowAnonymous]
-        [HttpPost("force-update-templates")]
-        public async Task<IActionResult> ForceUpdateTemplates([FromQuery] Guid userId)
-        {
-            if (userId == Guid.Empty)
-                return BadRequest(new { error = "userId query parameter is required." });
-
-            _logger.LogInformation("[PushController] POST /api/push/force-update-templates for user {UserId}", userId);
-            var results = await _pushService.ForceUpdateTemplatesAsync(userId);
-            return Ok(results);
-        }
-
-        /// <summary>
         /// Returns diagnostic info about a user's push notification installations
         /// in Azure Notification Hub. Use this to verify device registration.
         /// Usage: GET /api/push/diagnostics?userId={guid}
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("diagnostics")]
         public async Task<IActionResult> Diagnostics([FromQuery] Guid userId)
         {
