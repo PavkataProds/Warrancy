@@ -268,7 +268,13 @@ namespace WarrancyBackend.Services
                         { "pushChannelLength", inst.PushChannel?.Length ?? 0 },
                         { "pushChannelPrefix", inst.PushChannel?[..Math.Min(20, inst.PushChannel.Length)] + "..." },
                         { "tags", inst.Tags },
-                        { "templates", inst.Templates?.Keys },
+                        { "templates", inst.Templates?.ToDictionary(
+                            t => t.Key,
+                            t => new Dictionary<string, object?>
+                            {
+                                { "body", t.Value.Body },
+                                { "headers", t.Value.Headers }
+                            }) },
                         { "expirationTime", inst.ExpirationTime }
                     });
                 }
@@ -295,6 +301,73 @@ namespace WarrancyBackend.Services
 
             diagnostics["installations"] = installations;
             return diagnostics;
+        }
+
+        public async Task<Dictionary<string, object?>> ForceUpdateTemplatesAsync(Guid userId)
+        {
+            var results = new Dictionary<string, object?>();
+
+            if (_hubClient == null)
+            {
+                results["error"] = "Hub not configured";
+                return results;
+            }
+
+            // Define the correct templates
+            var correctTemplates = new Dictionary<string, (NotificationPlatform platform, InstallationTemplate template)>
+            {
+                ["apns"] = (NotificationPlatform.Apns, new InstallationTemplate
+                {
+                    Body = "{\"aps\":{\"alert\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"sound\":\"default\",\"badge\":$(badge),\"content-available\":1},\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}",
+                    Headers = new Dictionary<string, string>
+                    {
+                        { "apns-priority", "10" },
+                        { "apns-push-type", "alert" },
+                        { "apns-topic", "com.warrancy.mobile" }
+                    }
+                }),
+                ["fcm"] = (NotificationPlatform.FcmV1, new InstallationTemplate
+                {
+                    Body = "{\"message\":{\"notification\":{\"title\":\"$(title)\",\"body\":\"$(body)\"},\"android\":{\"notification\":{\"sound\":\"default\"}},\"data\":{\"notificationId\":\"$(notificationId)\",\"type\":\"$(type)\"}}}"
+                })
+            };
+
+            foreach (var (platform, def) in correctTemplates)
+            {
+                var installationId = $"{userId}-{platform}";
+                try
+                {
+                    var inst = await _hubClient.GetInstallationAsync(installationId);
+
+                    // Patch the templates
+                    inst.Templates = new Dictionary<string, InstallationTemplate>
+                    {
+                        ["default"] = def.template
+                    };
+
+                    await _hubClient.CreateOrUpdateInstallationAsync(inst);
+
+                    results[platform] = new Dictionary<string, object?>
+                    {
+                        { "status", "UPDATED" },
+                        { "newBody", def.template.Body },
+                        { "newHeaders", def.template.Headers }
+                    };
+
+                    _logger.LogInformation("[PushService] Force-updated template for {InstallationId}", installationId);
+                }
+                catch (Microsoft.Azure.NotificationHubs.Messaging.MessagingEntityNotFoundException)
+                {
+                    results[platform] = new Dictionary<string, object?> { { "status", "NOT_FOUND" } };
+                }
+                catch (Exception ex)
+                {
+                    results[platform] = new Dictionary<string, object?> { { "status", "ERROR" }, { "error", ex.Message } };
+                    _logger.LogError(ex, "[PushService] Error force-updating {InstallationId}", installationId);
+                }
+            }
+
+            return results;
         }
     }
 }
