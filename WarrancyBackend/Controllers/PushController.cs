@@ -71,6 +71,7 @@ namespace WarrancyBackend.Controllers
         /// Sends a test push notification to the given user.
         /// Usage: POST /api/push/test?userId={guid}
         /// </summary>
+        [AllowAnonymous]
         [HttpPost("test")]
         public async Task<IActionResult> TestPush([FromQuery] Guid userId)
         {
@@ -97,6 +98,7 @@ namespace WarrancyBackend.Controllers
         /// in Azure Notification Hub. Use this to verify device registration.
         /// Usage: GET /api/push/diagnostics?userId={guid}
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("diagnostics")]
         public async Task<IActionResult> Diagnostics([FromQuery] Guid userId)
         {
