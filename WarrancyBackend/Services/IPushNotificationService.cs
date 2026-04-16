@@ -11,5 +11,6 @@ namespace WarrancyBackend.Services
         Task SendNativePushAsync(Guid userId, string title, string body);
         Task UnregisterDeviceAsync(Guid userId);
         Task<Dictionary<string, object?>> GetDiagnosticsAsync(Guid userId);
+        Task<Dictionary<string, object?>> ForceUpdateTemplatesAsync(Guid userId);
     }
 }

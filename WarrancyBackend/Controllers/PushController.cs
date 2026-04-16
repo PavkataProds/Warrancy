@@ -115,6 +115,23 @@ namespace WarrancyBackend.Controllers
         }
 
         /// <summary>
+        /// Force-updates the templates on existing installations for a user.
+        /// Use this to fix templates without requiring the app to re-register.
+        /// Usage: POST /api/push/force-update-templates?userId={guid}
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("force-update-templates")]
+        public async Task<IActionResult> ForceUpdateTemplates([FromQuery] Guid userId)
+        {
+            if (userId == Guid.Empty)
+                return BadRequest(new { error = "userId query parameter is required." });
+
+            _logger.LogInformation("[PushController] POST /api/push/force-update-templates for user {UserId}", userId);
+            var results = await _pushService.ForceUpdateTemplatesAsync(userId);
+            return Ok(results);
+        }
+
+        /// <summary>
         /// Returns diagnostic info about a user's push notification installations
         /// in Azure Notification Hub. Use this to verify device registration.
         /// Usage: GET /api/push/diagnostics?userId={guid}
