@@ -32,20 +32,14 @@
 .animate-doc {
     opacity: 0;
     transform: translateX(-10px);
-    animation: doc-slide-in 0.6s var(--ease-out) forwards;
-    animation-play-state: paused;
+    animation: doc-slide-in 0.5s var(--ease-out) forwards;
 }
 
-.visible .animate-doc,
-.animate-on-scroll.visible .animate-doc {
-    animation-play-state: running;
-}
-
-.animate-doc:nth-child(1) { animation-delay: 0.2s; }
-.animate-doc:nth-child(2) { animation-delay: 0.4s; }
-.animate-doc:nth-child(3) { animation-delay: 0.6s; }
-.animate-doc:nth-child(4) { animation-delay: 0.8s; }
-.animate-doc:nth-child(5) { animation-delay: 1.0s; }
+.animate-doc:nth-child(1) { animation-delay: 0.4s; }
+.animate-doc:nth-child(2) { animation-delay: 0.65s; }
+.animate-doc:nth-child(3) { animation-delay: 0.9s; }
+.animate-doc:nth-child(4) { animation-delay: 1.15s; }
+.animate-doc:nth-child(5) { animation-delay: 1.4s; }
 
 @keyframes doc-slide-in {
     to {
