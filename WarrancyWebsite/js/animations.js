@@ -10,15 +10,22 @@
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
-                // Don't unobserve — allows re-entry if needed
             }
         });
     }, {
-        threshold: 0.15,
-        rootMargin: '0px 0px -50px 0px'
+        threshold: 0,
+        rootMargin: '0px'
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
+
+    // Immediately reveal elements already in the viewport on page load
+    revealElements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add('visible');
+        }
+    });
 
     // --- Step Line Progress ---
     const stepsContainer = document.querySelector('.steps-container');
@@ -64,7 +71,7 @@
                 animateCounter(entry.target);
             }
         });
-    }, { threshold: 0.5 });
+    }, { threshold: 0, rootMargin: '0px' });
 
     counters.forEach(el => counterObserver.observe(el));
 

@@ -1546,11 +1546,13 @@ img {
     opacity: 0;
     transform: translateY(30px);
     transition: all 0.6s var(--ease-out);
+    will-change: opacity, transform;
 }
 
 .step.visible {
     opacity: 1;
     transform: translateY(0);
+    will-change: auto;
 }
 
 .step-number {
