@@ -96,4 +96,25 @@
 
         requestAnimationFrame(update);
     }
+
+    // --- Phone doc card animations triggered on viewport entry ---
+    const dualPhones = document.querySelector('.dual-phones');
+    if (dualPhones) {
+        // If already in view (desktop: phones are in the hero above fold)
+        const rect = dualPhones.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            dualPhones.classList.add('phones-in-view');
+        } else {
+            // Mobile: phones are below fold — observe and trigger when scrolled to
+            const phonesObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('phones-in-view');
+                        phonesObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0 });
+            phonesObserver.observe(dualPhones);
+        }
+    }
 })();

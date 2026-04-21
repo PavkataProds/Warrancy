@@ -84,6 +84,7 @@ html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
 }
 
 body {
@@ -539,6 +540,18 @@ img {
 
 @keyframes hero-visual-in {
     from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero content — always visible, no JS dependency */
+.hero-badge    { animation: hero-item-in 0.5s ease-out 0.05s both; }
+.hero-title    { animation: hero-item-in 0.5s ease-out 0.15s both; }
+.hero-subtitle { animation: hero-item-in 0.5s ease-out 0.25s both; }
+.hero-cta      { animation: hero-item-in 0.5s ease-out 0.35s both; }
+.hero-stats    { animation: hero-item-in 0.5s ease-out 0.45s both; }
+
+@keyframes hero-item-in {
+    from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -3230,17 +3243,20 @@ img {
     animation-delay: -4.5s;
 }
 
-/* Sequential doc card animation for All Items phone */
+/* Sequential doc card animation — triggered by .phones-in-view (added by JS) */
 .animate-doc {
-    opacity: 0;
+    /* Visible by default — animation is progressive enhancement only */
+}
+
+.phones-in-view .animate-doc {
     animation: doc-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.app-doc-list .animate-doc:nth-child(1) { animation-delay: 0.1s; }
-.app-doc-list .animate-doc:nth-child(2) { animation-delay: 0.22s; }
-.app-doc-list .animate-doc:nth-child(3) { animation-delay: 0.34s; }
-.app-doc-list .animate-doc:nth-child(4) { animation-delay: 0.46s; }
-.app-doc-list .animate-doc:nth-child(5) { animation-delay: 0.58s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(1) { animation-delay: 0.05s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(2) { animation-delay: 0.15s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(3) { animation-delay: 0.25s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(4) { animation-delay: 0.35s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(5) { animation-delay: 0.45s; }
 
 @keyframes doc-card-in {
     from { opacity: 0; transform: translateY(10px); }
@@ -4008,6 +4024,11 @@ img {
     .dual-phones .phone-frame {
         width: 220px;
         height: 450px;
+    }
+
+    /* Hide floating cards — they overflow at non-desktop sizes */
+    .dual-phones .floating-card {
+        display: none;
     }
 }
 

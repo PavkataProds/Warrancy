@@ -28,24 +28,22 @@
 .animate-on-scroll:nth-child(4) { transition-delay: 0.3s; }
 .animate-on-scroll:nth-child(5) { transition-delay: 0.4s; }
 
-/* --- Document Card Animations --- */
-.animate-doc {
-    opacity: 0;
-    transform: translateX(-10px);
-    animation: doc-slide-in 0.5s var(--ease-out) forwards;
+/* --- Document Card Animations ---
+   Triggered by JS (.phones-in-view class) when phones enter the viewport.
+   Cards are visible by default (opacity:1 fallback); animation is bonus. */
+.phones-in-view .animate-doc {
+    animation: doc-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-doc:nth-child(1) { animation-delay: 0.4s; }
-.animate-doc:nth-child(2) { animation-delay: 0.65s; }
-.animate-doc:nth-child(3) { animation-delay: 0.9s; }
-.animate-doc:nth-child(4) { animation-delay: 1.15s; }
-.animate-doc:nth-child(5) { animation-delay: 1.4s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(1) { animation-delay: 0.05s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(2) { animation-delay: 0.15s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(3) { animation-delay: 0.25s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(4) { animation-delay: 0.35s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(5) { animation-delay: 0.45s; }
 
 @keyframes doc-slide-in {
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* --- Bento Card Hover Glow --- */
