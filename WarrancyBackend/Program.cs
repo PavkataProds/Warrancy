@@ -80,7 +80,8 @@ builder.Services.AddScoped<TokenService>();
 
 // CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
 var clientId = builder.Configuration["AzureAdB2C:ClientId"];
-var tenantId = "64338467-2895-4a6b-b045-efeb1a41d29f";
+var tenantId = builder.Configuration["AzureAdB2C:TenantGuid"]
+    ?? throw new InvalidOperationException("AzureAdB2C:TenantGuid is not configured.");
 
 // CIAM (External ID) configuration
 var ciamDomain = "warrancy.ciamlogin.com";
