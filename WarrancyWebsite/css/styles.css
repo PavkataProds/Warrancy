@@ -1814,6 +1814,13 @@ img {
 .arch-db .arch-icon svg { stroke: var(--purple-500); }
 .arch-notify .arch-icon svg { stroke: var(--indigo-400); }
 
+/* Mobile-only connecting arrows between bottom arch nodes */
+.arch-mobile-arrow {
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
 /* ==================== DOCUMENT SHOWCASE CAROUSEL ==================== */
 .doc-showcase {
     padding: var(--section-padding);
@@ -2525,17 +2532,34 @@ img {
 
     .arch-row {
         flex-direction: column;
-        gap: 12px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-row-bottom {
         flex-direction: column;
-        gap: 20px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-arrow {
         transform: rotate(90deg);
     }
+
+    .arch-mobile-arrow {
+        display: flex;
+    }
+
+    .arch-node {
+        width: 200px;
+        padding: 14px 20px;
+    }
+
+    .arch-vertical-connector {
+        padding: 4px 0;
+    }
+
+
 
     .billing-toggle {
         flex-wrap: wrap;
@@ -2979,16 +3003,27 @@ img {
 
     .arch-row {
         flex-direction: column;
-        gap: 12px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-row-bottom {
         flex-direction: column;
-        gap: 16px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-arrow {
         transform: rotate(90deg);
+    }
+
+    .arch-mobile-arrow {
+        display: flex;
+    }
+
+    .arch-node {
+        width: 200px;
+        padding: 14px 20px;
     }
 }
 
@@ -3970,13 +4005,14 @@ img {
 
 @media (max-width: 768px) {
     .dual-phones {
-        flex-direction: row;
-        gap: 16px;
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
     }
 
     .dual-phones .phone-frame {
-        width: 180px;
-        height: 380px;
+        width: 240px;
+        height: 500px;
     }
 
     .phone-home,
@@ -4011,8 +4047,8 @@ img {
 
 @media (max-width: 480px) {
     .dual-phones .phone-frame {
-        width: 155px;
-        height: 340px;
+        width: 210px;
+        height: 440px;
     }
 
     .dual-phones .floating-card {
@@ -4196,6 +4232,20 @@ img {
     flex-shrink: 0;
     font-size: 11px;
     padding: 6px 14px;
+}
+
+@media (max-width: 540px) {
+    .ci-app-promo {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ci-promo-btn {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
 }
 
 /* ==================== TEMPLATE SIMULATOR v2 - APP-LIKE ==================== */
