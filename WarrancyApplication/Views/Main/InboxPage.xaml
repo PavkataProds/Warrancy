@@ -352,17 +352,12 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnLoadMoreClicked" />
                         </Border.GestureRecognizers>
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
-                            <Label x:Name="LoadMoreLabel" Text="Load More"
-                                   FontSize="15"
-                                   FontAttributes="Bold"
-                                   TextColor="White"
-                                   VerticalOptions="Center" />
-                            <Label Text="↓"
-                                   FontSize="15"
-                                   TextColor="#a78bfa"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                        <Label x:Name="LoadMoreLabel" Text="Load More"
+                               HorizontalOptions="Center"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalOptions="Center" />
                     </Border>
 
                 </VerticalStackLayout>

@@ -93,6 +93,25 @@ public class CertificateApiClient : BaseApiClient
         }
     }
 
+    public async Task<Certificate?> GetCertificateAsync(Guid id)
+    {
+        try
+        {
+            await EnsureAuthenticatedAsync();
+            var response = await _client.GetAsync($"api/documents/{id}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            if (response.IsSuccessStatusCode)
+                return JsonSerializer.Deserialize<Certificate>(responseContent, _jsonOptions);
+            Debug.WriteLine($"[Frontend] Error getting certificate {id}: {response.StatusCode}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetCertificateAsync: {ex.Message}");
+            return null;
+        }
+    }
+
     public async Task<List<Certificate>?> GetUserCertificatesAsync(Guid userId)
     {
         try

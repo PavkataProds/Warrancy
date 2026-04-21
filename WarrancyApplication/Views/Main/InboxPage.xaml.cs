@@ -5,12 +5,17 @@ using System.Globalization;
 using System.Windows.Input;
 using WarrancyApplication.Converters;
 using WarrancyApplication.Models;
+using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Shared;
 
 namespace WarrancyApplication.Views.Main;
 
 public partial class InboxPage : ContentPage, INotifyPropertyChanged
 {
+    // Fires whenever the unread count changes — consumed by AppShell for the tab badge.
+    public static event Action<int>? UnreadCountChanged;
+
     private readonly NotificationApiClient _notificationApi = new();
     private readonly AuthenticationService _authService = AuthenticationService.Instance;
 
@@ -39,6 +44,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             OnPropertyChanged(nameof(UnreadCount));
             OnPropertyChanged(nameof(UnreadCountText));
             OnPropertyChanged(nameof(HasUnread));
+            UnreadCountChanged?.Invoke(_unreadCount);
 #if IOS
             // Clear the app icon badge as soon as there are no unread notifications
             if (_unreadCount == 0)
@@ -593,20 +599,35 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
         {
             Debug.WriteLine($"[InboxPage] Notification tapped: {notification.Id} - {notification.Title}");
 
-#if ANDROID
-            _overlayNotification = notification;
-            await ShowNotificationOverlayAsync(notification);
-#else
-            var markReadText = notification.IsRead ? _loc["Inbox_MarkAsUnread"] : _loc["Inbox_MarkAsRead"];
-            var action = await DisplayActionSheet(
-                notification.Title,
-                _loc["Alert_Cancel"],
-                null,
-                markReadText,
-                _loc["Inbox_Delete"]
-            );
+            // If the notification is linked to a document, open the detail modal directly.
+            if (notification.RelatedDocumentId.HasValue)
+            {
+                var modal = await BuildDocumentDetailModalAsync(notification);
+                if (modal != null)
+                {
+                    await Navigation.PushModalAsync(modal);
 
-            if (action == _loc["Inbox_MarkAsRead"])
+                    // Wait for modal to be dismissed, then mark notification as read
+                    while (Navigation.ModalStack.Contains(modal))
+                        await Task.Delay(100);
+
+                    if (!notification.IsRead)
+                    {
+                        var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
+                        if (readSuccess)
+                        {
+                            notification.IsRead = true;
+                            notification.ReadAt = DateTime.UtcNow;
+                            UnreadCount = Math.Max(0, UnreadCount - 1);
+                            ApplyFilter();
+                        }
+                    }
+                    return;
+                }
+            }
+
+            // Fallback for notifications with no linked document: just mark as read on tap.
+            if (!notification.IsRead)
             {
                 var readSuccess = await _notificationApi.MarkAsReadAsync(notification.Id);
                 if (readSuccess)
@@ -617,40 +638,119 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
                     ApplyFilter();
                 }
             }
-            else if (action == _loc["Inbox_MarkAsUnread"])
-            {
-                await LoadNotificationsAsync();
-            }
-            else if (action == _loc["Inbox_Delete"])
-            {
-                bool confirm = await DisplayAlert(
-                    _loc["Alert_Delete"], _loc["Inbox_DeleteConfirm"],
-                    _loc["Alert_Yes"], _loc["Alert_No"]);
-                if (confirm)
-                {
-                    var deleteSuccess = await _notificationApi.DeleteNotificationAsync(notification.Id);
-                    if (deleteSuccess)
-                    {
-                        _allNotifications.Remove(notification);
-                        if (!notification.IsRead) UnreadCount = Math.Max(0, UnreadCount - 1);
-                        TotalCount = _allNotifications.Count;
-                        ExpiringCount = _allNotifications.Count(n =>
-                            n.Type is NotificationType.WarrantyExpiring or
-                                NotificationType.CertificateExpiring or
-                                NotificationType.ContractEnding or
-                                NotificationType.InvoiceDue or
-                                NotificationType.SubscriptionExpiring);
-                        ApplyFilter();
-                    }
-                }
-            }
-#endif
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[InboxPage] Error in OnNotificationTapped: {ex.Message}");
-            await DisplayAlert(_loc["Alert_Error"], _loc["Alert_Error"], _loc["Alert_OK"]);
         }
+    }
+
+    /// <summary>
+    /// Fetches the document referenced by the notification and builds a
+    /// <see cref="DocumentDetailModal"/> ready to be pushed modally.
+    /// Returns <c>null</c> if the document cannot be fetched.
+    /// </summary>
+    private async Task<DocumentDetailModal?> BuildDocumentDetailModalAsync(AppNotification notification)
+    {
+        if (!notification.RelatedDocumentId.HasValue) return null;
+        var docId = notification.RelatedDocumentId.Value;
+
+        object? doc = notification.Type switch
+        {
+            NotificationType.WarrantyExpiring or NotificationType.WarrantyExpired
+                => await new WarrantyApiClient().GetWarrantyAsync(docId),
+            NotificationType.CertificateExpiring or NotificationType.CertificateExpired
+                => await new CertificateApiClient().GetCertificateAsync(docId),
+            NotificationType.ContractEnding or NotificationType.ContractExpired
+                => await new ContractApiClient().GetContractAsync(docId),
+            NotificationType.InvoiceDue
+                => await new InvoiceApiClient().GetInvoiceAsync(docId),
+            _ => null
+        };
+
+        if (doc == null) return null;
+
+        return doc switch
+        {
+            Warranty w => new DocumentDetailModal(
+                icon: GetNotifCategoryIcon(w.Category),
+                title: w.ProductName,
+                subtitle: $"{w.Category} • {w.SerialNumber ?? _loc["Doc_NoSN"]}",
+                documentType: "Warranty",
+                status: GetNotifDocStatus(w.ExpirationDate),
+                expirationText: w.ExpirationDate == DateTime.MaxValue
+                    ? _loc["Days_NoExpiration"]
+                    : _loc.Get("Expiry_Format", w.ExpirationDate.ToString("dd.MM.yyyy")),
+                daysLeftText: GetNotifDaysLeftText(w.ExpirationDate),
+                iconBackgroundColor: Color.FromArgb("#4338ca"),
+                originalDocument: w),
+
+            Contract c => new DocumentDetailModal(
+                icon: "CT",
+                title: c.Title,
+                subtitle: $"{c.ContractType} • {c.ContractNumber}",
+                documentType: "Contract",
+                status: GetNotifDocStatus(c.EndDate),
+                expirationText: c.EndDate == DateTime.MaxValue
+                    ? _loc["Days_NoExpiration"]
+                    : _loc.Get("Expiry_Format", c.EndDate.ToString("dd.MM.yyyy")),
+                daysLeftText: GetNotifDaysLeftText(c.EndDate),
+                iconBackgroundColor: Color.FromArgb("#5b21b6"),
+                originalDocument: c),
+
+            Invoice inv => new DocumentDetailModal(
+                icon: "IN",
+                title: inv.Title,
+                subtitle: $"{_loc["Doc_Invoice"]} • {inv.InvoiceNumber ?? _loc["Doc_NoNumber"]}",
+                documentType: "Invoice",
+                status: GetNotifDocStatus(inv.DueDate, isInvoice: true),
+                expirationText: inv.DueDate == DateTime.MaxValue
+                    ? _loc["Days_NoExpiration"]
+                    : _loc.Get("Expiry_Format", inv.DueDate.ToString("dd.MM.yyyy")),
+                daysLeftText: GetNotifDaysLeftText(inv.DueDate),
+                iconBackgroundColor: Color.FromArgb("#7c3aed"),
+                originalDocument: inv),
+
+            Certificate cert => new DocumentDetailModal(
+                icon: "CR",
+                title: cert.Title,
+                subtitle: $"{cert.CertificateType} • {cert.IssuingAuthority}",
+                documentType: "Certificate",
+                status: GetNotifDocStatus(cert.ExpirationDate),
+                expirationText: cert.ExpirationDate == DateTime.MaxValue
+                    ? _loc["Days_NoExpiration"]
+                    : _loc.Get("Expiry_Format", cert.ExpirationDate.ToString("dd.MM.yyyy")),
+                daysLeftText: GetNotifDaysLeftText(cert.ExpirationDate),
+                iconBackgroundColor: Color.FromArgb("#8b5cf6"),
+                originalDocument: cert),
+
+            _ => null
+        };
+    }
+
+    private static string GetNotifCategoryIcon(string? category) => category?.ToLower() switch
+    {
+        "electronics" => "E", "appliances" => "A", "automotive" => "C",
+        "furniture" => "F", "tools" => "T", "clothing" => "CL",
+        "computer" => "PC", "phone" => "P", _ => "W"
+    };
+
+    private static string GetNotifDocStatus(DateTime expiry, bool isInvoice = false)
+    {
+        var days = (expiry - DateTime.Now).Days;
+        if (days < 0) return isInvoice ? "Overdue" : "Expired";
+        if (days <= (isInvoice ? 7 : 30)) return "Expiring";
+        return "Active";
+    }
+
+    private string GetNotifDaysLeftText(DateTime expiry)
+    {
+        if (expiry == DateTime.MaxValue) return "";
+        var days = (expiry - DateTime.Now).Days;
+        if (days < 0) return _loc.Get("Days_Overdue", Math.Abs(days));
+        if (days == 0) return _loc["Days_Today"];
+        if (days == 1) return _loc["Days_Tomorrow"];
+        return _loc.Get("Days_Left", days);
     }
 
     #region Notification Action Overlay (Android)
