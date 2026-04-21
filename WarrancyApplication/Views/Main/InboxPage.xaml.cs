@@ -39,6 +39,16 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
             OnPropertyChanged(nameof(UnreadCount));
             OnPropertyChanged(nameof(UnreadCountText));
             OnPropertyChanged(nameof(HasUnread));
+#if IOS
+            // Clear the app icon badge as soon as there are no unread notifications
+            if (_unreadCount == 0)
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    UIKit.UIApplication.SharedApplication.ApplicationIconBadgeNumber = 0;
+                });
+            }
+#endif
         }
     }
 

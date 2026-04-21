@@ -131,6 +131,8 @@ namespace WarrancyBackend.Services
             var escapedBody = JsonEscape(body);
             var notificationId = data?.GetValueOrDefault("notificationId") ?? "";
             var type = data?.GetValueOrDefault("type") ?? "";
+            var badgeCountStr = data?.GetValueOrDefault("badge") ?? "1";
+            var badgeCount = int.TryParse(badgeCountStr, out var bc) && bc >= 0 ? bc : 1;
 
             // Send native notifications per platform instead of using templates.
             // Template sends fail because Azure NH SDK does not reliably persist
@@ -140,7 +142,7 @@ namespace WarrancyBackend.Services
             // APNs (iOS)
             try
             {
-                var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{escapedTitle}\",\"body\":\"{escapedBody}\"}},\"sound\":\"default\",\"badge\":1,\"content-available\":1}},\"notificationId\":\"{notificationId}\",\"type\":\"{type}\"}}";
+                var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{escapedTitle}\",\"body\":\"{escapedBody}\"}},\"sound\":\"default\",\"badge\":{badgeCount},\"content-available\":1}},\"notificationId\":\"{notificationId}\",\"type\":\"{type}\"}}";
 
                 var apnsOutcome = await _hubClient.SendAppleNativeNotificationAsync(apnsPayload, tag);
                 _logger.LogInformation(
@@ -168,7 +170,7 @@ namespace WarrancyBackend.Services
             }
         }
 
-        public async Task SendNativePushAsync(Guid userId, string title, string body)
+        public async Task SendNativePushAsync(Guid userId, string title, string body, int badgeCount = 1)
         {
             if (_hubClient == null)
             {
@@ -179,7 +181,7 @@ namespace WarrancyBackend.Services
             var tag = $"userId:{userId}";
 
             // Send native APNs notification (same format that works from portal)
-            var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{JsonEscape(title)}\",\"body\":\"{JsonEscape(body)}\"}},\"sound\":\"default\",\"badge\":1}}}}";
+            var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{JsonEscape(title)}\",\"body\":\"{JsonEscape(body)}\"}},\"sound\":\"default\",\"badge\":{badgeCount}}}}}";
 
             _logger.LogInformation("[PushService] Sending NATIVE APNs push to tag {Tag}. Payload: {Payload}", tag, apnsPayload);
 
