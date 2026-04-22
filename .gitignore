@@ -405,8 +405,11 @@ ASALocalRun/
 .localhistory/
 # User secrets
 **/appsettings.json
+**/appsettings.Development.json
 **/appsettings.Production.json
-!**/appsettings.Development.json
+# Firebase / Google Services config files
+**/google-services.json
+**/GoogleService-Info.plist
 # Google Cloud service account keys
 **/*-????????-????????????????.json
 **/service-account*.json

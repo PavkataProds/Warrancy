@@ -84,6 +84,7 @@ html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
 }
 
 body {
@@ -534,6 +535,24 @@ img {
     display: flex;
     justify-content: center;
     position: relative;
+    animation: hero-visual-in 0.7s ease-out both;
+}
+
+@keyframes hero-visual-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero content — always visible, no JS dependency */
+.hero-badge    { animation: hero-item-in 0.5s ease-out 0.05s both; }
+.hero-title    { animation: hero-item-in 0.5s ease-out 0.15s both; }
+.hero-subtitle { animation: hero-item-in 0.5s ease-out 0.25s both; }
+.hero-cta      { animation: hero-item-in 0.5s ease-out 0.35s both; }
+.hero-stats    { animation: hero-item-in 0.5s ease-out 0.45s both; }
+
+@keyframes hero-item-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 .phone-mockup {
@@ -1546,11 +1565,13 @@ img {
     opacity: 0;
     transform: translateY(30px);
     transition: all 0.6s var(--ease-out);
+    will-change: opacity, transform;
 }
 
 .step.visible {
     opacity: 1;
     transform: translateY(0);
+    will-change: auto;
 }
 
 .step-number {
@@ -1813,6 +1834,13 @@ img {
 .arch-ai .arch-icon svg { stroke: var(--gold); }
 .arch-db .arch-icon svg { stroke: var(--purple-500); }
 .arch-notify .arch-icon svg { stroke: var(--indigo-400); }
+
+/* Mobile-only connecting arrows between bottom arch nodes */
+.arch-mobile-arrow {
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
 
 /* ==================== DOCUMENT SHOWCASE CAROUSEL ==================== */
 .doc-showcase {
@@ -2525,17 +2553,34 @@ img {
 
     .arch-row {
         flex-direction: column;
-        gap: 12px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-row-bottom {
         flex-direction: column;
-        gap: 20px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-arrow {
         transform: rotate(90deg);
     }
+
+    .arch-mobile-arrow {
+        display: flex;
+    }
+
+    .arch-node {
+        width: 200px;
+        padding: 14px 20px;
+    }
+
+    .arch-vertical-connector {
+        padding: 4px 0;
+    }
+
+
 
     .billing-toggle {
         flex-wrap: wrap;
@@ -2979,16 +3024,27 @@ img {
 
     .arch-row {
         flex-direction: column;
-        gap: 12px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-row-bottom {
         flex-direction: column;
-        gap: 16px;
+        align-items: center;
+        gap: 0;
     }
 
     .arch-arrow {
         transform: rotate(90deg);
+    }
+
+    .arch-mobile-arrow {
+        display: flex;
+    }
+
+    .arch-node {
+        width: 200px;
+        padding: 14px 20px;
     }
 }
 
@@ -3187,17 +3243,20 @@ img {
     animation-delay: -4.5s;
 }
 
-/* Sequential doc card animation for All Items phone */
+/* Sequential doc card animation — triggered by .phones-in-view (added by JS) */
 .animate-doc {
-    opacity: 0;
+    /* Visible by default — animation is progressive enhancement only */
+}
+
+.phones-in-view .animate-doc {
     animation: doc-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.app-doc-list .animate-doc:nth-child(1) { animation-delay: 0.1s; }
-.app-doc-list .animate-doc:nth-child(2) { animation-delay: 0.22s; }
-.app-doc-list .animate-doc:nth-child(3) { animation-delay: 0.34s; }
-.app-doc-list .animate-doc:nth-child(4) { animation-delay: 0.46s; }
-.app-doc-list .animate-doc:nth-child(5) { animation-delay: 0.58s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(1) { animation-delay: 0.05s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(2) { animation-delay: 0.15s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(3) { animation-delay: 0.25s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(4) { animation-delay: 0.35s; }
+.phones-in-view .app-doc-list .animate-doc:nth-child(5) { animation-delay: 0.45s; }
 
 @keyframes doc-card-in {
     from { opacity: 0; transform: translateY(10px); }
@@ -3966,17 +4025,23 @@ img {
         width: 220px;
         height: 450px;
     }
+
+    /* Hide floating cards — they overflow at non-desktop sizes */
+    .dual-phones .floating-card {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {
     .dual-phones {
-        flex-direction: row;
-        gap: 16px;
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
     }
 
     .dual-phones .phone-frame {
-        width: 180px;
-        height: 380px;
+        width: 240px;
+        height: 500px;
     }
 
     .phone-home,
@@ -4011,8 +4076,8 @@ img {
 
 @media (max-width: 480px) {
     .dual-phones .phone-frame {
-        width: 155px;
-        height: 340px;
+        width: 210px;
+        height: 440px;
     }
 
     .dual-phones .floating-card {
@@ -4196,6 +4261,20 @@ img {
     flex-shrink: 0;
     font-size: 11px;
     padding: 6px 14px;
+}
+
+@media (max-width: 540px) {
+    .ci-app-promo {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ci-promo-btn {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
 }
 
 /* ==================== TEMPLATE SIMULATOR v2 - APP-LIKE ==================== */

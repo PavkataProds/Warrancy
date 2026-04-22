@@ -44,13 +44,13 @@ namespace WarrancyBackend.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<SubscriptionStatusResponse>> GetSubscriptionStatus()
         {
-            var email = User.FindFirstValue("email") ?? User.FindFirstValue("preferred_username");
-            if (string.IsNullOrEmpty(email))
+            var sub = User.FindFirstValue("sub") ?? User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(sub, out var userId))
             {
-                return BadRequest(new { error = "User email not found in token" });
+                return BadRequest(new { error = "User ID not found in token" });
             }
 
-            var user = await _userRepository.GetByEmailAsync(email);
+            var user = await _userRepository.GetByIdAsync(userId);
             if (user == null)
             {
                 return NotFound(new { error = "User not found" });
@@ -114,16 +114,16 @@ namespace WarrancyBackend.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<VerifyPurchaseResponse>> VerifyPurchase([FromBody] VerifyPurchaseRequest request)
         {
-            var email = User.FindFirstValue("email") ?? User.FindFirstValue("preferred_username");
-            if (string.IsNullOrEmpty(email))
-                return BadRequest(new { error = "User email not found in token" });
+            var sub = User.FindFirstValue("sub") ?? User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(sub, out var userId))
+                return BadRequest(new { error = "User ID not found in token" });
 
-            var user = await _userRepository.GetByEmailAsync(email);
+            var user = await _userRepository.GetByIdAsync(userId);
             if (user == null)
                 return NotFound(new { error = "User not found" });
 
             if (request.Platform.Equals("Android", StringComparison.OrdinalIgnoreCase))
-                return await VerifyGooglePlayPurchaseAsync(user, request, email);
+                return await VerifyGooglePlayPurchaseAsync(user, request, user.Email);
 
             // ─────────────────────────────────────────────────────────────
             //  TODO (iOS): Implement App Store Server API v2 verification.
@@ -132,7 +132,7 @@ namespace WarrancyBackend.Controllers
             // ─────────────────────────────────────────────────────────────
             _logger.LogWarning(
                 "iOS purchase stub for user {Email}, product={Product}. Implement App Store verification before production!",
-                email, request.ProductId);
+                user.Email, request.ProductId);
 
             var isYearly = request.ProductId.Contains("yearly", StringComparison.OrdinalIgnoreCase);
             var expiresAt = isYearly ? DateTime.UtcNow.AddYears(1) : DateTime.UtcNow.AddMonths(1);
@@ -142,7 +142,7 @@ namespace WarrancyBackend.Controllers
             user.UpdatedAt = DateTime.UtcNow;
             await _userRepository.UpdateAsync(user);
 
-            _logger.LogInformation("Subscription activated (iOS stub) for {Email}: Premium until {Expires}", email, expiresAt);
+            _logger.LogInformation("Subscription activated (iOS stub) for {Email}: Premium until {Expires}", user.Email, expiresAt);
 
             return Ok(new VerifyPurchaseResponse { IsValid = true, SubscriptionTier = "Premium", ExpiresAt = expiresAt });
         }

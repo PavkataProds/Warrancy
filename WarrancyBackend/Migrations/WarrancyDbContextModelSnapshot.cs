@@ -299,6 +299,43 @@ namespace WarrancyBackend.Migrations
                     b.ToTable("SupportTickets");
                 });
 
+            modelBuilder.Entity("WarrancyBackend.User.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeviceInfo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("WarrancyBackend.User.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -829,6 +866,15 @@ namespace WarrancyBackend.Migrations
                 });
 
             modelBuilder.Entity("WarrancyBackend.SupportTicket.SupportTicket", b =>
+                {
+                    b.HasOne("WarrancyBackend.User.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WarrancyBackend.User.RefreshToken", b =>
                 {
                     b.HasOne("WarrancyBackend.User.User", null)
                         .WithMany()

@@ -390,6 +390,12 @@ public partial class LoginPage : ContentPage
 
                 Debug.WriteLine("[LoginPage] Initial authentication saved");
 
+                // Exchange the Entra token for long-lived backend tokens.
+                // This gives us a 365-day refresh token so the session survives
+                // indefinitely without requiring MSAL / Entra again.
+                var exchanged = await _authService.ExchangeEntraTokenForBackendTokensAsync();
+                Debug.WriteLine($"[LoginPage] Backend token exchange: {(exchanged ? "success" : "failed (will retry later)")}");
+
                 // Now check if user exists in database and get their current name
                 try
                 {

@@ -63,6 +63,11 @@ const translations = {
         'fwp-vignette': 'Vignette',
         'fwp-reg': 'Registration',
         'fwp-more': '+ anything else',
+        /* car document item names */
+        'car-name-civil': 'Civil Insurance',
+        'car-name-inspection': 'Car Inspection',
+        'car-name-vignette': 'Vignette Sticker',
+        'car-name-reg': 'Registration',
         /* scan demo labels */
         'sr-label-type': 'Type:',
         'sr-label-product': 'Product:',
@@ -309,6 +314,11 @@ const translations = {
         'fwp-vignette': 'Винетка',
         'fwp-reg': 'СУМПС',
         'fwp-more': '+ каквото и да е друго',
+        /* car document item names */
+        'car-name-civil': 'Гражданска отговорност',
+        'car-name-inspection': 'Технически преглед',
+        'car-name-vignette': 'Стикер Винетка',
+        'car-name-reg': 'СУМПС',
         /* scan demo labels */
         'sr-label-type': 'Тип:',
         'sr-label-product': 'Продукт:',
@@ -598,6 +608,11 @@ function applyTranslations(lang) {
     ['sr-label-type', 'sr-label-product', 'sr-label-expires', 'sr-label-store', 'sr-label-serial', 'sr-label-status'].forEach((k, i) => {
         if (srLabels[i]) srLabels[i].textContent = t[k];
     });
+    /* Car document item names */
+    setText('.car-name-civil', 'car-name-civil');
+    setText('.car-name-inspection', 'car-name-inspection');
+    setText('.car-name-vignette', 'car-name-vignette');
+    setText('.car-name-reg', 'car-name-reg');
     const srTypeVal = document.querySelector('.scan-results .sr-item:first-child .sr-value');
     if (srTypeVal) srTypeVal.textContent = t['sr-val-type'];
     const srActiveVal = document.querySelector('.sr-active');

@@ -52,7 +52,7 @@ namespace WarrancyBackend.Services
             - PartyA (string, optional): first party
             - PartyB (string, optional): second party
             - ContractType (string): one of "Employment", "Service", "Sales", "Lease", "NDA", "Partnership", "Licensing", "Insurance", "Maintenance", "Other"
-            - ContractValue (string, optional): monetary value as number string
+            - ContractValue (string, optional): monetary value as decimal number string, use comma as decimal separator (e.g. "1234,56")
             - Currency (string, optional): e.g. "USD", "EUR", "GBP"
             - StartDate (string, date format YYYY-MM-DD)
             - EndDate (string, date format YYYY-MM-DD)
@@ -62,11 +62,11 @@ namespace WarrancyBackend.Services
             - InvoiceNumber (string, optional): invoice identifier if visible
             - SupplierName (string): the vendor or supplier
             - CustomerName (string, optional): the customer or buyer
-            - TotalAmount (string): as decimal number string
-            - TaxAmount (string, optional): as decimal number string
+            - TotalAmount (string): as decimal number string, use comma as decimal separator (e.g. "24,5")
+            - TaxAmount (string, optional): as decimal number string, use comma as decimal separator (e.g. "4,5")
             - Currency (string): e.g. "USD", "EUR", "GBP"
             - IssueDate (string, date format YYYY-MM-DD)
-            - DueDate (string, date format YYYY-MM-DD)
+            - DueDate (string, date format YYYY-MM-DD): must be strictly after IssueDate (a later date, never the same date)
 
             If the type is Unknown, set fields to an empty object {}.
 

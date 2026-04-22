@@ -129,14 +129,26 @@ public abstract class BaseApiClient
     {
         try
         {
-            // First attempt: maybe token just expired - refresh silently and let caller retry if desired.
-            if (await _authService.TryRefreshAccessTokenSilentlyAsync())
+            // Primary path: refresh via backend refresh token (365-day lifetime).
+            if (await _authService.HasBackendTokensAsync())
             {
-                await AddAuthenticationHeaderAsync();
-                return true;
+                if (await _authService.RefreshBackendTokenAsync())
+                {
+                    await AddAuthenticationHeaderAsync();
+                    return true;
+                }
+            }
+            else
+            {
+                // Fallback: MSAL silent refresh (migration path).
+                if (await _authService.TryRefreshAccessTokenSilentlyAsync())
+                {
+                    await AddAuthenticationHeaderAsync();
+                    return true;
+                }
             }
 
-            // UI required: signal once globally.
+            // All refresh paths exhausted — signal re-login.
             if (Interlocked.Exchange(ref _authRequiredNotified, 1) == 0)
             {
                 _authService.NotifyAuthRequired();
