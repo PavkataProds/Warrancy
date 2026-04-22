@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
 #if ANDROID
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Layouts;
@@ -426,16 +427,20 @@ public static class AndroidStyledDialog
 
     private static Grid? GetRootGrid(Page page)
     {
+        // ContentPage exposes the Content property
+        if (page is not ContentPage contentPage)
+            return null;
+
         // Walk up through ScrollView / RefreshView wrappers to find the outermost Grid
-        if (page.Content is Grid g) return g;
-        if (page.Content is RefreshView rv && rv.Content is ScrollView sv && sv.Content is Grid g2) return g2;
-        if (page.Content is RefreshView rv2 && rv2.Content is Grid g3) return g3;
-        if (page.Content is ScrollView sv2 && sv2.Content is Grid g4) return g4;
+        if (contentPage.Content is Grid g) return g;
+        if (contentPage.Content is RefreshView rv && rv.Content is ScrollView sv && sv.Content is Grid g2) return g2;
+        if (contentPage.Content is RefreshView rv2 && rv2.Content is Grid g3) return g3;
+        if (contentPage.Content is ScrollView sv2 && sv2.Content is Grid g4) return g4;
 
         // Fallback: wrap existing content in a Grid
         var wrapper = new Grid();
-        var existing = page.Content;
-        page.Content = wrapper;
+        var existing = contentPage.Content;
+        contentPage.Content = wrapper;
         if (existing != null) wrapper.Children.Add(existing);
         return wrapper;
     }

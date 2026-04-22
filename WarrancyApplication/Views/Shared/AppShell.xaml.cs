@@ -86,13 +86,12 @@ namespace WarrancyApplication.Views.Shared
                 if (bottomNav != null)
                 {
                     var menu = bottomNav.Menu;
-                    if (menu != null && menu.Size() > 2)
+                    if (menu != null && menu.Size() >= 3)
                     {
                         int itemId = menu.GetItem(2)!.ItemId;
                         if (count > 0)
                         {
                             var badge = bottomNav.GetOrCreateBadge(itemId);
-                            badge.IsVisible = true;
                         }
                         else
                         {
