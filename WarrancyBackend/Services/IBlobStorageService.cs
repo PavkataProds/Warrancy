@@ -39,5 +39,12 @@ namespace WarrancyBackend.Services
         /// <param name="expiryMinutes">How long the SAS URL should be valid (default: 60 minutes)</param>
         /// <returns>A temporary SAS URL</returns>
         Task<string> GetSasUrlAsync(string blobUrl, int expiryMinutes = 60);
+
+        /// <summary>
+        /// Downloads the content of a blob as a stream using the backend's storage credentials.
+        /// </summary>
+        /// <param name="blobUrl">The full URL of the blob</param>
+        /// <returns>A tuple of (stream, contentType). Caller is responsible for disposing the stream.</returns>
+        Task<(Stream Content, string ContentType)> DownloadStreamAsync(string blobUrl);
     }
 }

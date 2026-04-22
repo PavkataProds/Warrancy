@@ -148,7 +148,8 @@
                            FontSize="15"
                            FontAttributes="Bold"
                            TextColor="#94a3b8"
-                           HorizontalOptions="Center" />
+                           HorizontalOptions="Fill"
+                           HorizontalTextAlignment="Center" />
                 </Border>
 
             </StackLayout>

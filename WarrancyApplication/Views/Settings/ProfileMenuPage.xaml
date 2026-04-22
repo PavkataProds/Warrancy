@@ -82,7 +82,17 @@
                                 </BoxView>
                                 <Image Source="{Binding UserAvatar}"
                                        HorizontalOptions="Fill" VerticalOptions="Fill"
-                                       Aspect="AspectFill" />
+                                       Aspect="AspectFill">
+                                    <Image.Triggers>
+                                        <DataTrigger TargetType="Image" Binding="{Binding UserAvatar}" Value="user.png">
+                                            <Setter Property="Aspect" Value="AspectFit" />
+                                            <Setter Property="WidthRequest" Value="54" />
+                                            <Setter Property="HeightRequest" Value="54" />
+                                            <Setter Property="HorizontalOptions" Value="Center" />
+                                            <Setter Property="VerticalOptions" Value="Center" />
+                                        </DataTrigger>
+                                    </Image.Triggers>
+                                </Image>
                             </Grid>
                         </Border>
                         <!-- Edit Button -->
@@ -179,7 +189,17 @@
                                 </BoxView>
                                 <Image Source="{Binding UserAvatar}"
                                        HorizontalOptions="Fill" VerticalOptions="Fill"
-                                       Aspect="AspectFill" />
+                                       Aspect="AspectFill">
+                                    <Image.Triggers>
+                                        <DataTrigger TargetType="Image" Binding="{Binding UserAvatar}" Value="user.png">
+                                            <Setter Property="Aspect" Value="AspectFit" />
+                                            <Setter Property="WidthRequest" Value="54" />
+                                            <Setter Property="HeightRequest" Value="54" />
+                                            <Setter Property="HorizontalOptions" Value="Center" />
+                                            <Setter Property="VerticalOptions" Value="Center" />
+                                        </DataTrigger>
+                                    </Image.Triggers>
+                                </Image>
                             </Grid>
                         </Border>
                         <!-- Edit Button -->
