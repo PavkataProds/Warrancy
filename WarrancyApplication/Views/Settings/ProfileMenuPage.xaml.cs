@@ -124,7 +124,16 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         SupportTicketHeaderLabel.Text = _loc["Profile_SupportTicket"];
         SupportMessageEditor.Placeholder = _loc["Profile_SupportHint"];
         SubmitTicketLabel.Text = _loc["Profile_SubmitTicket"];
+        AttachImageLabel.Text = _loc["Profile_AttachImage"];
         VersionLabel.Text = string.Format(_loc["Profile_Version"], AppVersion);
+
+        // Subscription overlay labels (wired here so they're correct before the overlay opens)
+        SubscriptionDialogTitle.Text = _loc["Profile_Subscription"];
+        SubscriptionDialogMessage.Text = _loc["Profile_SubViewPlan"];
+        SubOverlayViewPlanLabel.Text = _loc["Sub_ViewPlanDetails"];
+        SubOverlayUpgradeLabel.Text = _loc["Profile_UpgradeToPremium"];
+        SubOverlayRemoveLabel.Text = _loc["Sub_RemoveSub"];
+        SubOverlayCancelLabel.Text = _loc["Alert_Cancel"];
     }
 
     protected override async void OnAppearing()
@@ -556,38 +565,32 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             {
                 options = new[]
                 {
-                    "View Plan Details",
-                    "Remove Subscription"
+                    _loc["Sub_ViewPlanDetails"],
+                    _loc["Sub_RemoveSub"]
                 };
             }
             else
             {
                 options = new[]
                 {
-                    "View Plan Details",
-                    "Upgrade to Premium",
-                    "Remove Subscription"
+                    _loc["Sub_ViewPlanDetails"],
+                    _loc["Profile_UpgradeToPremium"],
+                    _loc["Sub_RemoveSub"]
                 };
             }
 
             var action = await DisplayActionSheet(
-                "Subscription",
-                "Cancel",
+                _loc["Profile_Subscription"],
+                _loc["Alert_Cancel"],
                 null,
                 options);
 
-            switch (action)
-            {
-                case "View Plan Details":
-                    await ShowPlanDetails();
-                    break;
-                case "Upgrade to Premium":
-                    await Navigation.PushAsync(new PremiumComparisonPage());
-                    break;
-                case "Remove Subscription":
-                    await RemoveSubscriptionAsync();
-                    break;
-            }
+            if (action == _loc["Sub_ViewPlanDetails"])
+                await ShowPlanDetails();
+            else if (action == _loc["Profile_UpgradeToPremium"])
+                await Navigation.PushAsync(new PremiumComparisonPage());
+            else if (action == _loc["Sub_RemoveSub"])
+                await RemoveSubscriptionAsync();
 #endif
         }
         catch (Exception ex)
@@ -600,9 +603,9 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     private async Task RemoveSubscriptionAsync()
     {
         var confirm = await this.ShowStyledConfirmAsync(
-            "Remove Subscription",
-            "Are you sure you want to remove your Premium subscription? You will lose access to premium features.",
-            "Remove", "Cancel",
+            _loc["Sub_RemoveSub"],
+            _loc["Sub_RemoveConfirmMsg"],
+            _loc["Sub_Remove"], _loc["Alert_Cancel"],
             isDangerous: true);
         if (!confirm) return;
 
@@ -695,48 +698,33 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         {
             var status = await _subscriptionApiClient.GetSubscriptionStatusAsync();
 
+            var culture = _loc.CurrentLanguage == "bg"
+                ? new System.Globalization.CultureInfo("bg-BG")
+                : System.Globalization.CultureInfo.InvariantCulture;
+
             string planInfo;
             if (status != null && status.SubscriptionTier != "Free" && status.IsActive)
             {
                 var expiryLine = status.ExpiresAt.HasValue
-                    ? $"Expires: {status.ExpiresAt.Value:MMM dd, yyyy}\nDays remaining: {status.DaysRemaining}"
-                    : "Active (no expiry date)";
+                    ? _loc.Get("Sub_PremiumExpiry", status.ExpiresAt.Value.ToString("d MMMM yyyy", culture), status.DaysRemaining)
+                    : _loc["Sub_PremiumActiveNoExpiry"];
 
-                planInfo =
-                    $"\u2b50 Premium Plan\n\n" +
-                    $"Status: Active\n" +
-                    $"{expiryLine}\n\n" +
-                    "Your plan includes:\n" +
-                    "\u2713 Unlimited documents\n" +
-                    "\u2713 Unlimited cloud storage\n" +
-                    "\u2713 AI document scanning\n" +
-                    "\u2713 Template library\n" +
-                    "\u2713 Ad-free experience\n" +
-                    "\u2713 Priority support";
+                planInfo = _loc.Get("Sub_PremiumPlanInfo", expiryLine);
             }
             else
             {
                 var usedMB = status?.Features?.StorageUsedMB ?? 0;
                 var docsCount = status?.Features?.CurrentDocumentCount ?? 0;
 
-                planInfo =
-                    "Free Plan\n\n" +
-                    $"Documents: {docsCount} / 5\n" +
-                    $"Storage: {usedMB:F1} / 15 MB\n\n" +
-                    "Upgrade to Premium for:\n" +
-                    "\u2192 Unlimited documents & storage\n" +
-                    "\u2192 AI document scanning\n" +
-                    "\u2192 Template library\n" +
-                    "\u2192 Ad-free experience\n" +
-                    "\u2192 Priority support";
+                planInfo = _loc.Get("Sub_FreePlanInfo", docsCount, usedMB);
             }
 
-            await this.ShowStyledAlertAsync("Your Plan", planInfo, "OK");
+            await this.ShowStyledAlertAsync(_loc["Sub_YourPlan"], planInfo, _loc["Alert_OK"]);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] ShowPlanDetails error: {ex.Message}");
-            await this.ShowStyledAlertAsync("Error", "Could not load subscription details.", "OK");
+            await this.ShowStyledAlertAsync(_loc["Alert_Error"], "Could not load subscription details.", _loc["Alert_OK"]);
         }
     }
 
@@ -841,17 +829,17 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var action = await this.ShowStyledActionSheetAsync("Attach Screenshot", "Cancel", "Take Photo", "Choose from Gallery");
+            var action = await this.ShowStyledActionSheetAsync(_loc["Profile_AttachScreenshot"], _loc["Alert_Cancel"], _loc["Scan_TakePhoto"], _loc["Scan_ChooseGallery"]);
 
             FileResult? photo = null;
-            if (action == "Take Photo")
+            if (action == _loc["Scan_TakePhoto"])
             {
                 if (MediaPicker.Default.IsCaptureSupported)
                     photo = await MediaPicker.Default.CapturePhotoAsync();
                 else
                     await this.ShowStyledAlertAsync("Not Supported", "Camera is not available on this device.", "OK");
             }
-            else if (action == "Choose from Gallery")
+            else if (action == _loc["Scan_ChooseGallery"])
             {
                 photo = await MediaPicker.Default.PickPhotoAsync();
             }
@@ -1080,6 +1068,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     private async Task ShowSubscriptionOverlayAsync()
     {
         SubscriptionUpgradeButton.IsVisible = !IsPremium;
+
+        // Re-assign text so iOS re-measures labels that were skipped while overlay was hidden
+        SubOverlayCancelLabel.Text = _loc["Alert_Cancel"];
+        SubOverlayViewPlanLabel.Text = _loc["Sub_ViewPlanDetails"];
+        SubOverlayUpgradeLabel.Text = _loc["Profile_UpgradeToPremium"];
+        SubOverlayRemoveLabel.Text = _loc["Sub_RemoveSub"];
 
         SubscriptionOverlay.IsVisible = true;
         SubscriptionOverlay.Opacity = 0;

@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^dotnet --version && dotnet workload list 2>&1 \\| grep -E \"maui\\|ios\\|android\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
