@@ -63,8 +63,8 @@ namespace WarrancyApplication.Views.Shared
 
                 if (tabBar?.Items?.Length > 2)
                 {
-                    // Empty string = plain red dot, null = no badge
-                    tabBar.Items[2].BadgeValue = count > 0 ? "" : null;
+                    // Use count as string for a number badge, or " " for a plain red dot
+                    tabBar.Items[2].BadgeValue = count > 0 ? count.ToString() : null;
                     System.Diagnostics.Debug.WriteLine($"[AppShell] Inbox badge → {count}");
                 }
                 else
@@ -72,37 +72,6 @@ namespace WarrancyApplication.Views.Shared
                     System.Diagnostics.Debug.WriteLine(
                         $"[AppShell] Badge FAILED — tabBar={tabBar?.GetType().Name ?? "null"}, " +
                         $"items={tabBar?.Items?.Length.ToString() ?? "null"}");
-                }
-#elif ANDROID
-                Google.Android.Material.BottomNavigation.BottomNavigationView? bottomNav = null;
-                for (int attempt = 0; attempt < 3 && bottomNav == null; attempt++)
-                {
-                    if (attempt > 0) await Task.Delay(400);
-                    var activity = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity;
-                    if (activity?.Window?.DecorView is Android.Views.ViewGroup decorView)
-                        bottomNav = FindBottomNavView(decorView);
-                }
-
-                if (bottomNav != null)
-                {
-                    var menu = bottomNav.Menu;
-                    if (menu != null && menu.Size() >= 3)
-                    {
-                        int itemId = menu.GetItem(2)!.ItemId;
-                        if (count > 0)
-                        {
-                            var badge = bottomNav.GetOrCreateBadge(itemId);
-                        }
-                        else
-                        {
-                            bottomNav.RemoveBadge(itemId);
-                        }
-                        System.Diagnostics.Debug.WriteLine($"[AppShell] Android inbox badge → {count}");
-                    }
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("[AppShell] Android badge FAILED — BottomNavigationView not found");
                 }
 #endif
             });
@@ -135,21 +104,6 @@ namespace WarrancyApplication.Views.Shared
             {
                 var found = FindTabBarInView(sub, depth + 1);
                 if (found != null) return found;
-            }
-            return null;
-        }
-#elif ANDROID
-        private static Google.Android.Material.BottomNavigation.BottomNavigationView? FindBottomNavView(Android.Views.View? view, int depth = 0)
-        {
-            if (view == null || depth > 20) return null;
-            if (view is Google.Android.Material.BottomNavigation.BottomNavigationView bnv) return bnv;
-            if (view is Android.Views.ViewGroup vg)
-            {
-                for (int i = 0; i < vg.ChildCount; i++)
-                {
-                    var found = FindBottomNavView(vg.GetChildAt(i), depth + 1);
-                    if (found != null) return found;
-                }
             }
             return null;
         }
