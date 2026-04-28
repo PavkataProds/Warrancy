@@ -27,6 +27,11 @@ public partial class EditCertificatePage : ContentPage
     private readonly List<(string fileName, string fileUrl)> _originalDocuments = new();
     private readonly List<string> _documentsToDelete = new();
 
+    private static readonly List<string> _certTypeKeys = new()
+        { "ISO", "Quality", "Safety", "Environmental", "Professional", "Academic", "Product", "Other" };
+    private static readonly List<string> _certStatusKeys = new()
+        { "Active", "Expired", "Pending", "Revoked", "Suspended" };
+
     public EditCertificatePage(Certificate certificate, Func<Certificate, Task<bool>> onUpdateCallback)
     {
         NavigationPage.SetHasNavigationBar(this, false);
@@ -45,6 +50,10 @@ public partial class EditCertificatePage : ContentPage
             uploadedImageUrl = imageElement.ImageUrl;
         }
         
+        var loc = LocalizationService.Instance;
+        loc.LanguageChanged += ApplyLocalizationEdit;
+        ApplyLocalizationEdit();
+
         LoadCertificateData();
         
         // Track changes
@@ -59,7 +68,10 @@ public partial class EditCertificatePage : ContentPage
         StatusPicker.SelectedIndexChanged += OnFieldChanged;
         IssueDatePicker.DateSelected += OnFieldChanged;
         ExpirationDatePicker.DateSelected += OnFieldChanged;
+    }
 
+    private void ApplyLocalizationEdit()
+    {
         var loc = LocalizationService.Instance;
         PageTitleLabel.Text = loc["Form_EditCertificate"];
         SaveButtonLabel.Text = loc["Form_UpdateCertificate"];
@@ -70,6 +82,14 @@ public partial class EditCertificatePage : ContentPage
         ScopeEntry.Placeholder = loc["Form_Placeholder_CertScope"];
         StandardReferenceEntry.Placeholder = loc["Form_Placeholder_CertStandard"];
         DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
+        var savedTypeIdx = CertificateTypePicker.SelectedIndex;
+        CertificateTypePicker.Title = loc["Form_SelectType"];
+        CertificateTypePicker.ItemsSource = _certTypeKeys.Select(k => loc[$"CertType_{k}"]).ToList();
+        CertificateTypePicker.SelectedIndex = savedTypeIdx;
+        var savedStatusIdx = StatusPicker.SelectedIndex;
+        StatusPicker.Title = loc["Form_SelectStatus"];
+        StatusPicker.ItemsSource = _certStatusKeys.Select(k => loc[$"CertStatus_{k}"]).ToList();
+        StatusPicker.SelectedIndex = savedStatusIdx;
     }
 
     protected override void OnAppearing()
@@ -227,35 +247,17 @@ public partial class EditCertificatePage : ContentPage
         StandardReferenceEntry.Text = _existingCertificate.StandardReference;
         DescriptionEditor.Text = _existingCertificate.Description;
 
-        // Set certificate type
-        var typeIndex = -1;
-        for (int i = 0; i < CertificateTypePicker.Items.Count; i++)
-        {
-            if (CertificateTypePicker.Items[i] == _existingCertificate.CertificateType)
-            {
-                typeIndex = i;
-                break;
-            }
-        }
+        // Set certificate type - match by raw English key
+        var typeIndex = _certTypeKeys.FindIndex(k =>
+            string.Equals(k, _existingCertificate.CertificateType, StringComparison.OrdinalIgnoreCase));
         if (typeIndex >= 0)
-        {
             CertificateTypePicker.SelectedIndex = typeIndex;
-        }
 
-        // Set status
-        var statusIndex = -1;
-        for (int i = 0; i < StatusPicker.Items.Count; i++)
-        {
-            if (StatusPicker.Items[i] == _existingCertificate.Status)
-            {
-                statusIndex = i;
-                break;
-            }
-        }
+        // Set status - match by raw English key
+        var statusIndex = _certStatusKeys.FindIndex(k =>
+            string.Equals(k, _existingCertificate.Status, StringComparison.OrdinalIgnoreCase));
         if (statusIndex >= 0)
-        {
             StatusPicker.SelectedIndex = statusIndex;
-        }
 
         // Load existing image if available - resolve SAS URL for private blob storage
         if (!string.IsNullOrEmpty(_originalImageUrl))
@@ -626,12 +628,12 @@ public partial class EditCertificatePage : ContentPage
                 Id = _existingCertificate.Id,
                 Title = TitleEntry.Text,
                 CertificateNumber = CertificateNumberEntry.Text,
-                CertificateType = CertificateTypePicker.SelectedItem?.ToString() ?? "Other",
+                CertificateType = (_certTypeKeys.ElementAtOrDefault(CertificateTypePicker.SelectedIndex) ?? "Other"),
                 HolderName = HolderNameEntry.Text,
                 IssuingAuthority = IssuingAuthorityEntry.Text,
                 IssueDate = IssueDatePicker.Date.Date,
                 ExpirationDate = ExpirationDatePicker.Date.Date,
-                Status = StatusPicker.SelectedItem?.ToString() ?? "Active",
+                Status = (_certStatusKeys.ElementAtOrDefault(StatusPicker.SelectedIndex) ?? "Active"),
                 Scope = string.IsNullOrWhiteSpace(ScopeEntry.Text) ? null : ScopeEntry.Text,
                 StandardReference = string.IsNullOrWhiteSpace(StandardReferenceEntry.Text) ? null : StandardReferenceEntry.Text,
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,

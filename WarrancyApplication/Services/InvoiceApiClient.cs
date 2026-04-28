@@ -101,6 +101,25 @@ public class InvoiceApiClient : BaseApiClient
         }
     }
 
+    public async Task<Invoice?> GetInvoiceAsync(Guid id)
+    {
+        try
+        {
+            await EnsureAuthenticatedAsync();
+            var response = await _client.GetAsync($"api/invoices/{id}");
+            var responseContent = await response.Content.ReadAsStringAsync();
+            if (response.IsSuccessStatusCode)
+                return JsonSerializer.Deserialize<Invoice>(responseContent, _jsonOptions);
+            Debug.WriteLine($"[Frontend] Error getting invoice {id}: {response.StatusCode}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in GetInvoiceAsync: {ex.Message}");
+            return null;
+        }
+    }
+
     public async Task<List<Invoice>?> GetUserInvoicesAsync(Guid userId)
     {
         try

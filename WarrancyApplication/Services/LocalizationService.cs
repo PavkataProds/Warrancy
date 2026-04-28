@@ -22,6 +22,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
     private LocalizationService()
     {
         _currentLanguage = Preferences.Get(LanguagePrefKey, "en");
+        ApplyThreadCulture(_currentLanguage);
     }
 
     public string CurrentLanguage => _currentLanguage;
@@ -31,8 +32,18 @@ public sealed class LocalizationService : INotifyPropertyChanged
         if (_currentLanguage == langCode) return;
         _currentLanguage = langCode;
         Preferences.Set(LanguagePrefKey, langCode);
+        ApplyThreadCulture(langCode);
         LanguageChanged?.Invoke();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+
+    private static void ApplyThreadCulture(string langCode)
+    {
+        var culture = langCode == "bg"
+            ? new CultureInfo("bg-BG")
+            : new CultureInfo("en-US");
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
     }
 
     /// <summary>
@@ -978,6 +989,53 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["TDoc_UploadFailed"] = "Upload failed. Try again.",
         ["TDoc_CameraNotSupported"] = "Camera is not supported on this device.",
         ["TDoc_SelectOption"] = "Select...",
+
+        // ── Profile – attach screenshot ──
+        ["Profile_AttachImage"] = "Attach Image",
+        ["Profile_AttachScreenshot"] = "Attach Screenshot",
+
+        // ── Subscription action sheet & dialogs ──
+        ["Sub_ViewPlanDetails"] = "View Plan Details",
+        ["Sub_RemoveSub"] = "Remove Subscription",
+        ["Sub_RemoveConfirmMsg"] = "Are you sure you want to remove your Premium subscription? You will lose access to premium features.",
+        ["Sub_Remove"] = "Remove",
+        ["Sub_YourPlan"] = "Your Plan",
+        ["Sub_PremiumPlanInfo"] = "\u2b50 Premium Plan\n\nStatus: Active\n{0}\n\nYour plan includes:\n\u2713 Unlimited documents\n\u2713 Unlimited cloud storage\n\u2713 AI document scanning\n\u2713 Template library\n\u2713 Ad-free experience\n\u2713 Priority support",
+        ["Sub_PremiumExpiry"] = "Expires: {0}\nDays remaining: {1}",
+        ["Sub_PremiumActiveNoExpiry"] = "Active (no expiry date)",
+        ["Sub_FreePlanInfo"] = "Free Plan\n\nDocuments: {0} / 5\nStorage: {1:F1} / 15 MB\n\nUpgrade to Premium for:\n\u2192 Unlimited documents & storage\n\u2192 AI document scanning\n\u2192 Template library\n\u2192 Ad-free experience\n\u2192 Priority support",
+
+        // ── Certificate type picker ──
+        ["CertType_ISO"] = "ISO",
+        ["CertType_Quality"] = "Quality",
+        ["CertType_Safety"] = "Safety",
+        ["CertType_Environmental"] = "Environmental",
+        ["CertType_Professional"] = "Professional",
+        ["CertType_Academic"] = "Academic",
+        ["CertType_Product"] = "Product",
+        ["CertType_Other"] = "Other",
+
+        // ── Certificate status picker ──
+        ["CertStatus_Active"] = "Active",
+        ["CertStatus_Expired"] = "Expired",
+        ["CertStatus_Pending"] = "Pending",
+        ["CertStatus_Revoked"] = "Revoked",
+        ["CertStatus_Suspended"] = "Suspended",
+
+        // ── Invoice status picker ──
+        ["InvStatus_Draft"] = "Draft",
+        ["InvStatus_Sent"] = "Sent",
+        ["InvStatus_Paid"] = "Paid",
+        ["InvStatus_Overdue"] = "Overdue",
+        ["InvStatus_Cancelled"] = "Cancelled",
+
+        // ── Invoice payment method picker ──
+        ["InvMethod_BankTransfer"] = "Bank Transfer",
+        ["InvMethod_CreditCard"] = "Credit Card",
+        ["InvMethod_Cash"] = "Cash",
+        ["InvMethod_Cheque"] = "Cheque",
+        ["InvMethod_PayPal"] = "PayPal",
+        ["InvMethod_Other"] = "Other",
     };
 
     // ═══════════════════════════════════════════════════════════
@@ -1893,5 +1951,52 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["TDoc_UploadFailed"] = "Неуспешно качване. Опитайте отново.",
         ["TDoc_CameraNotSupported"] = "Камерата не се поддържа на този устройства.",
         ["TDoc_SelectOption"] = "Изберете...",
+
+        // ── Профил – прикачване на снимка ──
+        ["Profile_AttachImage"] = "Прикачи снимка",
+        ["Profile_AttachScreenshot"] = "Прикачи снимка",
+
+        // ── Абонамент – меню и диалози ──
+        ["Sub_ViewPlanDetails"] = "Виж детайли за план",
+        ["Sub_RemoveSub"] = "Премахни абонамент",
+        ["Sub_RemoveConfirmMsg"] = "Сигурни ли сте, че искате да премахнете Премиум абонамента си? Ще загубите достъп до премиум функциите.",
+        ["Sub_Remove"] = "Премахни",
+        ["Sub_YourPlan"] = "Вашият план",
+        ["Sub_PremiumPlanInfo"] = "\u2b50 Премиум план\n\nСтатус: Активен\n{0}\n\nВашият план включва:\n\u2713 Неограничени документи\n\u2713 Неограничено облачно хранилище\n\u2713 AI сканиране на документи\n\u2713 Библиотека с шаблони\n\u2713 Без реклами\n\u2713 Приоритетна поддръжка",
+        ["Sub_PremiumExpiry"] = "Изтича: {0}\nОставащи дни: {1}",
+        ["Sub_PremiumActiveNoExpiry"] = "Активен (без дата на изтичане)",
+        ["Sub_FreePlanInfo"] = "Безплатен план\n\nДокументи: {0} / 5\nХранилище: {1:F1} / 15 MB\n\nНадградете до Премиум за:\n\u2192 Неограничени документи и хранилище\n\u2192 AI сканиране на документи\n\u2192 Библиотека с шаблони\n\u2192 Без реклами\n\u2192 Приоритетна поддръжка",
+
+        // ── Certificate type picker ──
+        ["CertType_ISO"] = "ISO",
+        ["CertType_Quality"] = "Качество",
+        ["CertType_Safety"] = "Безопасност",
+        ["CertType_Environmental"] = "Екологичен",
+        ["CertType_Professional"] = "Професионален",
+        ["CertType_Academic"] = "Академичен",
+        ["CertType_Product"] = "Продуктов",
+        ["CertType_Other"] = "Друг",
+
+        // ── Certificate status picker ──
+        ["CertStatus_Active"] = "Активен",
+        ["CertStatus_Expired"] = "Изтекъл",
+        ["CertStatus_Pending"] = "В изчакване",
+        ["CertStatus_Revoked"] = "Отменен",
+        ["CertStatus_Suspended"] = "Спрян",
+
+        // ── Invoice status picker ──
+        ["InvStatus_Draft"] = "Чернова",
+        ["InvStatus_Sent"] = "Изпратена",
+        ["InvStatus_Paid"] = "Платена",
+        ["InvStatus_Overdue"] = "Просрочена",
+        ["InvStatus_Cancelled"] = "Отменена",
+
+        // ── Invoice payment method picker ──
+        ["InvMethod_BankTransfer"] = "Банков превод",
+        ["InvMethod_CreditCard"] = "Кредитна карта",
+        ["InvMethod_Cash"] = "В брой",
+        ["InvMethod_Cheque"] = "Чек",
+        ["InvMethod_PayPal"] = "PayPal",
+        ["InvMethod_Other"] = "Друго",
     };
 }

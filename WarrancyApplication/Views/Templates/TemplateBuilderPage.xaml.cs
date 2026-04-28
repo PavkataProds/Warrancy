@@ -134,6 +134,31 @@ public partial class TemplateBuilderPage : ContentPage
         AddInlineFieldCard(field);
         UpdateFieldCount();
         UpdateEmptyState();
+
+        // Scroll to the new card, then pulse the type picker so user sees it
+        var addedCard = FieldsContainer.Children.LastOrDefault() as Border;
+        if (addedCard != null)
+            _ = ScrollThenPulseAsync(addedCard);
+    }
+
+    private async Task ScrollThenPulseAsync(Border card)
+    {
+        // Wait for iOS layout to fully measure the newly-added card before scrolling
+        await Task.Delay(250);
+        // Use coordinate-based scroll to avoid iOS horizontal displacement bug with element-based ScrollToAsync
+        await FieldsScrollView.ScrollToAsync(0, FieldsScrollView.ContentSize.Height, animated: true);
+        // Find the type picker border (3rd child of the main stack: separator, label-entry, typeRequiredGrid)
+        // typePickerBorder is the first child of the typeStack which is column 0 of typeRequiredGrid
+        if (card.Content is StackLayout mainStack)
+        {
+            var typeGrid = mainStack.Children.OfType<Grid>().LastOrDefault();
+            if (typeGrid?.Children[0] is StackLayout typeStack)
+            {
+                var typePickerBorder = typeStack.Children.OfType<Border>().FirstOrDefault();
+                if (typePickerBorder != null)
+                    await PulseTypePickerAsync(typePickerBorder);
+            }
+        }
     }
 
     private void AddInlineFieldCard(TemplateField field)
@@ -396,6 +421,16 @@ public partial class TemplateBuilderPage : ContentPage
 
         card.Content = mainStack;
         FieldsContainer.Children.Add(card);
+    }
+
+    private static async Task PulseTypePickerAsync(Border border)
+    {
+        await Task.Delay(400); // let the card finish appearing
+        border.Stroke = Color.FromArgb("#c9a84c"); // brighten to full gold
+        await border.ScaleTo(1.04, 280, Easing.SinOut);
+        await border.ScaleTo(1.0, 380, Easing.SinIn);
+        await Task.Delay(80);
+        border.Stroke = Color.FromArgb("#30c9a84c"); // restore subtle gold
     }
 
     /// <summary>

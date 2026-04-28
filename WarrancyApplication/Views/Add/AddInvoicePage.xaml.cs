@@ -24,6 +24,11 @@ public partial class AddInvoicePage : ContentPage
     private Dictionary<string, string>? _pendingScanFields;
     private string? _pendingScanImagePath;
 
+    private static readonly List<string> _invStatusKeys = new()
+        { "Draft", "Sent", "Paid", "Overdue", "Cancelled" };
+    private static readonly List<string> _invMethodKeys = new()
+        { "BankTransfer", "CreditCard", "Cash", "Cheque", "PayPal", "Other" };
+
     public AddInvoicePage(Func<Invoice, Task<bool>> onAddCallback)
     {
         InitializeComponent();
@@ -88,6 +93,16 @@ public partial class AddInvoicePage : ContentPage
         TotalAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
         TaxAmountEntry.Placeholder = loc["Form_Placeholder_Amount"];
         DescriptionEditor.Placeholder = loc["Form_Placeholder_InvoiceDesc"];
+
+        StatusPicker.Title = loc["Form_SelectStatus"];
+        var savedStatusIdx = StatusPicker.SelectedIndex;
+        StatusPicker.ItemsSource = _invStatusKeys.Select(k => loc[$"InvStatus_{k}"]).ToList();
+        StatusPicker.SelectedIndex = savedStatusIdx;
+
+        PaymentMethodPicker.Title = loc["Form_SelectMethod"];
+        var savedMethodIdx = PaymentMethodPicker.SelectedIndex;
+        PaymentMethodPicker.ItemsSource = _invMethodKeys.Select(k => loc[$"InvMethod_{k}"]).ToList();
+        PaymentMethodPicker.SelectedIndex = savedMethodIdx;
     }
 
     private void OnFieldChanged(object sender, EventArgs e)
@@ -655,8 +670,8 @@ public partial class AddInvoicePage : ContentPage
                 DueDate = DueDatePicker.Date.Date,
                 TotalAmount = totalAmount,
                 Currency = CurrencyPicker.SelectedItem?.ToString() ?? "USD",
-                Status = StatusPicker.SelectedItem?.ToString() ?? "Pending",
-                PaymentMethod = PaymentMethodPicker.SelectedItem?.ToString(),
+                Status = (_invStatusKeys.ElementAtOrDefault(StatusPicker.SelectedIndex) ?? "Pending"),
+                PaymentMethod = _invMethodKeys.ElementAtOrDefault(PaymentMethodPicker.SelectedIndex),
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,
                 OwnerId = userId.Value // Use authenticated user ID
             };

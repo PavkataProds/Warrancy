@@ -159,7 +159,7 @@
             </Border>
 
             <!-- Content -->
-            <ScrollView Grid.Row="1" Padding="20,0,20,8">
+            <ScrollView x:Name="FieldsScrollView" Grid.Row="1" Padding="20,0,20,8" Orientation="Vertical">
                 <StackLayout Spacing="16">
 
                     <!-- Template Info Card -->

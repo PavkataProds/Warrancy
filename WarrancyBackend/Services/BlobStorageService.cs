@@ -140,5 +140,20 @@ namespace WarrancyBackend.Services
             var sasUri = blobClient.GenerateSasUri(sasBuilder);
             return sasUri.ToString();
         }
+
+        public async Task<(Stream Content, string ContentType)> DownloadStreamAsync(string blobUrl)
+        {
+            var uri = new Uri(blobUrl);
+            var pathSegments = uri.AbsolutePath.TrimStart('/').Split('/', 2);
+            if (pathSegments.Length < 2)
+                throw new ArgumentException($"Invalid blob URL format: {blobUrl}");
+
+            var containerClient = _blobServiceClient.GetBlobContainerClient(pathSegments[0]);
+            var blobClient = containerClient.GetBlobClient(pathSegments[1]);
+
+            var response = await blobClient.DownloadContentAsync();
+            var contentType = response.Value.Details.ContentType ?? "application/octet-stream";
+            return (response.Value.Content.ToStream(), contentType);
+        }
     }
 }

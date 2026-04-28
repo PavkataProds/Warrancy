@@ -52,6 +52,7 @@ public partial class AddSimpleFilePage : ContentPage
         BasicInfoLabel.Text = loc["Form_BasicInfo"];
         TitleFieldLabel.Text = loc["Form_TitleRequired"];
         CategoryLabel.Text = loc["Form_Category"];
+        CategoryPicker.Title = loc["Form_SelectCategory"];
         var savedCatIndex = CategoryPicker.SelectedIndex;
         CategoryPicker.ItemsSource = _fileCategoryKeys.Select(k => loc[$"Cat_{k}"]).ToList();
         CategoryPicker.SelectedIndex = savedCatIndex;

@@ -212,6 +212,10 @@ namespace WarrancyBackend.Services
                         await notificationRepo.AddRangeAsync(newNotifications);
                         _logger.LogInformation("[NotificationScheduler] Created {Count} notifications for user {UserId}", newNotifications.Count, user.Id);
 
+                        // Get the current unread count (including the newly added notifications)
+                        // so the badge on each push reflects the true total.
+                        var unreadCount = await notificationRepo.GetUnreadCountAsync(user.Id);
+
                         // Send push notifications for each new notification where user has PushEnabled
                         foreach (var notification in newNotifications)
                         {
@@ -227,7 +231,8 @@ namespace WarrancyBackend.Services
                                         new Dictionary<string, string>
                                         {
                                             { "notificationId", notification.Id.ToString() },
-                                            { "type", notification.Type.ToString() }
+                                            { "type", notification.Type.ToString() },
+                                            { "badge", unreadCount.ToString() }
                                         });
                                     _logger.LogInformation("[NotificationScheduler] Push sent for notification {NotificationId} to user {UserId}",
                                         notification.Id, user.Id);
