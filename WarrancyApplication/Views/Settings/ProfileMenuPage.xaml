@@ -559,7 +559,8 @@
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnAttachScreenshotClicked" />
                                 </Border.GestureRecognizers>
-                                <Label Text="Attach Image"
+                                <Label x:Name="AttachImageLabel"
+                                       Text="Attach Image"
                                        FontSize="14" FontAttributes="Bold"
                                        TextColor="White"
                                        HorizontalOptions="Center"
@@ -1172,7 +1173,8 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSubscriptionOverlayViewPlanClicked" />
                             </Border.GestureRecognizers>
-                            <Label Text="View Plan Details"
+                            <Label x:Name="SubOverlayViewPlanLabel"
+                                   Text="View Plan Details"
                                    FontSize="14"
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff"
@@ -1189,7 +1191,8 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSubscriptionOverlayUpgradeClicked" />
                             </Border.GestureRecognizers>
-                            <Label Text="Upgrade to Premium"
+                            <Label x:Name="SubOverlayUpgradeLabel"
+                                   Text="Upgrade to Premium"
                                    FontSize="14"
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff"
@@ -1205,7 +1208,8 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSubscriptionOverlayRemoveClicked" />
                             </Border.GestureRecognizers>
-                            <Label Text="Remove Subscription"
+                            <Label x:Name="SubOverlayRemoveLabel"
+                                   Text="Remove Subscription"
                                    FontSize="14"
                                    FontAttributes="Bold"
                                    TextColor="#e0e7ff"
@@ -1237,12 +1241,15 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSubscriptionOverlayCancelClicked" />
                         </Border.GestureRecognizers>
-                        <Label Text="Cancel"
+                        <Label x:Name="SubOverlayCancelLabel"
+                               Text="Cancel"
                                FontSize="15"
                                FontAttributes="Bold"
                                TextColor="#a5b4fc"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
+                               HorizontalOptions="Fill"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               LineBreakMode="NoWrap" />
                     </Border>
 
                 </VerticalStackLayout>

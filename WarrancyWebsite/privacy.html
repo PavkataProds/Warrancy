@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Notice — Warrancy</title>
     <meta name="description" content="Privacy Notice for Warrancy — GDPR compliant data protection statement under Regulation (EU) 2016/679.">
-    <link rel="canonical" href="https://warrancy.com/privacy.html">
+    <link rel="canonical" href="https://www.warrancy.com/privacy">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,7 +79,14 @@
                 </div>
                 <div class="legal-section animate-on-scroll">
                     <h2>Who We Share Data With</h2>
-                    <p>Your data may be shared with: hosting providers, payment processors, and analytics tools — solely for the purpose of delivering the service. All third parties process data in accordance with GDPR. When data is transferred outside the EU, appropriate safeguards are applied.</p>
+                    <p>Your data may be shared with the following categories of third-party processors — solely for the purpose of delivering the service:</p>
+                    <ul>
+                        <li>Hosting providers and cloud infrastructure (Microsoft Azure)</li>
+                        <li>Payment processors (Apple App Store, Google Play)</li>
+                        <li>AI document processing services: Google Cloud Document AI (for optical character recognition of scanned documents) and Google Gemini (for automated document classification and field extraction). When you scan a document, the text extracted from that document is sent to these services for processing. No data is used for model training.</li>
+                        <li>Authentication provider (Microsoft Entra ID)</li>
+                    </ul>
+                    <p>All third parties process data in accordance with GDPR. Google Cloud processing occurs in the EU region. When data is transferred outside the EU, appropriate safeguards are applied.</p>
                 </div>
                 <div class="legal-section animate-on-scroll">
                     <h2>Security &amp; Retention</h2>
@@ -143,7 +150,7 @@
             { h: 'Защита на вашите данни', p: 'Тази политика ви информира какви лични данни обработваме, на какво правно основание, за какви цели и какви права имате. По приложимото законодателство вие сте субект на данните, а Warrancy действа като администратор на лични данни.' },
             { h: 'Какви данни обработваме', ul: ['Имена и имейл адрес — събирани при създаване на акаунт', 'Данни за гаранции и документи, които качвате', 'Техническа информация: IP адрес, тип устройство, операционна система', 'Платежна информация (не съхраняваме пълни данни на карта)', 'Информация, предоставена доброволно при комуникация с нас'] },
             { h: 'Как използваме вашите данни', p: 'Обработваме данните ви, за да: предоставяме услугите си, изпращаме напомняния за изтичащи документи, подобряваме качеството на услугите и комуникираме с вас. Правни основания: изпълнение на договор, законово задължение, легитимен интерес и изричното ви съгласие.' },
-            { h: 'С кого споделяме данни', p: 'Данните ви могат да бъдат споделяни с: доставчици на хостинг, платежни системи и инструменти за анализ — единствено с цел предоставяне на услугата. Всички трети страни обработват данни в съответствие с GDPR. При предаване на данни извън ЕС се прилагат подходящи защитни механизми.' },
+            { h: 'С кого споделяме данни', p: 'Данните Ви могат да бъдат споделени със следните категории обработващи лица — единствено за целите на предоставяне на услугата:', ul: ['Доставчици на хостинг и облачна инфраструктура (Microsoft Azure)', 'Платежни оператори (Apple App Store, Google Play)', 'Услуги за AI обработка на документи: Google Cloud Document AI (за оптично разпознаване на сканирани документи) и Google Gemini (за автоматична класификация и извличане на данни от документи). При сканиране на документ, извлеченият текст се изпраща към тези услуги за обработка. Данните не се използват за обучение на модели.', 'Доставчик на удостоверяване (Microsoft Entra ID)'], p2: 'Всички трети страни обработват данни в съответствие с GDPR. Обработката в Google Cloud се извършва в региона на ЕС. При предаване на данни извън ЕС се прилагат подходящи защитни механизми.' },
             { h: 'Сигурност и съхранение', p: 'Прилагаме технически и организационни мерки за сигурност, включително криптиране, контрол на достъпа и защитени сървъри. Данните се съхраняват за периода, необходим за изпълнение на целите, за които са събрани. Маркетинговите данни се съхраняват до оттегляне на съгласието.' },
             { h: 'Вашите права', ul: ['Право на достъп до личните ви данни', 'Право на коригиране и изтриване', 'Право на ограничаване на обработването', 'Право на преносимост на данните', 'Право на възражение срещу обработването', 'Право по всяко време да оттеглите съгласието си', 'Право да подадете жалба до надзорния орган (КЗЛД в България)'] },
             { h: 'Лични данни на деца', p: 'Не събираме съзнателно лични данни от лица под 16-годишна възраст.' },
@@ -155,6 +162,7 @@
             if (h2) h2.textContent = bg[i].h;
             if (bg[i].p) { var p = sec.querySelector('p'); if (p) p.innerHTML = bg[i].p; }
             if (bg[i].ul) { var ul = sec.querySelector('ul'); if (ul) { ul.innerHTML = ''; bg[i].ul.forEach(function(item){ var li = document.createElement('li'); li.textContent = item; ul.appendChild(li); }); } }
+            if (bg[i].p2) { var ps = sec.querySelectorAll('p'); if (ps.length > 1) ps[ps.length - 1].innerHTML = bg[i].p2; }
         });
         var footerLinks = document.querySelectorAll('.footer-bottom a');
         if (footerLinks[0]) footerLinks[0].textContent = 'Политика за поверителност';

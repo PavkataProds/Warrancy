@@ -699,7 +699,7 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 AddSummaryField(container, _loc["Field_ProductName"], warranty.ProductName);
                 if (!string.IsNullOrEmpty(warranty.SerialNumber))
                     AddSummaryField(container, _loc["Field_SerialNumber"], warranty.SerialNumber);
-                AddSummaryField(container, _loc["Field_Category"], warranty.Category);
+                AddSummaryField(container, _loc["Field_Category"], string.IsNullOrEmpty(warranty.Category) ? "" : _loc[$"Cat_{warranty.Category}"]);
                 if (!string.IsNullOrEmpty(warranty.StoreName))
                     AddSummaryField(container, _loc["Field_StoreRetailer"], warranty.StoreName);
                 AddSummaryField(container, _loc["Field_WarrantyStart"], warranty.WarrantyStart.ToString("dd.MM.yyyy"));

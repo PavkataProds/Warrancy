@@ -181,7 +181,7 @@ namespace WarrancyBackend.Services
             var tag = $"userId:{userId}";
 
             // Send native APNs notification (same format that works from portal)
-            var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{JsonEscape(title)}\",\"body\":\"{JsonEscape(body)}\"}},\"sound\":\"default\",\"badge\":{badgeCount}}}}}";
+var apnsPayload = $"{{\"aps\":{{\"alert\":{{\"title\":\"{JsonEscape(title)}\",\"body\":\"{JsonEscape(body)}\"}},\"sound\":\"default\",\"badge\":{badgeCount}}}}}";
 
             _logger.LogInformation("[PushService] Sending NATIVE APNs push to tag {Tag}. Payload: {Payload}", tag, apnsPayload);
 

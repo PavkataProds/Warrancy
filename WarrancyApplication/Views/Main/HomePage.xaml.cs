@@ -783,9 +783,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var warranty in _warranties.OrderByDescending(w => w.UpdatedAt > w.CreatedAt ? w.UpdatedAt : w.CreatedAt).Take(5))
         {
             var imageElement = warranty.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var activityDate = warranty.UpdatedAt > warranty.CreatedAt ? warranty.UpdatedAt : warranty.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var daysUntilExpiration = (warranty.ExpirationDate - now).Days;
             string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
-            var activityDate = warranty.UpdatedAt > warranty.CreatedAt ? warranty.UpdatedAt : warranty.CreatedAt;
             var isEdited = warranty.UpdatedAt > warranty.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -809,9 +810,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var contract in _contracts.OrderByDescending(c => c.UpdatedAt > c.CreatedAt ? c.UpdatedAt : c.CreatedAt).Take(3))
         {
             var imageElement = contract.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var activityDate = contract.UpdatedAt > contract.CreatedAt ? contract.UpdatedAt : contract.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var daysUntilEnd = (contract.EndDate - now).Days;
             string status = daysUntilEnd < 0 ? "Expired" : (daysUntilEnd <= 30 ? "Expiring" : "Active");
-            var activityDate = contract.UpdatedAt > contract.CreatedAt ? contract.UpdatedAt : contract.CreatedAt;
             var isEdited = contract.UpdatedAt > contract.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -835,9 +837,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var invoice in _invoices.OrderByDescending(i => i.UpdatedAt > i.CreatedAt ? i.UpdatedAt : i.CreatedAt).Take(3))
         {
             var imageElement = invoice.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var activityDate = invoice.UpdatedAt > invoice.CreatedAt ? invoice.UpdatedAt : invoice.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var daysUntilDue = (invoice.DueDate - now).Days;
             string status = daysUntilDue < 0 ? "Overdue" : (daysUntilDue <= 7 ? "Expiring" : "Active");
-            var activityDate = invoice.UpdatedAt > invoice.CreatedAt ? invoice.UpdatedAt : invoice.CreatedAt;
             var isEdited = invoice.UpdatedAt > invoice.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -861,9 +864,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var certificate in _certificates.OrderByDescending(c => c.UpdatedAt > c.CreatedAt ? c.UpdatedAt : c.CreatedAt).Take(3))
         {
             var imageElement = certificate.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault();
+            var activityDate = certificate.UpdatedAt > certificate.CreatedAt ? certificate.UpdatedAt : certificate.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var daysUntilExpiration = (certificate.ExpirationDate - now).Days;
             string status = daysUntilExpiration < 0 ? "Expired" : (daysUntilExpiration <= 30 ? "Expiring" : "Active");
-            var activityDate = certificate.UpdatedAt > certificate.CreatedAt ? certificate.UpdatedAt : certificate.CreatedAt;
             var isEdited = certificate.UpdatedAt > certificate.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -889,6 +893,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             var fileElement = fileDoc.Elements?.OfType<WarrancyApplication.Models.Element.FileElement>().FirstOrDefault();
             var fileInfo = fileElement != null ? fileElement.FileName : "No file";
             var activityDate = fileDoc.UpdatedAt > fileDoc.CreatedAt ? fileDoc.UpdatedAt : fileDoc.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var isEdited = fileDoc.UpdatedAt > fileDoc.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -912,6 +917,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         foreach (var templatedDoc in _templatedDocuments.OrderByDescending(t => t.UpdatedAt > t.CreatedAt ? t.UpdatedAt : t.CreatedAt).Take(3))
         {
             var activityDate = templatedDoc.UpdatedAt > templatedDoc.CreatedAt ? templatedDoc.UpdatedAt : templatedDoc.CreatedAt;
+            if ((now - activityDate).TotalDays > 30) continue;
             var isEdited = templatedDoc.UpdatedAt > templatedDoc.CreatedAt;
             
             recentItems.Add(new DocumentItem
@@ -1187,7 +1193,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringTabStrokeThickness = 0;
     }
 
-    private void OnExpiringTabClicked(object sender, EventArgs e)
+    private async void OnExpiringTabClicked(object sender, EventArgs e)
     {
         IsHistoryTabSelected = false;
         IsExpiringTabSelected = true;
@@ -1199,19 +1205,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringIconBackground = Color.FromArgb("#7c3aed");
         HistoryTabStrokeThickness = 0;
         ExpiringTabStrokeThickness = 1;
-#if ANDROID
-        // Delay until after Android has completed the GONE→VISIBLE layout pass on ExpiringContentStack,
-        // then reload items so BindableLayout measures them with the correct parent dimensions.
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100), async () =>
-        {
-            await LoadExpiringDocuments();
-            var hasItems = HasExpiringDocuments;
-            var itemsStack = FindByName("ExpiringItemsStack") as VerticalStackLayout;
-            var emptyStack = FindByName("ExpiringEmptyStack") as VerticalStackLayout;
-            if (itemsStack != null) itemsStack.IsVisible = hasItems;
-            if (emptyStack != null) emptyStack.IsVisible = !hasItems;
-        });
-#endif
+        await LoadExpiringDocuments();
     }
 
     // Quick action handlers

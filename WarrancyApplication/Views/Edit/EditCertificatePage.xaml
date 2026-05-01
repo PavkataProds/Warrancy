@@ -109,20 +109,7 @@
                             </Border.Background>
                             <Picker x:Name="CertificateTypePicker" Title="Select type"
                                     TextColor="#e0e7ff" TitleColor="#4a5568"
-                                    BackgroundColor="Transparent" VerticalOptions="Center">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>ISO</x:String>
-                                        <x:String>Quality</x:String>
-                                        <x:String>Safety</x:String>
-                                        <x:String>Environmental</x:String>
-                                        <x:String>Professional</x:String>
-                                        <x:String>Academic</x:String>
-                                        <x:String>Product</x:String>
-                                        <x:String>Other</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                                    BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
@@ -137,17 +124,7 @@
                             </Border.Background>
                             <Picker x:Name="StatusPicker" Title="Select status"
                                     TextColor="#e0e7ff" TitleColor="#4a5568"
-                                    BackgroundColor="Transparent" VerticalOptions="Center">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Active</x:String>
-                                        <x:String>Expired</x:String>
-                                        <x:String>Pending</x:String>
-                                        <x:String>Revoked</x:String>
-                                        <x:String>Suspended</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                                    BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                 </VerticalStackLayout>

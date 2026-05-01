@@ -22,6 +22,11 @@ public partial class AddCertificatePage : ContentPage
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
 
+    private static readonly List<string> _certTypeKeys = new()
+        { "ISO", "Quality", "Safety", "Environmental", "Professional", "Academic", "Product", "Other" };
+    private static readonly List<string> _certStatusKeys = new()
+        { "Active", "Expired", "Pending", "Revoked", "Suspended" };
+
     private Dictionary<string, string>? _pendingScanFields;
     private string? _pendingScanImagePath;
 
@@ -53,6 +58,14 @@ public partial class AddCertificatePage : ContentPage
     private void ApplyLocalizationCertificate()
     {
         var loc = LocalizationService.Instance;
+        var savedTypeIdx = CertificateTypePicker.SelectedIndex;
+        CertificateTypePicker.Title = loc["Form_SelectType"];
+        CertificateTypePicker.ItemsSource = _certTypeKeys.Select(k => loc[$"CertType_{k}"]).ToList();
+        CertificateTypePicker.SelectedIndex = savedTypeIdx;
+        var savedStatusIdx = StatusPicker.SelectedIndex;
+        StatusPicker.Title = loc["Form_SelectStatus"];
+        StatusPicker.ItemsSource = _certStatusKeys.Select(k => loc[$"CertStatus_{k}"]).ToList();
+        StatusPicker.SelectedIndex = savedStatusIdx;
         PageTitleLabel.Text = loc["Form_CreateCertificate"];
         PageSubtitleLabel.Text = loc["Form_CreateCertificateSub"];
         SaveButtonLabel.Text = loc["Form_SaveCertificate"];
@@ -623,12 +636,12 @@ public partial class AddCertificatePage : ContentPage
                 Id = Guid.Empty,
                 Title = TitleEntry.Text,
                 CertificateNumber = string.IsNullOrWhiteSpace(CertificateNumberEntry.Text) ? null : CertificateNumberEntry.Text,
-                CertificateType = CertificateTypePicker.SelectedItem?.ToString() ?? "Other",
+                CertificateType = (_certTypeKeys.ElementAtOrDefault(CertificateTypePicker.SelectedIndex) ?? "Other"),
                 HolderName = string.IsNullOrWhiteSpace(HolderNameEntry.Text) ? null : HolderNameEntry.Text,
                 IssuingAuthority = IssuingAuthorityEntry.Text,
                 IssueDate = IssueDatePicker.Date.Date,
                 ExpirationDate = ExpirationDatePicker.Date.Date,
-                Status = StatusPicker.SelectedItem?.ToString() ?? "Active",
+                Status = (_certStatusKeys.ElementAtOrDefault(StatusPicker.SelectedIndex) ?? "Active"),
                 Scope = string.IsNullOrWhiteSpace(ScopeEntry.Text) ? null : ScopeEntry.Text,
                 StandardReference = string.IsNullOrWhiteSpace(StandardReferenceEntry.Text) ? null : StandardReferenceEntry.Text,
                 Description = string.IsNullOrWhiteSpace(DescriptionEditor.Text) ? null : DescriptionEditor.Text,

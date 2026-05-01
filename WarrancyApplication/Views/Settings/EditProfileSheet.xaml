@@ -149,7 +149,8 @@
                            FontAttributes="Bold"
                            TextColor="#94a3b8"
                            HorizontalOptions="Fill"
-                           HorizontalTextAlignment="Center" />
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="NoWrap" />
                 </Border>
 
             </StackLayout>

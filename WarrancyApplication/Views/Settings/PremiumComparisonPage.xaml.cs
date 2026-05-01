@@ -79,15 +79,15 @@ public partial class PremiumComparisonPage : ContentPage
     private async void OnUpgradeClicked(object sender, EventArgs e)
     {
         var choice = await DisplayActionSheet(
-            "Choose Your Plan",
-            "Cancel",
+            _loc["Premium_ChoosePlan"],
+            _loc["Premium_Cancel"],
             null,
-            "Monthly — 3.99€/month",
-            "Yearly — 38.99€/year (save 18%)");
+            _loc["Premium_Monthly"],
+            _loc["Premium_Yearly"]);
 
-        if (choice == "Monthly — 3.99€/month")
+        if (choice == _loc["Premium_Monthly"])
             await PurchaseAsync(StoreService.MonthlyProductId);
-        else if (choice == "Yearly — 38.99€/year (save 18%)")
+        else if (choice == _loc["Premium_Yearly"])
             await PurchaseAsync(StoreService.YearlyProductId);
     }
 

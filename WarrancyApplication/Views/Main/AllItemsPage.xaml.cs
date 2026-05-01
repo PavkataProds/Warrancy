@@ -2121,8 +2121,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                     break;
             }
 #else
-            // Show native iOS action sheet
-            var action = await DisplayActionSheet(document.Title, _loc["Menu_Cancel"], _loc["Menu_DeleteDocument"], _loc["Menu_EditDocument"]);
+            // Show native iOS action sheet (Edit first, Delete second)
+            var action = await DisplayActionSheet(document.Title, _loc["Menu_Cancel"], null, _loc["Menu_EditDocument"], _loc["Menu_DeleteDocument"]);
 
             System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Action sheet dismissed. Selected: {action}");
 

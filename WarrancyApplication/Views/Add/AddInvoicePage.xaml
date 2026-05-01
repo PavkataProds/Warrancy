@@ -109,17 +109,7 @@
                             </Border.Background>
                             <Picker x:Name="StatusPicker" Title="Select status"
                                     TextColor="#e0e7ff" TitleColor="#4a5568"
-                                    BackgroundColor="Transparent" VerticalOptions="Center">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Draft</x:String>
-                                        <x:String>Sent</x:String>
-                                        <x:String>Paid</x:String>
-                                        <x:String>Overdue</x:String>
-                                        <x:String>Cancelled</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                                    BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="6">
@@ -134,18 +124,7 @@
                             </Border.Background>
                             <Picker x:Name="PaymentMethodPicker" Title="Select method"
                                     TextColor="#e0e7ff" TitleColor="#4a5568"
-                                    BackgroundColor="Transparent" VerticalOptions="Center">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Bank Transfer</x:String>
-                                        <x:String>Credit Card</x:String>
-                                        <x:String>Cash</x:String>
-                                        <x:String>Cheque</x:String>
-                                        <x:String>PayPal</x:String>
-                                        <x:String>Other</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                                    BackgroundColor="Transparent" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
