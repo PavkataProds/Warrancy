@@ -2098,17 +2098,10 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
             var contextMenu = new DocumentContextMenuModal(document.Title, document.DocumentType);
             await Navigation.PushModalAsync(contextMenu, false);
 
-            // Wait for modal to close
-            var tcs = new TaskCompletionSource<bool>();
-            contextMenu.Unloaded += (s, args) => tcs.TrySetResult(true);
+            // Wait for the modal to fully close and get the selected action
+            var selectedAction = await contextMenu.ActionTask;
 
-            // If modal was already unloaded before we subscribed, handle that
-            if (!contextMenu.IsLoaded && contextMenu.SelectedAction != DocumentContextMenuModal.MenuAction.None)
-                tcs.TrySetResult(true);
-
-            await tcs.Task;
-
-            switch (contextMenu.SelectedAction)
+            switch (selectedAction)
             {
                 case DocumentContextMenuModal.MenuAction.Edit:
                     await EditDocument(document);

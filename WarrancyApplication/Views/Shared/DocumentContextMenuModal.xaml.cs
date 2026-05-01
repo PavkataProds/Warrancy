@@ -13,6 +13,13 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
 
     public MenuAction SelectedAction { get; private set; } = MenuAction.None;
 
+    private readonly TaskCompletionSource<MenuAction> _actionTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>
+    /// Awaitable task that completes with the selected action once the modal has fully closed.
+    /// </summary>
+    public Task<MenuAction> ActionTask => _actionTcs.Task;
+
     private string _documentTitle = "";
     public string DocumentTitle
     {
@@ -107,6 +114,9 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
         }
 
         await Navigation.PopModalAsync(false);
+
+        // Signal after the pop is fully complete so callers get the correct SelectedAction
+        _actionTcs.TrySetResult(SelectedAction);
     }
 
     public new event PropertyChangedEventHandler? PropertyChanged;
