@@ -36,23 +36,23 @@ public partial class TutorialPage : ContentPage
                 bg ? "Личният ви дигитален архив за документи.\nГаранции, договори, сертификати и фактури — всичко на едно сигурно място."
                    : "Your personal document vault.\nWarranties, contracts, certificates and invoices — all in one secure place."
             ),
-            // 1 — Templates & AI
+            // 1 — Home
             new(
-                bg ? "Шаблони и AI Сканиране" : "Templates & AI Scanning",
-                bg ? "Дефинирайте свои типове документи веднъж — и ги използвайте отново завинаги."
-                   : "Define your own document types once — and reuse them forever."
+                bg ? "Начало" : "Home",
+                bg ? "Три начина за добавяне на документ от началния екран."
+                   : "Three ways to add a document from the home screen."
             ),
             // 2 — All Items
             new(
-                bg ? "Всички елементи"  : "All Items",
-                bg ? "Разглеждайте и търсете в целия си архив. Прилагайте филтри по вид или статус.\nНатиснете бутона \u002B долу вдясно, за да добавите нов документ."
-                   : "Browse and search your entire archive. Apply filters by type or expiry status.\nTap the \u002B button at the bottom-right to add a new document."
+                bg ? "Всички документи"  : "All Documents",
+                bg ? "Разглеждайте и търсете в целия си архив. Прилагайте филтри по вид или статус."
+                   : "Browse and search your entire archive. Apply filters by type or expiry status."
             ),
             // 3 — Inbox
             new(
                 bg ? "Входяща кутия"  : "Inbox",
-                bg ? "Получавайте сигнали за изтичащи документи. Филтрирайте по непрочетени или изтичащи и маркирайте като прочетени."
-                   : "Get alerts for documents about to expire. Filter by unread or expiring, and mark them as read."
+                bg ? "Навременни сигнали за изтичащи документи — с приоритети и гъвкаво управление."
+                   : "Timely alerts for expiring documents — with priority levels and flexible control."
             ),
             // 4 — Profile
             new(
@@ -99,18 +99,28 @@ public partial class TutorialPage : ContentPage
         AiChip2.Text         = bg ? "Сума" : "Amount";
         AiChip3.Text         = bg ? "Сериен №" : "Serial No";
 
-        // Slide 1 — Custom Templates & AI
-        S1Title.Text = bg ? "Шаблони и AI Сканиране" : "Templates & AI Scanning";
+        // Slide 1 — Home / Add Document
+        S1Title.Text = bg ? "Начало" : "Home";
         S1Desc.Text  = bg
-            ? "Дефинирайте свои типове документи веднъж — и ги използвайте отново завинаги. Нека AI попълни полетата вместо вас."
-            : "Define your own document types once — and reuse them forever. Let AI fill the fields for you.";
-        S1ProBadgeLabel.Text = bg ? "Premium функция" : "Premium feature";
+            ? "Три начина за добавяне на документ — ръчно, чрез шаблон или с AI сканиране."
+            : "Three ways to add a document — manually, via template, or with AI scanning.";
+        S1AddDocSectionLabel.Text = bg ? "Добавяне на документ" : "Add Document";
+        S1AddDocExplain.Text = bg
+            ? "Попълнете полетата ръчно, прикачете снимка и запазете документа."
+            : "Fill in the fields manually, attach a photo, and save the document.";
+        S1AddDocPhoneTitle.Text = bg ? "Нов документ" : "New Document";
+        S1AddDocTypeLabel.Text  = bg ? "Гаранция" : "Warranty";
+        S1AddDocField1Label.Text = bg ? "Продукт" : "Product";
+        S1AddDocField2Label.Text = bg ? "Дата на покупка" : "Purchase Date";
+        S1AddDocField3Label.Text = bg ? "Гаранция до" : "Expiry Date";
+        S1AddDocSaveLabel.Text   = bg ? "Запази документа" : "Save Document";
+        S1ProBadgeLabel.Text = bg ? "Добавяне на шаблон" : "Add from Template";
         S1Step1Label.Text = bg ? "1. Дефинирай" : "1. Define";
         S1Step2Label.Text = bg ? "2. Запази"     : "2. Save";
         S1Step3Label.Text = bg ? "3. Попълни"    : "3. Fill";
-        S1TemplateExplain.Text = bg
-            ? "Създайте шаблон с персонализирани полета — текст, дата, число. Следващият път просто изберете шаблона и попълнете данните."
-            : "Create a template with custom fields — text, date, number. Next time just pick the template and fill in the data.";
+        S1Step1Desc.Text = bg ? "Създайте шаблон с полета по избор — текст, дата, число." : "Create a template with fields of your choice — text, date, number.";
+        S1Step2Desc.Text = bg ? "Запазете шаблона веднъж и го използвайте многократно." : "Save the template once and reuse it as many times as you need.";
+        S1Step3Desc.Text = bg ? "Изберете шаблона и попълнете данните за новия документ." : "Pick the template and fill in the data for the new document.";
         S1AiSectionLabel.Text = bg ? "AI Сканиране" : "AI Scanning";
         S1AiExplain.Text = bg
             ? "Насочете камерата към всеки документ. AI разпознава продукта, датите и серийния номер — без да пишете нищо."
@@ -119,9 +129,30 @@ public partial class TutorialPage : ContentPage
         AiSaveLabel.Text     = bg ? "Запази документа" : "Save Document";
 
         // Slide 2
-        S2Title.Text    = _slides[2].Title;
-        S2Desc.Text     = _slides[2].Desc;
-        S2HintLabel.Text = bg ? "← списък с документи" : "← document list";
+        S2Title.Text         = _slides[2].Title;
+        S2Desc.Text          = _slides[2].Desc;
+        S2BadgeLabel.Text    = bg ? "Архив на документи" : "Document Archive";
+        S2PhoneTitle.Text    = bg ? "Всички документи" : "All Documents";
+        S2PhoneSubtitle.Text = bg ? "Целият ви архив" : "Your entire archive";
+        S2SearchHint.Text    = bg ? "Търсете документи..." : "Search documents...";
+        S2ChipAllLabel.Text       = bg ? "Всички" : "All";
+        S2ChipActiveLabel.Text    = bg ? "Активни" : "Active";
+        S2ChipExpiringLabel.Text  = bg ? "Изтичащи" : "Expiring";
+        S2ChipExpiredLabel.Text   = bg ? "Изтекли" : "Expired";
+        S2TipSearchTitle.Text = bg ? "Търсачка" : "Search Bar";
+        S2TipSearch.Text = bg
+            ? "Намирайте документи мигновено по име, тип или дата на изтичане."
+            : "Find any document instantly by name, type, or expiry date.";
+        S2TipFiltersTitle.Text = bg ? "Филтри" : "Filters";
+        S2TipFilters.Text = bg
+            ? "Превключвайте между Всички, Активни, Изтичащи и Изтекли с едно докосване."
+            : "Switch between All, Active, Expiring, and Expired with a single tap.";
+        S2TipFabTitle.Text = bg ? "Меню с опции" : "Options Menu";
+        S2TipLabel.Text = bg
+            ? "Натиснете ⋮ до всеки документ, за да го редактирате или изтриете."
+            : "Tap ⋮ next to any document to edit or delete it.";
+        S2MenuEdit.Text   = bg ? "Редактирай" : "Edit";
+        S2MenuDelete.Text = bg ? "Изтрий" : "Delete";
 
         // Slide 3
         S3Title.Text    = _slides[3].Title;
@@ -130,11 +161,39 @@ public partial class TutorialPage : ContentPage
         ChipUnread.Text  = bg ? "Непрочетени" : "Unread";
         ChipExpiring.Text = bg ? "Изтичащи" : "Expiring";
 
+        S3FriendlyLabel.Text    = bg ? "30 дни — Приятелско напомняне"  : "30 days — Friendly reminder";
+        S3ActionLabel.Text      = bg ? "14 дни — Необходимо действие"   : "14 days — Action needed";
+        S3UrgentAlertLabel.Text = bg ? "1 ден — Спешен сигнал"          : "1 day — Urgent alert";
+
+        S3ProfileMockHeader.Text  = bg ? "Известия"      : "Notifications";
+        S3MockWarrantyLabel.Text  = bg ? "Гаранции"      : "Warranties";
+        S3MockInvoiceLabel.Text   = bg ? "Фактури"        : "Invoices";
+        S3MockCertLabel.Text      = bg ? "Сертификати"   : "Certificates";
+        S3ProfileTipLabel.Text    = bg
+            ? "Настройте в Профил → Известия"
+            : "Customize in Profile → Notifications";
+
         // Slide 4
         S4Title.Text         = _slides[4].Title;
         S4Desc.Text          = _slides[4].Desc;
-        ProfileMenuLang.Text  = bg ? "Език и регион" : "Language & Region";
-        ProfileMenuNotif.Text = bg ? "Известия" : "Notifications";
+        S4UpgradeLabel.Text        = bg ? "Надграждане към Premium" : "Upgrade to Premium";
+        ProfileMenuLang.Text       = bg ? "Език и регион" : "Language & Region";
+        ProfileMenuNotif.Text      = bg ? "Известия" : "Notifications";
+        ProfileMenuStorage.Text    = bg ? "Хранилище" : "Storage";
+        ProfileMenuSupport.Text    = bg ? "Поддръжка" : "Support";
+        S4AvatarPickerLabel.Text   = bg ? "Изберете аватар" : "Choose an avatar";
+        S4ProfileFeatureTitle.Text = bg ? "Профил и снимка" : "Profile & Photo";
+        S4ProfileFeature.Text      = bg
+            ? "Докоснете иконата за редактиране, за да актуализирате снимката, името и личната си информация."
+            : "Tap the edit button to update your profile picture, display name and personal info.";
+        S4SupportFeatureTitle.Text = bg ? "Поддръжка" : "Support";
+        S4SupportFeature.Text      = bg
+            ? "Изпратете тикет директно от приложението — опишете проблем, предложете функция или споделете обратна връзка."
+            : "Submit a ticket directly from the app — report a bug, request a feature, or share feedback.";
+        S4SubFeatureTitle.Text = bg ? "Абонамент" : "Subscription";
+        S4SubFeature.Text      = bg
+            ? "Отключете шаблони, AI сканиране и неограничено съхранение — всичко на едно място."
+            : "Unlock templates, AI scanning and unlimited storage — everything in one place.";  
 
         // Slide 5
         S5Title.Text = _slides[5].Title;
@@ -143,8 +202,8 @@ public partial class TutorialPage : ContentPage
         TabLabel1.Text = bg ? "Архив"   : "Archive";
         TabLabel2.Text = bg ? "Входящи" : "Inbox";
         TabLabel3.Text = bg ? "Профил"  : "Profile";
-        S5Tip.Text = bg ? "↑  Докоснете раздел, за да превключите"
-                        : "↑  Tap a tab to switch sections";
+        S5Tip.Text = bg ? "Докоснете раздел, за да превключите"
+                        : "Tap a tab to switch sections";
 
         // Nav button labels
         BackLabel.Text = bg ? "Назад" : "Back";
@@ -272,8 +331,9 @@ public partial class TutorialPage : ContentPage
             {
                 case 0: await AnimateWelcomeAsync(ct); break;
                 case 1: await AnimateQuickActionsAsync(ct); break;
-                case 2: await AnimateFabAsync(ct); break;
+                case 2: await AnimateAllItemsAsync(ct); break;
                 case 3: await AnimateInboxBadgeAsync(ct); break;
+                case 4: await AnimateProfileAsync(ct); break;
                 case 5: await AnimateTabHighlightAsync(ct); break;
             }
         }
@@ -329,6 +389,33 @@ public partial class TutorialPage : ContentPage
         }
     }
 
+    // Slide 4 — Profile: edit button pulses, phone gently floats
+    private async Task AnimateProfileAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            // Edit button pulses to draw attention
+            await Task.WhenAll(
+                S4EditBtn.ScaleTo(1.3, 700, Easing.SinInOut),
+                S4EditBtn.FadeTo(0.65, 700, Easing.SinInOut)
+            );
+            ct.ThrowIfCancellationRequested();
+            await Task.WhenAll(
+                S4EditBtn.ScaleTo(1.0, 700, Easing.SinInOut),
+                S4EditBtn.FadeTo(1.0, 700, Easing.SinInOut)
+            );
+            ct.ThrowIfCancellationRequested();
+
+            // Phone gently floats
+            await S4ProfilePhone.TranslateTo(0, -4, 900, Easing.SinInOut);
+            ct.ThrowIfCancellationRequested();
+            await S4ProfilePhone.TranslateTo(0, 0, 900, Easing.SinInOut);
+            ct.ThrowIfCancellationRequested();
+
+            await Task.Delay(400, ct);
+        }
+    }
+
     // Slide 1 — Templates & AI: template phones float + scan line sweeps + badge dot breathes
     private async Task AnimateQuickActionsAsync(CancellationToken ct)
     {
@@ -337,6 +424,12 @@ public partial class TutorialPage : ContentPage
 
         while (!ct.IsCancellationRequested)
         {
+            // Add button pulses to draw attention (scale + glow)
+            var addPulse = Task.WhenAll(
+                S1HomeAddBtn.ScaleTo(1.12, 600, Easing.SinInOut),
+                S1HomeAddBtn.FadeTo(0.85, 600, Easing.SinInOut)
+            );
+
             // Template badge dot breathes (golden)
             var dotBreath = Task.WhenAll(
                 TemplateBadgeDot.ScaleTo(1.5, 800, Easing.SinInOut),
@@ -352,11 +445,13 @@ public partial class TutorialPage : ContentPage
             // Scan line sweeps down viewfinder simultaneously
             var scanDown = ScanLine.TranslateTo(0, 55, 900, Easing.SinInOut);
 
-            await Task.WhenAll(dotBreath, phoneFloat, scanDown);
+            await Task.WhenAll(addPulse, dotBreath, phoneFloat, scanDown);
             ct.ThrowIfCancellationRequested();
 
-            // Return — badge dot, phones, and scan line back
+            // Return — add button, badge dot, phones, and scan line back
             await Task.WhenAll(
+                S1HomeAddBtn.ScaleTo(1.0, 600, Easing.SinInOut),
+                S1HomeAddBtn.FadeTo(1.0, 600, Easing.SinInOut),
                 TemplateBadgeDot.ScaleTo(1.0, 800, Easing.SinInOut),
                 TemplateBadgeDot.FadeTo(1.0, 800, Easing.SinInOut),
                 S1PhoneLeft.TranslateTo(0, 0, 900, Easing.SinInOut),
@@ -382,26 +477,64 @@ public partial class TutorialPage : ContentPage
     }
 
     // Slide 2 — FAB: two concentric rings pulse outward
-    private async Task AnimateFabAsync(CancellationToken ct)
+    // Slide 2 — All Items: phone floats, filter chips cycle, FAB pulses, rows highlight
+    private async Task AnimateAllItemsAsync(CancellationToken ct)
     {
+        var chipBorders = new[] { S2ChipAll, S2ChipActive, S2ChipExpiring, S2ChipExpired };
+        var chipLabels  = new[] { S2ChipAllLabel, S2ChipActiveLabel, S2ChipExpiringLabel, S2ChipExpiredLabel };
+        var rows        = new[] { S2Row0, S2Row1, S2Row2, S2Row3, S2Row4 };
+        int activeChip  = 0;
+        int activeRow   = 0;
+
         while (!ct.IsCancellationRequested)
         {
-            // Ring 1 leads
-            var r1Scale = FabPulse1.ScaleTo(1.55, 700, Easing.CubicOut);
-            var r1Fade  = FabPulse1.FadeTo(0, 700, Easing.CubicOut);
-            FabPulse1.Scale   = 1.0;
-            FabPulse1.Opacity = 0.7;
+            // Phone floats up
+            var floatUp = S2Phone.TranslateTo(0, -6, 1100, Easing.SinInOut);
+
+            // ⋮ button scale pulse: grow then snap back
+            var dotPulse = Task.Run(async () =>
+            {
+                await S2DotBtn.ScaleTo(1.55, 300, Easing.CubicOut);
+                if (!ct.IsCancellationRequested)
+                    await S2DotBtn.ScaleTo(1.0, 250, Easing.BounceOut);
+            }, ct);
+
+            // FAB pulse ring 1
+            S2FabPulse1.Scale   = 1.0;
+            S2FabPulse1.Opacity = 0.7;
+            var r1 = Task.WhenAll(
+                S2FabPulse1.ScaleTo(1.65, 800, Easing.CubicOut),
+                S2FabPulse1.FadeTo(0, 800, Easing.CubicOut));
             await Task.Delay(160, ct);
+            S2FabPulse2.Scale   = 1.0;
+            S2FabPulse2.Opacity = 0.5;
+            var r2 = Task.WhenAll(
+                S2FabPulse2.ScaleTo(1.65, 800, Easing.CubicOut),
+                S2FabPulse2.FadeTo(0, 800, Easing.CubicOut));
 
-            // Ring 2 follows
-            var r2Scale = FabPulse2.ScaleTo(1.55, 700, Easing.CubicOut);
-            var r2Fade  = FabPulse2.FadeTo(0, 700, Easing.CubicOut);
-            FabPulse2.Scale   = 1.0;
-            FabPulse2.Opacity = 0.5;
+            // Highlight a document row
+            int prevRow = (activeRow + rows.Length - 1) % rows.Length;
+            rows[prevRow].BackgroundColor = Color.FromArgb("#1c1835");
+            rows[activeRow].BackgroundColor = Color.FromArgb("#26204e");
 
-            await Task.WhenAll(r1Scale, r1Fade, r2Scale, r2Fade);
+            await Task.WhenAll(floatUp, r1, r2);
             ct.ThrowIfCancellationRequested();
-            await Task.Delay(800, ct);
+
+            // Phone floats back
+            await S2Phone.TranslateTo(0, 0, 1100, Easing.SinInOut);
+            ct.ThrowIfCancellationRequested();
+
+            // Cycle active filter chip
+            chipBorders[activeChip].BackgroundColor = Color.FromArgb("#1c1835");
+            chipLabels[activeChip].TextColor        = Color.FromArgb("#64748b");
+            chipLabels[activeChip].FontAttributes   = FontAttributes.None;
+            activeChip = (activeChip + 1) % chipBorders.Length;
+            chipBorders[activeChip].BackgroundColor = Color.FromArgb("#312e81");
+            chipLabels[activeChip].TextColor        = Color.FromArgb("#ffffff");
+            chipLabels[activeChip].FontAttributes   = FontAttributes.Bold;
+
+            activeRow = (activeRow + 1) % rows.Length;
+            await Task.Delay(500, ct);
         }
     }
 
