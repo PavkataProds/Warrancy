@@ -17,6 +17,10 @@ public partial class TemplateBuilderPage : ContentPage
     private Guid? _templateId = null;
     private bool _isEditMode = false;
     private readonly LocalizationService _loc = LocalizationService.Instance;
+    // Snapshot of original values for change detection in edit mode
+    private string? _originalName;
+    private string? _originalDescription;
+    private int _originalFieldCount = -1;
 
     public TemplateBuilderPage()
     {
@@ -85,6 +89,11 @@ public partial class TemplateBuilderPage : ContentPage
                 TemplateDescriptionEditor.Text = template.Description;
                 
                 _fields = template.Fields.OrderBy(f => f.Order).ToList();
+
+                // Snapshot originals for change detection
+                _originalName = template.Name;
+                _originalDescription = template.Description ?? "";
+                _originalFieldCount = _fields.Count;
                 
                 // Render all fields
                 foreach (var field in _fields)
@@ -567,18 +576,35 @@ public partial class TemplateBuilderPage : ContentPage
 
     private async void OnCancelClicked(object sender, EventArgs e)
     {
-        var hasChanges = !string.IsNullOrWhiteSpace(TemplateNameEntry.Text) || _fields.Count > 0;
-        
+        bool hasChanges;
+        if (_isEditMode && _originalFieldCount >= 0)
+            hasChanges = (TemplateNameEntry.Text?.Trim() != _originalName?.Trim())
+                      || ((TemplateDescriptionEditor.Text?.Trim() ?? "") != (_originalDescription?.Trim() ?? ""))
+                      || _fields.Count != _originalFieldCount;
+        else
+            hasChanges = !string.IsNullOrWhiteSpace(TemplateNameEntry.Text) || _fields.Count > 0;
+
         if (hasChanges)
         {
+#if ANDROID
+            var modal = new TemplateConfirmModal(
+                _loc["Builder_DiscardTitle"],
+                _loc["Builder_DiscardMsg"],
+                _loc["Builder_Discard"],
+                _loc["Builder_ContinueEditing"]);
+            await Navigation.PushModalAsync(modal, false);
+            while (Navigation.ModalStack.Contains(modal))
+                await Task.Delay(50);
+            if (!modal.WasConfirmed) return;
+#else
             var confirm = await this.ShowStyledConfirmAsync(
                 _loc["Builder_DiscardTitle"],
                 _loc["Builder_DiscardMsg"],
                 _loc["Builder_Discard"],
                 _loc["Builder_ContinueEditing"],
                 isDangerous: true);
-
             if (!confirm) return;
+#endif
         }
 
         await Navigation.PopAsync();
@@ -586,18 +612,35 @@ public partial class TemplateBuilderPage : ContentPage
 
     private async void OnBackClicked(object sender, EventArgs e)
     {
-        var hasChanges = !string.IsNullOrWhiteSpace(TemplateNameEntry?.Text) || _fields.Count > 0;
+        bool hasChanges;
+        if (_isEditMode && _originalFieldCount >= 0)
+            hasChanges = (TemplateNameEntry?.Text?.Trim() != _originalName?.Trim())
+                      || ((TemplateDescriptionEditor?.Text?.Trim() ?? "") != (_originalDescription?.Trim() ?? ""))
+                      || _fields.Count != _originalFieldCount;
+        else
+            hasChanges = !string.IsNullOrWhiteSpace(TemplateNameEntry?.Text) || _fields.Count > 0;
 
         if (hasChanges)
         {
+#if ANDROID
+            var modal = new TemplateConfirmModal(
+                _loc["Builder_DiscardTitle"],
+                _loc["Builder_DiscardMsg"],
+                _loc["Builder_Discard"],
+                _loc["Builder_ContinueEditing"]);
+            await Navigation.PushModalAsync(modal, false);
+            while (Navigation.ModalStack.Contains(modal))
+                await Task.Delay(50);
+            if (!modal.WasConfirmed) return;
+#else
             var confirm = await this.ShowStyledConfirmAsync(
                 _loc["Builder_DiscardTitle"],
                 _loc["Builder_DiscardMsg"],
                 _loc["Builder_Discard"],
                 _loc["Builder_ContinueEditing"],
                 isDangerous: true);
-
             if (!confirm) return;
+#endif
         }
 
         await Navigation.PopAsync();

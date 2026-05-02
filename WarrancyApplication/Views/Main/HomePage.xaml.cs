@@ -37,6 +37,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private string ScanCountKey => $"free_scan_count_{_userId}";
     private int GetUsedScanCount() => Preferences.Get(ScanCountKey, 0);
     private void IncrementScanCount() => Preferences.Set(ScanCountKey, GetUsedScanCount() + 1);
+
+    // ── Post-tutorial Add-button pulse ──────────────────────────────────────
+    private CancellationTokenSource? _pulseCts;
+    private bool _addCalloutShown = false;   // has the callout appeared in this session?
     
     // Data collections
     private List<Warranty> _warranties = new();
@@ -470,8 +474,98 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             // Don't show a popup for transient/non-critical errors;
             // the outage banner will cover real connectivity issues.
         }
+
+        // After tutorial: pulse the Add button up to 3 times for first-time users
+        if (!_addCalloutShown && Preferences.Get("tutorial_shown", false))
+            _ = PulseAddButtonAsync();
     }
     
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _pulseCts?.Cancel();
+    }
+
+    // ── Post-tutorial Add-button pulsing ────────────────────────────────────
+
+    /// <summary>
+    /// Pulses the Add button slowly 3 times after the tutorial.
+    /// </summary>
+    private async Task PulseAddButtonAsync()
+    {
+        _pulseCts?.Cancel();
+        _pulseCts = new CancellationTokenSource();
+        var ct = _pulseCts.Token;
+
+        try
+        {
+            await Task.Delay(800, ct);
+
+            for (int i = 0; i < 3 && !ct.IsCancellationRequested; i++)
+            {
+                await AddDocBorder.ScaleTo(1.08, 350, Easing.CubicOut);
+                ct.ThrowIfCancellationRequested();
+                await AddDocBorder.ScaleTo(1.0, 350, Easing.CubicIn);
+                ct.ThrowIfCancellationRequested();
+                if (i < 2) await Task.Delay(1200, ct);
+            }
+        }
+        catch (OperationCanceledException) { /* tapped or page left */ }
+    }
+
+    // ── Callout overlay ──────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Shows the Add callout the first time the user taps Add after the tutorial.
+    /// Returns true if the callout was displayed; caller should then return early
+    /// because the dismiss button will re-invoke the normal Add flow.
+    /// </summary>
+    private async Task<bool> MaybeShowAddCalloutAsync()
+    {
+        if (_addCalloutShown) return false;
+        if (!Preferences.Get("tutorial_shown", false)) return false;
+        if (Preferences.Get("add_callout_shown", false)) return false;
+
+        _addCalloutShown = true;
+        Preferences.Set("add_callout_shown", true);
+        _pulseCts?.Cancel();
+
+        var loc = Services.LocalizationService.Instance;
+        bool bg = loc.CurrentLanguage == "bg";
+
+        CalloutTitle.Text = bg ? "Добавете документ" : "Add a document";
+        CalloutBody.Text  = bg
+            ? "Изберете тип документ — гаранция, договор, сертификат или фактура.\nСлед като го запишете, ще го намерите в раздел \"Всички елементи\"."
+            : "Choose a document type — warranty, contract, certificate or invoice.\nOnce saved, find it in the All Items tab.";
+        CalloutDismissLabel.Text = bg ? "Разбрах — да добавим!" : "Got it — let's add one!";
+
+        AddCalloutOverlay.IsVisible = true;
+        AddCalloutOverlay.Opacity = 0;
+        await AddCalloutOverlay.FadeTo(1, 250);
+
+        AddCalloutCard.Scale   = 0.85;
+        AddCalloutCard.Opacity = 0;
+        await Task.WhenAll(
+            AddCalloutCard.ScaleTo(1.0, 320, Easing.CubicOut),
+            AddCalloutCard.FadeTo(1, 320)
+        );
+
+        return true;
+    }
+
+    private async void OnCalloutDismissed(object? sender, TappedEventArgs e)
+    {
+        await Task.WhenAll(
+            AddCalloutCard.ScaleTo(0.9, 200, Easing.CubicIn),
+            AddCalloutCard.FadeTo(0, 200)
+        );
+        await AddCalloutOverlay.FadeTo(0, 150);
+        AddCalloutOverlay.IsVisible = false;
+
+        // Proceed with the normal Add flow
+        OnAddDocumentClicked(this, EventArgs.Empty);
+    }
+
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
@@ -1217,7 +1311,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
             System.Diagnostics.Debug.WriteLine("[HomePage] Modal already showing, ignoring click");
             return;
         }
-        
+
+        // First-time-after-tutorial callout: show explanation, then let dismiss re-enter
+        if (await MaybeShowAddCalloutAsync())
+            return;
+
         try
         {
             _isShowingModal = true;

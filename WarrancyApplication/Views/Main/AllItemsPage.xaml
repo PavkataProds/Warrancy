@@ -929,7 +929,7 @@
                                Aspect="AspectFit"
                                HorizontalOptions="Center"
                                VerticalOptions="Start"
-                               Margin="0,-14,0,0" />
+                               Margin="0,-20,0,0" />
 
                         <!-- Title -->
                         <VerticalStackLayout Grid.Column="0" Grid.ColumnSpan="2"
@@ -941,13 +941,11 @@
                                     <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
                                 </Label.Shadow>
                             </Label>
-                            <Label x:Name="FilterSortSubLabel" Text="Mix and match to find what you need"
-                                   FontSize="12" TextColor="#64748b" />
                         </VerticalStackLayout>
 
                         <!-- Clear All -->
                         <Border Grid.Column="2"
-                                StrokeShape="RoundRectangle 12"
+                                StrokeShape="RoundRectangle 100"
                                 StrokeThickness="1" Stroke="#3d2a6b"
                                 Padding="12,7"
                                 BackgroundColor="#10ffffff"

@@ -350,21 +350,38 @@
                   Padding="20,10,20,36"
                   BackgroundColor="Transparent">
 
-                <!-- Save Button - filled gold gradient pill -->
+                <!-- Save Button -->
                 <Border x:Name="SaveButton"
                         StrokeShape="RoundRectangle 50"
-                        StrokeThickness="0"
+                        StrokeThickness="1.5"
                         Padding="0"
                         HeightRequest="50">
                     <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#c9a84c" Offset="0.0" />
-                            <GradientStop Color="#a08040" Offset="0.5" />
-                            <GradientStop Color="#8a7340" Offset="1.0" />
-                        </LinearGradientBrush>
+                        <OnPlatform x:TypeArguments="Brush">
+                            <On Platform="Android">
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#1e1a3a" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </On>
+                            <On Platform="iOS,MacCatalyst,WinUI">
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="#a08040" Offset="0.5" />
+                                    <GradientStop Color="#8a7340" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </On>
+                        </OnPlatform>
                     </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#a0863c" Offset="0.0" />
+                            <GradientStop Color="#d4b85c" Offset="0.5" />
+                            <GradientStop Color="#a0863c" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
                     <Border.Shadow>
-                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="16" Opacity="0.35" />
+                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="16" Opacity="0.25" />
                     </Border.Shadow>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSaveClicked" />
@@ -373,9 +390,15 @@
                            Text="Save Template"
                            FontSize="16"
                            FontAttributes="Bold"
-                           TextColor="#0a0e1a"
                            HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                           VerticalOptions="Center">
+                        <Label.TextColor>
+                            <OnPlatform x:TypeArguments="Color">
+                                <On Platform="Android" Value="#d4b85c" />
+                                <On Platform="iOS,MacCatalyst,WinUI" Value="#0a0e1a" />
+                            </OnPlatform>
+                        </Label.TextColor>
+                    </Label>
                 </Border>
             </Grid>
 

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -50,6 +51,11 @@ public partial class DocumentContextMenuModal : ContentPage, INotifyPropertyChan
         DocumentType = documentType;
 
         BindingContext = this;
+
+        var loc = LocalizationService.Instance;
+        EditLabel.Text   = loc["Menu_EditDocument"];
+        DeleteLabel.Text = loc["Menu_DeleteDocument"];
+        CancelLabel.Text = loc["Menu_Cancel"];
 
         Loaded += OnPageLoaded;
     }

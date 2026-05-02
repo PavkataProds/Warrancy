@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -16,6 +17,8 @@ public partial class MoreFiltersModal : ContentPage
     private static readonly Color ChipOffBg     = Color.FromArgb("#38a78bfa");
     private static readonly Color ChipOffStroke = Color.FromArgb("#55a78bfa");
     private static readonly Color ChipOffText   = Color.FromArgb("#c4b5fd");
+
+    private readonly LocalizationService _loc = LocalizationService.Instance;
 
     // ── Result state (read by caller after modal closes) ──
     public bool WasApplied { get; private set; }
@@ -57,6 +60,49 @@ public partial class MoreFiltersModal : ContentPage
 
         Loaded += OnPageLoaded;
         SyncAllChips();
+        ApplyLocalization();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Localization
+    // ─────────────────────────────────────────────────────────────────────────
+    private void ApplyLocalization()
+    {
+        FilterSortTitleLabel.Text = _loc["AllItems_FilterSort"];
+        FilterClearAllLabel.Text  = _loc["AllItems_ClearAll"];
+
+        if (FindByName("SheetSortByLabel")       is Label sortByLbl)   sortByLbl.Text   = _loc["AllItems_SortBy"];
+        if (FindByName("SheetStatusSectionLabel") is Label statusLbl)   statusLbl.Text   = _loc["AllItems_Status"];
+        if (FindByName("SheetDocTypeSectionLabel") is Label docTypeLbl) docTypeLbl.Text  = _loc["AllItems_DocType"];
+        if (FindByName("SheetDateRangeLabel")     is Label dateRangeLbl) dateRangeLbl.Text = _loc["AllItems_ExpiryRange"];
+        if (FindByName("SheetFromLabel")          is Label fromLbl)     fromLbl.Text     = _loc["AllItems_From"];
+        if (FindByName("SheetToLabel")            is Label toLbl)       toLbl.Text       = _loc["AllItems_To"];
+        if (FindByName("SheetApplyFiltersLabel")  is Label applyLbl)    applyLbl.Text    = _loc["AllItems_ApplyFilters"];
+
+        if (SortNewestChip?.Content     is Label snl)   snl.Text   = _loc["AllItems_SortNewest"];
+        if (SortOldestChip?.Content     is Label sol)   sol.Text   = _loc["AllItems_SortOldest"];
+        if (SortAZChip?.Content         is Label sazl)  sazl.Text  = _loc["AllItems_SortAZ"];
+        if (SortZAChip?.Content         is Label szal)  szal.Text  = _loc["AllItems_SortZA"];
+        if (SortExpirySoonChip?.Content  is Label sesl)  sesl.Text  = _loc["AllItems_SortExpirySoonest"];
+        if (SortExpiryLatestChip?.Content is Label sell)  sell.Text  = _loc["AllItems_SortExpiryLatest"];
+
+        if (StatusAllChip?.Content      is Label ssall)  ssall.Text  = _loc["AllItems_All"];
+        if (StatusActiveChip?.Content   is Label ssact)  ssact.Text  = _loc["AllItems_Active"];
+        if (StatusExpiringChip?.Content is Label ssexp)  ssexp.Text  = _loc["AllItems_Expiring"];
+        if (StatusOverdueChip?.Content  is Label ssovd)  ssovd.Text  = _loc["AllItems_Overdue"];
+        if (StatusExpiredChip?.Content  is Label ssexd)  ssexd.Text  = _loc["AllItems_Expired"];
+
+        if (TypeWarrantyChip?.Content   is Label twcl)  twcl.Text   = _loc["AllItems_Warranties"];
+        if (TypeContractChip?.Content   is Label tccl)  tccl.Text   = _loc["AllItems_Contracts"];
+        if (TypeInvoiceChip?.Content    is Label ticl)  ticl.Text   = _loc["AllItems_Invoices"];
+        if (TypeCertificateChip?.Content is Label tcert) tcert.Text  = _loc["AllItems_Certificates"];
+        if (TypeTemplateChip?.Content   is Label ttcl)  ttcl.Text   = _loc["AllItems_Templates"];
+        if (TypeOtherChip?.Content      is Label tocl)  tocl.Text   = _loc["AllItems_Other"];
+
+        if (DateWeekChip?.Content   is Label dwcl)  dwcl.Text  = _loc["AllItems_ThisWeek"];
+        if (DateMonthChip?.Content  is Label dmcl)  dmcl.Text  = _loc["AllItems_ThisMonth"];
+        if (DateYearChip?.Content   is Label dycl)  dycl.Text  = _loc["AllItems_ThisYear"];
+        if (DateCustomChip?.Content is Label dccl)  dccl.Text  = _loc["AllItems_CustomRange"];
     }
 
     // ─────────────────────────────────────────────────────────────────────────

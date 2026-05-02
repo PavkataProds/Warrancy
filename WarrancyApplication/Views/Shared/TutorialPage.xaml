@@ -1,0 +1,1688 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Shared.TutorialPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#0a0e1a"
+             x:Name="TutorialRoot">
+
+    <Grid RowDefinitions="*,Auto,Auto">
+
+        <!-- ── Ambient background ── -->
+        <BoxView Grid.RowSpan="3" ZIndex="-1">
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0a0e1a" Offset="0.0" />
+                    <GradientStop Color="#1a1040" Offset="0.5" />
+                    <GradientStop Color="#0a0e1a" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+        <BoxView Grid.RowSpan="3" ZIndex="-1" Opacity="0.08"
+                 VerticalOptions="Start" HorizontalOptions="Start"
+                 WidthRequest="300" HeightRequest="300" Margin="-60,-80,0,0">
+            <BoxView.Background>
+                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                    <GradientStop Color="#7c3aed" Offset="0.0" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </RadialGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <!-- ── Skip / step counter ── -->
+        <Label x:Name="SkipLabel" Grid.Row="0"
+               Text="Skip" TextColor="#818cf8" FontSize="16"
+               HorizontalOptions="End" VerticalOptions="Start"
+               Margin="0,56,24,0" ZIndex="10">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnSkipTapped" />
+            </Label.GestureRecognizers>
+        </Label>
+        <Label x:Name="StepLabel" Grid.Row="0"
+               TextColor="#4d3880" FontSize="14"
+               HorizontalOptions="Start" VerticalOptions="Start"
+               Margin="24,56,0,0" ZIndex="10" />
+
+        <!-- ══════════════════════════════════════════════════════
+             SLIDE CONTAINER  – all slides live here, same cell
+             Only the active slide is visible (IsVisible toggled in code)
+        ══════════════════════════════════════════════════════ -->
+        <Grid x:Name="SlideContainer" Grid.Row="0">
+
+            <!-- ─── SLIDE 0 · Welcome ─── -->
+            <Grid x:Name="Slide0" IsVisible="True">
+                <!-- Ambient orbs -->
+                <BoxView VerticalOptions="Start" HorizontalOptions="End"
+                         WidthRequest="220" HeightRequest="220" Margin="0,50,-50,0" Opacity="0.11" InputTransparent="True">
+                    <BoxView.Background>
+                        <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                            <GradientStop Color="#8b5cf6" Offset="0.0" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </RadialGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <BoxView VerticalOptions="End" HorizontalOptions="Start"
+                         WidthRequest="180" HeightRequest="180" Margin="-30,0,0,-30" Opacity="0.09" InputTransparent="True">
+                    <BoxView.Background>
+                        <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                            <GradientStop Color="#4338ca" Offset="0.0" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </RadialGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+
+                <ScrollView VerticalScrollBarVisibility="Never">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center"
+                                     Spacing="10" Padding="24,82,24,20" MaximumWidthRequest="420">
+
+                    <!-- AI badge pill -->
+                    <Border StrokeShape="RoundRectangle 20" StrokeThickness="1" Stroke="#30a5b4fc"
+                            Padding="14,7" HorizontalOptions="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                <GradientStop Color="#312e81" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <BoxView x:Name="BadgeDot" WidthRequest="7" HeightRequest="7"
+                                     BackgroundColor="#6366f1" CornerRadius="4" VerticalOptions="Center" />
+                            <Label x:Name="HeroBadgeLabel" FontSize="12" FontAttributes="Bold"
+                                   TextColor="#a5b4fc" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- Icon — static glow, no pulsing rings -->
+                    <Grid HorizontalOptions="Center" WidthRequest="96" HeightRequest="96" Margin="0,2,0,0">
+                        <Border StrokeShape="RoundRectangle 34" StrokeThickness="0"
+                                WidthRequest="96" HeightRequest="96"
+                                HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.4">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                    <GradientStop Color="#6366f1" Offset="0.0" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <BoxView BackgroundColor="Transparent" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 30" StrokeThickness="1" Stroke="#4d3880"
+                                WidthRequest="80" HeightRequest="80"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#150e2b" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#6366f1" Offset="0,0" Radius="22" Opacity="0.65" />
+                            </Border.Shadow>
+                            <Label Text="&#xf504;" FontFamily="FluentUI" FontSize="40"
+                                   TextColor="#c4b5fd"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Title -->
+                    <Label x:Name="S0Title" FontSize="26" FontAttributes="Bold" TextColor="#c4b5fd"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" Margin="0,2,0,0">
+                        <Label.Shadow>
+                            <Shadow Brush="#6366f1" Offset="0,0" Radius="18" Opacity="0.5" />
+                        </Label.Shadow>
+                    </Label>
+
+                    <!-- Divider -->
+                    <BoxView HeightRequest="1" HorizontalOptions="Fill" Opacity="0.22" Margin="24,0">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4d3880" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+
+                    <!-- Description -->
+                    <Label x:Name="S0Desc" FontSize="14" TextColor="#cbd5e1"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.4" />
+
+                    <!-- ══ Dual phone mockup ══ -->
+                    <Grid Margin="0,6,0,0" HorizontalOptions="Center">
+                        <!-- Phones grid -->
+                        <Grid x:Name="PhonesGrid" ColumnDefinitions="Auto,Auto" ColumnSpacing="12" HorizontalOptions="Center">
+
+                        <!-- Left phone: Home screen -->
+                        <Border x:Name="PhoneMockupLeft" Grid.Column="0"
+                                StrokeShape="RoundRectangle 22" StrokeThickness="1.5" Stroke="#35a5b4fc"
+                                WidthRequest="145" HeightRequest="300" Margin="0,0,0,18">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#110e26" Offset="0.0" />
+                                    <GradientStop Color="#0e0c20" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid RowDefinitions="14,*,34">
+                                <!-- Notch -->
+                                <BoxView Grid.Row="0" WidthRequest="30" HeightRequest="5" CornerRadius="3"
+                                         BackgroundColor="#25ffffff" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <!-- Screen content -->
+                                <VerticalStackLayout Grid.Row="1" Padding="8,5,8,2" Spacing="5">
+                                    <Label Text="Good morning!" FontSize="9" FontAttributes="Bold" TextColor="White" />
+                                    <Label Text="Manage your documents" FontSize="6" TextColor="#818cf8" Margin="0,-3,0,0" />
+                                    <!-- Action buttons -->
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="3">
+                                        <Border Grid.Column="0" StrokeShape="RoundRectangle 7" HeightRequest="36"
+                                                StrokeThickness="1" Stroke="#312e81">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#312e81" Offset="0" />
+                                                    <GradientStop Color="#1e1b4b" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
+                                                <Image Source="plus.png" WidthRequest="13" HeightRequest="13" Aspect="AspectFit" HorizontalOptions="Center" />
+                                                <Label Text="Add" FontSize="6" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                        <Border Grid.Column="1" StrokeShape="RoundRectangle 7" HeightRequest="36"
+                                                StrokeThickness="1" Stroke="#3730a3">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#4338ca" Offset="0" />
+                                                    <GradientStop Color="#3730a3" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
+                                                <Image Source="scan.png" WidthRequest="13" HeightRequest="13" Aspect="AspectFit" HorizontalOptions="Center" />
+                                                <Label Text="Scan" FontSize="6" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                        <Border Grid.Column="2" StrokeShape="RoundRectangle 7" HeightRequest="36"
+                                                StrokeThickness="1" Stroke="#6366f1">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#6366f1" Offset="0" />
+                                                    <GradientStop Color="#4f46e5" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Grid>
+                                                <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
+                                                    <Image Source="custom.png" WidthRequest="13" HeightRequest="13" Aspect="AspectFit" HorizontalOptions="Center" />
+                                                    <Label Text="Custom" FontSize="6" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                                </VerticalStackLayout>
+                                                <Border HorizontalOptions="End" VerticalOptions="Start"
+                                                        StrokeShape="RoundRectangle 4" BackgroundColor="#f5c842"
+                                                        Padding="2,1" Margin="0,2,2,0" StrokeThickness="0">
+                                                    <Label Text="PRO" FontSize="5" FontAttributes="Bold" TextColor="#1a150a" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                    <!-- Stats -->
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="3">
+                                        <Border Grid.Column="0" StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="3,5" StrokeThickness="0">
+                                            <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="2" FontSize="11" FontAttributes="Bold" TextColor="#f87171" HorizontalOptions="Center" />
+                                                <Label Text="Expired" FontSize="6" TextColor="#64748b" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                        <Border Grid.Column="1" StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="3,5" StrokeThickness="0">
+                                            <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="12" FontSize="11" FontAttributes="Bold" TextColor="#34d399" HorizontalOptions="Center" />
+                                                <Label Text="Active" FontSize="6" TextColor="#64748b" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                        <Border Grid.Column="2" StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="3,5" StrokeThickness="0">
+                                            <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="2.1GB" FontSize="9" FontAttributes="Bold" TextColor="#60a5fa" HorizontalOptions="Center" />
+                                                <Label Text="Storage" FontSize="6" TextColor="#64748b" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </Grid>
+                                    <!-- Tabs -->
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="3">
+                                        <Border Grid.Column="0" StrokeShape="RoundRectangle 8" BackgroundColor="#312e81" Padding="2,4" StrokeThickness="0">
+                                            <Label Text="Recent" FontSize="7" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                        </Border>
+                                        <Border Grid.Column="1" StrokeShape="RoundRectangle 8" BackgroundColor="#10ffffff" Padding="2,4" StrokeThickness="0">
+                                            <Label Text="Expiring" FontSize="7" TextColor="#64748b" HorizontalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                    <!-- Doc items -->
+                                    <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="1">
+                                                <Label Text="MacBook Pro W..." FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                <Label Text="Expires Dec 2026" FontSize="6" TextColor="#64748b" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#064e3b" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                <Label Text="ACTIVE" FontSize="5" FontAttributes="Bold" TextColor="#34d399" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="1">
+                                                <Label Text="Office Lease C..." FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                <Label Text="Renewal in 28 days" FontSize="6" TextColor="#64748b" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#431407" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                <Label Text="EXPIRING" FontSize="5" FontAttributes="Bold" TextColor="#fb923c" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </VerticalStackLayout>
+                                <!-- Bottom tab bar -->
+                                <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#0f0d24" Offset="0" />
+                                            <GradientStop Color="#0a0e1a" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid ColumnDefinitions="*,*,*,*">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="11" TextColor="#6366f1" HorizontalOptions="Center" />
+                                            <Label Text="Home" FontSize="5" TextColor="#6366f1" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="All Items" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="Inbox" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="Profile" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Right phone: All Items screen -->
+                        <Border x:Name="PhoneMockupRight" Grid.Column="1"
+                                StrokeShape="RoundRectangle 22" StrokeThickness="1.5" Stroke="#35a5b4fc"
+                                WidthRequest="145" HeightRequest="300" Margin="0,18,0,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#110e26" Offset="0.0" />
+                                    <GradientStop Color="#0e0c20" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid RowDefinitions="14,*,34">
+                                <!-- Notch -->
+                                <BoxView Grid.Row="0" WidthRequest="30" HeightRequest="5" CornerRadius="3"
+                                         BackgroundColor="#25ffffff" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <!-- Screen content -->
+                                <Grid Grid.Row="1" RowDefinitions="Auto,*">
+                                    <VerticalStackLayout Grid.Row="0" Padding="8,5,8,4" Spacing="4">
+                                        <!-- Header -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="1">
+                                                <Label Text="My Archive" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                                                <Label Text="All your documents" FontSize="6" TextColor="#64748b" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835"
+                                                    WidthRequest="22" HeightRequest="22" StrokeThickness="0" VerticalOptions="Center">
+                                                <Label Text="&#xf461;" FontFamily="FluentUI" FontSize="10" TextColor="#818cf8"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                        </Grid>
+                                        <!-- Search bar -->
+                                        <Border StrokeShape="RoundRectangle 10" BackgroundColor="#1c1835" Padding="7,5" StrokeThickness="0">
+                                            <Label Text="Search documents..." FontSize="7" TextColor="#4d4d6e" />
+                                        </Border>
+                                        <!-- Filter chips -->
+                                        <HorizontalStackLayout Spacing="3">
+                                            <Border StrokeShape="RoundRectangle 10" BackgroundColor="#312e81" Padding="7,3" StrokeThickness="0">
+                                                <Label Text="All" FontSize="6" FontAttributes="Bold" TextColor="White" />
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 10" BackgroundColor="#1c1835" Padding="7,3" StrokeThickness="0">
+                                                <Label Text="Active" FontSize="6" TextColor="#64748b" />
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 10" BackgroundColor="#1c1835" Padding="7,3" StrokeThickness="0">
+                                                <Label Text="Expiring" FontSize="6" TextColor="#64748b" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                    <!-- Doc list + FAB overlay -->
+                                    <Grid Grid.Row="1">
+                                        <VerticalStackLayout Padding="8,0,8,4" Spacing="3">
+                                            <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <VerticalStackLayout Spacing="1">
+                                                        <Label Text="MacBook Pro" FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                        <Label Text="Dec 2026 · 340d left" FontSize="6" TextColor="#64748b" />
+                                                    </VerticalStackLayout>
+                                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#064e3b" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                        <Label Text="ACTIVE" FontSize="5" FontAttributes="Bold" TextColor="#34d399" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <VerticalStackLayout Spacing="1">
+                                                        <Label Text="Office Lease" FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                        <Label Text="28 days left" FontSize="6" TextColor="#64748b" />
+                                                    </VerticalStackLayout>
+                                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#431407" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                        <Label Text="EXPIRING" FontSize="5" FontAttributes="Bold" TextColor="#fb923c" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <VerticalStackLayout Spacing="1">
+                                                        <Label Text="SSL Certificate" FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                        <Label Text="Valid until 2027" FontSize="6" TextColor="#64748b" />
+                                                    </VerticalStackLayout>
+                                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#064e3b" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                        <Label Text="ACTIVE" FontSize="5" FontAttributes="Bold" TextColor="#34d399" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 7" BackgroundColor="#1c1835" Padding="6,5" StrokeThickness="0">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <VerticalStackLayout Spacing="1">
+                                                        <Label Text="Invoice #4821" FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" LineBreakMode="NoWrap" />
+                                                        <Label Text="€240.00 · Paid" FontSize="6" TextColor="#64748b" />
+                                                    </VerticalStackLayout>
+                                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 4" BackgroundColor="#14532d" Padding="4,2" StrokeThickness="0" VerticalOptions="Center">
+                                                        <Label Text="PAID" FontSize="5" FontAttributes="Bold" TextColor="#4ade80" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </VerticalStackLayout>
+                                        <!-- FAB -->
+                                        <Border WidthRequest="28" HeightRequest="28"
+                                                StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                                HorizontalOptions="End" VerticalOptions="End" Margin="0,0,8,8">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#6366f1" Offset="0" />
+                                                    <GradientStop Color="#4f46e5" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Shadow>
+                                                <Shadow Brush="#6366f1" Offset="0,3" Radius="10" Opacity="0.55" />
+                                            </Border.Shadow>
+                                            <Label Text="+" FontSize="16" FontAttributes="Bold" TextColor="White"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                                <!-- Bottom tab bar -->
+                                <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#0f0d24" Offset="0" />
+                                            <GradientStop Color="#0a0e1a" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid ColumnDefinitions="*,*,*,*">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="Home" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="11" TextColor="#6366f1" HorizontalOptions="Center" />
+                                            <Label Text="All Items" FontSize="5" TextColor="#6366f1" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="Inbox" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                            <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="11" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            <Label Text="Profile" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        </Grid>
+                        <!-- Floating notification chips — straddle phone corners, peek 22pt outside phone horizontal edges -->
+                        <!-- Top-right of right phone — sits near the top, slightly lower -->
+                        <Border x:Name="Notif0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#312e81"
+                                BackgroundColor="#150e2b" Padding="9,6"
+                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,54,0,0"
+                                TranslationX="22" Opacity="0">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="&#xf461;" FontFamily="FluentUI" FontSize="12" TextColor="#34d399" VerticalOptions="Center" />
+                                <Label Text="AI Scan complete" FontSize="10" TextColor="#e2e8f0" VerticalOptions="Center" />
+                                <Label Text="✓" FontSize="10" TextColor="#34d399" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <!-- Top-left of left phone — higher than the right one -->
+                        <Border x:Name="Notif1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#1e3a5f"
+                                BackgroundColor="#071428" Padding="9,6"
+                                HorizontalOptions="Start" VerticalOptions="Start" Margin="0,22,0,0"
+                                TranslationX="-22" Opacity="0">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="12" TextColor="#60a5fa" VerticalOptions="Center" />
+                                <Label Text="Contract saved!" FontSize="10" TextColor="#e2e8f0" VerticalOptions="Center" />
+                                <Label Text="✓" FontSize="10" TextColor="#60a5fa" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <!-- Bottom-right of right phone — lifted more from bottom -->
+                        <Border x:Name="Notif2" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#431407"
+                                BackgroundColor="#1c0d0d" Padding="9,6"
+                                HorizontalOptions="End" VerticalOptions="End" Margin="0,0,0,68"
+                                TranslationX="22" Opacity="0">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="🔔" FontSize="11" VerticalOptions="Center" />
+                                <Label Text="Warranty expiring!" FontSize="10" TextColor="#fb923c" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <!-- Bottom-left of left phone — different level from bottom-right -->
+                        <Border x:Name="Notif3" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#1e293b"
+                                BackgroundColor="#0d1a2e" Padding="9,6"
+                                HorizontalOptions="Start" VerticalOptions="End" Margin="0,0,0,36"
+                                TranslationX="-22" Opacity="0">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="🔄" FontSize="11" VerticalOptions="Center" />
+                                <Label Text="Backup synced" FontSize="10" TextColor="#94a3b8" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- ══ Feature cards ══ -->
+                    <!-- Expiration Tracking card -->
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1e293b"
+                            BackgroundColor="#0d1525" Padding="14,12" Margin="0,4,0,0">
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <Border StrokeShape="RoundRectangle 10" WidthRequest="38" HeightRequest="38"
+                                        BackgroundColor="#0d2e1f" StrokeThickness="0">
+                                    <Label Text="&#xf2dd;" FontFamily="FluentUI" FontSize="18" TextColor="#34d399"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label x:Name="ExpiryCardTitle" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                                    <Label x:Name="ExpiryCardDesc" FontSize="10" TextColor="#64748b" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="14">
+                                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                                    <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="4" BackgroundColor="#34d399" VerticalOptions="Center" />
+                                    <Label x:Name="ExpiryDot0" FontSize="10" TextColor="#94a3b8" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                                    <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="4" BackgroundColor="#fb923c" VerticalOptions="Center" />
+                                    <Label x:Name="ExpiryDot1" FontSize="10" TextColor="#94a3b8" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                                    <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="4" BackgroundColor="#f87171" VerticalOptions="Center" />
+                                    <Label x:Name="ExpiryDot2" FontSize="10" TextColor="#94a3b8" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </HorizontalStackLayout>
+                            <Border StrokeShape="RoundRectangle 4" HeightRequest="6" BackgroundColor="#1e293b" StrokeThickness="0">
+                                <Border StrokeShape="RoundRectangle 4" HeightRequest="6" StrokeThickness="0" HorizontalOptions="FillAndExpand">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#34d399" Offset="0.0" />
+                                            <GradientStop Color="#fb923c" Offset="0.6" />
+                                            <GradientStop Color="#f87171" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- 6 Document Types card -->
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1e293b"
+                            BackgroundColor="#0d1525" Padding="14,12">
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <Border StrokeShape="RoundRectangle 10" WidthRequest="38" HeightRequest="38"
+                                        BackgroundColor="#1e1b4b" StrokeThickness="0">
+                                    <Label Text="&#xf2d7;" FontFamily="FluentUI" FontSize="18" TextColor="#a78bfa"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label x:Name="DocTypesTitle" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                                    <Label x:Name="DocTypesDesc" FontSize="10" TextColor="#64748b" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto">
+                                <Border Grid.Row="0" Grid.Column="0" StrokeShape="RoundRectangle 8" BackgroundColor="#1c1835" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip0" FontSize="10" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" StrokeShape="RoundRectangle 8" BackgroundColor="#1c1835" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip1" FontSize="10" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="2" StrokeShape="RoundRectangle 8" BackgroundColor="#1c1835" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip2" FontSize="10" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="0" StrokeShape="RoundRectangle 8" BackgroundColor="#1c1835" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip3" FontSize="10" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="1" StrokeShape="RoundRectangle 8" BackgroundColor="#1c1835" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip4" FontSize="10" TextColor="#a5b4fc" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="2" StrokeShape="RoundRectangle 8" BackgroundColor="#f5c842" Padding="8,5" StrokeThickness="0">
+                                    <Label x:Name="DocChip5" FontSize="10" FontAttributes="Bold" TextColor="#1a150a" HorizontalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- AI Document Scanning card -->
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1e293b"
+                            BackgroundColor="#0d1525" Padding="14,12">
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <Border StrokeShape="RoundRectangle 10" WidthRequest="38" HeightRequest="38"
+                                        BackgroundColor="#170b3b" StrokeThickness="0">
+                                    <Label Text="&#xf1ee;" FontFamily="FluentUI" FontSize="18" TextColor="#818cf8"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label x:Name="AiCardTitle" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                                    <Label x:Name="AiCardDesc" FontSize="10" TextColor="#64748b" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <!-- AI Confidence bar -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label x:Name="AiConfidenceLabel" FontSize="10" TextColor="#64748b" VerticalOptions="Center" />
+                                <Label x:Name="AiConfidencePct" Grid.Column="1" FontSize="10" FontAttributes="Bold" TextColor="#818cf8" VerticalOptions="Center" />
+                            </Grid>
+                            <Border StrokeShape="RoundRectangle 4" HeightRequest="6" BackgroundColor="#1e293b" StrokeThickness="0">
+                                <Border StrokeShape="RoundRectangle 4" HeightRequest="6" StrokeThickness="0" HorizontalOptions="FillAndExpand" Margin="0,0,6,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#34d399" Offset="0.0" />
+                                            <GradientStop Color="#6366f1" Offset="0.75" />
+                                            <GradientStop Color="#818cf8" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                            <!-- Extracted field chips -->
+                            <HorizontalStackLayout Spacing="6">
+                                <Border StrokeShape="RoundRectangle 6" BackgroundColor="#120b2e" StrokeThickness="1" Stroke="#312e81" Padding="8,4">
+                                    <Label x:Name="AiChip0" FontSize="9" TextColor="#818cf8" />
+                                </Border>
+                                <Border StrokeShape="RoundRectangle 6" BackgroundColor="#120b2e" StrokeThickness="1" Stroke="#312e81" Padding="8,4">
+                                    <Label x:Name="AiChip1" FontSize="9" TextColor="#818cf8" />
+                                </Border>
+                                <Border StrokeShape="RoundRectangle 6" BackgroundColor="#120b2e" StrokeThickness="1" Stroke="#312e81" Padding="8,4">
+                                    <Label x:Name="AiChip2" FontSize="9" TextColor="#818cf8" />
+                                </Border>
+                                <Border StrokeShape="RoundRectangle 6" BackgroundColor="#120b2e" StrokeThickness="1" Stroke="#312e81" Padding="8,4">
+                                    <Label x:Name="AiChip3" FontSize="9" TextColor="#818cf8" />
+                                </Border>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+
+            <!-- ─── SLIDE 1 · Home tab ─── -->
+            <Grid x:Name="Slide1" IsVisible="False">
+                <ScrollView VerticalScrollBarVisibility="Never">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Start"
+                                     Spacing="16" Padding="28,80,28,24" MaximumWidthRequest="420">
+
+                    <!-- Icon -->
+                    <Grid HorizontalOptions="Center" WidthRequest="96" HeightRequest="96">
+                        <Border StrokeShape="RoundRectangle 34" StrokeThickness="1" Stroke="#5a3800"
+                                WidthRequest="96" HeightRequest="96" Opacity="0.5">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                    <GradientStop Color="#c9a84c" Offset="0.0" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow><Shadow Brush="#c9a84c" Offset="0,0" Radius="26" Opacity="0.45" /></Border.Shadow>
+                            <BoxView BackgroundColor="Transparent" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 28" StrokeThickness="1.5" Stroke="#7a5200"
+                                WidthRequest="80" HeightRequest="80"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3d2200" Offset="0.0" />
+                                    <GradientStop Color="#1c0e00" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow>
+                                <Shadow Brush="#c9a84c" Offset="0,0" Radius="18" Opacity="0.6" />
+                            </Border.Shadow>
+                            <Image Source="custom.png" WidthRequest="38" HeightRequest="38"
+                                   Aspect="AspectFit"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Title -->
+                    <Label x:Name="S1Title" FontSize="26" FontAttributes="Bold" TextColor="#fde68a"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                        <Label.Shadow><Shadow Brush="#c9a84c" Offset="0,0" Radius="18" Opacity="0.5" /></Label.Shadow>
+                    </Label>
+
+                    <!-- Divider -->
+                    <BoxView HeightRequest="1" HorizontalOptions="Fill" Opacity="0.3" Margin="20,0">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#7a5200" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+
+                    <Label x:Name="S1Desc" FontSize="14" TextColor="#e2e8f0"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.45" />
+
+                    <!-- ── PRO badge pill ── -->
+                    <Border StrokeShape="RoundRectangle 20" StrokeThickness="1" Stroke="#7a5200"
+                            Padding="14,7" HorizontalOptions="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#2a1600" Offset="0.0" />
+                                <GradientStop Color="#3d2200" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <BoxView x:Name="TemplateBadgeDot" WidthRequest="7" HeightRequest="7"
+                                     BackgroundColor="#f5c842" CornerRadius="4" VerticalOptions="Center" />
+                            <Label x:Name="S1ProBadgeLabel" FontSize="12" FontAttributes="Bold"
+                                   TextColor="#fde68a" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- ── Custom Templates explanation card ── -->
+                    <Border StrokeShape="RoundRectangle 18" StrokeThickness="1" Stroke="#5a3800"
+                            Padding="16,14" Margin="0,2,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1c0e00" Offset="0.0" />
+                                <GradientStop Color="#2a1600" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <VerticalStackLayout Spacing="10">
+                            <!-- Step pills -->
+                            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" HorizontalOptions="Start">
+                                <!-- Step 1 -->
+                                <Border Grid.Column="0" StrokeShape="RoundRectangle 20" StrokeThickness="1"
+                                        Stroke="#7a5200" Padding="8,5">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#3d2200" Offset="0" />
+                                            <GradientStop Color="#5a3000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Label x:Name="S1Step1Label" FontSize="10" FontAttributes="Bold" TextColor="#fde68a" />
+                                </Border>
+                                <Label Grid.Column="1" Text="→" FontSize="11" TextColor="#7a5200"
+                                       VerticalOptions="Center" />
+                                <!-- Step 2 -->
+                                <Border Grid.Column="2" StrokeShape="RoundRectangle 20" StrokeThickness="1"
+                                        Stroke="#7a5200" Padding="8,5" Opacity="0.7">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#2a1600" Offset="0" />
+                                            <GradientStop Color="#3d2200" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Label x:Name="S1Step2Label" FontSize="10" TextColor="#c9a84c" />
+                                </Border>
+                                <Label Grid.Column="3" Text="→" FontSize="11" TextColor="#7a5200"
+                                       VerticalOptions="Center" />
+                                <!-- Step 3 -->
+                                <Border Grid.Column="4" StrokeShape="RoundRectangle 20" StrokeThickness="1"
+                                        Stroke="#7a5200" Padding="8,5" Opacity="0.7">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#2a1600" Offset="0" />
+                                            <GradientStop Color="#3d2200" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Label x:Name="S1Step3Label" FontSize="10" TextColor="#c9a84c" />
+                                </Border>
+                            </Grid>
+                            <Label x:Name="S1TemplateExplain" FontSize="12" TextColor="#e2c97a"
+                                   LineBreakMode="WordWrap" LineHeight="1.4" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Template phone mockups (golden theme) ── -->
+                    <Grid HorizontalOptions="Center" Margin="0,2,0,0">
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="10" HorizontalOptions="Center">
+
+                            <!-- Left phone: My Templates list -->
+                            <Border x:Name="S1PhoneLeft" Grid.Column="0"
+                                    StrokeShape="RoundRectangle 20" StrokeThickness="1.5" Stroke="#6b4400"
+                                    WidthRequest="148" HeightRequest="272" Margin="0,0,0,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#130b00" Offset="0.0" />
+                                        <GradientStop Color="#0e0800" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid RowDefinitions="13,*,32">
+                                    <!-- Notch -->
+                                    <BoxView Grid.Row="0" WidthRequest="28" HeightRequest="4" CornerRadius="3"
+                                             BackgroundColor="#30f5c842" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <!-- Screen -->
+                                    <VerticalStackLayout Grid.Row="1" Padding="9,7,9,4" Spacing="5">
+                                        <!-- Header -->
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Image Source="custom.png" WidthRequest="11" HeightRequest="11"
+                                                   Aspect="AspectFit" VerticalOptions="Center" />
+                                            <Label Text="My Templates" FontSize="10" FontAttributes="Bold" TextColor="#fde68a" />
+                                        </HorizontalStackLayout>
+                                        <!-- Template row 1 — NDA -->
+                                        <Border StrokeShape="RoundRectangle 9" Padding="7,7" StrokeThickness="1" Stroke="#5a3800">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#2a1600" Offset="0" />
+                                                    <GradientStop Color="#3d2200" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Border StrokeShape="RoundRectangle 7" WidthRequest="26" HeightRequest="26"
+                                                        BackgroundColor="#5a3000" StrokeThickness="0">
+                                                    <Image Source="custom.png" WidthRequest="14" HeightRequest="14"
+                                                           Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                    <Label Text="NDA Template" FontSize="8" FontAttributes="Bold" TextColor="#fde68a" />
+                                                    <Label Text="3 custom fields" FontSize="6" TextColor="#a07830" />
+                                                </VerticalStackLayout>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <!-- Template row 2 — Client Contract -->
+                                        <Border StrokeShape="RoundRectangle 9" BackgroundColor="#1c1000" Padding="7,7" StrokeThickness="1" Stroke="#3d2200">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Border StrokeShape="RoundRectangle 7" WidthRequest="26" HeightRequest="26"
+                                                        BackgroundColor="#3d2200" StrokeThickness="0">
+                                                    <Image Source="custom.png" WidthRequest="14" HeightRequest="14"
+                                                           Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                    <Label Text="Client Contract" FontSize="8" FontAttributes="Bold" TextColor="#e2c97a" />
+                                                    <Label Text="5 custom fields" FontSize="6" TextColor="#7a5800" />
+                                                </VerticalStackLayout>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <!-- Template row 3 — Site Inspection -->
+                                        <Border StrokeShape="RoundRectangle 9" BackgroundColor="#1c1000" Padding="7,7" StrokeThickness="1" Stroke="#3d2200">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Border StrokeShape="RoundRectangle 7" WidthRequest="26" HeightRequest="26"
+                                                        BackgroundColor="#3d2200" StrokeThickness="0">
+                                                    <Image Source="custom.png" WidthRequest="14" HeightRequest="14"
+                                                           Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
+                                                </Border>
+                                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                    <Label Text="Site Inspection" FontSize="8" FontAttributes="Bold" TextColor="#e2c97a" />
+                                                    <Label Text="4 custom fields" FontSize="6" TextColor="#7a5800" />
+                                                </VerticalStackLayout>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <!-- New Template button -->
+                                        <Border StrokeShape="RoundRectangle 9" Padding="7,7" StrokeThickness="1" Stroke="#7a5200">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#3d2200" Offset="0" />
+                                                    <GradientStop Color="#5a3000" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5">
+                                                <Label Text="+" FontSize="11" FontAttributes="Bold" TextColor="#f5c842" VerticalOptions="Center" />
+                                                <Label Text="New Template" FontSize="8" FontAttributes="Bold" TextColor="#f5c842" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <!-- Tab bar -->
+                                    <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#100900" Offset="0" />
+                                                <GradientStop Color="#0a0600" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid ColumnDefinitions="*,*,*,*">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="10" TextColor="#f5c842" HorizontalOptions="Center" />
+                                                <Label Text="Home" FontSize="5" TextColor="#f5c842" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Archive" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Inbox" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Profile" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Right phone: Create Template with fields -->
+                            <Border x:Name="S1PhoneRight" Grid.Column="1"
+                                    StrokeShape="RoundRectangle 20" StrokeThickness="1.5" Stroke="#6b4400"
+                                    WidthRequest="148" HeightRequest="272" Margin="0,16,0,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#130b00" Offset="0.0" />
+                                        <GradientStop Color="#0e0800" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid RowDefinitions="13,*,32">
+                                    <BoxView Grid.Row="0" WidthRequest="28" HeightRequest="4" CornerRadius="3"
+                                             BackgroundColor="#30f5c842" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Row="1" Padding="9,7,9,4" Spacing="5">
+                                        <!-- Header -->
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="&#xf2c9;" FontFamily="FluentUI" FontSize="10" TextColor="#f5c842" VerticalOptions="Center" />
+                                            <Label Text="Create Template" FontSize="9" FontAttributes="Bold" TextColor="#fde68a" />
+                                        </HorizontalStackLayout>
+                                        <!-- Template name field -->
+                                        <VerticalStackLayout Spacing="3">
+                                            <Label Text="Template Name" FontSize="7" TextColor="#a07830" />
+                                            <Border StrokeShape="RoundRectangle 7" Padding="7,5" StrokeThickness="1" Stroke="#7a5200" BackgroundColor="#1c1000">
+                                                <Label Text="Client NDA" FontSize="8" TextColor="#fde68a" />
+                                            </Border>
+                                        </VerticalStackLayout>
+                                        <!-- Section label -->
+                                        <HorizontalStackLayout Spacing="5">
+                                            <Label Text="Custom Fields" FontSize="7" FontAttributes="Bold" TextColor="#f5c842" />
+                                            <Border StrokeShape="RoundRectangle 8" BackgroundColor="#5a3000" Padding="5,2" StrokeThickness="0">
+                                                <Label Text="2 added" FontSize="6" TextColor="#fde68a" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                        <!-- Field 1 -->
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#5a3800">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#2a1600" Offset="0" />
+                                                    <GradientStop Color="#3d2200" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Party Name" FontSize="7" FontAttributes="Bold" TextColor="#fde68a" />
+                                                    <Label Text="Text  ·  Required" FontSize="5" TextColor="#a07830" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✕" FontSize="8" TextColor="#f87171" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <!-- Field 2 -->
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#5a3800">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#2a1600" Offset="0" />
+                                                    <GradientStop Color="#3d2200" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Expiry Date" FontSize="7" FontAttributes="Bold" TextColor="#fde68a" />
+                                                    <Label Text="Date  ·  Optional" FontSize="5" TextColor="#a07830" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✕" FontSize="8" TextColor="#f87171" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <!-- + Add Field -->
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,5" StrokeThickness="1" Stroke="#3d2200">
+                                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5">
+                                                <Label Text="+" FontSize="10" TextColor="#c9a84c" FontAttributes="Bold" VerticalOptions="Center" />
+                                                <Label Text="Add Field" FontSize="7" TextColor="#c9a84c" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <!-- Save button -->
+                                        <Border StrokeShape="RoundRectangle 10" Padding="0,7" StrokeThickness="0">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#7a5200" Offset="0" />
+                                                    <GradientStop Color="#5a3800" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Shadow>
+                                                <Shadow Brush="#c9a84c" Offset="0,3" Radius="10" Opacity="0.45" />
+                                            </Border.Shadow>
+                                            <Label Text="Save Template" FontSize="8" FontAttributes="Bold"
+                                                   TextColor="#fde68a" HorizontalOptions="Center" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <!-- Tab bar -->
+                                    <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#100900" Offset="0" />
+                                                <GradientStop Color="#0a0600" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid ColumnDefinitions="*,*,*,*">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="10" TextColor="#f5c842" HorizontalOptions="Center" />
+                                                <Label Text="Home" FontSize="5" TextColor="#f5c842" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Archive" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Inbox" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3020" HorizontalOptions="Center" />
+                                                <Label Text="Profile" FontSize="5" TextColor="#3d3020" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                        </Grid>
+                    </Grid>
+
+                    <!-- ── AI Scan section divider ── -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="10" Margin="0,6,0,0">
+                        <BoxView HeightRequest="1" WidthRequest="60" VerticalOptions="Center" Opacity="0.3">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="Transparent" Offset="0" />
+                                    <GradientStop Color="#4d3880" Offset="1" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                Padding="10,5" BackgroundColor="#0d0b20">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="&#xf1ee;" FontFamily="FluentUI" FontSize="12" TextColor="#818cf8" VerticalOptions="Center" />
+                                <Label x:Name="S1AiSectionLabel" FontSize="11" FontAttributes="Bold" TextColor="#a5b4fc" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <BoxView HeightRequest="1" WidthRequest="60" VerticalOptions="Center" Opacity="0.3">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4d3880" Offset="0" />
+                                    <GradientStop Color="Transparent" Offset="1" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+                    </HorizontalStackLayout>
+
+                    <!-- AI explanation label -->
+                    <Label x:Name="S1AiExplain" FontSize="13" TextColor="#cbd5e1"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.4"
+                           Margin="0,0,0,2" />
+
+                    <!-- ── AI Scan phone mockups ── -->
+                    <Grid HorizontalOptions="Center" Margin="0,2,0,0">
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="10" HorizontalOptions="Center">
+
+                            <!-- Left phone: scanning — person pointing camera at doc -->
+                            <Border x:Name="S1ScanPhone" Grid.Column="0"
+                                    StrokeShape="RoundRectangle 20" StrokeThickness="1.5" Stroke="#35a5b4fc"
+                                    WidthRequest="148" HeightRequest="272" Margin="0,0,0,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#110e26" Offset="0.0" />
+                                        <GradientStop Color="#0e0c20" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid RowDefinitions="13,*,32">
+                                    <BoxView Grid.Row="0" WidthRequest="28" HeightRequest="4" CornerRadius="3"
+                                             BackgroundColor="#25ffffff" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Grid Grid.Row="1">
+                                        <!-- Camera viewfinder background -->
+                                        <BoxView BackgroundColor="#060412" />
+                                        <VerticalStackLayout Padding="9,8,9,4" Spacing="6">
+                                            <!-- Screen title -->
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Image Source="scan.png" WidthRequest="10" HeightRequest="10"
+                                                       Aspect="AspectFit" VerticalOptions="Center" />
+                                                <Label Text="AI Document Scan" FontSize="9" FontAttributes="Bold" TextColor="White" />
+                                            </HorizontalStackLayout>
+                                            <!-- Viewfinder frame -->
+                                            <Border StrokeShape="RoundRectangle 10" StrokeThickness="1.5" Stroke="#40a5b4fc"
+                                                    HeightRequest="130" BackgroundColor="#0a0818">
+                                                <Grid>
+                                                    <!-- Corner marks -->
+                                                    <BoxView WidthRequest="16" HeightRequest="3" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="Start" VerticalOptions="Start" Margin="8,8,0,0" />
+                                                    <BoxView WidthRequest="3" HeightRequest="16" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="Start" VerticalOptions="Start" Margin="8,8,0,0" />
+                                                    <BoxView WidthRequest="16" HeightRequest="3" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="End" VerticalOptions="Start" Margin="0,8,8,0" />
+                                                    <BoxView WidthRequest="3" HeightRequest="16" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="End" VerticalOptions="Start" Margin="0,8,8,0" />
+                                                    <BoxView WidthRequest="16" HeightRequest="3" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="Start" VerticalOptions="End" Margin="8,0,0,8" />
+                                                    <BoxView WidthRequest="3" HeightRequest="16" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="Start" VerticalOptions="End" Margin="8,0,0,8" />
+                                                    <BoxView WidthRequest="16" HeightRequest="3" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="End" VerticalOptions="End" Margin="0,0,8,8" />
+                                                    <BoxView WidthRequest="3" HeightRequest="16" CornerRadius="2" BackgroundColor="#6366f1"
+                                                             HorizontalOptions="End" VerticalOptions="End" Margin="0,0,8,8" />
+                                                    <!-- Simulated document inside viewfinder -->
+                                                    <Border StrokeShape="RoundRectangle 6" StrokeThickness="1" Stroke="#30ffffff"
+                                                            BackgroundColor="#12103a" Padding="8,7"
+                                                            WidthRequest="80" HeightRequest="96"
+                                                            HorizontalOptions="Center" VerticalOptions="Center">
+                                                        <VerticalStackLayout Spacing="4">
+                                                            <BoxView HeightRequest="4" CornerRadius="2" BackgroundColor="#30a5b4fc" HorizontalOptions="Fill" />
+                                                            <BoxView HeightRequest="3" CornerRadius="2" BackgroundColor="#20a5b4fc" HorizontalOptions="Fill" />
+                                                            <BoxView HeightRequest="3" CornerRadius="2" BackgroundColor="#20a5b4fc" WidthRequest="50" HorizontalOptions="Start" />
+                                                            <BoxView HeightRequest="3" CornerRadius="2" BackgroundColor="#20a5b4fc" HorizontalOptions="Fill" />
+                                                            <BoxView HeightRequest="3" CornerRadius="2" BackgroundColor="#20a5b4fc" WidthRequest="40" HorizontalOptions="Start" />
+                                                            <BoxView HeightRequest="3" CornerRadius="2" BackgroundColor="#20a5b4fc" HorizontalOptions="Fill" />
+                                                        </VerticalStackLayout>
+                                                    </Border>
+                                                    <!-- Animated scan line -->
+                                                    <BoxView x:Name="ScanLine" HeightRequest="2" HorizontalOptions="Fill"
+                                                             VerticalOptions="Center" Opacity="0.85" Margin="14,0">
+                                                        <BoxView.Background>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                <GradientStop Color="Transparent" Offset="0" />
+                                                                <GradientStop Color="#818cf8" Offset="0.3" />
+                                                                <GradientStop Color="#a5b4fc" Offset="0.5" />
+                                                                <GradientStop Color="#818cf8" Offset="0.7" />
+                                                                <GradientStop Color="Transparent" Offset="1" />
+                                                            </LinearGradientBrush>
+                                                        </BoxView.Background>
+                                                    </BoxView>
+                                                </Grid>
+                                            </Border>
+                                            <!-- AI status chip -->
+                                            <Border StrokeShape="RoundRectangle 10" Padding="8,5" HorizontalOptions="Center"
+                                                    StrokeThickness="1" Stroke="#312e81" BackgroundColor="#0d0b20">
+                                                <HorizontalStackLayout Spacing="6">
+                                                    <BoxView x:Name="ScanStatusDot" WidthRequest="6" HeightRequest="6"
+                                                             CornerRadius="3" BackgroundColor="#6366f1" VerticalOptions="Center" />
+                                                    <Label x:Name="ScanStatusLabel" FontSize="8" FontAttributes="Bold" TextColor="#a5b4fc" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                    <!-- Tab bar -->
+                                    <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#0f0d24" Offset="0" />
+                                                <GradientStop Color="#0a0e1a" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid ColumnDefinitions="*,*,*,*">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="10" TextColor="#6366f1" HorizontalOptions="Center" />
+                                                <Label Text="Home" FontSize="5" TextColor="#6366f1" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Archive" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Inbox" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Profile" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Right phone: AI-filled form result -->
+                            <Border x:Name="S1ResultPhone" Grid.Column="1"
+                                    StrokeShape="RoundRectangle 20" StrokeThickness="1.5" Stroke="#35a5b4fc"
+                                    WidthRequest="148" HeightRequest="272" Margin="0,16,0,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#110e26" Offset="0.0" />
+                                        <GradientStop Color="#0e0c20" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid RowDefinitions="13,*,32">
+                                    <BoxView Grid.Row="0" WidthRequest="28" HeightRequest="4" CornerRadius="3"
+                                             BackgroundColor="#25ffffff" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Row="1" Padding="9,7,9,4" Spacing="5">
+                                        <!-- Header with AI check -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                <Label Text="&#xf1ee;" FontFamily="FluentUI" FontSize="10" TextColor="#818cf8" VerticalOptions="Center" />
+                                                <Label Text="AI Filled Fields" FontSize="9" FontAttributes="Bold" TextColor="White" />
+                                            </HorizontalStackLayout>
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 8"
+                                                    BackgroundColor="#064e3b" Padding="5,3" StrokeThickness="0" VerticalOptions="Center">
+                                                <Label Text="97%" FontSize="7" FontAttributes="Bold" TextColor="#34d399" />
+                                            </Border>
+                                        </Grid>
+                                        <!-- Confidence bar -->
+                                        <Border StrokeShape="RoundRectangle 4" HeightRequest="5" BackgroundColor="#1e293b" StrokeThickness="0">
+                                            <Border StrokeShape="RoundRectangle 4" HeightRequest="5" StrokeThickness="0" HorizontalOptions="FillAndExpand">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#6366f1" Offset="0.0" />
+                                                        <GradientStop Color="#34d399" Offset="0.97" />
+                                                        <GradientStop Color="#00000000" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                        </Border>
+                                        <!-- AI-detected fields -->
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#1e3a5f" BackgroundColor="#071428">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Product" FontSize="7" TextColor="#64748b" />
+                                                    <Label Text="MacBook Pro 16&quot;" FontSize="8" FontAttributes="Bold" TextColor="#e2e8f0" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✓" FontSize="10" TextColor="#34d399" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#1e3a5f" BackgroundColor="#071428">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Purchase Date" FontSize="7" TextColor="#64748b" />
+                                                    <Label Text="14 Jan 2025" FontSize="8" FontAttributes="Bold" TextColor="#e2e8f0" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✓" FontSize="10" TextColor="#34d399" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#1e3a5f" BackgroundColor="#071428">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Expiry Date" FontSize="7" TextColor="#64748b" />
+                                                    <Label Text="14 Jan 2027" FontSize="8" FontAttributes="Bold" TextColor="#e2e8f0" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✓" FontSize="10" TextColor="#34d399" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border StrokeShape="RoundRectangle 8" Padding="7,6" StrokeThickness="1" Stroke="#312e81" BackgroundColor="#0d0b1f">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="Serial No." FontSize="7" TextColor="#64748b" />
+                                                    <Label Text="C02XQ1ZGJGH5" FontSize="7" FontAttributes="Bold" TextColor="#e2e8f0" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="1" Text="✓" FontSize="10" TextColor="#34d399" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <!-- Save button -->
+                                        <Border StrokeShape="RoundRectangle 10" Padding="0,7" StrokeThickness="0">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#4f46e5" Offset="0" />
+                                                    <GradientStop Color="#6366f1" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Shadow>
+                                                <Shadow Brush="#6366f1" Offset="0,3" Radius="10" Opacity="0.45" />
+                                            </Border.Shadow>
+                                            <Label x:Name="AiSaveLabel" FontSize="8" FontAttributes="Bold"
+                                                   TextColor="White" HorizontalOptions="Center" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <!-- Tab bar -->
+                                    <Border Grid.Row="2" StrokeShape="RoundRectangle 0" StrokeThickness="0" Padding="4,5,4,2">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#0f0d24" Offset="0" />
+                                                <GradientStop Color="#0a0e1a" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid ColumnDefinitions="*,*,*,*">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="10" TextColor="#6366f1" HorizontalOptions="Center" />
+                                                <Label Text="Home" FontSize="5" TextColor="#6366f1" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Archive" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Inbox" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="3" Spacing="1" HorizontalOptions="Center">
+                                                <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="10" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                                <Label Text="Profile" FontSize="5" TextColor="#3d3d5c" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                        </Grid>
+                    </Grid>
+
+                </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+
+            <!-- ─── SLIDE 2 · All Items ─── -->
+            <Grid x:Name="Slide2" IsVisible="False">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center"
+                                     Spacing="16" Padding="32,80,32,16" MaximumWidthRequest="420">
+                    <Grid HorizontalOptions="Center" WidthRequest="130" HeightRequest="130">
+                        <Border StrokeShape="RoundRectangle 40" StrokeThickness="1" Stroke="#2d1f5e"
+                                WidthRequest="130" HeightRequest="130" Opacity="0.5">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                    <GradientStop Color="#818cf8" Offset="0.0" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow><Shadow Brush="#818cf8" Offset="0,0" Radius="30" Opacity="0.5" /></Border.Shadow>
+                            <BoxView BackgroundColor="Transparent" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 34" StrokeThickness="1" Stroke="#4d3880"
+                                WidthRequest="110" HeightRequest="110"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#150e2b" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="52"
+                                   TextColor="#818cf8"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <Label x:Name="S2Title" FontSize="26" FontAttributes="Bold" TextColor="#c4b5fd"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                        <Label.Shadow><Shadow Brush="#6366f1" Offset="0,0" Radius="16" Opacity="0.4" /></Label.Shadow>
+                    </Label>
+                    <BoxView HeightRequest="1" HorizontalOptions="Fill" Opacity="0.25" Margin="20,2">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4d3880" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <Label x:Name="S2Desc" FontSize="15" TextColor="#e2e8f0"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.45" />
+
+                    <!-- FAB spotlight mockup -->
+                    <Grid HorizontalOptions="Fill" HeightRequest="100">
+                        <!-- mini screen frame -->
+                        <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#2d1f5e"
+                                HorizontalOptions="Fill">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0d0b26" Offset="0.0" />
+                                    <GradientStop Color="#160e30" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <!-- Scrim hint -->
+                                <Label x:Name="S2HintLabel"
+                                       FontSize="11" TextColor="#64748b"
+                                       HorizontalOptions="Start" VerticalOptions="Center"
+                                       Margin="16,0,0,0" />
+                                <!-- Animated FAB replica -->
+                                <Grid x:Name="FabDemo"
+                                      WidthRequest="80" HeightRequest="80"
+                                      HorizontalOptions="End" VerticalOptions="Center"
+                                      Margin="0,0,16,0">
+                                    <!-- Pulse ring 1 -->
+                                    <Border x:Name="FabPulse1"
+                                            WidthRequest="80" HeightRequest="80"
+                                            StrokeShape="RoundRectangle 40"
+                                            StrokeThickness="1.5" Stroke="#6b50a0"
+                                            BackgroundColor="Transparent"
+                                            HorizontalOptions="Center" VerticalOptions="Center"
+                                            Opacity="0" Scale="1.0" />
+                                    <!-- Pulse ring 2 -->
+                                    <Border x:Name="FabPulse2"
+                                            WidthRequest="80" HeightRequest="80"
+                                            StrokeShape="RoundRectangle 40"
+                                            StrokeThickness="1" Stroke="#9b72cf"
+                                            BackgroundColor="Transparent"
+                                            HorizontalOptions="Center" VerticalOptions="Center"
+                                            Opacity="0" Scale="1.0" />
+                                    <!-- Main FAB button -->
+                                    <Border StrokeShape="RoundRectangle 32" StrokeThickness="1" Stroke="#5a3d9e"
+                                            WidthRequest="64" HeightRequest="64"
+                                            HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#3d1f80" Offset="0.0" />
+                                                <GradientStop Color="#1e0d4a" Offset="1.0" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.Shadow><Shadow Brush="#4a2890" Offset="0,4" Radius="14" Opacity="0.5" /></Border.Shadow>
+                                        <Label Text="&#xf109;" FontFamily="FluentUI" FontSize="28"
+                                               TextColor="#c4b5fd"
+                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- ─── SLIDE 3 · Inbox ─── -->
+            <Grid x:Name="Slide3" IsVisible="False">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center"
+                                     Spacing="16" Padding="32,80,32,16" MaximumWidthRequest="420">
+                    <Grid HorizontalOptions="Center" WidthRequest="130" HeightRequest="130">
+                        <Border StrokeShape="RoundRectangle 40" StrokeThickness="1" Stroke="#2d1f5e"
+                                WidthRequest="130" HeightRequest="130" Opacity="0.5">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                    <GradientStop Color="#7dd3fc" Offset="0.0" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow><Shadow Brush="#7dd3fc" Offset="0,0" Radius="30" Opacity="0.4" /></Border.Shadow>
+                            <BoxView BackgroundColor="Transparent" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 34" StrokeThickness="1" Stroke="#4d3880"
+                                WidthRequest="110" HeightRequest="110"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#150e2b" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid WidthRequest="110" HeightRequest="110">
+                                <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="52"
+                                       TextColor="#7dd3fc"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                <!-- Animated badge dot -->
+                                <Border x:Name="InboxBadge"
+                                        StrokeShape="RoundRectangle 10"
+                                        StrokeThickness="2" Stroke="#150e2b"
+                                        WidthRequest="22" HeightRequest="22"
+                                        BackgroundColor="#ef4444"
+                                        HorizontalOptions="End" VerticalOptions="Start"
+                                        Margin="0,14,14,0"
+                                        Scale="1">
+                                    <Label Text="3" FontSize="10" FontAttributes="Bold"
+                                           TextColor="White"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <Label x:Name="S3Title" FontSize="26" FontAttributes="Bold" TextColor="#c4b5fd"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                        <Label.Shadow><Shadow Brush="#6366f1" Offset="0,0" Radius="16" Opacity="0.4" /></Label.Shadow>
+                    </Label>
+                    <BoxView HeightRequest="1" HorizontalOptions="Fill" Opacity="0.25" Margin="20,2">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4d3880" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <Label x:Name="S3Desc" FontSize="15" TextColor="#e2e8f0"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.45" />
+
+                    <!-- Filter chips mockup -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="8" Margin="0,4,0,0">
+                        <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#4d3880"
+                                Padding="12,6">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#312e81" Offset="0.0" />
+                                    <GradientStop Color="#4338ca" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label x:Name="ChipAll" FontSize="12" TextColor="#c4b5fd" FontAttributes="Bold" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#2d1f5e"
+                                Padding="12,6" BackgroundColor="#150e2b">
+                            <Label x:Name="ChipUnread" FontSize="12" TextColor="#818cf8" />
+                        </Border>
+                        <Border x:Name="ChipExpiringBorder"
+                                StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#2d1f5e"
+                                Padding="12,6" BackgroundColor="#150e2b">
+                            <Label x:Name="ChipExpiring" FontSize="12" TextColor="#818cf8" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- ─── SLIDE 4 · Profile ─── -->
+            <Grid x:Name="Slide4" IsVisible="False">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center"
+                                     Spacing="16" Padding="32,80,32,16" MaximumWidthRequest="420">
+                    <Grid HorizontalOptions="Center" WidthRequest="130" HeightRequest="130">
+                        <Border StrokeShape="RoundRectangle 40" StrokeThickness="1" Stroke="#2d1f5e"
+                                WidthRequest="130" HeightRequest="130" Opacity="0.5">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                    <GradientStop Color="#6ee7b7" Offset="0.0" />
+                                    <GradientStop Color="Transparent" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Shadow><Shadow Brush="#6ee7b7" Offset="0,0" Radius="30" Opacity="0.35" /></Border.Shadow>
+                            <BoxView BackgroundColor="Transparent" />
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 34" StrokeThickness="1" Stroke="#4d3880"
+                                WidthRequest="110" HeightRequest="110"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                    <GradientStop Color="#150e2b" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="52"
+                                   TextColor="#6ee7b7"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <Label x:Name="S4Title" FontSize="26" FontAttributes="Bold" TextColor="#c4b5fd"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                        <Label.Shadow><Shadow Brush="#6366f1" Offset="0,0" Radius="16" Opacity="0.4" /></Label.Shadow>
+                    </Label>
+                    <BoxView HeightRequest="1" HorizontalOptions="Fill" Opacity="0.25" Margin="20,2">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0.0" />
+                                <GradientStop Color="#4d3880" Offset="0.5" />
+                                <GradientStop Color="Transparent" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <Label x:Name="S4Desc" FontSize="15" TextColor="#e2e8f0"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.45" />
+
+                    <!-- Profile menu item mockups -->
+                    <VerticalStackLayout Spacing="6" Margin="0,6,0,0">
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                Padding="12,10" BackgroundColor="#110d2a">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0" Text="&#xf381;" FontFamily="FluentUI" FontSize="18"
+                                       TextColor="#818cf8" VerticalOptions="Center" Margin="0,0,10,0" />
+                                <Label x:Name="ProfileMenuLang" Grid.Column="1" FontSize="13" TextColor="#cbd5e1"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="›" FontSize="16" TextColor="#4d3880"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#2d1f5e"
+                                Padding="12,10" BackgroundColor="#110d2a">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0" Text="&#xf489;" FontFamily="FluentUI" FontSize="18"
+                                       TextColor="#818cf8" VerticalOptions="Center" Margin="0,0,10,0" />
+                                <Label x:Name="ProfileMenuNotif" Grid.Column="1" FontSize="13" TextColor="#cbd5e1"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="›" FontSize="16" TextColor="#4d3880"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- ─── SLIDE 5 · Spotlight: Tab Bar ─── -->
+            <Grid x:Name="Slide5" IsVisible="False">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center"
+                                     Spacing="16" Padding="32,80,32,16" MaximumWidthRequest="420">
+                    <Label x:Name="S5Title" FontSize="24" FontAttributes="Bold" TextColor="#c4b5fd"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                        <Label.Shadow><Shadow Brush="#6366f1" Offset="0,0" Radius="16" Opacity="0.4" /></Label.Shadow>
+                    </Label>
+                    <Label x:Name="S5Desc" FontSize="14" TextColor="#94a3b8"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.4" />
+
+                    <!-- Tab bar mockup -->
+                    <Border StrokeShape="RoundRectangle 20" StrokeThickness="1" Stroke="#2d1f5e"
+                            Padding="12,12" Margin="0,12,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#150e2b" Offset="0.0" />
+                                <GradientStop Color="#1a1040" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Shadow><Shadow Brush="#6366f1" Offset="0,-4" Radius="20" Opacity="0.15" /></Border.Shadow>
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <!-- Home tab - highlighted -->
+                            <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="3">
+                                <Border x:Name="TabHighlight0"
+                                        StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                        WidthRequest="44" HeightRequest="44"
+                                        HorizontalOptions="Center" Scale="1">
+                                    <Border.Background>
+                                        <RadialGradientBrush Center="0.5,0.5" Radius="0.6">
+                                            <GradientStop Color="#6366f1" Offset="0.0" />
+                                            <GradientStop Color="Transparent" Offset="1.0" />
+                                        </RadialGradientBrush>
+                                    </Border.Background>
+                                    <Label Text="&#xe711;" FontFamily="FluentUI" FontSize="24"
+                                           TextColor="#c4b5fd"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label x:Name="TabLabel0" FontSize="10" TextColor="#c4b5fd"
+                                       HorizontalOptions="Center" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                            <!-- All Items tab -->
+                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="3">
+                                <Border StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                        WidthRequest="44" HeightRequest="44"
+                                        BackgroundColor="Transparent" HorizontalOptions="Center">
+                                    <Label Text="&#xf13c;" FontFamily="FluentUI" FontSize="24"
+                                           TextColor="#8578a8"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label x:Name="TabLabel1" FontSize="10" TextColor="#8578a8"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            <!-- Inbox tab with badge -->
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="3">
+                                <Grid WidthRequest="44" HeightRequest="44" HorizontalOptions="Center">
+                                    <Label Text="&#xf509;" FontFamily="FluentUI" FontSize="24"
+                                           TextColor="#8578a8"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                            WidthRequest="16" HeightRequest="16"
+                                            BackgroundColor="#ef4444"
+                                            HorizontalOptions="End" VerticalOptions="Start"
+                                            Margin="0,4,4,0">
+                                        <Label Text="3" FontSize="8" FontAttributes="Bold" TextColor="White"
+                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                                <Label x:Name="TabLabel2" FontSize="10" TextColor="#8578a8"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            <!-- Profile tab -->
+                            <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="3">
+                                <Border StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                        WidthRequest="44" HeightRequest="44"
+                                        BackgroundColor="Transparent" HorizontalOptions="Center">
+                                    <Label Text="&#xf5c0;" FontFamily="FluentUI" FontSize="24"
+                                           TextColor="#8578a8"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label x:Name="TabLabel3" FontSize="10" TextColor="#8578a8"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Label x:Name="S5Tip" FontSize="13" TextColor="#6366f1" FontAttributes="None"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
+
+        </Grid>
+        <!-- end SlideContainer -->
+
+        <!-- ── Dot progress indicator ── -->
+        <HorizontalStackLayout x:Name="DotContainer"
+                               Grid.Row="1"
+                               HorizontalOptions="Center"
+                               Spacing="8"
+                               Margin="0,0,0,6">
+            <Border x:Name="Dot0" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="10" HeightRequest="10" BackgroundColor="#818cf8" />
+            <Border x:Name="Dot1" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="7" HeightRequest="7" BackgroundColor="#2d1f5e" />
+            <Border x:Name="Dot2" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="7" HeightRequest="7" BackgroundColor="#2d1f5e" />
+            <Border x:Name="Dot3" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="7" HeightRequest="7" BackgroundColor="#2d1f5e" />
+            <Border x:Name="Dot4" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="7" HeightRequest="7" BackgroundColor="#2d1f5e" />
+            <Border x:Name="Dot5" StrokeShape="RoundRectangle 5" StrokeThickness="0"
+                    WidthRequest="7" HeightRequest="7" BackgroundColor="#2d1f5e" />
+        </HorizontalStackLayout>
+
+        <!-- ── Navigation buttons ── -->
+        <Grid x:Name="NavGrid" Grid.Row="2"
+              ColumnDefinitions="*,*"
+              Padding="24,8,24,44" ColumnSpacing="12">
+
+            <Border x:Name="BackButton" Grid.Column="0"
+                    StrokeShape="RoundRectangle 18" StrokeThickness="1" Stroke="#2d1f5e"
+                    IsVisible="False" MinimumHeightRequest="52" BackgroundColor="#150e2b">
+                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Margin="0,14" Spacing="8">
+                    <Label Text="&#xf15b;" FontFamily="FluentUI" FontSize="18" TextColor="#818cf8" VerticalOptions="Center" />
+                    <Label x:Name="BackLabel" TextColor="#818cf8" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border x:Name="NextButton" Grid.Column="0" Grid.ColumnSpan="2"
+                    StrokeShape="RoundRectangle 18" StrokeThickness="0" MinimumHeightRequest="52">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#6366f1" Offset="0.0" />
+                        <GradientStop Color="#4f46e5" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow><Shadow Brush="#6366f1" Offset="0,4" Radius="18" Opacity="0.45" /></Border.Shadow>
+                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Margin="0,14" Spacing="8">
+                    <Label x:Name="NextArrow" Text="&#xf181;" FontFamily="FluentUI" FontSize="18" TextColor="White" VerticalOptions="Center" />
+                    <Label x:Name="NextLabel" TextColor="White" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnNextTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

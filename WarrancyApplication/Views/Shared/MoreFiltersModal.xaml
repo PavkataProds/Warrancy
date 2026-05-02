@@ -47,7 +47,7 @@
                            Aspect="AspectFit"
                            HorizontalOptions="Center"
                            VerticalOptions="Start"
-                           Margin="0,-14,0,0" />
+                           Margin="0,-20,0,0" />
 
                     <!-- Title -->
                     <VerticalStackLayout Grid.Column="0" Grid.ColumnSpan="2"
@@ -59,13 +59,11 @@
                                 <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
                             </Label.Shadow>
                         </Label>
-                        <Label x:Name="FilterSortSubLabel" Text="Mix and match to find what you need"
-                               FontSize="12" TextColor="#64748b" />
                     </VerticalStackLayout>
 
                     <!-- Clear All -->
                     <Border Grid.Column="2"
-                            StrokeShape="RoundRectangle 12"
+                            StrokeShape="RoundRectangle 100"
                             StrokeThickness="1" Stroke="#3d2a6b"
                             Padding="12,7"
                             BackgroundColor="#10ffffff"
@@ -84,7 +82,7 @@
 
                         <!-- ─────────── Sort By ─────────── -->
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="Sort By" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <Label x:Name="SheetSortByLabel" Text="Sort By" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
                             <VerticalStackLayout Spacing="8">
                                 <HorizontalStackLayout Spacing="8">
                                     <Border x:Name="SortNewestChip"
@@ -162,7 +160,7 @@
 
                         <!-- ─────────── Status ─────────── -->
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="Status" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <Label x:Name="SheetStatusSectionLabel" Text="Status" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
                             <VerticalStackLayout Spacing="8">
                                 <HorizontalStackLayout Spacing="8">
                                     <Border x:Name="StatusAllChip"
@@ -231,7 +229,7 @@
 
                         <!-- ─────────── Document Type ─────────── -->
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="Document Type" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <Label x:Name="SheetDocTypeSectionLabel" Text="Document Type" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
                             <VerticalStackLayout Spacing="8">
                                 <HorizontalStackLayout Spacing="8">
                                     <Border x:Name="TypeWarrantyChip"
@@ -309,7 +307,7 @@
 
                         <!-- ─────────── Date Range ─────────── -->
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="Expiry Date Range" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
+                            <Label x:Name="SheetDateRangeLabel" Text="Expiry Date Range" FontSize="13" FontAttributes="Bold" TextColor="#818cf8" />
                             <HorizontalStackLayout Spacing="8">
                                 <Border x:Name="DateWeekChip"
                                         StrokeShape="RoundRectangle 16"
@@ -358,7 +356,7 @@
                                   ColumnSpacing="12"
                                   Margin="0,4,0,0">
                                 <VerticalStackLayout Grid.Column="0" Spacing="4">
-                                    <Label Text="From" FontSize="11" TextColor="#94a3b8" />
+                                    <Label x:Name="SheetFromLabel" Text="From" FontSize="11" TextColor="#94a3b8" />
                                     <Border x:Name="FromBorder"
                                             StrokeShape="RoundRectangle 20"
                                             StrokeThickness="1" Stroke="#4f46e5"
@@ -371,7 +369,7 @@
                                     </Border>
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                    <Label Text="To" FontSize="11" TextColor="#94a3b8" />
+                                    <Label x:Name="SheetToLabel" Text="To" FontSize="11" TextColor="#94a3b8" />
                                     <Border x:Name="ToBorder"
                                             StrokeShape="RoundRectangle 20"
                                             StrokeThickness="1" Stroke="#4f46e5"
@@ -413,7 +411,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnApplyTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="Apply Filters"
+                    <Label x:Name="SheetApplyFiltersLabel" Text="Apply Filters"
                            FontSize="15" FontAttributes="Bold"
                            TextColor="#a5b4fc"
                            HorizontalOptions="Center" VerticalOptions="Center" />

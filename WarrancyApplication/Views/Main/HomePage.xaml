@@ -6,6 +6,8 @@
              NavigationPage.HasNavigationBar="False"
              BackgroundColor="#0a0e1a">
     
+    <Grid>
+
     <RefreshView IsRefreshing="{Binding IsRefreshing}"
                  Command="{Binding RefreshCommand}"
                  RefreshColor="{StaticResource Accent}">
@@ -149,9 +151,9 @@
                 </Border>
 
                 <!-- Quick Action Buttons with Gradient Color Scheme -->
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Grid x:Name="QuickActionsGrid" ColumnDefinitions="*,*,*" ColumnSpacing="12">
                     <!-- Add Document Button - Deep Violet Purple -->
-                    <Border Grid.Column="0"
+                    <Border x:Name="AddDocBorder" Grid.Column="0"
                             StrokeThickness="2"
                             Stroke="{StaticResource AddButtonStart}"
                             BackgroundColor="#25ffffff"
@@ -1820,4 +1822,81 @@
 
         </Grid>
     </RefreshView>
+
+    <!-- ══ Post-tutorial Add-button callout overlay ══
+         Shown after the first-time tutorial. IsVisible controlled from code-behind. -->
+    <Grid x:Name="AddCalloutOverlay" IsVisible="False"
+          InputTransparent="False">
+        <!-- Semi-transparent scrim -->
+        <BoxView BackgroundColor="#CC0a0e1a" />
+
+        <!-- Callout card — anchored toward the top-left Quick Actions area -->
+        <Border x:Name="AddCalloutCard"
+                StrokeShape="RoundRectangle 20"
+                StrokeThickness="1"
+                Stroke="#4d3880"
+                Padding="20,18"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                MaximumWidthRequest="320"
+                Opacity="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1e1b4b" Offset="0.0" />
+                    <GradientStop Color="#150e2b" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#6366f1" Offset="0,6" Radius="24" Opacity="0.4" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="12">
+                <!-- Icon -->
+                <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#312e81"
+                        WidthRequest="52" HeightRequest="52" HorizontalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#312e81" Offset="0.0" />
+                            <GradientStop Color="#1e1b4b" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Image Source="plus.png" WidthRequest="28" HeightRequest="28"
+                           Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <!-- Title -->
+                <Label x:Name="CalloutTitle"
+                       FontSize="18" FontAttributes="Bold" TextColor="#c4b5fd"
+                       HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                    <Label.Shadow>
+                        <Shadow Brush="#6366f1" Offset="0,0" Radius="10" Opacity="0.4" />
+                    </Label.Shadow>
+                </Label>
+                <!-- Body -->
+                <Label x:Name="CalloutBody"
+                       FontSize="14" TextColor="#cbd5e1"
+                       HorizontalTextAlignment="Center" LineBreakMode="WordWrap" LineHeight="1.4" />
+                <!-- Dismiss -->
+                <Border x:Name="CalloutDismissBtn"
+                        StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                        Padding="0,12" Margin="0,4,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#6366f1" Offset="0.0" />
+                            <GradientStop Color="#4f46e5" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#6366f1" Offset="0,4" Radius="14" Opacity="0.4" />
+                    </Border.Shadow>
+                    <Label x:Name="CalloutDismissLabel"
+                           FontSize="15" FontAttributes="Bold" TextColor="White"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCalloutDismissed" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+
+    </Grid>
 </ContentPage>

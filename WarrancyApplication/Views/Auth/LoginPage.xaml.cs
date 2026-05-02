@@ -515,12 +515,19 @@ public partial class LoginPage : ContentPage
                 // current one (default "en") and would skip persisting the value.
                 if (!Preferences.Get("language_chosen", false))
                 {
+#if ANDROID
+                    var langModal = new LanguagePickerModal();
+                    await Navigation.PushModalAsync(langModal, false);
+                    while (Navigation.ModalStack.Contains(langModal))
+                        await Task.Delay(50);
+                    var langCode = langModal.ChosenLanguageCode;
+#else
                     var langChoice = await DisplayActionSheet(
                         "Choose your language / Изберете език",
                         null, null,
                         "English", "Български");
-
                     var langCode = langChoice == "Български" ? "bg" : "en";
+#endif
                     Preferences.Set("app_language", langCode);
                     Preferences.Set("language_chosen", true);
                     Services.LocalizationService.Instance.SetLanguage(langCode);
@@ -549,6 +556,14 @@ public partial class LoginPage : ContentPage
                 // See SHELL_BUG_NET9_IOS.md for details.
                 Application.Current!.MainPage = new MainTabbedPage();
 #endif
+                // Show onboarding tutorial on first sign-in
+                // TODO: remove true before release — only for testing
+                if (true || !Preferences.Get("tutorial_shown", false))
+                {
+                    await Task.Delay(400); // let the main page finish rendering
+                    await Application.Current!.MainPage.Navigation.PushModalAsync(
+                        new Views.Shared.TutorialPage(), animated: true);
+                }
             }
             else
             {
@@ -727,10 +742,16 @@ public partial class LoginPage : ContentPage
         }
     }
 
-    /// <summary>Shows a native iOS (or MAUI fallback) ToS + Privacy acceptance dialog.</summary>
+    /// <summary>Shows a ToS + Privacy acceptance dialog.</summary>
     private async Task<bool> ShowTosAcceptanceAsync()
     {
-#if IOS || MACCATALYST
+#if ANDROID
+        var tosModal = new TosAcceptanceModal();
+        await Navigation.PushModalAsync(tosModal, false);
+        while (Navigation.ModalStack.Contains(tosModal))
+            await Task.Delay(50);
+        return tosModal.WasAccepted;
+#elif IOS || MACCATALYST
         var tcs = new TaskCompletionSource<bool>();
         await MainThread.InvokeOnMainThreadAsync(() =>
         {

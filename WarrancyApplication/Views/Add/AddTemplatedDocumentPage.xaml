@@ -269,13 +269,13 @@
                         </Border.Background>
                         <Border.Stroke>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#4f46e5" Offset="0.0" />
-                                <GradientStop Color="#7c3aed" Offset="0.5" />
-                                <GradientStop Color="#4f46e5" Offset="1.0" />
+                                <GradientStop Color="#a0863c" Offset="0.0" />
+                                <GradientStop Color="#d4b85c" Offset="0.5" />
+                                <GradientStop Color="#a0863c" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Stroke>
                         <Border.Shadow>
-                            <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                            <Shadow Brush="#c9a84c" Offset="0,4" Radius="14" Opacity="0.2" />
                         </Border.Shadow>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSaveClicked" />
@@ -284,7 +284,7 @@
                                Text="Save Document"
                                FontSize="16"
                                FontAttributes="Bold"
-                               TextColor="#a5b4fc"
+                               TextColor="#d4b85c"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
                     </Border>

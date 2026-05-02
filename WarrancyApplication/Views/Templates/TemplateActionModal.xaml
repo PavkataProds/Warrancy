@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Templates.TemplateActionModal"
+             BackgroundColor="Transparent">
+
+    <Grid BackgroundColor="#DD000000">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+        </Grid.GestureRecognizers>
+
+        <!-- Centered card -->
+        <Border x:Name="DialogBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                WidthRequest="300"
+                StrokeShape="RoundRectangle 22"
+                StrokeThickness="1"
+                Stroke="#3d2070"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1a1040" Offset="0.0" />
+                    <GradientStop Color="#110b2d" Offset="0.5" />
+                    <GradientStop Color="#0c0820" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,8" Radius="32" Opacity="0.6" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="0">
+
+                <!-- Header: template name with subtle gold tint -->
+                <VerticalStackLayout Spacing="2" Padding="22,18,22,0">
+                    <Label x:Name="TemplateTitleLabel"
+                           Text=""
+                           FontSize="16" FontAttributes="Bold"
+                           TextColor="#d4b85c"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="2">
+                        <Label.Shadow>
+                            <Shadow Brush="#c9a84c" Offset="0,0" Radius="8" Opacity="0.3" />
+                        </Label.Shadow>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- Gold gradient divider -->
+                <Grid HeightRequest="1.5" Margin="18,10,18,0">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="Transparent" Offset="0.0" />
+                            <GradientStop Color="#7a5c1e" Offset="0.15" />
+                            <GradientStop Color="#c9a84c" Offset="0.5" />
+                            <GradientStop Color="#7a5c1e" Offset="0.85" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                </Grid>
+
+                <!-- Action buttons -->
+                <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
+
+                    <!-- Edit Template -->
+                    <Border x:Name="EditButton"
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1"
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnEditTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="EditLabel"
+                               FontSize="14" FontAttributes="Bold"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                    <!-- Duplicate -->
+                    <Border x:Name="DuplicateButton"
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1"
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDuplicateTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="DuplicateLabel"
+                               FontSize="14" FontAttributes="Bold"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                    <!-- Create Document -->
+                    <Border x:Name="CreateDocButton"
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1"
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCreateDocTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="CreateDocLabel"
+                               FontSize="14" FontAttributes="Bold"
+                               TextColor="#e0e7ff"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                    <!-- Delete (same pill style, lavender text to distinguish) -->
+                    <Border x:Name="DeleteButton"
+                            StrokeShape="RoundRectangle 100"
+                            StrokeThickness="1"
+                            Stroke="#25ffffff"
+                            Padding="0,12"
+                            BackgroundColor="#10ffffff">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDeleteTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="DeleteLabel"
+                               FontSize="14" FontAttributes="Bold"
+                               TextColor="#c4b5fd"
+                               HorizontalOptions="Center" />
+                    </Border>
+
+                </VerticalStackLayout>
+
+                <!-- Cancel button -->
+                <Border x:Name="CancelButton"
+                        StrokeShape="RoundRectangle 100"
+                        StrokeThickness="1.5"
+                        Margin="16,12,16,18"
+                        HeightRequest="44">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                            <GradientStop Color="#1e1a3a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#a0863c" Offset="0.0" />
+                            <GradientStop Color="#d4b85c" Offset="0.5" />
+                            <GradientStop Color="#a0863c" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="14" Opacity="0.2" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCancelTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="CancelLabel"
+                           FontSize="15" FontAttributes="Bold"
+                           TextColor="#a5b4fc"
+                           HorizontalOptions="Fill"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           LineBreakMode="NoWrap" />
+                </Border>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WarrancyApplication.Views.Templates.TemplateAlertModal"
+             BackgroundColor="Transparent">
+
+    <Grid BackgroundColor="#DD000000">
+
+        <!-- Centered card -->
+        <Border x:Name="DialogBorder"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                WidthRequest="300"
+                StrokeShape="RoundRectangle 22"
+                StrokeThickness="1"
+                Stroke="#3d2070"
+                Padding="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1a1040" Offset="0.0" />
+                    <GradientStop Color="#110b2d" Offset="0.5" />
+                    <GradientStop Color="#0c0820" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,8" Radius="32" Opacity="0.6" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="0">
+
+                <!-- Title -->
+                <Label x:Name="TitleLabel"
+                       FontSize="17" FontAttributes="Bold"
+                       TextColor="#d4b85c"
+                       HorizontalTextAlignment="Center"
+                       Margin="22,18,22,0">
+                    <Label.Shadow>
+                        <Shadow Brush="#c9a84c" Offset="0,0" Radius="8" Opacity="0.3" />
+                    </Label.Shadow>
+                </Label>
+
+                <!-- Gold gradient divider -->
+                <Grid HeightRequest="1.5" Margin="18,10,18,0">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="Transparent" Offset="0.0" />
+                            <GradientStop Color="#7a5c1e" Offset="0.15" />
+                            <GradientStop Color="#c9a84c" Offset="0.5" />
+                            <GradientStop Color="#7a5c1e" Offset="0.85" />
+                            <GradientStop Color="Transparent" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                </Grid>
+
+                <!-- Message -->
+                <Label x:Name="MessageLabel"
+                       FontSize="14"
+                       TextColor="#a0a0c0"
+                       HorizontalTextAlignment="Center"
+                       LineBreakMode="WordWrap"
+                       Margin="22,12,22,0" />
+
+                <!-- OK button (gold outline) -->
+                <Border x:Name="OkButton"
+                        StrokeShape="RoundRectangle 100"
+                        StrokeThickness="1.5"
+                        Margin="16,14,16,18"
+                        HeightRequest="44">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1e1b4b" Offset="0.0" />
+                            <GradientStop Color="#1e1a3a" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#a0863c" Offset="0.0" />
+                            <GradientStop Color="#d4b85c" Offset="0.5" />
+                            <GradientStop Color="#a0863c" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.Shadow>
+                        <Shadow Brush="#c9a84c" Offset="0,4" Radius="14" Opacity="0.2" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnOkTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="OkLabel"
+                           FontSize="15" FontAttributes="Bold"
+                           TextColor="#d4b85c"
+                           HorizontalOptions="Fill"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           LineBreakMode="NoWrap" />
+                </Border>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

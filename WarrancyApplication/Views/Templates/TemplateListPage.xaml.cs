@@ -203,16 +203,29 @@ public partial class TemplateListPage : ContentPage
         {
             Debug.WriteLine($"[TemplateListPage] Menu tapped for template: {template.Name}");
 
+#if ANDROID
+            var modal = new TemplateActionModal(template.Name);
+            await Navigation.PushModalAsync(modal, false);
+            while (Navigation.ModalStack.Contains(modal))
+                await Task.Delay(50);
+            var selectedAction = modal.SelectedAction;
+#else
             var action = await this.ShowStyledActionSheetAsync(template.Name, _loc["Template_Cancel"],
                 _loc["Template_EditTemplate"], _loc["Template_Duplicate"],
                 _loc["Template_CreateDocument"], _loc["Template_Delete"]);
+            var selectedAction = action == _loc["Template_EditTemplate"]   ? TemplateActionModal.TemplateAction.Edit
+                               : action == _loc["Template_Duplicate"]      ? TemplateActionModal.TemplateAction.Duplicate
+                               : action == _loc["Template_CreateDocument"] ? TemplateActionModal.TemplateAction.CreateDocument
+                               : action == _loc["Template_Delete"]         ? TemplateActionModal.TemplateAction.Delete
+                               : TemplateActionModal.TemplateAction.None;
+#endif
 
-            if (action == _loc["Template_EditTemplate"])
+            if (selectedAction == TemplateActionModal.TemplateAction.Edit)
             {
                 try { await Navigation.PushAsync(new TemplateBuilderPage(template.Id)); }
                 catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
-            else if (action == _loc["Template_Duplicate"])
+            else if (selectedAction == TemplateActionModal.TemplateAction.Duplicate)
             {
                 try
                 {
@@ -222,7 +235,7 @@ public partial class TemplateListPage : ContentPage
                 }
                 catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
-            else if (action == _loc["Template_CreateDocument"])
+            else if (selectedAction == TemplateActionModal.TemplateAction.CreateDocument)
             {
                 try
                 {
@@ -234,7 +247,7 @@ public partial class TemplateListPage : ContentPage
                 }
                 catch (Exception ex) { await this.ShowStyledAlertAsync(_loc["Alert_Error"], ex.Message, _loc["Alert_OK"]); }
             }
-            else if (action == _loc["Template_Delete"])
+            else if (selectedAction == TemplateActionModal.TemplateAction.Delete)
             {
                 try
                 {
@@ -259,7 +272,14 @@ public partial class TemplateListPage : ContentPage
             if (duplicated != null)
             {
                 Debug.WriteLine($"[TemplateListPage] Template duplicated successfully: {duplicated.Name}");
+#if ANDROID
+                var alertModal = new TemplateAlertModal(_loc["Alert_Success"], _loc.Get("Template_DuplicateSuccess", template.Name), _loc["Alert_OK"]);
+                await Navigation.PushModalAsync(alertModal, false);
+                while (Navigation.ModalStack.Contains(alertModal))
+                    await Task.Delay(50);
+#else
                 await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc.Get("Template_DuplicateSuccess", template.Name), _loc["Alert_OK"]);
+#endif
                 await LoadTemplatesAsync();
             }
         }
@@ -276,14 +296,25 @@ public partial class TemplateListPage : ContentPage
 
     private async Task DeleteTemplateAsync(DocumentTemplate template, Guid userId)
     {
+#if ANDROID
+        var modal = new TemplateConfirmModal(
+            _loc["Template_DeleteTitle"],
+            _loc.Get("Template_DeleteConfirmMsg", template.Name),
+            _loc["Alert_Delete"],
+            _loc["Alert_Cancel"]);
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+        if (!modal.WasConfirmed) return;
+#else
         var confirm = await this.ShowStyledConfirmAsync(
             _loc["Template_DeleteTitle"],
             _loc.Get("Template_DeleteConfirmMsg", template.Name),
             _loc["Alert_Delete"],
             _loc["Alert_Cancel"],
             isDangerous: true);
-
         if (!confirm) return;
+#endif
 
         try
         {
@@ -295,7 +326,14 @@ public partial class TemplateListPage : ContentPage
             if (success)
             {
                 Debug.WriteLine($"[TemplateListPage] Template deleted successfully");
+#if ANDROID
+                var alertModal = new TemplateAlertModal(_loc["Alert_Success"], _loc["Template_DeletedSuccess"], _loc["Alert_OK"]);
+                await Navigation.PushModalAsync(alertModal, false);
+                while (Navigation.ModalStack.Contains(alertModal))
+                    await Task.Delay(50);
+#else
                 await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc["Template_DeletedSuccess"], _loc["Alert_OK"]);
+#endif
                 await LoadTemplatesAsync();
             }
         }

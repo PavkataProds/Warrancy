@@ -134,6 +134,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         SubOverlayUpgradeLabel.Text = _loc["Profile_UpgradeToPremium"];
         SubOverlayRemoveLabel.Text = _loc["Sub_RemoveSub"];
         SubOverlayCancelLabel.Text = _loc["Alert_Cancel"];
+
+        // Sign-out overlay labels
+        SignOutDialogTitle.Text          = _loc["Profile_SignOut"];
+        SignOutDialogMessage.Text        = _loc["Profile_SignOutConfirm"];
+        SignOutDialogConfirmLabel.Text   = _loc["Profile_SignOut"];
+        SignOutDialogCancelLabel.Text    = _loc["Alert_Cancel"];
     }
 
     protected override async void OnAppearing()
@@ -245,19 +251,31 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 return;
             }
             
+#if ANDROID
+            var sheet = new Views.Settings.EditProfileSheet();
+            await Navigation.PushModalAsync(sheet, animated: false);
+            while (Navigation.ModalStack.Contains(sheet))
+                await Task.Delay(50);
+            var selectedAction = sheet.SelectedAction;
+#else
             var action = await DisplayActionSheet(_loc["EditProfile_Title"], _loc["EditProfile_Cancel"], null, _loc["EditProfile_ChangeName"], _loc["EditProfile_ChangePhoto"], _loc["EditProfile_DeleteAccount"]);
+            var selectedAction = action == _loc["EditProfile_ChangeName"]    ? Views.Settings.EditProfileSheet.ProfileAction.ChangeDisplayName
+                               : action == _loc["EditProfile_ChangePhoto"]   ? Views.Settings.EditProfileSheet.ProfileAction.ChangeProfilePhoto
+                               : action == _loc["EditProfile_DeleteAccount"] ? Views.Settings.EditProfileSheet.ProfileAction.DeleteAccount
+                               : Views.Settings.EditProfileSheet.ProfileAction.None;
+#endif
 
-            switch (action)
+            switch (selectedAction)
             {
-                case string s when s == _loc["EditProfile_ChangeName"]:
+                case Views.Settings.EditProfileSheet.ProfileAction.ChangeDisplayName:
                     await EditDisplayName();
                     break;
 
-                case string s when s == _loc["EditProfile_ChangePhoto"]:
+                case Views.Settings.EditProfileSheet.ProfileAction.ChangeProfilePhoto:
                     await OpenAvatarPicker();
                     break;
 
-                case string s when s == _loc["EditProfile_DeleteAccount"]:
+                case Views.Settings.EditProfileSheet.ProfileAction.DeleteAccount:
                     await DeleteAccountWithConfirmation();
                     break;
             }
