@@ -2,13 +2,12 @@ using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Identity.Client;
 
 namespace WarrancyApplication.Services;
 
 public class AuthenticationService
 {
-    private const string AuthTokenKey = "auth_token";         // Entra token (kept for initial login exchange)
+    private const string AuthTokenKey = "auth_token";
     private const string UserIdKey = "user_id";
     private const string UserNameKey = "user_name";
     private const string UserEmailKey = "user_email";
@@ -239,16 +238,6 @@ public class AuthenticationService
             // Clear SecureStorage
             await ClearAuthenticationAsync();
 
-            // Clear MSAL token cache (allows account switching)
-            var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
-            Debug.WriteLine($"[AuthService] Found {accounts.Count()} MSAL accounts to remove");
-
-            foreach (var account in accounts)
-            {
-                await EntraConfig.PublicClientApp.RemoveAsync(account);
-                Debug.WriteLine($"[AuthService] Removed MSAL account: {account.Username}");
-            }
-
             Debug.WriteLine("[AuthService] Complete sign out successful");
         }
         catch (Exception ex)
@@ -260,78 +249,18 @@ public class AuthenticationService
 
     /// <summary>
     /// Gets the authentication token for API calls.
-    /// Returns the backend-issued JWT if available, otherwise falls back to the Entra token.
+    /// Returns the backend-issued JWT.
     /// </summary>
     public async Task<string?> GetAuthTokenAsync()
     {
         try
         {
-            // Prefer backend token (long-lived)
-            var backendToken = await SecureStorage.GetAsync(BackendAccessTokenKey);
-            if (!string.IsNullOrEmpty(backendToken))
-                return backendToken;
-
-            // Fall back to Entra token (used briefly during login before exchange)
-            return await SecureStorage.GetAsync(AuthTokenKey);
+            return await SecureStorage.GetAsync(BackendAccessTokenKey);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[AuthService] Error getting auth token: {ex.Message}");
             return null;
-        }
-    }
-
-    /// <summary>
-    /// Exchanges the current Entra access token for backend-issued long-lived tokens.
-    /// Called once after successful MSAL interactive login.
-    /// </summary>
-    public async Task<bool> ExchangeEntraTokenForBackendTokensAsync()
-    {
-        try
-        {
-            var entraToken = await SecureStorage.GetAsync(AuthTokenKey);
-            if (string.IsNullOrEmpty(entraToken))
-            {
-                Debug.WriteLine("[AuthService] No Entra token available for exchange");
-                return false;
-            }
-
-            using var http = CreateAuthHttpClient();
-            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", entraToken);
-
-            var deviceInfo = $"{DeviceInfo.Platform} {DeviceInfo.Model} ({DeviceInfo.Name})";
-            var payload = JsonSerializer.Serialize(new { deviceInfo });
-            var content = new StringContent(payload, Encoding.UTF8, "application/json");
-
-            var response = await http.PostAsync("/api/auth/exchange", content);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                Debug.WriteLine($"[AuthService] Token exchange failed: {response.StatusCode}");
-                return false;
-            }
-
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-
-            var accessToken = root.GetProperty("accessToken").GetString()!;
-            var refreshToken = root.GetProperty("refreshToken").GetString()!;
-            var expiresAt = root.GetProperty("expiresAt").GetDateTime();
-
-            await SecureStorage.SetAsync(BackendAccessTokenKey, accessToken);
-            await SecureStorage.SetAsync(BackendRefreshTokenKey, refreshToken);
-            await SecureStorage.SetAsync(BackendTokenExpiresAtKey, expiresAt.ToString("O"));
-
-            LastTokenSaveTimeUtc = DateTime.UtcNow;
-
-            Debug.WriteLine($"[AuthService] Backend token exchange successful, expires {expiresAt:u}");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[AuthService] Token exchange error: {ex.Message}");
-            return false;
         }
     }
 
@@ -405,6 +334,78 @@ public class AuthenticationService
         {
             Debug.WriteLine($"[AuthService] Apple token exchange error: {ex.Message}\n{ex}");
             return new AppleExchangeResult(false, Guid.Empty, "", "", ex.Message);
+        }
+    }
+
+    // ── Google Sign In ────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Result returned by <see cref="ExchangeGoogleTokenAsync"/>.
+    /// </summary>
+    public record GoogleExchangeResult(bool Success, Guid UserId, string Email, string Name, string? Error = null);
+
+    /// <summary>
+    /// Exchanges a native Google ID token for backend-issued long-lived tokens.
+    /// Called once after <see cref="GoogleSignInService"/> delivers a credential.
+    /// Stores all auth data (backend tokens + user info) in SecureStorage.
+    /// </summary>
+    public async Task<GoogleExchangeResult> ExchangeGoogleTokenAsync(
+        string idToken,
+        string? email,
+        string? name,
+        string deviceInfo)
+    {
+        try
+        {
+            using var http = CreateAuthHttpClient();
+
+            var payload = JsonSerializer.Serialize(new
+            {
+                idToken,
+                email,
+                name,
+                deviceInfo
+            });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+
+            var response = await http.PostAsync("/api/auth/exchange-google", content);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                Debug.WriteLine($"[AuthService] Google token exchange failed: {response.StatusCode} — {errorBody}");
+                return new GoogleExchangeResult(false, Guid.Empty, "", "", $"{(int)response.StatusCode} {response.StatusCode}: {errorBody}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            var accessToken  = root.GetProperty("accessToken").GetString()!;
+            var refreshToken = root.GetProperty("refreshToken").GetString()!;
+            var expiresAt    = root.GetProperty("expiresAt").GetDateTime();
+            var userId       = Guid.Parse(root.GetProperty("userId").GetString()!);
+            var resolvedEmail = root.GetProperty("email").GetString() ?? email ?? "";
+            var resolvedName  = root.GetProperty("name").GetString()  ?? name  ?? "User";
+
+            await SecureStorage.SetAsync(BackendAccessTokenKey,    accessToken);
+            await SecureStorage.SetAsync(BackendRefreshTokenKey,   refreshToken);
+            await SecureStorage.SetAsync(BackendTokenExpiresAtKey, expiresAt.ToString("O"));
+            await SecureStorage.SetAsync(UserIdKey,                userId.ToString());
+            await SecureStorage.SetAsync(UserEmailKey,             resolvedEmail);
+            await SecureStorage.SetAsync(UserNameKey,              resolvedName);
+            await SecureStorage.SetAsync(AuthProviderKey,          "Google");
+            await SecureStorage.SetAsync(IsAuthenticatedKey,       "true");
+
+            LastTokenSaveTimeUtc = DateTime.UtcNow;
+
+            Debug.WriteLine($"[AuthService] Google token exchange successful: {resolvedName} ({resolvedEmail}), userId={userId}");
+            return new GoogleExchangeResult(true, userId, resolvedEmail, resolvedName);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Google token exchange error: {ex.Message}\n{ex}");
+            return new GoogleExchangeResult(false, Guid.Empty, "", "", ex.Message);
         }
     }
 
@@ -594,90 +595,8 @@ public class AuthenticationService
             return false;
         }
 
-        // ── Fallback: MSAL silent auth (for users who haven't migrated yet) ──
-        Debug.WriteLine("[AuthService] No backend tokens — trying MSAL silent refresh...");
-        return await RefreshViaMsalAsync(forceServerRefresh);
-    }
-
-    /// <summary>
-    /// Legacy MSAL-based silent token refresh. Used only as a migration fallback
-    /// for users who were already logged in before the backend token system.
-    /// After a successful MSAL refresh, we attempt to exchange for backend tokens.
-    /// </summary>
-    private async Task<bool> RefreshViaMsalAsync(bool forceServerRefresh)
-    {
-        try
-        {
-            var publicClientApp = EntraConfig.PublicClientApp;
-            var accounts = await publicClientApp.GetAccountsAsync();
-            var account = accounts.FirstOrDefault();
-
-            if (account == null)
-            {
-                Debug.WriteLine("[AuthService] No MSAL account available for silent refresh");
-                return false;
-            }
-
-            Debug.WriteLine($"[AuthService] Attempting silent token refresh (account: {account.Username})...");
-
-            // Force a server round-trip (using the refresh token) when:
-            //  - The caller explicitly requests it (e.g. app resume keep-alive), OR
-            //  - The cached access token is likely expired (> 50 min old).
-            // This ensures the server-side CIAM session stays alive and issues a
-            // new refresh token, resetting its sliding-window inactivity timer.
-            var tokenAge = DateTime.UtcNow - LastTokenSaveTimeUtc;
-            bool forceRefresh = forceServerRefresh || tokenAge.TotalMinutes > 50;
-
-            var result = await publicClientApp
-                .AcquireTokenSilent(EntraConfig.Scopes, account)
-                .WithForceRefresh(forceRefresh)
-                .ExecuteAsync();
-
-            if (result == null || string.IsNullOrEmpty(result.AccessToken))
-            {
-                Debug.WriteLine("[AuthService] Silent token refresh returned no access token");
-                return false;
-            }
-
-            Debug.WriteLine($"[AuthService] Token refreshed — expires: {result.ExpiresOn:u}, " +
-                            $"forceRefresh={forceRefresh}, scopes=[{string.Join(", ", result.Scopes)}]");
-
-            var userId = await GetUserIdAsync();
-            var userName = await GetUserNameAsync();
-            var userEmail = await GetUserEmailAsync();
-            var provider = await GetAuthProviderAsync();
-
-            if (!userId.HasValue || string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(userEmail) || string.IsNullOrEmpty(provider))
-            {
-                Debug.WriteLine("[AuthService] Missing local auth profile data; cannot persist refreshed token safely");
-                return false;
-            }
-
-            await SaveAuthenticationAsync(result.AccessToken, userId.Value, userName, userEmail, provider);
-            Debug.WriteLine("[AuthService] MSAL silent refresh successful; attempting backend token exchange...");
-
-            // Automatically migrate to backend tokens
-            await ExchangeEntraTokenForBackendTokensAsync();
-
-            return true;
-        }
-        catch (MsalUiRequiredException ex)
-        {
-            Debug.WriteLine($"[AuthService] Silent token refresh requires UI: {ex.ErrorCode} - {ex.Message}");
-            Debug.WriteLine($"[AuthService] Classification: {ex.Classification}, StatusCode: {ex.StatusCode}");
-            if (ex.Message.Contains("AADSTS700084", StringComparison.OrdinalIgnoreCase))
-                Debug.WriteLine("[AuthService] >>> REFRESH TOKEN EXPIRED — CIAM token lifetime policy is too short (default 24h)");
-            else if (ex.Message.Contains("AADSTS50133", StringComparison.OrdinalIgnoreCase))
-                Debug.WriteLine("[AuthService] >>> SESSION EXPIRED — Conditional Access sign-in frequency may not be applied");
-            else if (ex.Message.Contains("AADSTS50076", StringComparison.OrdinalIgnoreCase) ||
-                     ex.Message.Contains("AADSTS50079", StringComparison.OrdinalIgnoreCase))
-                Debug.WriteLine("[AuthService] >>> MFA/CLAIMS CHALLENGE required");
-            return false;
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[AuthService] Error refreshing token silently: {ex.GetType().Name} - {ex.Message}");
-            return false;
-        }
+        // No backend tokens — re-login required.
+        Debug.WriteLine("[AuthService] No backend tokens — re-login required");
+        return false;
     }
 }

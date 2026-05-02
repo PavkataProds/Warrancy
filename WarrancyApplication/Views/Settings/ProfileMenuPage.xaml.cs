@@ -443,13 +443,6 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 await _userApiClient.DeleteUserAsync(userId.Value);
             }
 
-            // Clear MSAL cache
-            var accounts = await EntraConfig.PublicClientApp.GetAccountsAsync();
-            foreach (var account in accounts)
-            {
-                await EntraConfig.PublicClientApp.RemoveAsync(account);
-            }
-
             // Clear local auth
             await _authService.ClearAuthenticationAsync();
 

@@ -1,20 +1,19 @@
 using Android.App;
 using Android.Content;
-using Microsoft.Identity.Client;
+using Android.Content.PM;
 
 namespace WarrancyApplication.Platforms.Android;
 
 /// <summary>
-/// Activity to handle MSAL authentication callbacks on Android
-/// This is required for the browser-based authentication flow
+/// Activity that handles the OAuth2 redirect callback from the system browser.
+/// MAUI's WebAuthenticator uses this to receive the authorization code from Google.
 /// </summary>
-[Activity(Exported = true)]
-[IntentFilter(new[] { Intent.ActionView },
-    Categories = new[] { Intent.CategoryBrowsable, Intent.CategoryDefault },
-    DataHost = "auth",
-    DataScheme = "msal5c02cf35-c085-4edb-97f7-4983ab33d55d")]
-public class MsalActivity : BrowserTabActivity
+[Activity(NoHistory = true, LaunchMode = LaunchMode.SingleTop, Exported = true)]
+[IntentFilter(
+    new[] { Intent.ActionView },
+    Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
+    DataScheme = "com.warrancy.mobile",
+    DataPath   = "/oauth2callback")]
+public class WebAuthenticatorCallbackActivity : Microsoft.Maui.Authentication.WebAuthenticatorCallbackActivity
 {
-    // This activity is automatically used by MSAL to handle authentication callbacks
-    // No additional code is needed - MSAL will handle everything
 }

@@ -260,6 +260,115 @@ namespace WarrancyBackend.Controllers
             }
         }
 
+        // ── Google Sign-In exchange ───────────────────────────────────────
+
+        /// <summary>
+        /// Validates a Google ID token and issues backend access + refresh tokens.
+        /// Mirrors the Apple exchange flow.
+        /// </summary>
+        [HttpPost("exchange-google")]
+        public async Task<IActionResult> ExchangeGoogle([FromBody] GoogleExchangeRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.IdToken))
+                return BadRequest(new { error = "id_token is required" });
+
+            var (valid, googleSub, tokenEmail) = await ValidateGoogleTokenAsync(request.IdToken);
+            if (!valid || string.IsNullOrEmpty(googleSub))
+            {
+                _logger.LogWarning("[Auth] Google exchange: invalid id_token");
+                return Unauthorized(new { error = "Invalid Google id_token" });
+            }
+
+            var userId = DeterministicGuid(googleSub);
+            var email  = tokenEmail ?? request.Email ?? $"{googleSub}@google.com";
+            var name   = string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim();
+
+            // Upsert: look up by Google-derived GUID, then by email (account linking), then create
+            var existingUser = await _userRepository.GetByIdAsync(userId);
+
+            if (existingUser == null && !string.IsNullOrEmpty(email))
+                existingUser = await _userRepository.GetByEmailAsync(email);
+
+            if (existingUser == null)
+            {
+                var newUser = new UserModel
+                {
+                    Id                 = userId,
+                    Email              = email,
+                    Name               = name ?? "Google User",
+                    ExternalProvider   = "Google",
+                    ExternalProviderId = googleSub,
+                    CreatedAt          = DateTime.UtcNow,
+                    UpdatedAt          = DateTime.UtcNow,
+                };
+                await _userRepository.AddAsync(newUser);
+                _logger.LogInformation("[Auth] Google exchange: created user {UserId} ({Email})", userId, email);
+                userId = newUser.Id;
+            }
+            else
+            {
+                userId = existingUser.Id;
+                email  = existingUser.Email;
+                name   = existingUser.Name;
+                _logger.LogInformation("[Auth] Google exchange: linked to existing user {UserId} ({Email})", userId, email);
+            }
+
+            var pair = await _tokenService.IssueTokenPairAsync(userId, request.DeviceInfo);
+
+            return Ok(new GoogleExchangeResponse
+            {
+                AccessToken  = pair.AccessToken,
+                RefreshToken = pair.RefreshToken,
+                ExpiresAt    = pair.AccessTokenExpiresAt,
+                UserId       = userId.ToString(),
+                Email        = email,
+                Name         = name ?? "Google User",
+            });
+        }
+
+        private async Task<(bool Valid, string? Sub, string? Email)> ValidateGoogleTokenAsync(string idToken)
+        {
+            try
+            {
+                using var http = new HttpClient();
+                var response = await http.GetAsync(
+                    $"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(idToken)}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("[Auth] Google tokeninfo returned {Status}", response.StatusCode);
+                    return (false, null, null);
+                }
+
+                var json = await response.Content.ReadAsStringAsync();
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                // Verify the token was issued for our app's client IDs
+                var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
+                var validAudiences = new[]
+                {
+                    "322986091117-h4oheaclsjcc875g9gtnmfutt2rutj0l.apps.googleusercontent.com", // Desktop/iOS
+                    "322986091117-53hlp9ii7ncvmlcdpfu32lkfmkbfn63n.apps.googleusercontent.com", // Android
+                };
+                if (aud == null || !validAudiences.Contains(aud))
+                {
+                    _logger.LogWarning("[Auth] Google tokeninfo audience mismatch: {Aud}", aud);
+                    return (false, null, null);
+                }
+
+                var sub   = root.TryGetProperty("sub",   out var subProp)   ? subProp.GetString()   : null;
+                var email = root.TryGetProperty("email", out var emailProp)  ? emailProp.GetString() : null;
+
+                return (!string.IsNullOrEmpty(sub), sub, email);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("[Auth] Google token validation failed: {Message}", ex.Message);
+                return (false, null, null);
+            }
+        }
+
         // ── DTOs ─────────────────────────────────────────────────────────
 
         public class ExchangeRequest
@@ -270,25 +379,40 @@ namespace WarrancyBackend.Controllers
         public class RefreshRequest
         {
             public string RefreshToken { get; set; } = "";
-            public string? DeviceInfo { get; set; }
+            public string? DeviceInfo  { get; set; }
         }
 
         public class ExchangeResponse
         {
-            public string AccessToken { get; set; } = "";
-            public string RefreshToken { get; set; } = "";
-            public DateTime ExpiresAt { get; set; }
+            public string   AccessToken  { get; set; } = "";
+            public string   RefreshToken { get; set; } = "";
+            public DateTime ExpiresAt    { get; set; }
         }
 
         public class AppleExchangeRequest
         {
             public string  IdentityToken { get; set; } = "";
+            public string? Email         { get; set; }
+            public string? Name          { get; set; }
+            public string? DeviceInfo    { get; set; }
+        }
+
+        public class AppleExchangeResponse : ExchangeResponse
+        {
+            public string UserId { get; set; } = "";
+            public string Email  { get; set; } = "";
+            public string Name   { get; set; } = "";
+        }
+
+        public class GoogleExchangeRequest
+        {
+            public string  IdToken    { get; set; } = "";
             public string? Email      { get; set; }
             public string? Name       { get; set; }
             public string? DeviceInfo { get; set; }
         }
 
-        public class AppleExchangeResponse : ExchangeResponse
+        public class GoogleExchangeResponse : ExchangeResponse
         {
             public string UserId { get; set; } = "";
             public string Email  { get; set; } = "";

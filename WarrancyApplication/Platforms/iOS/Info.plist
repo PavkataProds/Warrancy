@@ -34,23 +34,17 @@
 	<string>This app needs access to the camera to take photos of your warranty items.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to your photo library to select images for your warranty items.</string>
-	<!-- MSAL Redirect URI Scheme -->
+	<!-- OAuth2 Redirect URI Scheme for WebAuthenticator (Google Sign-In) -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>Warrancy MSAL OAuth</string>
+			<string>Warrancy OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>msal5c02cf35-c085-4edb-97f7-4983ab33d55d</string>
+				<string>com.warrancy.mobile</string>
 			</array>
 		</dict>
-	</array>
-	<!-- Allow MSAL to use SFSafariViewController or ASWebAuthenticationSession -->
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>msauthv2</string>
-		<string>msauthv3</string>
 	</array>
 	<!-- Enable background remote notification processing -->
 	<key>UIBackgroundModes</key>

@@ -6,7 +6,6 @@ using Android.OS;
 using AndroidX.Core.App;
 using AndroidX.Core.Content;
 using Firebase.Messaging;
-using Microsoft.Identity.Client;
 using WarrancyApplication.Services;
 using Debug = System.Diagnostics.Debug;
 
@@ -26,9 +25,6 @@ namespace WarrancyApplication
             Window?.SetBackgroundDrawable(
                 new Android.Graphics.Drawables.ColorDrawable(
                     Android.Graphics.Color.ParseColor("#0a0e1a")));
-
-            // Set parent window for MSAL authentication
-            EntraConfig.ParentWindow = this;
 
             // Android 13+ (API 33) requires runtime permission for POST_NOTIFICATIONS
             RequestNotificationPermission();
@@ -102,14 +98,7 @@ namespace WarrancyApplication
             }
         }
 
-        protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
-        {
-            base.OnActivityResult(requestCode, resultCode, data);
-
-            // Pass the activity result to MSAL
-            AuthenticationContinuationHelper.SetAuthenticationContinuationEventArgs(requestCode, resultCode, data);
         }
-    }
 
     /// <summary>
     /// Listener that receives the FCM token from FirebaseMessaging.Instance.GetToken().

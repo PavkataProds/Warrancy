@@ -83,7 +83,10 @@ namespace WarrancyApplication
 #endif
 
             // Register platform-specific services
+#if IOS || MACCATALYST
             builder.Services.AddSingleton<IAppleSignInService, AppleSignInService>();
+#endif
+            builder.Services.AddSingleton<IGoogleSignInService, GoogleSignInService>();
 
             // Set up global exception handlers to prevent crashes
             SetupExceptionHandling();
