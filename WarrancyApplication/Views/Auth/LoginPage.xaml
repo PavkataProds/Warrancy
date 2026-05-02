@@ -209,6 +209,30 @@
                                    VerticalOptions="Center" />
                         </Grid>
                     </Border>
+
+                    <!-- Sign in with Apple (iOS / macOS only) -->
+                    <Border BackgroundColor="#1c1c1e"
+                            StrokeThickness="1"
+                            Stroke="#3a3a3c"
+                            HeightRequest="58"
+                            StrokeShape="RoundRectangle 16"
+                            IsVisible="{OnPlatform iOS=True, MacCatalyst=True, Default=False}">
+                        <Border.Shadow>
+                            <Shadow Brush="#000000"
+                                    Opacity="0.2"
+                                    Radius="12"
+                                    Offset="0,4" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAppleSignInClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text=" Sign in with Apple"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
                 </VerticalStackLayout>
 
                 <!-- Loading Indicator -->

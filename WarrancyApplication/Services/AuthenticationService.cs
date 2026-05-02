@@ -335,6 +335,94 @@ public class AuthenticationService
         }
     }
 
+    // ── Apple Sign In ─────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Result returned by <see cref="ExchangeAppleTokenAsync"/>.
+    /// </summary>
+    public record AppleExchangeResult(bool Success, Guid UserId, string Email, string Name, string? Error = null);
+
+    /// <summary>
+    /// Exchanges a native Apple identity token for backend-issued long-lived tokens.
+    /// Called once after ASAuthorizationAppleIDProvider delivers a credential.
+    /// Stores all auth data (backend tokens + user info) in SecureStorage.
+    /// </summary>
+    public async Task<AppleExchangeResult> ExchangeAppleTokenAsync(
+        string identityToken,
+        string? credentialEmail,
+        string? credentialName,
+        string deviceInfo)
+    {
+        try
+        {
+            using var http = CreateAuthHttpClient();
+
+            var payload = JsonSerializer.Serialize(new
+            {
+                identityToken,
+                email      = credentialEmail,
+                name       = credentialName,
+                deviceInfo
+            });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+
+            var response = await http.PostAsync("/api/auth/exchange-apple", content);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                Debug.WriteLine($"[AuthService] Apple token exchange failed: {response.StatusCode} — {errorBody}");
+                return new AppleExchangeResult(false, Guid.Empty, "", "", $"{(int)response.StatusCode} {response.StatusCode}: {errorBody}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            var accessToken  = root.GetProperty("accessToken").GetString()!;
+            var refreshToken = root.GetProperty("refreshToken").GetString()!;
+            var expiresAt    = root.GetProperty("expiresAt").GetDateTime();
+            var userId       = Guid.Parse(root.GetProperty("userId").GetString()!);
+            var email        = root.GetProperty("email").GetString() ?? "";
+            var name         = root.GetProperty("name").GetString()  ?? "User";
+
+            // Persist backend tokens + user identity
+            await SecureStorage.SetAsync(BackendAccessTokenKey,    accessToken);
+            await SecureStorage.SetAsync(BackendRefreshTokenKey,   refreshToken);
+            await SecureStorage.SetAsync(BackendTokenExpiresAtKey, expiresAt.ToString("O"));
+            await SecureStorage.SetAsync(UserIdKey,                userId.ToString());
+            await SecureStorage.SetAsync(UserEmailKey,             email);
+            await SecureStorage.SetAsync(UserNameKey,              name);
+            await SecureStorage.SetAsync(AuthProviderKey,          "Apple");
+            await SecureStorage.SetAsync(IsAuthenticatedKey,       "true");
+
+            LastTokenSaveTimeUtc = DateTime.UtcNow;
+
+            Debug.WriteLine($"[AuthService] Apple token exchange successful: {name} ({email}), userId={userId}");
+            return new AppleExchangeResult(true, userId, email, name);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Apple token exchange error: {ex.Message}\n{ex}");
+            return new AppleExchangeResult(false, Guid.Empty, "", "", ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Updates only the stored display name (e.g. after DB lookup returns a better value).
+    /// </summary>
+    public async Task UpdateStoredNameAsync(string name)
+    {
+        try
+        {
+            await SecureStorage.SetAsync(UserNameKey, name);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[AuthService] Error updating stored name: {ex.Message}");
+        }
+    }
+
     /// <summary>
     /// Refreshes backend tokens using the stored refresh token.
     /// This is the primary token refresh mechanism — no Entra/MSAL involved.

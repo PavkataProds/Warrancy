@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
 using WarrancyApplication.Services;
 using WarrancyApplication.Views.Shared;
@@ -31,9 +32,184 @@ public partial class LoginPage : ContentPage
 
     private async void OnAppleSignInClicked(object sender, EventArgs e)
     {
-        // Apple sign-in goes through Microsoft Entra's federated identity
-        // The user will be redirected to Apple's sign-in page via Entra
-        await SignInWithEntra("apple.com");
+        await SignInWithAppleNativeAsync();
+    }
+
+    /// <summary>
+    /// Native Apple Sign In flow — bypasses Entra entirely.
+    /// Calls ASAuthorizationAppleIDProvider on iOS/MacCatalyst, then exchanges
+    /// the Apple identity token for backend-issued long-lived tokens.
+    /// </summary>
+    private async Task SignInWithAppleNativeAsync()
+    {
+        try
+        {
+            await ShowLoadingAsync(true);
+            Debug.WriteLine("[LoginPage] Starting native Apple Sign In...");
+
+            var appleService = IPlatformApplication.Current!.Services
+                .GetRequiredService<IAppleSignInService>();
+
+            if (!appleService.IsAvailable)
+            {
+                await DisplayAlert("Not Available", "Apple Sign In is only available on iOS and macOS.", "OK");
+                return;
+            }
+
+            AppleSignInResult? credential;
+            try
+            {
+                credential = await appleService.SignInAsync();
+            }
+            catch (TaskCanceledException)
+            {
+                Debug.WriteLine("[LoginPage] Apple Sign In cancelled by user");
+                await DisplayAlert("Cancelled", "Sign-in was cancelled.", "OK");
+                return;
+            }
+
+            if (credential is null)
+            {
+                await DisplayAlert("Sign-In Failed",
+                    "Apple Sign In did not return credentials. Please try again.", "OK");
+                return;
+            }
+
+            Debug.WriteLine($"[LoginPage] Apple credential received — userId: {credential.UserId}, " +
+                            $"email: {credential.Email}, name: {credential.GivenName} {credential.FamilyName}");
+
+            var name       = BuildAppleName(credential);
+            var deviceInfo = $"{DeviceInfo.Platform} {DeviceInfo.Model} ({DeviceInfo.Name})";
+
+            var exchangeResult = await _authService.ExchangeAppleTokenAsync(
+                credential.IdentityToken,
+                credential.Email,
+                name,
+                deviceInfo);
+
+            if (!exchangeResult.Success)
+            {
+                Debug.WriteLine($"[LoginPage] Apple exchange failed: {exchangeResult.Error}");
+#if DEBUG
+                await DisplayAlert("Sign-In Failed",
+                    $"Apple exchange error:\n{exchangeResult.Error}", "OK");
+#else
+                await DisplayAlert("Sign-In Failed",
+                    "Could not authenticate with Apple. Please try again.", "OK");
+#endif
+                return;
+            }
+
+            string userName  = exchangeResult.Name;
+            string userEmail = exchangeResult.Email;
+            Guid   userGuid  = exchangeResult.UserId;
+
+            // Check / ensure the DB user record is up to date
+            try
+            {
+                var existingUser = await _userApiClient.GetCurrentUserAsync();
+                if (existingUser != null)
+                {
+                    bool isPlaceholderDbName = existingUser.Name is "Unknown User" or "User" or null or "";
+                    if (!isPlaceholderDbName)
+                        userName = existingUser.Name;
+
+                    // Fix backend placeholder email if we now have the real one
+                    if (existingUser.Email.EndsWith("@warrancy.onmicrosoft.com") &&
+                        !string.IsNullOrEmpty(userEmail) &&
+                        !userEmail.EndsWith("@warrancy.onmicrosoft.com"))
+                    {
+                        await _userApiClient.FixEmailAsync(userEmail);
+                    }
+                }
+                else
+                {
+                    var registered = await _userApiClient.RegisterMeAsync(userName, userEmail, "Apple");
+                    if (registered != null)
+                    {
+                        if (!string.IsNullOrEmpty(registered.Name) && registered.Name != "User")
+                            userName = registered.Name;
+                        if (!string.IsNullOrEmpty(registered.Email))
+                            userEmail = registered.Email;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[LoginPage] Warning: Could not fetch/create user from DB: {ex.Message}");
+            }
+
+            // Persist the final resolved name
+            await _authService.UpdateStoredNameAsync(userName);
+
+            Debug.WriteLine($"[LoginPage] Apple Sign In complete — userId: {userGuid}, name: {userName}, email: {userEmail}");
+
+            // Language selection (first sign-in only)
+            if (!Preferences.Get("language_chosen", false))
+            {
+#if ANDROID
+                var langModal = new LanguagePickerModal();
+                await Navigation.PushModalAsync(langModal, false);
+                while (Navigation.ModalStack.Contains(langModal))
+                    await Task.Delay(50);
+                var langCode = langModal.ChosenLanguageCode;
+#else
+                var langChoice = await DisplayActionSheet(
+                    "Choose your language / Изберете език",
+                    null, null,
+                    "English", "Български");
+                var langCode = langChoice == "Български" ? "bg" : "en";
+#endif
+                Preferences.Set("app_language", langCode);
+                Preferences.Set("language_chosen", true);
+                Services.LocalizationService.Instance.SetLanguage(langCode);
+            }
+
+            // ToS acceptance (first sign-in only)
+            if (!Preferences.Get("tos_accepted", false))
+            {
+                bool accepted = await ShowTosAcceptanceAsync();
+                if (!accepted)
+                {
+                    await _authService.ClearAuthenticationAsync();
+                    await ShowLoadingAsync(false);
+                    return;
+                }
+                Preferences.Set("tos_accepted", true);
+            }
+
+            // Navigate to main app
+#if ANDROID
+            Application.Current!.MainPage = new AppShell();
+#else
+            Application.Current!.MainPage = new MainTabbedPage();
+#endif
+
+            // Show onboarding tutorial on first sign-in
+            if (true || !Preferences.Get("tutorial_shown", false))
+            {
+                await Task.Delay(400);
+                await Application.Current!.MainPage.Navigation.PushModalAsync(
+                    new Views.Shared.TutorialPage(), animated: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LoginPage] Apple Sign In error: {ex.Message}");
+            await DisplayAlert("Authentication Error",
+                $"Failed to sign in with Apple. Please try again.\n\nError: {ex.Message}", "OK");
+        }
+        finally
+        {
+            await ShowLoadingAsync(false);
+        }
+    }
+
+    private static string BuildAppleName(AppleSignInResult credential)
+    {
+        var given  = credential.GivenName  ?? "";
+        var family = credential.FamilyName ?? "";
+        return $"{given} {family}".Trim();
     }
 
     /// <summary>

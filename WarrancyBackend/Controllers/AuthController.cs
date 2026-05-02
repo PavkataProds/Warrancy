@@ -1,6 +1,12 @@
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
+using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
+using UserModel = WarrancyBackend.User.User;
 
 namespace WarrancyBackend.Controllers
 {
@@ -9,12 +15,24 @@ namespace WarrancyBackend.Controllers
     public class AuthController : ControllerBase
     {
         private readonly TokenService _tokenService;
+        private readonly IUserRepository _userRepository;
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(TokenService tokenService, ILogger<AuthController> logger)
+        // Cached Apple OIDC configuration (signing keys rotate infrequently).
+        private static readonly ConfigurationManager<OpenIdConnectConfiguration> _appleConfigManager =
+            new ConfigurationManager<OpenIdConnectConfiguration>(
+                "https://appleid.apple.com/.well-known/openid-configuration",
+                new OpenIdConnectConfigurationRetriever(),
+                new HttpDocumentRetriever { RequireHttps = true });
+
+        public AuthController(
+            TokenService tokenService,
+            IUserRepository userRepository,
+            ILogger<AuthController> logger)
         {
-            _tokenService = tokenService;
-            _logger = logger;
+            _tokenService   = tokenService;
+            _userRepository = userRepository;
+            _logger         = logger;
         }
 
         /// <summary>
@@ -128,6 +146,108 @@ namespace WarrancyBackend.Controllers
             return new Guid(hash);
         }
 
+        // ── Apple Sign In ────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Validates a native Apple identity token and issues backend-signed long-lived tokens.
+        /// This endpoint does NOT require an existing Entra session — it is a direct Apple â†' backend flow.
+        /// On first call the user is created in the DB; subsequent calls return stored profile data.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("exchange-apple")]
+        public async Task<IActionResult> ExchangeApple([FromBody] AppleExchangeRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.IdentityToken))
+                return BadRequest(new { error = "identity_token is required" });
+
+            var (valid, appleSub, tokenEmail) = await ValidateAppleTokenAsync(request.IdentityToken);
+            if (!valid || string.IsNullOrEmpty(appleSub))
+            {
+                _logger.LogWarning("[Auth] Apple exchange: identity token validation failed");
+                return Unauthorized(new { error = "invalid_apple_token" });
+            }
+
+            // Derive a stable, deterministic Guid from Apple's opaque user identifier
+            var userId = DeterministicGuid(appleSub);
+
+            // Best-effort email: prefer the one in the token, then the one the app sent
+            var email = tokenEmail ?? request.Email ?? $"{appleSub}@privaterelay.appleid.com";
+
+            // Name is only provided by Apple on the very first authorisation
+            var name = string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim();
+
+            // Upsert user in DB
+            var existingUser = await _userRepository.GetByIdAsync(userId);
+            if (existingUser == null)
+            {
+                var newUser = new UserModel
+                {
+                    Id               = userId,
+                    Email            = email,
+                    Name             = name ?? "Apple User",
+                    ExternalProvider = "Apple",
+                    ExternalProviderId = appleSub,
+                    CreatedAt        = DateTime.UtcNow,
+                    UpdatedAt        = DateTime.UtcNow,
+                };
+                await _userRepository.AddAsync(newUser);
+                _logger.LogInformation("[Auth] Apple exchange: created user {UserId} ({Email})", userId, email);
+            }
+            else
+            {
+                // Use the richer data already stored in the DB
+                email = existingUser.Email;
+                name  = existingUser.Name;
+                _logger.LogInformation("[Auth] Apple exchange: existing user {UserId} ({Email})", userId, email);
+            }
+
+            var pair = await _tokenService.IssueTokenPairAsync(userId, request.DeviceInfo);
+
+            return Ok(new AppleExchangeResponse
+            {
+                AccessToken  = pair.AccessToken,
+                RefreshToken = pair.RefreshToken,
+                ExpiresAt    = pair.AccessTokenExpiresAt,
+                UserId       = userId.ToString(),
+                Email        = email,
+                Name         = name ?? "Apple User",
+            });
+        }
+
+        private async Task<(bool Valid, string? Sub, string? Email)> ValidateAppleTokenAsync(
+            string identityToken)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var config = await _appleConfigManager.GetConfigurationAsync(cts.Token);
+
+                var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+                var validationParams = new TokenValidationParameters
+                {
+                    ValidateIssuer           = true,
+                    ValidIssuer              = "https://appleid.apple.com",
+                    ValidateAudience         = true,
+                    ValidAudience            = "com.warrancy.mobile", // App Bundle ID
+                    ValidateLifetime         = true,
+                    IssuerSigningKeys         = config.SigningKeys,
+                    ValidateIssuerSigningKey = true,
+                    ClockSkew                = TimeSpan.FromMinutes(5),
+                };
+
+                var principal = handler.ValidateToken(identityToken, validationParams, out _);
+                var sub   = principal.FindFirst("sub")?.Value;
+                var email = principal.FindFirst("email")?.Value;
+
+                return (true, sub, email);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("[Auth] Apple token validation failed: {Message}", ex.Message);
+                return (false, null, null);
+            }
+        }
+
         // ── DTOs ─────────────────────────────────────────────────────────
 
         public class ExchangeRequest
@@ -146,6 +266,21 @@ namespace WarrancyBackend.Controllers
             public string AccessToken { get; set; } = "";
             public string RefreshToken { get; set; } = "";
             public DateTime ExpiresAt { get; set; }
+        }
+
+        public class AppleExchangeRequest
+        {
+            public string  IdentityToken { get; set; } = "";
+            public string? Email      { get; set; }
+            public string? Name       { get; set; }
+            public string? DeviceInfo { get; set; }
+        }
+
+        public class AppleExchangeResponse : ExchangeResponse
+        {
+            public string UserId { get; set; } = "";
+            public string Email  { get; set; } = "";
+            public string Name   { get; set; } = "";
         }
     }
 }

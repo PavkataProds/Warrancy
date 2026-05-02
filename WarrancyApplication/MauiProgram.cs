@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Diagnostics;
+using WarrancyApplication.Services;
 
 namespace WarrancyApplication
 {
@@ -79,6 +81,9 @@ namespace WarrancyApplication
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+
+            // Register platform-specific services
+            builder.Services.AddSingleton<IAppleSignInService, AppleSignInService>();
 
             // Set up global exception handlers to prevent crashes
             SetupExceptionHandling();
