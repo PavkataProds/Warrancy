@@ -281,7 +281,22 @@ public partial class LoginPage : ContentPage
         Application.Current!.MainPage = new MainTabbedPage();
 #endif
 
-        if (true || !Preferences.Get("tutorial_shown", false))
+        // Check server-side flag so the tutorial is skipped on any device the user has already used
+        bool hasSeenTutorial = false;
+        try
+        {
+            var user = await _userApiClient.GetCurrentUserAsync();
+            if (user != null)
+                hasSeenTutorial = user.HasSeenTutorial;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LoginPage] Could not fetch tutorial flag: {ex.Message}");
+            // Fall back to local Preferences if backend unreachable
+            hasSeenTutorial = Preferences.Get("tutorial_shown", false);
+        }
+
+        if (!hasSeenTutorial)
         {
             await Task.Delay(400);
             await Application.Current!.MainPage.Navigation.PushModalAsync(

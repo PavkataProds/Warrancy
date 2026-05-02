@@ -22,6 +22,9 @@
         public string? StripeCustomerId { get; set; } // For payment integration
         public string? StripeSubscriptionId { get; set; } // For managing subscriptions
         
+        // Onboarding
+        public bool HasSeenTutorial { get; set; } = false;
+
         // Storage tracking — cached running total of bytes stored in blob storage
         public long StorageUsedBytes { get; set; } = 0;
         

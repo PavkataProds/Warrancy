@@ -12,6 +12,7 @@ namespace WarrancyBackend.DTOs
         public Guid Id { get; set; }
         public string? Name { get; set; }
         public string? ProfilePictureUrl { get; set; }
+        public bool? HasSeenTutorial { get; set; }
         // Email is intentionally NOT included - it's immutable and managed by identity provider
     }
 }

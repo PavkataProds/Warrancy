@@ -305,6 +305,20 @@ public partial class TutorialPage : ContentPage
     {
         _animCts?.Cancel();
         Preferences.Set("tutorial_shown", true);
+        // Mark seen on the backend so tutorial is skipped on all devices
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var userId = await AuthenticationService.Instance.GetUserIdAsync();
+                if (userId.HasValue)
+                    await new UserApiClient().MarkTutorialSeenAsync(userId.Value);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[TutorialPage] Could not mark tutorial seen on backend: {ex.Message}");
+            }
+        });
         Navigation.PopModalAsync();
     }
 

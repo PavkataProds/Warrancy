@@ -241,6 +241,29 @@ public class UserApiClient : BaseApiClient
     }
 
     /// <summary>
+    /// Marks the tutorial as seen for the current user in the backend database.
+    /// This is cross-device: once set, the tutorial won't show on any device.
+    /// </summary>
+    public async Task<bool> MarkTutorialSeenAsync(Guid userId)
+    {
+        try
+        {
+            Debug.WriteLine($"[Frontend] Marking tutorial as seen for user: {userId}");
+            await EnsureAuthenticatedAsync();
+
+            var dto = new { Id = userId, HasSeenTutorial = true };
+            var response = await _client.PutAsJsonAsync($"api/users/{userId}", dto);
+            Debug.WriteLine($"[Frontend] MarkTutorialSeen response: {response.StatusCode}");
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Frontend] Exception in MarkTutorialSeenAsync: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Explicitly registers the current user in the database using MSAL-provided data.
     /// Called as a fallback when GetCurrentUserAsync returns null (common with Apple Sign In
     /// where the access token may lack email/name claims that MSAL has in the ID token).
@@ -313,4 +336,5 @@ public class UserInfo
     public string? ProfilePictureUrl { get; set; }
     public string? ExternalProvider { get; set; }
     public string? ExternalProviderId { get; set; }
+    public bool HasSeenTutorial { get; set; }
 }

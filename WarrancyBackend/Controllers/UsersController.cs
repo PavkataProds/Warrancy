@@ -244,6 +244,12 @@ namespace WarrancyBackend.Controllers
                     existingUser.ProfilePictureUrl = updateDto.ProfilePictureUrl;
                 }
 
+                if (updateDto.HasSeenTutorial.HasValue)
+                {
+                    existingUser.HasSeenTutorial = updateDto.HasSeenTutorial.Value;
+                    Debug.WriteLine($"[Backend] Updating HasSeenTutorial: {existingUser.HasSeenTutorial}");
+                }
+
                 // Preserve immutable fields (these are never changed)
                 // - existingUser.Email (managed by identity provider)
                 // - existingUser.CreatedAt
