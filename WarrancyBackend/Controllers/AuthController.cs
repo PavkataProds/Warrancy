@@ -348,8 +348,9 @@ namespace WarrancyBackend.Controllers
                 var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : null;
                 var validAudiences = new[]
                 {
-                    "322986091117-h4oheaclsjcc875g9gtnmfutt2rutj0l.apps.googleusercontent.com", // Desktop/iOS
+                    "322986091117-2v138pd6qqoko2vm8plkut3rtjadfbo8.apps.googleusercontent.com", // Desktop app (used for token exchange)
                     "322986091117-53hlp9ii7ncvmlcdpfu32lkfmkbfn63n.apps.googleusercontent.com", // Android
+                    "322986091117-h4oheaclsjcc875g9gtnmfutt2rutj0l.apps.googleusercontent.com", // iOS
                 };
                 if (aud == null || !validAudiences.Contains(aud))
                 {

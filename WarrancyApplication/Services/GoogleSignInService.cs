@@ -25,117 +25,99 @@ public class GoogleSignInService : IGoogleSignInService
     // ── Replace with your Google Cloud "Desktop app" OAuth2 client ID and secret ──
     // Client type: Desktop app (NOT Web application — custom URI schemes require Desktop app type)
     // Both values are from the same credential entry in Google Cloud Console → Credentials
-    private const string WebClientId     = "322986091117-h4oheaclsjcc875g9gtnmfutt2rutj0l.apps.googleusercontent.com";
+    private const string WebClientId     = "322986091117-2v138pd6qqoko2vm8plkut3rtjadfbo8.apps.googleusercontent.com";
     private const string WebClientSecret = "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";
 
     private const string AuthEndpoint   = "https://accounts.google.com/o/oauth2/v2/auth";
     private const string TokenEndpoint  = "https://oauth2.googleapis.com/token";
-    private const string CallbackScheme = "com.warrancy.mobile";
+    private const string CallbackScheme = "com.googleusercontent.apps.322986091117-2v138pd6qqoko2vm8plkut3rtjadfbo8";
     private const string CallbackPath   = "/oauth2callback";
 
     public async Task<GoogleSignInResult?> SignInAsync()
     {
+        // Generate PKCE verifier + challenge
+        var (verifier, challenge) = GeneratePkce();
+        var state = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+                           .Replace("+", "-").Replace("/", "_").TrimEnd('=');
+
+        var authUrl = new UriBuilder(AuthEndpoint)
+        {
+            Query = BuildQuery(new Dictionary<string, string>
+            {
+                ["client_id"]             = WebClientId,
+                ["redirect_uri"]          = $"{CallbackScheme}:{CallbackPath}",
+                ["response_type"]         = "code",
+                ["scope"]                 = "openid email profile",
+                ["code_challenge"]        = challenge,
+                ["code_challenge_method"] = "S256",
+                ["state"]                 = state,
+                ["access_type"]           = "online",
+            })
+        }.Uri;
+
+        var callbackUri = new Uri($"{CallbackScheme}:{CallbackPath}");
+
+        Debug.WriteLine($"[GoogleSignIn] Auth URL: {authUrl}");
+        Debug.WriteLine($"[GoogleSignIn] Callback URI: {callbackUri}");
+
+        WebAuthenticatorResult result;
         try
         {
-            // Generate PKCE verifier + challenge
-            var (verifier, challenge) = GeneratePkce();
-            var state = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
-                               .Replace("+", "-").Replace("/", "_").TrimEnd('=');
-
-            var authUrl = new UriBuilder(AuthEndpoint)
-            {
-                Query = BuildQuery(new Dictionary<string, string>
-                {
-                    ["client_id"]             = WebClientId,
-                    ["redirect_uri"]          = $"{CallbackScheme}:{CallbackPath}",
-                    ["response_type"]         = "code",
-                    ["scope"]                 = "openid email profile",
-                    ["code_challenge"]        = challenge,
-                    ["code_challenge_method"] = "S256",
-                    ["state"]                 = state,
-                    ["access_type"]           = "online",
-                })
-            }.Uri;
-
-            var callbackUri = new Uri($"{CallbackScheme}:{CallbackPath}");
-
-            Debug.WriteLine("[GoogleSignIn] Opening system browser for Google OAuth2...");
-
-            WebAuthenticatorResult result;
-            try
-            {
-                result = await WebAuthenticator.Default.AuthenticateAsync(authUrl, callbackUri);
-            }
-            catch (TaskCanceledException)
-            {
-                Debug.WriteLine("[GoogleSignIn] User cancelled the Google Sign-In browser");
-                throw;
-            }
-
-            var returnedState = result.Properties.GetValueOrDefault("state");
-            if (returnedState != state)
-            {
-                Debug.WriteLine("[GoogleSignIn] State mismatch — possible CSRF, aborting");
-                return null;
-            }
-
-            var code = result.Properties.GetValueOrDefault("code");
-            if (string.IsNullOrEmpty(code))
-            {
-                Debug.WriteLine("[GoogleSignIn] No authorization code in callback");
-                return null;
-            }
-
-            Debug.WriteLine("[GoogleSignIn] Authorization code received, exchanging for tokens...");
-
-            // Exchange code for ID token
-            using var http = new HttpClient();
-            var tokenResponse = await http.PostAsync(TokenEndpoint, new FormUrlEncodedContent(
-                new Dictionary<string, string>
-                {
-                    ["client_id"]     = WebClientId,
-                    ["client_secret"] = WebClientSecret,
-                    ["code"]          = code,
-                    ["code_verifier"] = verifier,
-                    ["grant_type"]    = "authorization_code",
-                    ["redirect_uri"]  = $"{CallbackScheme}:{CallbackPath}",
-                }));
-
-            if (!tokenResponse.IsSuccessStatusCode)
-            {
-                var err = await tokenResponse.Content.ReadAsStringAsync();
-                Debug.WriteLine($"[GoogleSignIn] Token exchange failed: {tokenResponse.StatusCode} — {err}");
-                return null;
-            }
-
-            var json  = await tokenResponse.Content.ReadAsStringAsync();
-            using var doc   = JsonDocument.Parse(json);
-            var root  = doc.RootElement;
-
-            var idToken = root.GetProperty("id_token").GetString();
-            if (string.IsNullOrEmpty(idToken))
-            {
-                Debug.WriteLine("[GoogleSignIn] No id_token in response");
-                return null;
-            }
-
-            // Decode ID token payload to get email/name (no signature verification needed — backend will do that)
-            var claims = DecodeJwtPayload(idToken);
-            var email  = claims.GetValueOrDefault("email");
-            var name   = claims.GetValueOrDefault("name");
-
-            Debug.WriteLine($"[GoogleSignIn] Sign-In successful — email: {email}, name: {name}");
-            return new GoogleSignInResult(idToken, email, name);
+            result = await WebAuthenticator.Default.AuthenticateAsync(authUrl, callbackUri);
         }
         catch (TaskCanceledException)
         {
-            throw; // let caller handle cancellation
+            Debug.WriteLine("[GoogleSignIn] User cancelled");
+            throw;
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[GoogleSignIn] Error: {ex.Message}");
-            return null;
-        }
+
+        Debug.WriteLine($"[GoogleSignIn] Callback properties: {string.Join(", ", result.Properties.Select(kv => $"{kv.Key}={kv.Value}"))}");
+
+        var returnedState = result.Properties.GetValueOrDefault("state");
+        if (returnedState != state)
+            throw new InvalidOperationException(
+                $"State mismatch. Expected: '{state}', Got: '{returnedState}'");
+
+        var code = result.Properties.GetValueOrDefault("code");
+        if (string.IsNullOrEmpty(code))
+            throw new InvalidOperationException(
+                $"No authorization code in callback. Properties received: {string.Join(", ", result.Properties.Keys)}");
+
+        Debug.WriteLine("[GoogleSignIn] Authorization code received, exchanging for tokens...");
+
+        using var http = new HttpClient();
+        var tokenResponse = await http.PostAsync(TokenEndpoint, new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["client_id"]     = WebClientId,
+                ["client_secret"] = WebClientSecret,
+                ["code"]          = code,
+                ["code_verifier"] = verifier,
+                ["grant_type"]    = "authorization_code",
+                ["redirect_uri"]  = $"{CallbackScheme}:{CallbackPath}",
+            }));
+
+        var responseBody = await tokenResponse.Content.ReadAsStringAsync();
+        Debug.WriteLine($"[GoogleSignIn] Token exchange: {tokenResponse.StatusCode} — {responseBody}");
+
+        if (!tokenResponse.IsSuccessStatusCode)
+            throw new InvalidOperationException(
+                $"Token exchange failed ({tokenResponse.StatusCode}): {responseBody}");
+
+        using var doc   = JsonDocument.Parse(responseBody);
+        var root  = doc.RootElement;
+
+        var idToken = root.TryGetProperty("id_token", out var idTokenProp) ? idTokenProp.GetString() : null;
+        if (string.IsNullOrEmpty(idToken))
+            throw new InvalidOperationException(
+                $"No id_token in token response. Keys present: {string.Join(", ", root.EnumerateObject().Select(p => p.Name))}");
+
+        var claims = DecodeJwtPayload(idToken);
+        var email  = claims.GetValueOrDefault("email");
+        var name   = claims.GetValueOrDefault("name");
+
+        Debug.WriteLine($"[GoogleSignIn] Success — email: {email}, name: {name}");
+        return new GoogleSignInResult(idToken, email, name);
     }
 
     // ── PKCE helpers ─────────────────────────────────────────────────────────

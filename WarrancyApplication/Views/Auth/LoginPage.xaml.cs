@@ -17,11 +17,6 @@ public partial class LoginPage : ContentPage
         _userApiClient = new UserApiClient();
     }
 
-    private async void OnSignInClicked(object sender, EventArgs e)
-    {
-        await DisplayAlert("Sign In", "Please use the Google or Apple sign-in buttons below.", "OK");
-    }
-
     private async void OnGoogleSignInClicked(object sender, EventArgs e)
     {
         await SignInWithGoogleAsync();
@@ -162,6 +157,12 @@ public partial class LoginPage : ContentPage
             {
                 Debug.WriteLine("[LoginPage] Google Sign-In cancelled by user");
                 await DisplayAlert("Cancelled", "Sign-in was cancelled.", "OK");
+                return;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[LoginPage] Google Sign-In exception: {ex.Message}");
+                await DisplayAlert("Sign-In Failed", $"Google Sign-In error:\n\n{ex.Message}", "OK");
                 return;
             }
 

@@ -12,7 +12,7 @@ namespace WarrancyApplication.Platforms.Android;
 [IntentFilter(
     new[] { Intent.ActionView },
     Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
-    DataScheme = "com.warrancy.mobile",
+    DataScheme = "com.googleusercontent.apps.322986091117-2v138pd6qqoko2vm8plkut3rtjadfbo8",
     DataPath   = "/oauth2callback")]
 public class WebAuthenticatorCallbackActivity : Microsoft.Maui.Authentication.WebAuthenticatorCallbackActivity
 {

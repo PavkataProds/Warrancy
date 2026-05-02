@@ -39,10 +39,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>Warrancy OAuth Callback</string>
+			<string>Google Sign-In</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.warrancy.mobile</string>
+				<string>com.googleusercontent.apps.322986091117-2v138pd6qqoko2vm8plkut3rtjadfbo8</string>
 			</array>
 		</dict>
 	</array>

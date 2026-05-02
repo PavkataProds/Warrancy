@@ -129,10 +129,16 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<AndroidResource Remove="Temp\**" />
+		<Compile Remove="Temp\**" />
+		<EmbeddedResource Remove="Temp\**" />
+		<MauiCss Remove="Temp\**" />
+		<MauiXaml Remove="Temp\**" />
 		
 		<!-- Exclude generated font code files and plist from app bundle -->
 		<None Remove="**\FluentUI.cs" />
 		<None Remove="**\MauiInfo.plist" />
+		<None Remove="Temp\**" />
 		<!-- StoreKit config is for local testing only — never ship it -->
 		<None Include="Platforms\iOS\Products.storekit" />
 		<BundleResource Remove="Platforms\iOS\Products.storekit" />

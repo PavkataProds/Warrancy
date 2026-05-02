@@ -194,7 +194,7 @@
                                     Offset="0,6" />
                         </Border.Shadow>
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnSignInClicked" />
+                            <TapGestureRecognizer Tapped="OnGoogleSignInClicked" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,Auto"
                               HorizontalOptions="Center"
