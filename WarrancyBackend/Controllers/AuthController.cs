@@ -177,28 +177,40 @@ namespace WarrancyBackend.Controllers
             var name = string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim();
 
             // Upsert user in DB
+            // Lookup order:
+            //   1. By Apple-derived GUID (returning Apple user)
+            //   2. By email (account linking: same email as an existing Google/Entra account)
+            //   3. Create new user
             var existingUser = await _userRepository.GetByIdAsync(userId);
+
+            if (existingUser == null && !string.IsNullOrEmpty(email))
+                existingUser = await _userRepository.GetByEmailAsync(email);
+
             if (existingUser == null)
             {
                 var newUser = new UserModel
                 {
-                    Id               = userId,
-                    Email            = email,
-                    Name             = name ?? "Apple User",
-                    ExternalProvider = "Apple",
+                    Id                 = userId,
+                    Email              = email,
+                    Name               = name ?? "Apple User",
+                    ExternalProvider   = "Apple",
                     ExternalProviderId = appleSub,
-                    CreatedAt        = DateTime.UtcNow,
-                    UpdatedAt        = DateTime.UtcNow,
+                    CreatedAt          = DateTime.UtcNow,
+                    UpdatedAt          = DateTime.UtcNow,
                 };
                 await _userRepository.AddAsync(newUser);
                 _logger.LogInformation("[Auth] Apple exchange: created user {UserId} ({Email})", userId, email);
+
+                // Use the new user's ID going forward
+                userId = newUser.Id;
             }
             else
             {
-                // Use the richer data already stored in the DB
-                email = existingUser.Email;
-                name  = existingUser.Name;
-                _logger.LogInformation("[Auth] Apple exchange: existing user {UserId} ({Email})", userId, email);
+                // Reuse the existing account (email match or returning Apple user)
+                userId = existingUser.Id;
+                email  = existingUser.Email;
+                name   = existingUser.Name;
+                _logger.LogInformation("[Auth] Apple exchange: linked to existing user {UserId} ({Email})", userId, email);
             }
 
             var pair = await _tokenService.IssueTokenPairAsync(userId, request.DeviceInfo);
