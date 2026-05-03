@@ -12,6 +12,14 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/animations.css">
     <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+    <script>
+    (function() {
+        var queryLang = new URLSearchParams(window.location.search).get('lang');
+        if (queryLang === 'bg' || queryLang === 'en') {
+            localStorage.setItem('warrancy-lang', queryLang);
+        }
+    })();
+    </script>
     <style>
         .legal-page { padding: 140px 0 80px; position: relative; z-index: 1; }
         .legal-header { text-align: center; margin-bottom: 48px; }
