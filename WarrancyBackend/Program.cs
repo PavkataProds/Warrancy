@@ -78,74 +78,27 @@ builder.Services.AddHostedService<NotificationSchedulerService>();
 builder.Services.AddScoped<ISupportEmailService, SmtpSupportEmailService>();
 builder.Services.AddScoped<TokenService>();
 
-// CONFIGURE AUTHENTICATION FOR YOUR API WITH FULL SECURITY
-var clientId = builder.Configuration["AzureAdB2C:ClientId"];
-var tenantId = builder.Configuration["AzureAdB2C:TenantGuid"]
-    ?? throw new InvalidOperationException("AzureAdB2C:TenantGuid is not configured.");
-
-// CIAM (External ID) configuration
-var ciamDomain = "warrancy.ciamlogin.com";
-var ciamTenantDomain = "warrancy.onmicrosoft.com";
-
-Console.WriteLine($"[Auth] Configuring authentication for API");
-Console.WriteLine($"[Auth] Tenant ID: {tenantId}");
-Console.WriteLine($"[Auth] Client ID: {clientId}");
-Console.WriteLine($"[Auth] CIAM Domain: {ciamDomain}");
-
-// JWT secret for backend-issued tokens
+// Configure JWT authentication using backend-issued tokens only (Entra/CIAM removed)
 var jwtSecret = builder.Configuration["Jwt:Secret"]
     ?? throw new InvalidOperationException("Jwt:Secret is not configured.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "warrancy-backend";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "warrancy-app";
 
-builder.Services.AddAuthentication(options =>
-    {
-        // Use a policy scheme that dynamically selects the right JWT handler
-        options.DefaultAuthenticateScheme = "Smart";
-        options.DefaultChallengeScheme = "Smart";
-    })
-    .AddPolicyScheme("Smart", "CIAM or Backend JWT", options =>
-    {
-        // Inspect the token and forward to the correct handler
-        options.ForwardDefaultSelector = context =>
-        {
-            var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-            if (authHeader != null && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-            {
-                var token = authHeader["Bearer ".Length..].Trim();
-                // Backend tokens are HMAC-SHA256 signed JWTs — peek at the payload
-                try
-                {
-                    var parts = token.Split('.');
-                    if (parts.Length == 3)
-                    {
-                        var payload = System.Text.Encoding.UTF8.GetString(
-                            Convert.FromBase64String(parts[1]
-                                .Replace('-', '+').Replace('_', '/')
-                                .PadRight(parts[1].Length + (4 - parts[1].Length % 4) % 4, '=')));
-                        if (payload.Contains("\"token_source\":\"warrancy_backend\""))
-                            return "Backend";
-                    }
-                }
-                catch { /* fall through to CIAM */ }
-            }
-            return JwtBearerDefaults.AuthenticationScheme;
-        };
-    })
-    .AddJwtBearer("Backend", options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = true,
-            ValidIssuer = jwtIssuer,
-            ValidateAudience = true,
-            ValidAudience = jwtAudience,
-            ValidateLifetime = true,
+            ValidateIssuer           = true,
+            ValidIssuer              = jwtIssuer,
+            ValidateAudience         = true,
+            ValidAudience            = jwtAudience,
+            ValidateLifetime         = true,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtSecret)),
-            ClockSkew = TimeSpan.FromMinutes(2),
-            NameClaimType = "sub",
+            IssuerSigningKey         = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtSecret)),
+            ClockSkew                = TimeSpan.FromMinutes(2),
+            NameClaimType            = "sub",
         };
 
         options.Events = new JwtBearerEvents
@@ -153,204 +106,15 @@ builder.Services.AddAuthentication(options =>
             OnTokenValidated = ctx =>
             {
                 var sub = ctx.Principal?.FindFirst("sub")?.Value ?? "?";
-                Console.WriteLine($"[Auth] ✅ Backend token validated for user {sub}");
+                Console.WriteLine($"[Auth] Token validated for user {sub}");
                 return Task.CompletedTask;
             },
             OnAuthenticationFailed = ctx =>
             {
-                Console.WriteLine($"[Auth] ❌ Backend token failed: {ctx.Exception.Message}");
+                Console.WriteLine($"[Auth] Token failed: {ctx.Exception.Message}");
                 return Task.CompletedTask;
             }
         };
-    })
-    .AddJwtBearer(options =>
-    {
-        // Disable ASP.NET Core's default inbound claim type mapping.
-        // By default, standard JWT claims like "sub", "email", "name" are renamed to
-        // long XML URIs (e.g. "sub" → ClaimTypes.NameIdentifier). This breaks
-        // middleware code that looks for claims by their original JWT names — critically,
-        // Apple federated users whose access tokens may only have "sub" (no "oid").
-        options.MapInboundClaims = false;
-        
-        // CIAM Authority - use tenant ID format, not user flow
-        options.Authority = $"https://{ciamDomain}/{tenantId}/v2.0";
-        
-        // Explicitly set the metadata address for CIAM
-        options.MetadataAddress = $"https://{ciamDomain}/{tenantId}/v2.0/.well-known/openid-configuration";
-        
-        Console.WriteLine($"[Auth] Authority: {options.Authority}");
-        Console.WriteLine($"[Auth] Metadata Address: {options.MetadataAddress}");
-        
-        // Token validation parameters with FULL SECURITY
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuers = new[]
-            {
-                $"https://{ciamDomain}/{tenantId}/v2.0",  // CIAM issuer
-                $"https://sts.windows.net/{tenantId}/",  // Standard Azure AD v1.0
-                $"https://login.microsoftonline.com/{tenantId}/v2.0"  // Standard Azure AD v2.0
-            },
-            ValidateAudience = true,
-            ValidAudiences = new[] 
-            { 
-                clientId,                      // Your client ID
-                $"api://{clientId}",          // Your API scope (primary)
-                $"api://{clientId}/access",   // Your API scope with path
-                "00000003-0000-0000-c000-000000000000"  // Microsoft Graph (for backward compatibility)
-            },
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,  // ? FULL SIGNATURE VALIDATION ENABLED
-            RequireSignedTokens = true,       // ? REQUIRE SIGNED TOKENS
-            ClockSkew = TimeSpan.FromMinutes(5),
-            NameClaimType = "name",
-            RoleClaimType = "roles"
-        };
-
-        // Metadata refresh configuration
-        options.RefreshInterval = TimeSpan.FromMinutes(30);
-        options.SaveToken = true;  // Save token for debugging
-        
-        Console.WriteLine($"[Auth] ? Full security enabled: Signature validation ON, Signed tokens required");
-        Console.WriteLine($"[Auth] Configured to download CIAM signing keys");
-
-        // Event handlers for debugging
-        options.Events = new JwtBearerEvents
-        {
-            OnAuthenticationFailed = context =>
-            {
-                Console.WriteLine($"[Auth] ? Authentication failed: {context.Exception.Message}");
-                Console.WriteLine($"[Auth] Exception Type: {context.Exception.GetType().Name}");
-                
-                if (context.Exception is SecurityTokenInvalidSignatureException)
-                {
-                    Console.WriteLine($"[Auth] Signature validation error - key mismatch");
-                }
-                else if (context.Exception is SecurityTokenInvalidAudienceException audEx)
-                {
-                    Console.WriteLine($"[Auth] Invalid audience error");
-                }
-                else if (context.Exception is SecurityTokenInvalidIssuerException issEx)
-                {
-                    Console.WriteLine($"[Auth] Invalid issuer error");
-                    var issuerMatch = System.Text.RegularExpressions.Regex.Match(
-                        issEx.Message, @"Issuer: '([^']+)'");
-                    if (issuerMatch.Success)
-                    {
-                        Console.WriteLine($"[Auth] Token issuer was: {issuerMatch.Groups[1].Value}");
-                    }
-                }
-                else if (context.Exception is SecurityTokenSignatureKeyNotFoundException keyEx)
-                {
-                    Console.WriteLine($"[Auth] Signing key not found");
-                    var kidMatch = System.Text.RegularExpressions.Regex.Match(
-                        keyEx.Message, @"kid is: '([^']+)'");
-                    if (kidMatch.Success)
-                    {
-                        Console.WriteLine($"[Auth] Token's kid: {kidMatch.Groups[1].Value}");
-                    }
-                }
-                else if (context.Exception.Message.Contains("No security keys"))
-                {
-                    Console.WriteLine($"[Auth] ?? CRITICAL: No signing keys downloaded!");
-                    Console.WriteLine($"[Auth] Check metadata endpoint: {context.Options.MetadataAddress}");
-                }
-                
-                if (context.Exception.InnerException != null)
-                {
-                    Console.WriteLine($"[Auth] Inner exception: {context.Exception.InnerException.Message}");
-                }
-                return Task.CompletedTask;
-            },
-            OnTokenValidated = context =>
-            {
-                var claims = context.Principal?.Claims;
-                var name = claims?.FirstOrDefault(c => c.Type == "name")?.Value ?? "Unknown";
-                var email = claims?.FirstOrDefault(c => c.Type == "email" || c.Type == "unique_name" || c.Type == "preferred_username")?.Value ?? "Unknown";
-                var issuer = claims?.FirstOrDefault(c => c.Type == "iss")?.Value ?? "Unknown";
-                var audience = claims?.FirstOrDefault(c => c.Type == "aud")?.Value ?? "Unknown";
-                var appId = claims?.FirstOrDefault(c => c.Type == "appid" || c.Type == "azp")?.Value ?? "Unknown";
-                var sub = claims?.FirstOrDefault(c => c.Type == "sub")?.Value ?? "Unknown";
-                
-                Console.WriteLine($"[Auth] ? Token validated successfully!");
-                Console.WriteLine($"[Auth] User: {name} ({email})");
-                Console.WriteLine($"[Auth] Subject (sub): {sub}");
-                Console.WriteLine($"[Auth] Issuer: {issuer}");
-                Console.WriteLine($"[Auth] Audience: {audience}");
-                Console.WriteLine($"[Auth] App ID: {appId}");
-                
-                return Task.CompletedTask;
-            },
-            OnChallenge = context =>
-            {
-                Console.WriteLine($"[Auth] ?? Challenge: Error='{context.Error}', Description='{context.ErrorDescription}'");
-                return Task.CompletedTask;
-            },
-            OnMessageReceived = context =>
-            {
-                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-                Console.WriteLine($"[Auth] OnMessageReceived - Has Authorization header: {authHeader != null}");
-                
-                if (authHeader != null)
-                {
-                    var parts = authHeader.Split(' ');
-                    if (parts.Length == 2 && parts[0] == "Bearer")
-                    {
-                        var token = parts[1];
-                        Console.WriteLine($"[Auth] ?? Received Bearer token (length: {token.Length})");
-                        
-                        // Decode token header
-                        try
-                        {
-                            var tokenParts = token.Split('.');
-                            if (tokenParts.Length >= 2)
-                            {
-                                var headerJson = System.Text.Encoding.UTF8.GetString(
-                                    Convert.FromBase64String(tokenParts[0]
-                                        .Replace('-', '+')
-                                        .Replace('_', '/')
-                                        .PadRight(tokenParts[0].Length + (4 - tokenParts[0].Length % 4) % 4, '=')));
-                                Console.WriteLine($"[Auth] Token Header: {headerJson}");
-                                
-                                // Also decode payload for issuer/audience debugging
-                                var payloadJson = System.Text.Encoding.UTF8.GetString(
-                                    Convert.FromBase64String(tokenParts[1]
-                                        .Replace('-', '+')
-                                        .Replace('_', '/')
-                                        .PadRight(tokenParts[1].Length + (4 - tokenParts[1].Length % 4) % 4, '=')));
-                                
-                                // Extract just iss and aud for debugging
-                                var issMatch = System.Text.RegularExpressions.Regex.Match(payloadJson, @"""iss""\s*:\s*""([^""]+)""");
-                                var audMatch = System.Text.RegularExpressions.Regex.Match(payloadJson, @"""aud""\s*:\s*""([^""]+)""");
-                                
-                                if (issMatch.Success)
-                                    Console.WriteLine($"[Auth] Token Issuer (iss): {issMatch.Groups[1].Value}");
-                                if (audMatch.Success)
-                                    Console.WriteLine($"[Auth] Token Audience (aud): {audMatch.Groups[1].Value}");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"[Auth] Could not decode token: {ex.Message}");
-                        }
-                    }
-                    else
-                    {
-                        Console.WriteLine($"[Auth] ?? Authorization header format invalid: '{authHeader}'");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine($"[Auth] ?? No Authorization header present");
-                }
-                return Task.CompletedTask;
-            }
-        };
-        
-        if (builder.Environment.IsDevelopment())
-        {
-            options.RequireHttpsMetadata = false;
-        }
     });
 
 // Add authorization
