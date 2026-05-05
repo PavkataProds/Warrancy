@@ -38,6 +38,10 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private int GetUsedScanCount() => Preferences.Get(ScanCountKey, 0);
     private void IncrementScanCount() => Preferences.Set(ScanCountKey, GetUsedScanCount() + 1);
 
+    private const string AiConsentKey = "ai_scan_consent_given";
+    private bool HasAiConsent() => Preferences.Get(AiConsentKey, false);
+    private void SetAiConsent() => Preferences.Set(AiConsentKey, true);
+
     // Data collections
     private List<Warranty> _warranties = new();
     private List<Contract> _contracts = new();
@@ -1493,6 +1497,26 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 #endif
                     return;
                 }
+            }
+            // -------------------------
+
+            // --- AI data-sharing consent (required by App Store guideline 5.1.1(i) / 5.1.2(i)) ---
+            if (!HasAiConsent())
+            {
+                bool consented = await DisplayAlert(
+                    "AI Document Scanning",
+                    "To scan your document, the image will be sent to:\n\n" +
+                    "• Google Cloud Document AI — for text extraction (OCR)\n" +
+                    "• Google Gemini — for document type detection and field extraction\n\n" +
+                    "Both services are hosted in the EU. Your data is not used to train AI models. " +
+                    "See our Privacy Policy at warrancy.com/privacy for details.",
+                    "Allow",
+                    "Cancel");
+
+                if (!consented)
+                    return;
+
+                SetAiConsent();
             }
             // -------------------------
 
