@@ -29,7 +29,8 @@
 
                 <!-- Header -->
                 <VerticalStackLayout Spacing="4" Padding="22,18,22,0">
-                    <Label Text="Terms &amp; Privacy Policy"
+                    <Label x:Name="TitleLabel"
+                           Text="Terms &amp; Privacy Policy"
                            FontSize="18" FontAttributes="Bold"
                            TextColor="#c4b5fd"
                            HorizontalTextAlignment="Center">
@@ -37,7 +38,8 @@
                             <Shadow Brush="#7c3aed" Offset="0,0" Radius="10" Opacity="0.5" />
                         </Label.Shadow>
                     </Label>
-                    <Label Text="By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue."
+                    <Label x:Name="MessageLabel"
+                           Text="By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue."
                            FontSize="12"
                            TextColor="#64748b"
                            HorizontalTextAlignment="Center"
@@ -59,58 +61,72 @@
 
                 <!-- Action buttons -->
                 <VerticalStackLayout Spacing="8" Padding="16,14,16,0">
-
-                    <!-- Accept -->
+                    <!-- Accept (highlighted) -->
                     <Border x:Name="AcceptButton"
                             StrokeShape="RoundRectangle 100"
-                            StrokeThickness="1"
-                            Stroke="#25ffffff"
-                            Padding="0,12"
-                            BackgroundColor="#10ffffff">
+                            StrokeThickness="1.5"
+                            HeightRequest="44">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1e1b4b" Offset="0.0" />
+                                <GradientStop Color="#1e1a3a" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#4f46e5" Offset="0.0" />
+                                <GradientStop Color="#7c3aed" Offset="0.5" />
+                                <GradientStop Color="#4f46e5" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <Border.Shadow>
+                            <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
+                        </Border.Shadow>
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnAcceptTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="Accept"
-                               FontSize="14" FontAttributes="Bold"
-                               TextColor="#e0e7ff"
-                               HorizontalOptions="Center" />
+                        <Label x:Name="AcceptButtonLabel"
+                               Text="Accept"
+                               FontSize="15" FontAttributes="Bold"
+                               TextColor="#a5b4fc"
+                               HorizontalOptions="Fill"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               LineBreakMode="NoWrap" />
                     </Border>
 
                 </VerticalStackLayout>
 
-                <!-- Decline button -->
+                <!-- Decline button (subtle) -->
                 <Border x:Name="DeclineButton"
                         StrokeShape="RoundRectangle 100"
-                        StrokeThickness="1.5"
-                        Margin="16,12,16,18"
-                        HeightRequest="44">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1e1b4b" Offset="0.0" />
-                            <GradientStop Color="#1e1a3a" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Stroke>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#4f46e5" Offset="0.0" />
-                            <GradientStop Color="#7c3aed" Offset="0.5" />
-                            <GradientStop Color="#4f46e5" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Stroke>
-                    <Border.Shadow>
-                        <Shadow Brush="#7c3aed" Offset="0,4" Radius="14" Opacity="0.2" />
-                    </Border.Shadow>
+                        StrokeThickness="1"
+                        Stroke="#25ffffff"
+                        Padding="0,12"
+                        BackgroundColor="#10ffffff"
+                        Margin="16,8,16,18">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnDeclineTapped" />
                     </Border.GestureRecognizers>
-                    <Label Text="Decline"
-                           FontSize="15" FontAttributes="Bold"
-                           TextColor="#a5b4fc"
-                           HorizontalOptions="Fill"
-                           HorizontalTextAlignment="Center"
-                           VerticalOptions="Center"
-                           LineBreakMode="NoWrap" />
+                    <Label x:Name="DeclineButtonLabel"
+                           Text="Decline"
+                           FontSize="14" FontAttributes="Bold"
+                           TextColor="#e0e7ff"
+                           HorizontalOptions="Center" />
                 </Border>
+
+                    <!-- Clickable terms link below actions -->
+                    <Label x:Name="TermsLinkLabel"
+                           Text="Read full terms: https://www.warrancy.com/terms"
+                           FontSize="12"
+                           TextColor="#93c5fd"
+                           TextDecorations="Underline"
+                           HorizontalTextAlignment="Center"
+                           Margin="16,0,16,18">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnReadTermsTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
 
             </VerticalStackLayout>
         </Border>

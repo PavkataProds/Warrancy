@@ -89,7 +89,11 @@ public partial class ScanResultPage : ContentPage
             Debug.WriteLine($"[ScanResultPage] Error: {ex.Message}");
             LoadingSection.IsVisible = false;
             ErrorSection.IsVisible = true;
-            ErrorLabel.Text = $"Scan failed: {ex.Message}";
+            var message = string.IsNullOrWhiteSpace(ex.Message)
+                ? "The scan service is currently unavailable. Please try again shortly."
+                : ex.Message;
+
+            ErrorLabel.Text = message;
         }
     }
 

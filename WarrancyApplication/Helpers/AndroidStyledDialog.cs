@@ -55,6 +55,13 @@ public static class AndroidStyledDialog
     {
         var tcs = new TaskCompletionSource();
 
+        var isValidationDialog = IsValidationTitle(title);
+        if (isValidationDialog)
+        {
+            _ = ShowValidationModalAsync(page, title, message, okText, tcs);
+            return tcs.Task;
+        }
+
         var (overlay, dialog) = BuildOverlayShell(page);
 
         // Title
@@ -79,11 +86,52 @@ public static class AndroidStyledDialog
         return tcs.Task;
     }
 
+    private static async Task ShowValidationModalAsync(Page page, string title, string message, string okText, TaskCompletionSource tcs)
+    {
+        var nav = page.Navigation ?? Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
+        if (nav == null)
+        {
+            var (overlay, dialog) = BuildOverlayShell(page, true);
+            dialog.Children.Add(BuildTitle(title, true));
+            dialog.Children.Add(BuildDivider(true));
+            dialog.Children.Add(BuildMessage(message, true));
+
+            var fallbackBtn = BuildSubscriptionStyleButton(okText);
+            fallbackBtn.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () =>
+                {
+                    await HideAndRemove(overlay, dialog, page);
+                    tcs.TrySetResult();
+                })
+            });
+            dialog.Children.Add(fallbackBtn);
+
+            _ = ShowAnimated(overlay, dialog, page);
+            return;
+        }
+
+        var modal = new ValidationDialogModalPage(title, message, okText, async () =>
+        {
+            if (nav.ModalStack.LastOrDefault() is ValidationDialogModalPage)
+                await nav.PopModalAsync(false);
+            tcs.TrySetResult();
+        });
+
+        await nav.PushModalAsync(modal, false);
+    }
+
     // ───────────────────────── Confirm (two buttons, returns bool) ───────────────
     public static Task<bool> ShowConfirmAsync(Page page, string title, string message,
         string positiveText, string negativeText, bool isDangerous = false)
     {
         var tcs = new TaskCompletionSource<bool>();
+
+        if (IsDiscardChangesTitle(title))
+        {
+            _ = ShowDiscardChangesModalAsync(page, title, message, positiveText, negativeText, tcs);
+            return tcs.Task;
+        }
 
         var (overlay, dialog) = BuildOverlayShell(page);
 
@@ -117,6 +165,68 @@ public static class AndroidStyledDialog
 
         _ = ShowAnimated(overlay, dialog, page);
         return tcs.Task;
+    }
+
+    private static async Task ShowDiscardChangesModalAsync(
+        Page page,
+        string title,
+        string message,
+        string positiveText,
+        string negativeText,
+        TaskCompletionSource<bool> tcs)
+    {
+        var nav = page.Navigation ?? Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
+        if (nav == null)
+        {
+            var (overlay, dialog) = BuildOverlayShell(page, true);
+            dialog.Children.Add(BuildTitle(title, true));
+            dialog.Children.Add(BuildDivider(true));
+            dialog.Children.Add(BuildMessage(message, true));
+
+            var discardBtn = BuildNeutralActionButton(positiveText);
+            discardBtn.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () =>
+                {
+                    await HideAndRemove(overlay, dialog, page);
+                    tcs.TrySetResult(true);
+                })
+            });
+            dialog.Children.Add(discardBtn);
+
+            var cancelBtn = BuildSubscriptionStyleButton(negativeText);
+            cancelBtn.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () =>
+                {
+                    await HideAndRemove(overlay, dialog, page);
+                    tcs.TrySetResult(false);
+                })
+            });
+            dialog.Children.Add(cancelBtn);
+
+            overlay.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () =>
+                {
+                    await HideAndRemove(overlay, dialog, page);
+                    tcs.TrySetResult(false);
+                })
+            });
+
+            _ = ShowAnimated(overlay, dialog, page);
+            return;
+        }
+
+        var modal = new DiscardChangesModalPage(title, message, positiveText, negativeText,
+            async (bool accepted) =>
+            {
+                if (nav.ModalStack.LastOrDefault() is DiscardChangesModalPage)
+                    await nav.PopModalAsync(false);
+                tcs.TrySetResult(accepted);
+            });
+
+        await nav.PushModalAsync(modal, false);
     }
 
     // ───────────────────────── Action Sheet (multiple options) ───────────────────
@@ -174,7 +284,7 @@ public static class AndroidStyledDialog
 
     // ═══════════════════════════ Building Blocks ═══════════════════════════
 
-    private static (Grid overlay, VerticalStackLayout dialog) BuildOverlayShell(Page page)
+    private static (Grid overlay, VerticalStackLayout dialog) BuildOverlayShell(Page page, bool useSubscriptionStyle = false)
     {
         var overlay = new Grid
         {
@@ -190,7 +300,7 @@ public static class AndroidStyledDialog
         var dialogBorder = new Border
         {
             StrokeShape = new RoundRectangle { CornerRadius = 22 },
-            StrokeThickness = 1.5,
+            StrokeThickness = useSubscriptionStyle ? 1 : 1.5,
             WidthRequest = 300,
             HorizontalOptions = LayoutOptions.Center,
             VerticalOptions = LayoutOptions.Center,
@@ -207,23 +317,27 @@ public static class AndroidStyledDialog
                     new GradientStop(Color.FromArgb("#0c0820"), 1.0f)
                 }
             },
-            Stroke = new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(1, 1),
-                GradientStops =
+            Stroke = useSubscriptionStyle
+                ? new SolidColorBrush(Color.FromArgb("#3d2070"))
+                : new LinearGradientBrush
                 {
-                    new GradientStop(Color.FromArgb("#4f46e5"), 0.0f),
-                    new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
-                    new GradientStop(Color.FromArgb("#4f46e5"), 1.0f)
-                }
-            },
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(1, 1),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb("#4f46e5"), 0.0f),
+                        new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
+                        new GradientStop(Color.FromArgb("#4f46e5"), 1.0f)
+                    }
+                },
             Shadow = new Shadow
             {
-                Brush = new SolidColorBrush(Color.FromArgb("#7c3aed")),
+                Brush = useSubscriptionStyle
+                    ? new SolidColorBrush(Color.FromArgb("#000000"))
+                    : new SolidColorBrush(Color.FromArgb("#7c3aed")),
                 Offset = new Point(0, 8),
-                Radius = 24,
-                Opacity = 0.4f
+                Radius = useSubscriptionStyle ? 32 : 24,
+                Opacity = useSubscriptionStyle ? 0.6f : 0.4f
             }
         };
 
@@ -242,43 +356,97 @@ public static class AndroidStyledDialog
         return (overlay, dialog);
     }
 
-    private static Label BuildTitle(string text) => new()
+    private static Label BuildTitle(string text, bool useSubscriptionStyle = false)
     {
-        Text = text,
-        FontSize = 18,
-        FontAttributes = FontAttributes.Bold,
-        TextColor = Color.FromArgb("#c4b5fd"),
-        HorizontalOptions = LayoutOptions.Center,
-        HorizontalTextAlignment = TextAlignment.Center,
-        Margin = new Thickness(24, 22, 24, 16)
-    };
-
-    private static BoxView BuildDivider() => new()
-    {
-        HeightRequest = 1.5,
-        Margin = new Thickness(32, 0, 32, 6),
-        Background = new LinearGradientBrush
+        var label = new Label
         {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 0),
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb("#4c1d95"), 0.0f),
-                new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
-                new GradientStop(Color.FromArgb("#4c1d95"), 1.0f)
-            }
-        }
-    };
+            Text = text,
+            FontSize = 18,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#c4b5fd"),
+            HorizontalOptions = LayoutOptions.Center,
+            HorizontalTextAlignment = TextAlignment.Center,
+            Margin = useSubscriptionStyle
+                ? new Thickness(22, 18, 22, 0)
+                : new Thickness(24, 22, 24, 16)
+        };
 
-    private static Label BuildMessage(string text) => new()
+        if (useSubscriptionStyle)
+        {
+            label.Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Color.FromArgb("#7c3aed")),
+                Offset = new Point(0, 0),
+                Radius = 10,
+                Opacity = 0.5f
+            };
+        }
+
+        return label;
+    }
+
+    private static BoxView BuildDivider(bool useSubscriptionStyle = false)
+    {
+        return new BoxView
+        {
+            HeightRequest = 1.5,
+            Margin = useSubscriptionStyle
+                ? new Thickness(18, 12, 18, 6)
+                : new Thickness(32, 0, 32, 6),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
+                GradientStops = useSubscriptionStyle
+                    ? new GradientStopCollection
+                    {
+                        new GradientStop(Colors.Transparent, 0.0f),
+                        new GradientStop(Color.FromArgb("#4c1d95"), 0.15f),
+                        new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
+                        new GradientStop(Color.FromArgb("#4c1d95"), 0.85f),
+                        new GradientStop(Colors.Transparent, 1.0f)
+                    }
+                    : new GradientStopCollection
+                    {
+                        new GradientStop(Color.FromArgb("#4c1d95"), 0.0f),
+                        new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
+                        new GradientStop(Color.FromArgb("#4c1d95"), 1.0f)
+                    }
+            }
+        };
+    }
+
+    private static bool IsValidationTitle(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return false;
+
+        var normalized = title.Trim().ToLowerInvariant();
+        return normalized.Contains("validation") || normalized.Contains("валид");
+    }
+
+    private static bool IsDiscardChangesTitle(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return false;
+
+        var normalized = title.Trim().ToLowerInvariant();
+        return normalized.Contains("discard changes") ||
+               normalized.Contains("отхвърли промените") ||
+               normalized.Contains("откажи промените");
+    }
+
+    private static Label BuildMessage(string text, bool useSubscriptionStyle = false) => new()
     {
         Text = text,
-        FontSize = 14,
-        TextColor = Color.FromArgb("#94a3b8"),
+        FontSize = useSubscriptionStyle ? 12 : 14,
+        TextColor = useSubscriptionStyle ? Color.FromArgb("#64748b") : Color.FromArgb("#94a3b8"),
         HorizontalOptions = LayoutOptions.Center,
         HorizontalTextAlignment = TextAlignment.Center,
         LineBreakMode = LineBreakMode.WordWrap,
-        Margin = new Thickness(24, 10, 24, 16)
+        Margin = useSubscriptionStyle
+            ? new Thickness(22, 2, 22, 0)
+            : new Thickness(24, 10, 24, 16)
     };
 
     // Primary action button (pill)
@@ -370,6 +538,175 @@ public static class AndroidStyledDialog
         return btn;
     }
 
+    // Matches Profile subscription overlay's bottom action button styling.
+    private static Border BuildSubscriptionStyleButton(string text)
+    {
+        var btn = BuildSecondaryButton(text);
+        btn.Margin = new Thickness(16, 12, 16, 18);
+        return btn;
+    }
+
+    private static Border BuildNeutralActionButton(string text)
+    {
+        return BuildPillButton(text,
+            bgColor: "#10ffffff",
+            strokeColor: "#25ffffff",
+            textColor: "#e0e7ff");
+    }
+
+    private sealed class ValidationDialogModalPage : ContentPage
+    {
+        public ValidationDialogModalPage(string title, string message, string okText, Func<Task> closeAction)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var dialog = new Border
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                WidthRequest = 300,
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
+                StrokeThickness = 1,
+                Stroke = new SolidColorBrush(Color.FromArgb("#3d2070")),
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(0, 1),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb("#1a1040"), 0.0f),
+                        new GradientStop(Color.FromArgb("#110b2d"), 0.5f),
+                        new GradientStop(Color.FromArgb("#0c0820"), 1.0f)
+                    }
+                },
+                Shadow = new Shadow
+                {
+                    Brush = new SolidColorBrush(Color.FromArgb("#000000")),
+                    Offset = new Point(0, 8),
+                    Radius = 32,
+                    Opacity = 0.6f
+                },
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 0,
+                    Children =
+                    {
+                        BuildTitle(title, true),
+                        BuildDivider(true),
+                        BuildMessage(message, true),
+                        BuildSubscriptionStyleButton(okText)
+                    }
+                }
+            };
+
+            if (dialog.Content is VerticalStackLayout stack && stack.Children.LastOrDefault() is Border okBtn)
+            {
+                okBtn.GestureRecognizers.Add(new TapGestureRecognizer
+                {
+                    Command = new Command(async () => await closeAction())
+                });
+            }
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await closeAction())
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+    }
+
+    private sealed class DiscardChangesModalPage : ContentPage
+    {
+        public DiscardChangesModalPage(
+            string title,
+            string message,
+            string positiveText,
+            string negativeText,
+            Func<bool, Task> closeAction)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var positiveBtn = BuildNeutralActionButton(positiveText);
+            positiveBtn.Margin = new Thickness(16, 12, 16, 0);
+            positiveBtn.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await closeAction(true))
+            });
+
+            var cancelBtn = BuildSubscriptionStyleButton(negativeText);
+            cancelBtn.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await closeAction(false))
+            });
+
+            var dialog = new Border
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                WidthRequest = 300,
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
+                StrokeThickness = 1,
+                Stroke = new SolidColorBrush(Color.FromArgb("#3d2070")),
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(0, 1),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb("#1a1040"), 0.0f),
+                        new GradientStop(Color.FromArgb("#110b2d"), 0.5f),
+                        new GradientStop(Color.FromArgb("#0c0820"), 1.0f)
+                    }
+                },
+                Shadow = new Shadow
+                {
+                    Brush = new SolidColorBrush(Color.FromArgb("#000000")),
+                    Offset = new Point(0, 8),
+                    Radius = 32,
+                    Opacity = 0.6f
+                },
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 0,
+                    Children =
+                    {
+                        BuildTitle(title, true),
+                        BuildDivider(true),
+                        BuildMessage(message, true),
+                        positiveBtn,
+                        cancelBtn
+                    }
+                }
+            };
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await closeAction(false))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+    }
+
     private static Border BuildPillButton(string text, string bgColor, string strokeColor, string textColor)
     {
         return new Border
@@ -431,13 +768,13 @@ public static class AndroidStyledDialog
         if (page is not ContentPage contentPage)
             return null;
 
-        // Walk up through ScrollView / RefreshView wrappers to find the outermost Grid
-        if (contentPage.Content is Grid g) return g;
-        if (contentPage.Content is RefreshView rv && rv.Content is ScrollView sv && sv.Content is Grid g2) return g2;
-        if (contentPage.Content is RefreshView rv2 && rv2.Content is Grid g3) return g3;
-        if (contentPage.Content is ScrollView sv2 && sv2.Content is Grid g4) return g4;
+        // If the page already uses a top-level Grid, we can attach overlays directly.
+        if (contentPage.Content is Grid g)
+            return g;
 
-        // Fallback: wrap existing content in a Grid
+        // For ScrollView/RefreshView-based pages, wrap the whole page content in a Grid.
+        // This ensures the overlay is centered in the viewport (like Profile subscription overlay),
+        // not inside the scrollable content area.
         var wrapper = new Grid();
         var existing = contentPage.Content;
         contentPage.Content = wrapper;

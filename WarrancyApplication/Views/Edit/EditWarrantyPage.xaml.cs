@@ -13,6 +13,7 @@ public partial class EditWarrantyPage : ContentPage
     private readonly Func<Warranty, Task<bool>> onUpdate;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private readonly Warranty _existingWarranty;
     private bool _isSaving = false;
     private bool _hasUnsavedChanges = false;
@@ -657,7 +658,7 @@ public partial class EditWarrantyPage : ContentPage
         try
         {
             _isSaving = true;
-            SaveButtonLabel.Text = "Saving...";
+            SaveButtonLabel.Text = _loc["Form_Saving"];
             SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
@@ -665,7 +666,7 @@ public partial class EditWarrantyPage : ContentPage
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Warranty";
+                SaveButtonLabel.Text = _loc["Form_UpdateWarranty"];
                 SaveButtonSpinner.IsVisible = false;
                 return;
             }
@@ -730,7 +731,7 @@ public partial class EditWarrantyPage : ContentPage
                 if (!success)
                 {
                     _isSaving = false;
-                    SaveButtonLabel.Text = "Update Warranty";
+                    SaveButtonLabel.Text = _loc["Form_UpdateWarranty"];
                     SaveButtonSpinner.IsVisible = false;
                     // Clean up newly uploaded images on save failure
                     var savedUrls = _productImages.Concat(_documentImages).Select(i => i.blobUrl).ToHashSet();
@@ -753,14 +754,12 @@ public partial class EditWarrantyPage : ContentPage
                 return;
             }
             
-            await ToastService.ShowSuccessAsync("Warranty updated successfully!");
-            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            SaveButtonLabel.Text = "Update Warranty";
+            SaveButtonLabel.Text = _loc["Form_UpdateWarranty"];
             SaveButtonSpinner.IsVisible = false;
             // Clean up newly uploaded images on exception
             var newUrls = _productImages.Concat(_documentImages)

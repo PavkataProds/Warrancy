@@ -228,8 +228,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         set => SetProperty(ref _expiringTabStrokeThickness, value);
     }
 
-    public ObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
-    public ObservableCollection<ExpiringDocumentItem> ExpiringDocuments { get; set; } = new();
+    public RangeObservableCollection<DocumentItem> RecentDocuments { get; set; } = new();
+    public RangeObservableCollection<ExpiringDocumentItem> ExpiringDocuments { get; set; } = new();
 
     public bool HasExpiringDocuments
     {
@@ -420,6 +420,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (_isShowingModal) return;
         System.Diagnostics.Debug.WriteLine("[HomePage] OnAppearing called - Loading dashboard data");
         
         // Ensure chart is ready before loading data
@@ -783,7 +784,6 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
     private Task LoadRecentDocuments()
     {
-        RecentDocuments.Clear();
         var recentItems = new List<DocumentItem>();
         var now = DateTime.Now;
 
@@ -810,7 +810,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Warranty",
-                Status = status
+                Status = status,
+                ExpirationDate = warranty.ExpirationDate,
+                OriginalDocument = warranty
             });
         }
 
@@ -837,7 +839,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Contract",
-                Status = status
+                Status = status,
+                ExpirationDate = contract.EndDate,
+                OriginalDocument = contract
             });
         }
 
@@ -864,7 +868,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Invoice",
-                Status = status
+                Status = status,
+                ExpirationDate = invoice.DueDate,
+                OriginalDocument = invoice
             });
         }
 
@@ -891,7 +897,9 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = imageElement?.ImageUrl,
                 DocumentType = "Certificate",
-                Status = status
+                Status = status,
+                ExpirationDate = certificate.ExpirationDate,
+                OriginalDocument = certificate
             });
         }
 
@@ -917,7 +925,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = null, // Files don't have preview images
                 DocumentType = "SimpleFileDocument",
-                Status = "Active"
+                Status = "Active",
+                OriginalDocument = fileDoc
             });
         }
 
@@ -941,21 +950,20 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 BadgeTextColor = isEdited ? Color.FromArgb("#e9d5ff") : Color.FromArgb("#e0e7ff"),
                 ImageUrl = GetTemplatedDocImageUrl(templatedDoc),
                 DocumentType = "TemplatedDocument",
-                Status = "Active"
+                Status = "Active",
+                OriginalDocument = templatedDoc
             });
         }
 
         // Sort by actual DateTime, not string
         var sorted = recentItems.OrderByDescending(i => i.SortDate).Take(10).ToList();
-        foreach (var item in sorted)
-            RecentDocuments.Add(item);
+        RecentDocuments.ReplaceAll(sorted);
 
         return Task.CompletedTask;
     }
 
     private Task LoadExpiringDocuments()
     {
-        ExpiringDocuments.Clear();
         var now = DateTime.Now;
 
         var all = new List<(DateTime expiry, ExpiringDocumentItem item)>();
@@ -972,7 +980,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                 ImageUrl = w.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                 DocumentType = "Warranty",
-                Status = daysLeft <= 7 ? "Expiring" : "Active"
+                Status = daysLeft <= 7 ? "Expiring" : "Active",
+                OriginalDocument = w
             }));
         }
 
@@ -988,7 +997,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                 ImageUrl = c.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                 DocumentType = "Contract",
-                Status = daysLeft <= 7 ? "Expiring" : "Active"
+                Status = daysLeft <= 7 ? "Expiring" : "Active",
+                OriginalDocument = c
             }));
         }
 
@@ -1004,7 +1014,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                 ImageUrl = cert.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                 DocumentType = "Certificate",
-                Status = daysLeft <= 7 ? "Expiring" : "Active"
+                Status = daysLeft <= 7 ? "Expiring" : "Active",
+                OriginalDocument = cert
             }));
         }
 
@@ -1021,7 +1032,8 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                 ImageUrl = inv.Elements?.OfType<WarrancyApplication.Models.Element.ImageElement>().FirstOrDefault()?.ImageUrl,
                 DocumentType = "Invoice",
-                Status = daysLeft <= 7 ? "Expiring" : "Active"
+                Status = daysLeft <= 7 ? "Expiring" : "Active",
+                OriginalDocument = inv
             }));
         }
 
@@ -1038,15 +1050,15 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
                 Subtitle = _loc.Get("Home_ExpiresOn", expiry.Value.ToString("dd.MM.yyyy")),
                 DaysLeft = _loc.Get("Home_DaysLeft", daysLeft),
                 ImageUrl = GetTemplatedDocImageUrl(doc),
-                DocumentType = "Custom",
-                Status = daysLeft <= 7 ? "Expiring" : "Active"
+                DocumentType = "TemplatedDocument",
+                Status = daysLeft <= 7 ? "Expiring" : "Active",
+                OriginalDocument = doc
             }));
         }
 
         // Add items immediately
         var sortedExpiring = all.OrderBy(x => x.expiry).Take(10).ToList();
-        foreach (var (_, item) in sortedExpiring)
-            ExpiringDocuments.Add(item);
+        ExpiringDocuments.ReplaceAll(sortedExpiring.Select(x => x.item).ToList());
 
         HasExpiringDocuments = ExpiringDocuments.Count > 0;
 
@@ -1174,7 +1186,17 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
 
     private string GetTimeAgo(DateTime date)
     {
-        var timeSpan = DateTime.Now - date;
+        // The API stores dates as UTC. System.Text.Json may deserialize them as
+        // DateTimeKind.Utc (if the JSON has a "Z" suffix) or DateTimeKind.Unspecified
+        // (no suffix). DateTime.Now is local time.
+        // - DateTime.Now - date (Utc/Unspecified) → wrong: adds the UTC offset as extra time
+        // - DateTime.UtcNow - date.ToUniversalTime() → wrong when Kind=Unspecified, because
+        //   ToUniversalTime() then treats it as local and shifts it by the UTC offset again.
+        // - DateTime.SpecifyKind(date, Utc) → correct: declares the raw value is UTC without
+        //   any shifting, regardless of the original Kind, then compares against UtcNow.
+        var utcDate = DateTime.SpecifyKind(date, DateTimeKind.Utc);
+        var timeSpan = DateTime.UtcNow - utcDate;
+        if (timeSpan < TimeSpan.Zero) timeSpan = TimeSpan.Zero;
         
         if (timeSpan.Days > 0)
             return _loc.Get("Time_DayAgo", timeSpan.Days);
@@ -1199,6 +1221,66 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         ExpiringIconBackground = Colors.Transparent;
         HistoryTabStrokeThickness = 1;
         ExpiringTabStrokeThickness = 0;
+    }
+
+    private async void OnRecentDocumentSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not DocumentItem item) return;
+        ((CollectionView)sender).SelectedItem = null;
+        if (item.OriginalDocument == null) return;
+        _isShowingModal = true;
+        try
+        {
+            var modal = new WarrancyApplication.Views.Shared.DocumentDetailModal(
+                icon: "",
+                title: item.Title,
+                subtitle: item.Subtitle,
+                documentType: item.DocumentType,
+                status: item.Status,
+                expirationText: item.ExpirationText,
+                daysLeftText: item.DaysLeftText,
+                iconBackgroundColor: Colors.Transparent,
+                originalDocument: item.OriginalDocument);
+            await Navigation.PushModalAsync(modal);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error opening document detail: {ex.Message}");
+        }
+        finally
+        {
+            _isShowingModal = false;
+        }
+    }
+
+    private async void OnExpiringDocumentSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not ExpiringDocumentItem item) return;
+        ((CollectionView)sender).SelectedItem = null;
+        if (item.OriginalDocument == null) return;
+        _isShowingModal = true;
+        try
+        {
+            var modal = new WarrancyApplication.Views.Shared.DocumentDetailModal(
+                icon: "",
+                title: item.Title,
+                subtitle: item.Subtitle,
+                documentType: item.DocumentType,
+                status: item.Status,
+                expirationText: item.Subtitle,
+                daysLeftText: item.DaysLeft,
+                iconBackgroundColor: Colors.Transparent,
+                originalDocument: item.OriginalDocument);
+            await Navigation.PushModalAsync(modal);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[HomePage] Error opening document detail: {ex.Message}");
+        }
+        finally
+        {
+            _isShowingModal = false;
+        }
     }
 
     private async void OnExpiringTabClicked(object sender, EventArgs e)
@@ -1581,7 +1663,11 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             await HideScanningIndicatorAsync();
-            await DisplayAlert("Scan Failed", ex.Message, "OK");
+            var message = string.IsNullOrWhiteSpace(ex.Message)
+                ? "We couldn't scan this document right now. Please try again."
+                : ex.Message;
+
+            await this.ShowStyledAlertAsync("Scan Failed", message, "OK");
         }
     }
 
@@ -1760,87 +1846,132 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         return page;
     }
 
-    // Statistics card handlers
-    private async void OnActiveClicked(object sender, EventArgs e)
+    private async void OnDocumentTypeLegendTapped(object sender, TappedEventArgs e)
+    {
+        var docType = (sender as TapGestureRecognizer)?.CommandParameter as string
+            ?? e.Parameter as string;
+
+        if (string.IsNullOrWhiteSpace(docType))
+            return;
+
+        await NavigateToAllItemsWithDocTypeFilterAsync(docType);
+    }
+
+    private async Task NavigateToAllItemsWithDocTypeFilterAsync(string docType)
     {
         try
         {
 #if ANDROID
-            // On Android the app uses AppShell — navigate to the All Items tab via Shell.
-            await Shell.Current.GoToAsync("//AllItems");
+            var encoded = Uri.EscapeDataString(docType);
+            await Shell.Current.GoToAsync($"//AllItems?docType={encoded}");
 #else
-            // Switch to "All Items" tab (index 1) in the parent TabbedPage
-            if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
+            // On iOS HomePage sits inside a NavigationPage, which sits inside MainTabbedPage.
+            var tabbedPage = FindParentTabbedPage();
+            if (tabbedPage != null && tabbedPage.Children.Count > 1)
             {
                 tabbedPage.CurrentPage = tabbedPage.Children[1];
+
+                if (tabbedPage.Children[1] is NavigationPage navPage && navPage.CurrentPage is global::WarrancyApplication.AllItemsPage allItemsPage)
+                {
+                    allItemsPage.SetInitialDocumentTypeFilter(docType);
+                }
+                else if (tabbedPage.Children[1] is global::WarrancyApplication.AllItemsPage directAllItemsPage)
+                {
+                    directAllItemsPage.SetInitialDocumentTypeFilter(docType);
+                }
             }
 #endif
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
+            await DisplayAlert("Navigation Error", $"Unable to open filtered view: {ex.Message}", "OK");
         }
+    }
+
+    private async Task NavigateToAllItemsWithStatusFilterAsync(string status)
+    {
+        try
+        {
+#if ANDROID
+            var encoded = Uri.EscapeDataString(status);
+            await Shell.Current.GoToAsync($"//AllItems?status={encoded}");
+#else
+            var tabbedPage = FindParentTabbedPage();
+            if (tabbedPage != null && tabbedPage.Children.Count > 1)
+            {
+                tabbedPage.CurrentPage = tabbedPage.Children[1];
+
+                if (tabbedPage.Children[1] is NavigationPage navPage && navPage.CurrentPage is global::WarrancyApplication.AllItemsPage allItemsPage)
+                {
+                    allItemsPage.SetInitialStatusFilter(status);
+                }
+                else if (tabbedPage.Children[1] is global::WarrancyApplication.AllItemsPage directAllItemsPage)
+                {
+                    directAllItemsPage.SetInitialStatusFilter(status);
+                }
+            }
+#endif
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Navigation Error", $"Unable to open filtered view: {ex.Message}", "OK");
+        }
+    }
+
+    private async Task NavigateToStoragePageAsync()
+    {
+        try
+        {
+#if ANDROID
+            await Shell.Current.GoToAsync("//Profile");
+            await Shell.Current.Navigation.PushAsync(new Views.Settings.StorageDataPage());
+#else
+            var tabbedPage = FindParentTabbedPage();
+            if (tabbedPage != null && tabbedPage.Children.Count > 3)
+            {
+                tabbedPage.CurrentPage = tabbedPage.Children[3];
+
+                if (tabbedPage.Children[3] is NavigationPage navPage)
+                {
+                    await navPage.Navigation.PushAsync(new Views.Settings.StorageDataPage());
+                }
+            }
+#endif
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Navigation Error", $"Unable to open storage settings: {ex.Message}", "OK");
+        }
+    }
+
+    private TabbedPage? FindParentTabbedPage()
+    {
+        Element? current = this;
+        while (current != null)
+        {
+            if (current is TabbedPage tabbedPage)
+                return tabbedPage;
+
+            current = current.Parent;
+        }
+
+        return Application.Current?.Windows.FirstOrDefault()?.Page as TabbedPage;
+    }
+
+    // Statistics card handlers
+    private async void OnActiveClicked(object sender, EventArgs e)
+    {
+        await NavigateToAllItemsWithStatusFilterAsync("Active");
     }
 
     private async void OnExpiredClicked(object sender, EventArgs e)
     {
-        try
-        {
-#if ANDROID
-            // On Android the app uses AppShell — navigate to the All Items tab via Shell.
-            await Shell.Current.GoToAsync("//AllItems");
-#else
-            // Switch to "All Items" tab (index 1) in the parent TabbedPage
-            if (this.Parent is TabbedPage tabbedPage && tabbedPage.Children.Count > 1)
-            {
-                tabbedPage.CurrentPage = tabbedPage.Children[1];
-            }
-#endif
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Navigation Error", $"Unable to navigate: {ex.Message}", "OK");
-        }
+        await NavigateToAllItemsWithStatusFilterAsync("Expired");
     }
 
     private async void OnStorageClicked(object sender, EventArgs e)
     {
-        try
-        {
-            double totalSizeMB = await CalculateStorageSizeAsync();
-            double percentUsed = (totalSizeMB / FREE_STORAGE_LIMIT_MB) * 100;
-            
-            string message = $"You are using {FormatStorageSize(totalSizeMB)} of {FormatStorageSize(FREE_STORAGE_LIMIT_MB)} ({percentUsed:F1}%)";
-            
-            if (totalSizeMB >= FREE_STORAGE_LIMIT_MB)
-            {
-                message += "\n\nYou've reached your storage limit! Consider upgrading to premium for unlimited storage.";
-
-#if ANDROID
-                bool upgrade = await ShowStorageFullOverlayAsync(message);
-#else
-                bool upgrade = await DisplayAlert("Storage Full", message, "Upgrade", "Cancel");
-#endif
-                if (upgrade)
-                {
-                    // Navigate to premium/membership page
-                    await DisplayAlert("Premium", "Premium membership feature coming soon!", "OK");
-                }
-            }
-            else if (totalSizeMB >= FREE_STORAGE_LIMIT_MB * 0.8)
-            {
-                message += "\n\n? You're approaching your storage limit. Consider upgrading to premium.";
-                await DisplayAlert("Storage Usage", message, "OK");
-            }
-            else
-            {
-                await DisplayAlert("Storage Usage", message, "OK");
-            }
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Error", $"Unable to check storage: {ex.Message}", "OK");
-        }
+        await NavigateToStoragePageAsync();
     }
 
     #region Scan Limit Overlay (Android)
@@ -2357,6 +2488,38 @@ public class DocumentItem : INotifyPropertyChanged
     public Color BadgeTextColor { get; set; }
     public string DocumentType { get; set; }
     public string Status { get; set; } = "Active"; // Default status
+    public DateTime ExpirationDate { get; set; } = DateTime.MaxValue;
+    public object? OriginalDocument { get; set; }
+
+    public string ExpirationText
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            if (ExpirationDate == DateTime.MaxValue)
+                return loc["Days_NoExpiration"];
+            return loc.Get("Expiry_Format", ExpirationDate.ToString("dd.MM.yyyy"));
+        }
+    }
+
+    public string DaysLeftText
+    {
+        get
+        {
+            if (ExpirationDate == DateTime.MaxValue)
+                return "";
+            var loc = LocalizationService.Instance;
+            var days = (ExpirationDate - DateTime.Now).Days;
+            if (days < 0)
+                return loc.Get("Days_Overdue", Math.Abs(days));
+            else if (days == 0)
+                return loc["Days_ExpiresToday"];
+            else if (days == 1)
+                return loc["Days_OneDay"];
+            else
+                return loc.Get("Days_Left", days);
+        }
+    }
 
     public string ImageUrl
     {
@@ -2401,6 +2564,7 @@ public class ExpiringDocumentItem : INotifyPropertyChanged
     public string DaysLeft { get; set; }
     public string DocumentType { get; set; }
     public string Status { get; set; } = "Expiring"; // Default expiring status
+    public object? OriginalDocument { get; set; }
 
     public string ImageUrl
     {

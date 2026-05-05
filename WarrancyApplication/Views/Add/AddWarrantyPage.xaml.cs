@@ -707,7 +707,8 @@ public partial class AddWarrantyPage : ContentPage
             !int.TryParse(WarrantyLengthEntry.Text, out int warrantyMonths) ||
             warrantyMonths <= 0)
         {
-            await this.ShowStyledAlertAsync("Validation", "Please enter valid data. Title, Product Name, Category, and Warranty Length are required.", "OK");
+            var loc = LocalizationService.Instance;
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationWarrantyRequired"], loc["Alert_OK"]);
             return;
         }
 

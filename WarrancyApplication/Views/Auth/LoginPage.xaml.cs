@@ -325,31 +325,11 @@ public partial class LoginPage : ContentPage
 
     private async Task<bool> ShowTosAcceptanceAsync()
     {
-#if ANDROID
         var tosModal = new TosAcceptanceModal();
         await Navigation.PushModalAsync(tosModal, false);
         while (Navigation.ModalStack.Contains(tosModal))
             await Task.Delay(50);
         return tosModal.WasAccepted;
-#elif IOS || MACCATALYST
-        var tcs = new TaskCompletionSource<bool>();
-        await MainThread.InvokeOnMainThreadAsync(() =>
-        {
-            var alert = UIKit.UIAlertController.Create(
-                "Terms & Privacy Policy",
-                "By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue.",
-                UIKit.UIAlertControllerStyle.Alert);
-            alert.AddAction(UIKit.UIAlertAction.Create("Accept", UIKit.UIAlertActionStyle.Default, _ => tcs.TrySetResult(true)));
-            alert.AddAction(UIKit.UIAlertAction.Create("Decline", UIKit.UIAlertActionStyle.Destructive, _ => tcs.TrySetResult(false)));
-            Platform.GetCurrentUIViewController()?.PresentViewController(alert, animated: true, completionHandler: null);
-        });
-        return await tcs.Task;
-#else
-        return await DisplayAlert(
-            "Terms & Privacy Policy",
-            "By using Warrancy you agree to our Terms of Service and Privacy Policy. You must accept to continue.",
-            "Accept", "Decline");
-#endif
     }
 
     private async void OnTermsClicked(object sender, EventArgs e)

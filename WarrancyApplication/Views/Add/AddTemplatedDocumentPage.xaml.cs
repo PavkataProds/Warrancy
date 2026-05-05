@@ -290,13 +290,13 @@ public partial class AddTemplatedDocumentPage : ContentPage
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
-            await this.ShowStyledAlertAsync("Validation", "Please enter a document title.", "OK");
+            await this.ShowStyledAlertAsync(_loc["Form_ValidationTitle"], _loc["Form_ValidationTemplateDocTitleRequired"], _loc["Alert_OK"]);
             return;
         }
 
         if (!ValidateFields())
         {
-            await this.ShowStyledAlertAsync("Validation", "Please fill in all required fields.", "OK");
+            await this.ShowStyledAlertAsync(_loc["Form_ValidationTitle"], _loc["Form_ValidationTemplateRequiredFields"], _loc["Alert_OK"]);
             return;
         }
 

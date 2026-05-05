@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.Maui.Controls.Shapes;
 using WarrancyApplication.Helpers;
 using WarrancyApplication.Services;
 using WarrancyApplication.Models;
@@ -331,15 +332,20 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             }
 
             var currentName = _currentUser.Name;
-            var newName = await DisplayPromptAsync(
-                "Edit Display Name",
-                $"Enter your new display name:\n\nEmail (cannot be changed): {_currentUser.Email}\nManaged by Microsoft Entra",
-                "Save",
-                "Cancel",
-                placeholder: "Your name",
+            string? newName;
+#if ANDROID
+            newName = await ShowChangeDisplayNameModalAsync(currentName, _currentUser.Email);
+#else
+            newName = await DisplayPromptAsync(
+                _loc["EditProfile_ChangeName"],
+                _loc.Get("EditProfile_ChangeNameMsg", _currentUser.Email),
+                _loc["Form_Save"],
+                _loc["Alert_Cancel"],
+                placeholder: _loc["EditProfile_NamePlaceholder"],
                 initialValue: currentName,
                 maxLength: 100
             );
+#endif
 
             // User cancelled or entered empty name
             if (string.IsNullOrWhiteSpace(newName) || newName == currentName)
@@ -360,20 +366,20 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             {
                 System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Name updated successfully");
                 UserName = newName.Trim();
-                await DisplayAlert("Success", "Your display name has been updated successfully!", "OK");
+                await DisplayAlert(_loc["Alert_Success"], _loc["EditProfile_ChangeNameSuccess"], _loc["Alert_OK"]);
             }
             else
             {
                 System.Diagnostics.Debug.WriteLine("[ProfileMenuPage] Failed to update name");
                 UserName = currentName; // Revert
                 _currentUser.Name = currentName; // Revert object
-                await DisplayAlert("Error", "Failed to update your name. Please try again.", "OK");
+                await DisplayAlert(_loc["Alert_Error"], _loc["EditProfile_ChangeNameError"], _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error updating name: {ex.Message}");
-            await DisplayAlert("Error", $"An error occurred: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc.Get("EditProfile_GenericError", ex.Message), _loc["Alert_OK"]);
             
             // Reload user info to ensure consistency
             LoadUserProfile();
@@ -388,42 +394,39 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             var userName = _currentUser?.Name ?? await _authService.GetUserNameAsync() ?? "User";
 
             // First confirmation
-            var confirm1 = await DisplayAlert(
-                "Delete Account Permanently",
-                $"You are about to permanently delete:\n\n" +
-                $"Name: {userName}\n" +
-                $"Email: {userEmail}\n\n" +
-                "This will delete:\n" +
-                "- All your warranties\n" +
-                "- All your certificates\n" +
-                "- All your invoices\n" +
-                "- All your contracts\n" +
-                "- All uploaded images\n" +
-                "- Your account from the backend\n" +
-                "- Your sign-in data\n\n" +
-                "WARNING: THIS CANNOT BE UNDONE!\n\n" +
-                "Are you absolutely sure?",
-                "Continue",
-                "Cancel"
+            bool confirm1;
+#if ANDROID
+            confirm1 = await ShowDeleteAccountWarningModalAsync(userName, userEmail);
+#else
+            confirm1 = await DisplayAlert(
+                _loc["EditProfile_DeleteAccountTitle"],
+                _loc.Get("EditProfile_DeleteAccountWarnMsg", userName, userEmail),
+                _loc["EditProfile_DeleteContinue"],
+                _loc["Alert_Cancel"]
             );
+#endif
 
             if (!confirm1)
                 return;
 
             // Second confirmation
-            var confirmText = await DisplayPromptAsync(
-                "Final Confirmation",
-                $"To confirm account deletion, please type:\nDELETE\n\n" +
-                "This is your last chance to cancel.",
-                "Confirm",
-                "Cancel",
-                placeholder: "Type DELETE",
+            string? confirmText;
+#if ANDROID
+            confirmText = await ShowDeleteAccountFinalModalAsync();
+#else
+            confirmText = await DisplayPromptAsync(
+                _loc["EditProfile_DeleteFinalTitle"],
+                _loc["EditProfile_DeleteFinalMsg"],
+                _loc["EditProfile_DeleteConfirm"],
+                _loc["Alert_Cancel"],
+                placeholder: _loc["EditProfile_DeleteFinalPlaceholder"],
                 maxLength: 6
             );
+#endif
 
             if (confirmText?.ToUpper() != "DELETE")
             {
-                await DisplayAlert("Cancelled", "Account deletion cancelled. No changes were made.", "OK");
+                await DisplayAlert(_loc["EditProfile_DeleteCancelledTitle"], _loc["EditProfile_DeleteCancelledMsg"], _loc["Alert_OK"]);
                 return;
             }
 
@@ -453,13 +456,9 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             ContractRepository.Contracts.Clear();
 
             await DisplayAlert(
-                "Account Deleted",
-                "Your account has been permanently deleted.\n\n" +
-                "All documents deleted\n" +
-                "Account removed from backend\n" +
-                "Sign-in data cleared\n\n" +
-                "Thank you for using Warrancy.",
-                "OK"
+                _loc["EditProfile_AccountDeletedTitle"],
+                _loc["EditProfile_AccountDeletedMsg"],
+                _loc["Alert_OK"]
             );
 
             Application.Current!.MainPage = new Views.Auth.LoginPage();
@@ -467,8 +466,59 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ProfileMenuPage] Error during account deletion: {ex.Message}");
-            await DisplayAlert("Error", $"Failed to delete account. Error: {ex.Message}", "OK");
+            await DisplayAlert(_loc["Alert_Error"], _loc.Get("EditProfile_DeleteFailed", ex.Message), _loc["Alert_OK"]);
         }
+    }
+
+    private async Task<string?> ShowChangeDisplayNameModalAsync(string currentName, string email)
+    {
+        var modal = new TextInputModalPage(
+            title: _loc["EditProfile_ChangeName"],
+            message: _loc.Get("EditProfile_ChangeNameMsg", email),
+            placeholder: _loc["EditProfile_NamePlaceholder"],
+            initialValue: currentName,
+            confirmText: _loc["Form_Save"],
+            cancelText: _loc["Alert_Cancel"],
+            maxLength: 100);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.ResultText;
+    }
+
+    private async Task<bool> ShowDeleteAccountWarningModalAsync(string userName, string userEmail)
+    {
+        var modal = new ConfirmModalPage(
+            title: _loc["EditProfile_DeleteAccountTitle"],
+            message: _loc.Get("EditProfile_DeleteAccountWarnMsg", userName, userEmail),
+            confirmText: _loc["EditProfile_DeleteContinue"],
+            cancelText: _loc["Alert_Cancel"]);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.WasConfirmed;
+    }
+
+    private async Task<string?> ShowDeleteAccountFinalModalAsync()
+    {
+        var modal = new TextInputModalPage(
+            title: _loc["EditProfile_DeleteFinalTitle"],
+            message: _loc["EditProfile_DeleteFinalMsg"],
+            placeholder: _loc["EditProfile_DeleteFinalPlaceholder"],
+            initialValue: string.Empty,
+            confirmText: _loc["EditProfile_DeleteConfirm"],
+            cancelText: _loc["Alert_Cancel"],
+            maxLength: 6);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.ResultText;
     }
 
     private async Task DeleteAllUserDocuments(Guid userId)
@@ -569,7 +619,13 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         try
         {
 #if ANDROID
-            await ShowSubscriptionOverlayAsync();
+            var action = await ShowSubscriptionOptionsModalAsync();
+            if (action == SubscriptionModalAction.ViewPlanDetails)
+                await ShowPlanDetails();
+            else if (action == SubscriptionModalAction.UpgradeToPremium)
+                await Navigation.PushAsync(new PremiumComparisonPage());
+            else if (action == SubscriptionModalAction.RemoveSubscription)
+                await RemoveSubscriptionAsync();
 #else
             string[] options;
             if (IsPremium)
@@ -613,11 +669,16 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     private async Task RemoveSubscriptionAsync()
     {
-        var confirm = await this.ShowStyledConfirmAsync(
+        bool confirm;
+#if ANDROID
+        confirm = await ShowRemoveSubscriptionModalAsync();
+#else
+        confirm = await this.ShowStyledConfirmAsync(
             _loc["Sub_RemoveSub"],
             _loc["Sub_RemoveConfirmMsg"],
             _loc["Sub_Remove"], _loc["Alert_Cancel"],
             isDangerous: true);
+#endif
         if (!confirm) return;
 
         try
@@ -643,11 +704,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             if (success)
             {
                 await LoadSubscriptionStatusAsync();
-                await this.ShowStyledAlertAsync("Success", "Subscription removed. You are now on the Free tier.", "OK");
+                await this.ShowStyledAlertAsync(_loc["Alert_Success"], _loc["Sub_RemovedSuccessMsg"], _loc["Alert_OK"]);
             }
             else
             {
-                await this.ShowStyledAlertAsync("Error", "Failed to remove subscription. Please try again.", "OK");
+                await this.ShowStyledAlertAsync(_loc["Alert_Error"], _loc["Sub_RemoveFailedMsg"], _loc["Alert_OK"]);
             }
         }
         catch (Exception ex)
@@ -730,7 +791,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 planInfo = _loc.Get("Sub_FreePlanInfo", docsCount, usedMB);
             }
 
+#if ANDROID
+            await ShowCenteredInfoModalAsync(_loc["Sub_YourPlan"], planInfo, _loc["Alert_OK"]);
+#else
             await this.ShowStyledAlertAsync(_loc["Sub_YourPlan"], planInfo, _loc["Alert_OK"]);
+#endif
         }
         catch (Exception ex)
         {
@@ -840,7 +905,12 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     {
         try
         {
-            var action = await this.ShowStyledActionSheetAsync(_loc["Profile_AttachScreenshot"], _loc["Alert_Cancel"], _loc["Scan_TakePhoto"], _loc["Scan_ChooseGallery"]);
+            string? action;
+#if ANDROID
+            action = await ShowAttachImageOptionsModalAsync();
+#else
+            action = await this.ShowStyledActionSheetAsync(_loc["Profile_AttachScreenshot"], _loc["Alert_Cancel"], _loc["Scan_TakePhoto"], _loc["Scan_ChooseGallery"]);
+#endif
 
             FileResult? photo = null;
             if (action == _loc["Scan_TakePhoto"])
@@ -896,6 +966,21 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async Task<string?> ShowAttachImageOptionsModalAsync()
+    {
+        var modal = new AttachImageOptionsModalPage(
+            _loc["Profile_AttachScreenshot"],
+            _loc["Scan_TakePhoto"],
+            _loc["Scan_ChooseGallery"],
+            _loc["Alert_Cancel"]);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.SelectedOption;
+    }
+
     private void OnRemoveScreenshotClicked(object sender, EventArgs e)
     {
         _screenshotStream?.Dispose();
@@ -930,7 +1015,11 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
             await SupportMessageEditor.TranslateTo(8, 0, 60);
             await SupportMessageEditor.TranslateTo(-4, 0, 50);
             await SupportMessageEditor.TranslateTo(0, 0, 50);
-            await this.ShowStyledAlertAsync("Empty Message", "Please write something before submitting.", "OK");
+#if ANDROID
+            await ShowCenteredInfoModalAsync(_loc["Support_EmptyMessageTitle"], _loc["Support_EmptyMessageMsg"], _loc["Alert_OK"]);
+#else
+            await this.ShowStyledAlertAsync(_loc["Support_EmptyMessageTitle"], _loc["Support_EmptyMessageMsg"], _loc["Alert_OK"]);
+#endif
             return;
         }
 
@@ -967,9 +1056,16 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 await SupportExpandedSection.FadeTo(0, 180, Easing.CubicIn);
                 SupportExpandedSection.IsVisible = false;
                 IsSupportExpanded = false;
-                await this.ShowStyledAlertAsync("Ticket Submitted",
-                    "Thank you! Your support ticket has been received. We'll get back to you soon.",
+#if ANDROID
+                await ShowCenteredInfoModalAsync(
+                    _loc["Support_TicketSubmittedTitle"],
+                    _loc["Support_TicketSubmittedMsg"],
                     "OK");
+#else
+                await this.ShowStyledAlertAsync(_loc["Support_TicketSubmittedTitle"],
+                    _loc["Support_TicketSubmittedMsg"],
+                    "OK");
+#endif
             }
             else if (error == "rate_limited")
             {
@@ -978,9 +1074,16 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
                 var waitMsg = minutes > 0
                     ? $"{minutes}m {seconds}s"
                     : $"{seconds} second{(seconds != 1 ? "s" : "")}";
-                await this.ShowStyledAlertAsync("Please Wait",
-                    $"You already submitted a ticket recently.\nYou can send another in {waitMsg}.",
+#if ANDROID
+                await ShowCenteredInfoModalAsync(
+                    _loc["Support_TicketWaitTitle"],
+                    string.Format(_loc["Support_TicketWaitMsg"], waitMsg),
                     "OK");
+#else
+                await this.ShowStyledAlertAsync(_loc["Support_TicketWaitTitle"],
+                    string.Format(_loc["Support_TicketWaitMsg"], waitMsg),
+                    "OK");
+#endif
             }
             else
             {
@@ -1076,6 +1179,47 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
 
     #region Subscription Overlay (Android)
 
+    private async Task<SubscriptionModalAction> ShowSubscriptionOptionsModalAsync()
+    {
+        var modal = new SubscriptionOptionsModalPage(
+            _loc["Profile_Subscription"],
+            _loc["Profile_SubViewPlan"],
+            _loc["Sub_ViewPlanDetails"],
+            _loc["Profile_UpgradeToPremium"],
+            _loc["Sub_RemoveSub"],
+            _loc["Alert_Cancel"],
+            !IsPremium);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.SelectedAction;
+    }
+
+    private async Task ShowCenteredInfoModalAsync(string title, string message, string okText)
+    {
+        var modal = new CenteredInfoModalPage(title, message, okText);
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+    }
+
+    private async Task<bool> ShowRemoveSubscriptionModalAsync()
+    {
+        var modal = new RemoveSubscriptionModalPage(
+            _loc["Sub_RemoveSub"],
+            _loc["Sub_RemoveConfirmMsg"],
+            _loc["Sub_Remove"],
+            _loc["Alert_Cancel"]);
+
+        await Navigation.PushModalAsync(modal, false);
+        while (Navigation.ModalStack.Contains(modal))
+            await Task.Delay(50);
+
+        return modal.WasConfirmed;
+    }
+
     private async Task ShowSubscriptionOverlayAsync()
     {
         SubscriptionUpgradeButton.IsVisible = !IsPremium;
@@ -1132,6 +1276,533 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     }
 
     #endregion
+
+    private enum SubscriptionModalAction
+    {
+        None,
+        ViewPlanDetails,
+        UpgradeToPremium,
+        RemoveSubscription
+    }
+
+    private sealed class SubscriptionOptionsModalPage : ContentPage
+    {
+        public SubscriptionModalAction SelectedAction { get; private set; }
+
+        public SubscriptionOptionsModalPage(
+            string title,
+            string message,
+            string viewPlanText,
+            string upgradeText,
+            string removeText,
+            string cancelText,
+            bool showUpgrade)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var actions = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Padding = new Thickness(16, 14, 16, 0),
+                Children =
+                {
+                    BuildActionButton(viewPlanText, async () => await CloseAsync(SubscriptionModalAction.ViewPlanDetails))
+                }
+            };
+
+            if (showUpgrade)
+            {
+                actions.Children.Add(BuildActionButton(upgradeText, async () => await CloseAsync(SubscriptionModalAction.UpgradeToPremium)));
+            }
+
+            actions.Children.Add(BuildActionButton(removeText, async () => await CloseAsync(SubscriptionModalAction.RemoveSubscription)));
+
+            var dialog = BuildDialogShell(title, message, actions, BuildCancelButton(cancelText, async () => await CloseAsync(SubscriptionModalAction.None)));
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await CloseAsync(SubscriptionModalAction.None))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+
+        private async Task CloseAsync(SubscriptionModalAction action)
+        {
+            SelectedAction = action;
+            await Navigation.PopModalAsync(false);
+        }
+    }
+
+    private sealed class RemoveSubscriptionModalPage : ContentPage
+    {
+        public bool WasConfirmed { get; private set; }
+
+        public RemoveSubscriptionModalPage(string title, string message, string removeText, string cancelText)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var actions = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Padding = new Thickness(16, 14, 16, 0),
+                Children =
+                {
+                    BuildActionButton(removeText, async () => await CloseAsync(true))
+                }
+            };
+
+            var dialog = BuildDialogShell(title, message, actions, BuildCancelButton(cancelText, async () => await CloseAsync(false)));
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await CloseAsync(false))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+
+        private async Task CloseAsync(bool confirmed)
+        {
+            WasConfirmed = confirmed;
+            await Navigation.PopModalAsync(false);
+        }
+    }
+
+    private sealed class CenteredInfoModalPage : ContentPage
+    {
+        public CenteredInfoModalPage(string title, string message, string okText)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var dialog = BuildDialogShell(
+                title,
+                message,
+                new ContentView(),
+                BuildCancelButton(okText, async () => await Navigation.PopModalAsync(false)));
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await Navigation.PopModalAsync(false))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+    }
+
+    private sealed class AttachImageOptionsModalPage : ContentPage
+    {
+        public string? SelectedOption { get; private set; }
+
+        public AttachImageOptionsModalPage(string title, string cameraText, string galleryText, string cancelText)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var actions = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Padding = new Thickness(16, 14, 16, 0),
+                Children =
+                {
+                    BuildActionButton(cameraText, async () => await CloseAsync(cameraText)),
+                    BuildActionButton(galleryText, async () => await CloseAsync(galleryText))
+                }
+            };
+
+            var dialog = BuildDialogShell(title, string.Empty, actions, BuildCancelButton(cancelText, async () => await CloseAsync(null)));
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await CloseAsync(null))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+
+        private async Task CloseAsync(string? option)
+        {
+            SelectedOption = option;
+            await Navigation.PopModalAsync(false);
+        }
+    }
+
+    private sealed class ConfirmModalPage : ContentPage
+    {
+        public bool WasConfirmed { get; private set; }
+
+        public ConfirmModalPage(string title, string message, string confirmText, string cancelText)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var actions = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Padding = new Thickness(16, 14, 16, 0),
+                Children =
+                {
+                    BuildActionButton(confirmText, async () => await CloseAsync(true))
+                }
+            };
+
+            var dialog = BuildDialogShell(title, message, actions, BuildCancelButton(cancelText, async () => await CloseAsync(false)));
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await CloseAsync(false))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+
+        private async Task CloseAsync(bool confirmed)
+        {
+            WasConfirmed = confirmed;
+            await Navigation.PopModalAsync(false);
+        }
+    }
+
+    private sealed class TextInputModalPage : ContentPage
+    {
+        public string? ResultText { get; private set; }
+
+        public TextInputModalPage(
+            string title,
+            string message,
+            string placeholder,
+            string? initialValue,
+            string confirmText,
+            string cancelText,
+            int maxLength)
+        {
+            BackgroundColor = Color.FromArgb("#DD000000");
+            Padding = 0;
+
+            var input = new Entry
+            {
+                Placeholder = placeholder,
+                Text = initialValue,
+                MaxLength = maxLength,
+                TextColor = Color.FromArgb("#e0e7ff"),
+                PlaceholderColor = Color.FromArgb("#64748b"),
+                BackgroundColor = Colors.Transparent,
+                Margin = new Thickness(14, 0, 14, 0),
+                VerticalTextAlignment = TextAlignment.Center
+            };
+
+            var inputBorder = new Border
+            {
+                StrokeShape = new RoundRectangle { CornerRadius = 12 },
+                StrokeThickness = 1,
+                Stroke = new SolidColorBrush(Color.FromArgb("#25ffffff")),
+                BackgroundColor = Color.FromArgb("#10ffffff"),
+                Margin = new Thickness(16, 10, 16, 0),
+                HeightRequest = 52,
+                Content = input
+            };
+
+            var actions = new VerticalStackLayout
+            {
+                Spacing = 8,
+                Padding = new Thickness(16, 12, 16, 0),
+                Children =
+                {
+                    BuildActionButton(confirmText, async () => await CloseAsync(input.Text))
+                }
+            };
+
+            var root = new Grid
+            {
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill
+            };
+
+            var dialog = new Border
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                WidthRequest = 300,
+                StrokeShape = new RoundRectangle { CornerRadius = 22 },
+                StrokeThickness = 1,
+                Stroke = new SolidColorBrush(Color.FromArgb("#3d2070")),
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(0, 1),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb("#1a1040"), 0.0f),
+                        new GradientStop(Color.FromArgb("#110b2d"), 0.5f),
+                        new GradientStop(Color.FromArgb("#0c0820"), 1.0f)
+                    }
+                },
+                Shadow = new Shadow
+                {
+                    Brush = new SolidColorBrush(Color.FromArgb("#000000")),
+                    Offset = new Point(0, 8),
+                    Radius = 32,
+                    Opacity = 0.6f
+                },
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 0,
+                    Children =
+                    {
+                        BuildDialogTitle(title),
+                        BuildDialogDivider(),
+                        BuildDialogMessage(message),
+                        inputBorder,
+                        actions,
+                        BuildCancelButton(cancelText, async () => await CloseAsync(null))
+                    }
+                }
+            };
+
+            root.GestureRecognizers.Add(new TapGestureRecognizer
+            {
+                Command = new Command(async () => await CloseAsync(null))
+            });
+
+            dialog.GestureRecognizers.Add(new TapGestureRecognizer());
+            root.Children.Add(dialog);
+            Content = root;
+        }
+
+        private async Task CloseAsync(string? text)
+        {
+            ResultText = text;
+            await Navigation.PopModalAsync(false);
+        }
+    }
+
+    private static Border BuildDialogShell(string title, string message, View actionsContent, View cancelButton)
+    {
+        return new Border
+        {
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            WidthRequest = 300,
+            StrokeShape = new RoundRectangle { CornerRadius = 22 },
+            StrokeThickness = 1,
+            Stroke = new SolidColorBrush(Color.FromArgb("#3d2070")),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(0, 1),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb("#1a1040"), 0.0f),
+                    new GradientStop(Color.FromArgb("#110b2d"), 0.5f),
+                    new GradientStop(Color.FromArgb("#0c0820"), 1.0f)
+                }
+            },
+            Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Color.FromArgb("#000000")),
+                Offset = new Point(0, 8),
+                Radius = 32,
+                Opacity = 0.6f
+            },
+            Content = new VerticalStackLayout
+            {
+                Spacing = 0,
+                Children =
+                {
+                    BuildDialogTitle(title),
+                    BuildDialogDivider(),
+                    BuildDialogMessage(message),
+                    actionsContent,
+                    cancelButton
+                }
+            }
+        };
+    }
+
+    private static Label BuildDialogTitle(string text)
+    {
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 18,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb("#c4b5fd"),
+            HorizontalTextAlignment = TextAlignment.Center,
+            Margin = new Thickness(22, 18, 22, 0)
+        };
+
+        label.Shadow = new Shadow
+        {
+            Brush = new SolidColorBrush(Color.FromArgb("#7c3aed")),
+            Offset = new Point(0, 0),
+            Radius = 10,
+            Opacity = 0.5f
+        };
+
+        return label;
+    }
+
+    private static View BuildDialogDivider()
+    {
+        return new Grid
+        {
+            HeightRequest = 1.5,
+            Margin = new Thickness(18, 12, 18, 0),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
+                GradientStops =
+                {
+                    new GradientStop(Colors.Transparent, 0.0f),
+                    new GradientStop(Color.FromArgb("#4c1d95"), 0.15f),
+                    new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
+                    new GradientStop(Color.FromArgb("#4c1d95"), 0.85f),
+                    new GradientStop(Colors.Transparent, 1.0f)
+                }
+            }
+        };
+    }
+
+    private static Label BuildDialogMessage(string text)
+    {
+        return new Label
+        {
+            Text = text,
+            FontSize = 12,
+            TextColor = Color.FromArgb("#64748b"),
+            HorizontalTextAlignment = TextAlignment.Center,
+            LineBreakMode = LineBreakMode.WordWrap,
+            Margin = new Thickness(22, 8, 22, 0)
+        };
+    }
+
+    private static Border BuildActionButton(string text, Func<Task> onTap)
+    {
+        var button = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 100 },
+            StrokeThickness = 1,
+            Stroke = new SolidColorBrush(Color.FromArgb("#25ffffff")),
+            BackgroundColor = Color.FromArgb("#10ffffff"),
+            Padding = new Thickness(0, 12),
+            Content = new Label
+            {
+                Text = text,
+                FontSize = 14,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#e0e7ff"),
+                HorizontalOptions = LayoutOptions.Center
+            }
+        };
+
+        button.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = new Command(async () => await onTap())
+        });
+
+        return button;
+    }
+
+    private static Border BuildCancelButton(string text, Func<Task> onTap)
+    {
+        var button = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 100 },
+            StrokeThickness = 1.5,
+            Margin = new Thickness(16, 12, 16, 18),
+            HeightRequest = 44,
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb("#1e1b4b"), 0.0f),
+                    new GradientStop(Color.FromArgb("#1e1a3a"), 1.0f)
+                }
+            },
+            Stroke = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb("#4f46e5"), 0.0f),
+                    new GradientStop(Color.FromArgb("#7c3aed"), 0.5f),
+                    new GradientStop(Color.FromArgb("#4f46e5"), 1.0f)
+                }
+            },
+            Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Color.FromArgb("#7c3aed")),
+                Offset = new Point(0, 4),
+                Radius = 14,
+                Opacity = 0.2f
+            },
+            Content = new Label
+            {
+                Text = text,
+                FontSize = 15,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb("#a5b4fc"),
+                HorizontalOptions = LayoutOptions.Fill,
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalOptions = LayoutOptions.Center,
+                LineBreakMode = LineBreakMode.NoWrap
+            }
+        };
+
+        button.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = new Command(async () => await onTap())
+        });
+
+        return button;
+    }
 
     #region INotifyPropertyChanged
 

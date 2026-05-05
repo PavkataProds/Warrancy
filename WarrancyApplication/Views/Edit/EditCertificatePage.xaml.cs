@@ -14,6 +14,7 @@ public partial class EditCertificatePage : ContentPage
     private readonly Func<Certificate, Task<bool>> onUpdate;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private string? selectedImagePath;
     private string? uploadedImageUrl;
     private readonly Certificate _existingCertificate;
@@ -610,7 +611,7 @@ public partial class EditCertificatePage : ContentPage
         try
         {
             _isSaving = true;
-            SaveButtonLabel.Text = "Saving...";
+            SaveButtonLabel.Text = _loc["Form_Saving"];
             SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
@@ -618,7 +619,7 @@ public partial class EditCertificatePage : ContentPage
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Certificate";
+                SaveButtonLabel.Text = _loc["Form_UpdateCertificate"];
                 SaveButtonSpinner.IsVisible = false;
                 return;
             }
@@ -678,7 +679,7 @@ public partial class EditCertificatePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Certificate";
+                SaveButtonLabel.Text = _loc["Form_UpdateCertificate"];
                 SaveButtonSpinner.IsVisible = false;
                 
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
@@ -705,14 +706,12 @@ public partial class EditCertificatePage : ContentPage
                 catch { }
             }
             
-            await ToastService.ShowSuccessAsync("Certificate updated successfully!");
-            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            SaveButtonLabel.Text = "Update Certificate";
+            SaveButtonLabel.Text = _loc["Form_UpdateCertificate"];
             SaveButtonSpinner.IsVisible = false;
             
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 

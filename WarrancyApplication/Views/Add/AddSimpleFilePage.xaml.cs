@@ -350,7 +350,7 @@ public partial class AddSimpleFilePage : ContentPage
             RemoveImageButton.IsVisible = true;
 
             if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            PickPhotoButton.Text = LocalizationService.Instance["Form_Gallery"];
             
             _hasUnsavedChanges = true;
         }
@@ -382,8 +382,9 @@ public partial class AddSimpleFilePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            var loc = LocalizationService.Instance;
+            TakePhotoButton.Text = loc["Form_Camera"];
+            PickPhotoButton.Text = loc["Form_Gallery"];
             
             _hasUnsavedChanges = true;
         }
@@ -578,16 +579,18 @@ public partial class AddSimpleFilePage : ContentPage
     {
         if (_isSaving) return;
 
+        var loc = LocalizationService.Instance;
+
         // Validate required fields
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
-            await this.ShowStyledAlertAsync("Validation", "Please enter a title.", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationFileTitleRequired"], loc["Alert_OK"]);
             return;
         }
 
         if (!_uploadedDocuments.Any())
         {
-            await this.ShowStyledAlertAsync("Validation", "Please attach at least one file. This is a file document!", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationFileAttachmentRequired"], loc["Alert_OK"]);
             return;
         }
 

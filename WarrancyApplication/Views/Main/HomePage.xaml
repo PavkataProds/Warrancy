@@ -497,6 +497,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Warranty" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -527,6 +530,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Invoice" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -557,6 +563,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Template" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -589,6 +598,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Certificate" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -619,6 +631,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Contract" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -649,6 +664,9 @@
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12,10"
                                         BackgroundColor="#1a1040">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDocumentTypeLegendTapped" CommandParameter="Attachment" />
+                                    </Border.GestureRecognizers>
                                     <Grid ColumnDefinitions="12,*,Auto" ColumnSpacing="8">
                                         <Ellipse Grid.Column="0"
                                                  WidthRequest="12" HeightRequest="12"
@@ -775,6 +793,8 @@
                             <VerticalStackLayout IsVisible="{Binding IsHistoryTabSelected}" Spacing="8">
                                 <CollectionView ItemsSource="{Binding RecentDocuments}"
                                                HeightRequest="300"
+                                               SelectionMode="Single"
+                                               SelectionChanged="OnRecentDocumentSelected"
                                                BackgroundColor="Transparent">
                                     <CollectionView.ItemsLayout>
                                         <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
@@ -955,6 +975,8 @@
                             <CollectionView IsVisible="{Binding IsExpiringTabSelected}"
                                             ItemsSource="{Binding ExpiringDocuments}"
                                             HeightRequest="300"
+                                            SelectionMode="Single"
+                                            SelectionChanged="OnExpiringDocumentSelected"
                                             BackgroundColor="Transparent">
                                 <CollectionView.ItemsLayout>
                                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
@@ -1010,7 +1032,7 @@
                                                                     <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Certificate">
                                                                         <Setter Property="ControlTemplate" Value="{StaticResource CertificateIconTemplate}" />
                                                                     </DataTrigger>
-                                                                    <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="Custom">
+                                                                    <DataTrigger TargetType="ContentView" Binding="{Binding DocumentType}" Value="TemplatedDocument">
                                                                         <Setter Property="ControlTemplate" Value="{StaticResource TemplatedDocumentIconTemplate}" />
                                                                     </DataTrigger>
                                                                 </ContentView.Triggers>

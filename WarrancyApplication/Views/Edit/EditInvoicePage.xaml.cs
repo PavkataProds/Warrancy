@@ -13,6 +13,7 @@ public partial class EditInvoicePage : ContentPage
     private readonly Func<Invoice, Task<bool>> onUpdate;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private string? selectedImagePath;
     private string? uploadedImageUrl;
     private readonly Invoice _existingInvoice;
@@ -669,7 +670,7 @@ public partial class EditInvoicePage : ContentPage
         try
         {
             _isSaving = true;
-            SaveButtonLabel.Text = "Saving...";
+            SaveButtonLabel.Text = _loc["Form_Saving"];
             SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
@@ -677,7 +678,7 @@ public partial class EditInvoicePage : ContentPage
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Invoice";
+                SaveButtonLabel.Text = _loc["Form_UpdateInvoice"];
                 SaveButtonSpinner.IsVisible = false;
                 return;
             }
@@ -748,7 +749,7 @@ public partial class EditInvoicePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Invoice";
+                SaveButtonLabel.Text = _loc["Form_UpdateInvoice"];
                 SaveButtonSpinner.IsVisible = false;
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                     uploadedImageUrl != _originalImageUrl)
@@ -773,14 +774,12 @@ public partial class EditInvoicePage : ContentPage
                 catch { }
             }
             
-            await ToastService.ShowSuccessAsync("Invoice updated successfully!");
-            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            SaveButtonLabel.Text = "Update Invoice";
+            SaveButtonLabel.Text = _loc["Form_UpdateInvoice"];
             SaveButtonSpinner.IsVisible = false;
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
                 uploadedImageUrl != _originalImageUrl)

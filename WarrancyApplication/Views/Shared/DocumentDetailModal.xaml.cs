@@ -5,6 +5,8 @@ using WarrancyApplication.Helpers;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Models;
 using WarrancyApplication.Services;
+using WarrancyApplication.Views.Edit;
+using WarrancyApplication;
 
 namespace WarrancyApplication.Views.Shared;
 
@@ -1436,6 +1438,97 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 DetailBorder.ScaleTo(1.0, 400, Easing.SpringOut)
             );
         }
+    }
+
+    private async void OnEditTapped(object sender, TappedEventArgs e)
+    {
+        // Build the edit page BEFORE closing the modal
+        ContentPage? editPage = null;
+        try
+        {
+            editPage = BuildEditPage();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error building edit page: {ex.Message}");
+            return;
+        }
+        
+        if (editPage == null) return;
+
+        // Get the parent navigation BEFORE popping (the modal's navigation proxy becomes
+        // unreliable once the page is removed from the visual tree)
+        var parentNav = GetParentNavigation();
+
+        await CloseModalWithAnimation();
+
+        if (parentNav != null)
+        {
+            try
+            {
+                await parentNav.PushAsync(editPage);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[DocumentDetailModal] Error pushing edit page: {ex.Message}");
+            }
+        }
+    }
+
+    private ContentPage? BuildEditPage()
+    {
+        switch (_documentType)
+        {
+            case "Warranty":
+                if (_originalDocument is Warranty warranty)
+                    return new EditWarrantyPage(warranty, async (updated) =>
+                        await WarrantyRepository.UpdateWarrantyAsync(updated));
+                break;
+
+            case "Contract":
+                if (_originalDocument is Contract contract)
+                    return new EditContractPage(contract, async (updated) =>
+                        await ContractRepository.UpdateContractAsync(updated));
+                break;
+
+            case "Invoice":
+                if (_originalDocument is Invoice invoice)
+                    return new EditInvoicePage(invoice, async (updated) =>
+                        await InvoiceRepository.UpdateInvoiceAsync(updated));
+                break;
+
+            case "Certificate":
+                if (_originalDocument is Certificate certificate)
+                    return new EditCertificatePage(certificate, async (updated) =>
+                        await CertificateRepository.UpdateCertificateAsync(updated));
+                break;
+
+            case "SimpleFileDocument":
+                if (_originalDocument is SimpleFileDocument fileDoc)
+                    return new EditSimpleFilePage(fileDoc, async (updated) =>
+                        await SimpleFileDocumentRepository.UpdateSimpleFileDocumentAsync(updated));
+                break;
+
+            case "TemplatedDocument":
+                if (_originalDocument is TemplatedDocument templatedDoc)
+                    return new EditTemplatedDocumentPage(templatedDoc, async (updated) =>
+                        await TemplatedDocumentRepository.UpdateTemplatedDocumentAsync(updated));
+                break;
+        }
+        return null;
+    }
+
+    private static INavigation? GetParentNavigation()
+    {
+        var mainPage = Application.Current?.MainPage;
+        return mainPage switch
+        {
+            Shell shell => shell.Navigation,
+            TabbedPage tabbedPage when tabbedPage.CurrentPage is NavigationPage np => np.Navigation,
+            TabbedPage tabbedPage => tabbedPage.CurrentPage?.Navigation,
+            NavigationPage navPage => navPage.Navigation,
+            _ => mainPage?.Navigation
+        };
     }
 
     private async void OnCloseTapped(object sender, TappedEventArgs e)

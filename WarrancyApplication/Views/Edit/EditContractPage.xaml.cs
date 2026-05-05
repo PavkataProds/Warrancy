@@ -13,6 +13,7 @@ public partial class EditContractPage : ContentPage
     private readonly Func<Contract, Task<bool>> onUpdate;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private string? selectedImagePath;
     private string? uploadedImageUrl;
     private readonly Contract _existingContract;
@@ -623,7 +624,7 @@ public partial class EditContractPage : ContentPage
         try
         {
             _isSaving = true;
-            SaveButtonLabel.Text = "Saving...";
+            SaveButtonLabel.Text = _loc["Form_Saving"];
             SaveButtonSpinner.IsVisible = true;
             
             var userId = await _authService.GetUserIdAsync();
@@ -631,7 +632,7 @@ public partial class EditContractPage : ContentPage
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Contract";
+                SaveButtonLabel.Text = _loc["Form_UpdateContract"];
                 SaveButtonSpinner.IsVisible = false;
                 return;
             }
@@ -696,7 +697,7 @@ public partial class EditContractPage : ContentPage
             if (!success)
             {
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update Contract";
+                SaveButtonLabel.Text = _loc["Form_UpdateContract"];
                 SaveButtonSpinner.IsVisible = false;
                 
                 if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
@@ -723,14 +724,12 @@ public partial class EditContractPage : ContentPage
                 catch { }
             }
             
-            await ToastService.ShowSuccessAsync("Contract updated successfully!");
-            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            SaveButtonLabel.Text = "Update Contract";
+            SaveButtonLabel.Text = _loc["Form_UpdateContract"];
             SaveButtonSpinner.IsVisible = false;
             
             if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 

@@ -374,7 +374,7 @@ public partial class AddCertificatePage : ContentPage
             RemoveImageButton.IsVisible = true;
 
             if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            PickPhotoButton.Text = LocalizationService.Instance["Form_Gallery"];
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -405,8 +405,9 @@ public partial class AddCertificatePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            var loc = LocalizationService.Instance;
+            TakePhotoButton.Text = loc["Form_Camera"];
+            PickPhotoButton.Text = loc["Form_Gallery"];
         }
         catch (Exception ex)
         {
@@ -599,17 +600,19 @@ public partial class AddCertificatePage : ContentPage
     {
         if (_isSaving) return;
 
+        var loc = LocalizationService.Instance;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(IssuingAuthorityEntry.Text) ||
             CertificateTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Certificate Type, Issuing Authority).", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationCertificateRequired"], loc["Alert_OK"]);
             return;
         }
 
         if (ExpirationDatePicker.Date <= IssueDatePicker.Date)
         {
-            await DisplayAlert("Validation", "Expiration Date must be after Issue Date.", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationCertificateDateOrder"], loc["Alert_OK"]);
             return;
         }
 

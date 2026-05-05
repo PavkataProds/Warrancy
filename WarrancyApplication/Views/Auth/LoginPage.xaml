@@ -275,8 +275,8 @@
                                            x:Name="LoadingIndicator"
                                            IsRunning="False"
                                            Color="#7c3aed"
-                                           WidthRequest="36"
-                                           HeightRequest="36"
+                                           WidthRequest="22"
+                                           HeightRequest="22"
                                            VerticalOptions="Center" />
                         <Label Grid.Column="1"
                                Text="Signing you in..."

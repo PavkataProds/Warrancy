@@ -13,6 +13,7 @@ public partial class EditSimpleFilePage : ContentPage
     private readonly Func<SimpleFileDocument, Task<bool>> _onUpdate;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
     private string? _uploadedImageUrl;
     private readonly SimpleFileDocument _existingDocument;
     private readonly string? _originalImageUrl;
@@ -495,7 +496,7 @@ public partial class EditSimpleFilePage : ContentPage
         try
         {
             _isSaving = true;
-            SaveButtonLabel.Text = "Saving...";
+            SaveButtonLabel.Text = _loc["Form_Saving"];
             SaveButtonSpinner.IsVisible = true;
 
             var userId = await _authService.GetUserIdAsync();
@@ -503,7 +504,7 @@ public partial class EditSimpleFilePage : ContentPage
             {
                 await ToastService.ShowErrorAsync("You must be logged in", "Authentication Required");
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update File";
+                SaveButtonLabel.Text = _loc["Form_UpdateFile"];
                 SaveButtonSpinner.IsVisible = false;
                 return;
             }
@@ -542,7 +543,7 @@ public partial class EditSimpleFilePage : ContentPage
             if (!success)
             {
                 _isSaving = false;
-                SaveButtonLabel.Text = "Update File";
+                SaveButtonLabel.Text = _loc["Form_UpdateFile"];
                 SaveButtonSpinner.IsVisible = false;
                 if (_imageChanged && !string.IsNullOrEmpty(_uploadedImageUrl) && _uploadedImageUrl != _originalImageUrl)
                 {
@@ -560,14 +561,12 @@ public partial class EditSimpleFilePage : ContentPage
                 catch { }
             }
 
-            await ToastService.ShowSuccessAsync("File updated successfully!");
-            await Task.Delay(500);
             await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
             _isSaving = false;
-            SaveButtonLabel.Text = "Update File";
+            SaveButtonLabel.Text = _loc["Form_UpdateFile"];
             SaveButtonSpinner.IsVisible = false;
             if (_imageChanged && !string.IsNullOrEmpty(_uploadedImageUrl) && _uploadedImageUrl != _originalImageUrl)
             {

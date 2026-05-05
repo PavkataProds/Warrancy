@@ -364,7 +364,7 @@ public partial class AddContractPage : ContentPage
             RemoveImageButton.IsVisible = true;
 
             if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            PickPhotoButton.Text = LocalizationService.Instance["Form_Gallery"];
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -398,8 +398,9 @@ public partial class AddContractPage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            var loc = LocalizationService.Instance;
+            TakePhotoButton.Text = loc["Form_Camera"];
+            PickPhotoButton.Text = loc["Form_Gallery"];
         }
         catch (Exception ex)
         {
@@ -606,16 +607,18 @@ public partial class AddContractPage : ContentPage
     {
         if (_isSaving) return;
 
+        var loc = LocalizationService.Instance;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             ContractTypePicker.SelectedIndex == -1)
         {
-            await DisplayAlert("Validation", "Please fill in all required fields (Title, Contract Type).", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationContractRequired"], loc["Alert_OK"]);
             return;
         }
 
         if (EndDatePicker.Date <= StartDatePicker.Date)
         {
-            await DisplayAlert("Validation", "End Date must be after Start Date.", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationContractDateOrder"], loc["Alert_OK"]);
             return;
         }
 

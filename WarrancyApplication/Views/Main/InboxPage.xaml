@@ -358,10 +358,6 @@
                                    FontAttributes="Bold"
                                    TextColor="White"
                                    VerticalOptions="Center" />
-                            <Label Text="↓"
-                                   FontSize="15"
-                                   TextColor="#a78bfa"
-                                   VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
 
@@ -553,7 +549,8 @@
                                Text="Mark all notifications as read?"
                                FontSize="12"
                                TextColor="#64748b"
-                               HorizontalTextAlignment="Center" />
+                               HorizontalTextAlignment="Center"
+                               IsVisible="False" />
                     </VerticalStackLayout>
 
                     <!-- Purple gradient divider -->

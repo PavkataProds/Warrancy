@@ -384,7 +384,7 @@ public partial class AddInvoicePage : ContentPage
             RemoveImageButton.IsVisible = true;
 
             if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = "Change Image";
+            PickPhotoButton.Text = LocalizationService.Instance["Form_Gallery"];
         }
         catch (UnauthorizedAccessException authEx)
         {
@@ -418,8 +418,9 @@ public partial class AddInvoicePage : ContentPage
             ImagePreviewFrame.IsVisible = false;
             RemoveImageButton.IsVisible = false;
 
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            var loc = LocalizationService.Instance;
+            TakePhotoButton.Text = loc["Form_Camera"];
+            PickPhotoButton.Text = loc["Form_Gallery"];
         }
         catch (Exception ex)
         {
@@ -626,18 +627,20 @@ public partial class AddInvoicePage : ContentPage
     {
         if (_isSaving) return;
 
+        var loc = LocalizationService.Instance;
+
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) ||
             string.IsNullOrWhiteSpace(SupplierNameEntry.Text) ||
             string.IsNullOrWhiteSpace(TotalAmountEntry.Text) ||
             !decimal.TryParse(TotalAmountEntry.Text, out decimal totalAmount))
         {
-            await DisplayAlert("Validation", "Please fill in all required fields with valid data (Title, Supplier Name, Total Amount).", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationInvoiceRequired"], loc["Alert_OK"]);
             return;
         }
 
         if (DueDatePicker.Date <= IssueDatePicker.Date)
         {
-            await DisplayAlert("Validation", "Due Date must be after Issue Date.", "OK");
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationInvoiceDateOrder"], loc["Alert_OK"]);
             return;
         }
 

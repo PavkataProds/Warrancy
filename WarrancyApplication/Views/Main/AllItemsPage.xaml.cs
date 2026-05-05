@@ -13,6 +13,8 @@ using WarrancyApplication.Services;
 
 namespace WarrancyApplication;
 
+[QueryProperty(nameof(InitialDocTypeFilter), "docType")]
+[QueryProperty(nameof(InitialStatusFilter), "status")]
 public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 {
     private readonly AuthenticationService _authService;
@@ -35,8 +37,8 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     public ICommand OpenSettingsCommand { get; }
     public ICommand RefreshCommand { get; }
     
-    public ObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
-    public ObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
+    public RangeObservableCollection<DocumentViewModel> AllDocuments { get; set; } = new();
+    public RangeObservableCollection<DocumentViewModel> FilteredDocuments { get; set; } = new();
 
     // Counter-based suppression: each increment causes the next OnAppearing to skip
     // LoadAllDocumentData. Using a counter (instead of a bool) correctly handles the
@@ -112,6 +114,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     // Flag to prevent concurrent refresh-data calls
     private bool _isRefreshingData = false;
     private bool _autoOpenToPicker  = false;
+    private string? _initialDocTypeFilter;
+    private string? _initialStatusFilter;
+    private bool _hasAppliedInitialFilter;
 
     // Advanced filter settings
     // Resolved date range set when the More sheet is applied
@@ -177,6 +182,40 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
         _loc.LanguageChanged += ApplyLocalization;
         ApplyLocalization();
+    }
+
+    public string? InitialDocTypeFilter
+    {
+        get => _initialDocTypeFilter;
+        set
+        {
+            _initialDocTypeFilter = value;
+            _initialStatusFilter = null;
+            _hasAppliedInitialFilter = false;
+            TryApplyInitialFilters();
+        }
+    }
+
+    public string? InitialStatusFilter
+    {
+        get => _initialStatusFilter;
+        set
+        {
+            _initialStatusFilter = value;
+            _initialDocTypeFilter = null;
+            _hasAppliedInitialFilter = false;
+            TryApplyInitialFilters();
+        }
+    }
+
+    public void SetInitialDocumentTypeFilter(string docType)
+    {
+        InitialDocTypeFilter = docType;
+    }
+
+    public void SetInitialStatusFilter(string status)
+    {
+        InitialStatusFilter = status;
     }
 
     private readonly LocalizationService _loc = LocalizationService.Instance;
@@ -273,6 +312,9 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        // Apply deep-link or external filter requests as soon as the page is visible.
+        TryApplyInitialFilters();
 
         _healthPollingCts?.Cancel();
         _healthPollingCts = null;
@@ -1461,16 +1503,13 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
 
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                AllDocuments.Clear();
-                foreach (var doc in newDocuments)
-                {
-                    AllDocuments.Add(doc);
-                }
+                AllDocuments.ReplaceAll(newDocuments);
 
                 System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Populated {AllDocuments.Count} documents on main thread (preloaded)");
 
                 ApplyFilters();
                 UpdateFilterButtons();
+                TryApplyInitialFilters();
             });
         }
         catch (Exception ex)
@@ -1713,11 +1752,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 // observing it. Replacing with a new instance would break
                 // the binding because the shadowed OnPropertyChanged never
                 // reaches BindableObject.PropertyChanged.
-                AllDocuments.Clear();
-                foreach (var doc in newDocuments)
-                {
-                    AllDocuments.Add(doc);
-                }
+                AllDocuments.ReplaceAll(newDocuments);
 
                 System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Populated {AllDocuments.Count} documents on main thread");
 
@@ -1725,6 +1760,7 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
                 ApplyFilters();
 
                 UpdateFilterButtons();
+                TryApplyInitialFilters();
             });
         }
         catch (Exception ex)
@@ -1833,13 +1869,80 @@ public partial class AllItemsPage : ContentPage, INotifyPropertyChanged
         // OnPropertyChanged is shadowed with 'new' and never reaches
         // BindableObject.PropertyChanged that the binding system listens to.
         var resultList = filtered.ToList();
-        FilteredDocuments.Clear();
-        foreach (var doc in resultList)
-        {
-            FilteredDocuments.Add(doc);
-        }
+        FilteredDocuments.ReplaceAll(resultList);
 
         System.Diagnostics.Debug.WriteLine($"[AllItemsPage] Applied filters: {FilteredDocuments.Count} documents shown (Status: [{string.Join(", ", _selectedStatusFilters)}], Type: [{string.Join(", ", _selectedDocumentTypeFilters)}], Search: '{SearchText}', Sort: {_moreSheetSortOption}, Date: {_moreSheetDateFilter ?? "none"})");
+    }
+
+    private void TryApplyInitialFilters()
+    {
+        if (_hasAppliedInitialFilter)
+            return;
+
+        if (AllDocuments.Count == 0)
+            return;
+
+        var mappedDocType = NormalizeInitialDocTypeFilter(_initialDocTypeFilter);
+        var mappedStatus = NormalizeInitialStatusFilter(_initialStatusFilter);
+
+        if (mappedDocType == null && mappedStatus == null)
+            return;
+
+        // Opening from Home should focus the requested filters and clear stale filter state.
+        SearchText = string.Empty;
+        _selectedStatusFilters.Clear();
+        _selectedDocumentTypeFilters.Clear();
+
+        if (mappedStatus != null)
+            _selectedStatusFilters.Add(mappedStatus);
+
+        if (mappedDocType != null)
+            _selectedDocumentTypeFilters.Add(mappedDocType);
+
+        _moreSheetSortOption = 0;
+        _moreSheetDateFilter = null;
+        _sheetDateFrom = null;
+        _sheetDateTo = null;
+
+        ApplyFilters();
+        UpdateFilterButtons();
+        UpdateMoreFilterBadge();
+
+        // Consume the one-shot Home shortcut so future taps start from a clean state.
+        _initialDocTypeFilter = null;
+        _initialStatusFilter = null;
+        _hasAppliedInitialFilter = true;
+    }
+
+    private static string? NormalizeInitialDocTypeFilter(string rawDocType)
+    {
+        if (string.IsNullOrWhiteSpace(rawDocType))
+            return null;
+
+        return rawDocType.Trim().ToLowerInvariant() switch
+        {
+            "warranty" => "Warranty",
+            "contract" => "Contract",
+            "invoice" => "Invoice",
+            "certificate" => "Certificate",
+            "template" or "templateddocument" or "custom" => "Template",
+            "file" or "attachment" or "simplefiledocument" => "Attachment",
+            _ => null
+        };
+    }
+
+    private static string? NormalizeInitialStatusFilter(string? rawStatus)
+    {
+        if (string.IsNullOrWhiteSpace(rawStatus))
+            return null;
+
+        return rawStatus.Trim().ToLowerInvariant() switch
+        {
+            "active" => "Active",
+            "expiring" => "Expiring",
+            "expired" or "overdue" => "Expired",
+            _ => null
+        };
     }
 
     private void UpdateStatusFilterButtons()

@@ -63,7 +63,7 @@
                     </Border.Shadow>
                     
                     <Grid RowDefinitions="Auto,Auto">
-                        <!-- Top row: Icon and Close button -->
+                        <!-- Top row: Icon and action buttons -->
                         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
                             <!-- Document Type Icon with enhanced glow -->
                             <Border Grid.Column="0"
@@ -83,48 +83,89 @@
                                 </Border.Shadow>
                             </Border>
                             
-                            <!-- Close button with improved styling -->
-                            <Border Grid.Column="2"
-                                    WidthRequest="40"
-                                    HeightRequest="40"
-                                    StrokeShape="RoundRectangle 20"
-                                    StrokeThickness="2"
-                                    Stroke="#55ffffff"
-                                    VerticalOptions="Start">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#30ffffff" Offset="0.0" />
-                                        <GradientStop Color="#20ffffff" Offset="1.0" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Shadow>
-                                    <Shadow Brush="{StaticResource Black}" 
-                                            Offset="0,4" 
-                                            Radius="14" 
-                                            Opacity="0.5" />
-                                </Border.Shadow>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnCloseTapped" />
-                                </Border.GestureRecognizers>
-                                
-                                <!-- X icon with enhanced contrast -->
-                                <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
-                                      Stroke="#FFFFFF"
-                                      StrokeThickness="2.5"
-                                      StrokeLineCap="Round"
-                                      HorizontalOptions="Center"
-                                      VerticalOptions="Center"
-                                      Aspect="Uniform"
-                                      HeightRequest="14"
-                                      WidthRequest="14">
-                                    <Path.Shadow>
+                            <!-- Edit + Close buttons -->
+                            <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Start">
+
+                                <!-- Edit (pencil) button -->
+                                <Border WidthRequest="40"
+                                        HeightRequest="40"
+                                        StrokeShape="RoundRectangle 20"
+                                        StrokeThickness="2"
+                                        Stroke="#55ffffff"
+                                        VerticalOptions="Start">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#30ffffff" Offset="0.0" />
+                                            <GradientStop Color="#20ffffff" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
                                         <Shadow Brush="{StaticResource Black}" 
-                                                Offset="0,2" 
-                                                Radius="4" 
-                                                Opacity="0.6" />
-                                    </Path.Shadow>
-                                </Path>
-                            </Border>
+                                                Offset="0,4" 
+                                                Radius="14" 
+                                                Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnEditTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="&#xf3dd;"
+                                           FontFamily="FluentUI"
+                                           FontSize="16"
+                                           TextColor="#FFFFFF"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center">
+                                        <Label.Shadow>
+                                            <Shadow Brush="{StaticResource Black}" 
+                                                    Offset="0,2" 
+                                                    Radius="4" 
+                                                    Opacity="0.6" />
+                                        </Label.Shadow>
+                                    </Label>
+                                </Border>
+
+                                <!-- Close button with improved styling -->
+                                <Border WidthRequest="40"
+                                        HeightRequest="40"
+                                        StrokeShape="RoundRectangle 20"
+                                        StrokeThickness="2"
+                                        Stroke="#55ffffff"
+                                        VerticalOptions="Start">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#30ffffff" Offset="0.0" />
+                                            <GradientStop Color="#20ffffff" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Shadow>
+                                        <Shadow Brush="{StaticResource Black}" 
+                                                Offset="0,4" 
+                                                Radius="14" 
+                                                Opacity="0.5" />
+                                    </Border.Shadow>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnCloseTapped" />
+                                    </Border.GestureRecognizers>
+                                    
+                                    <!-- X icon with enhanced contrast -->
+                                    <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
+                                          Stroke="#FFFFFF"
+                                          StrokeThickness="2.5"
+                                          StrokeLineCap="Round"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          Aspect="Uniform"
+                                          HeightRequest="14"
+                                          WidthRequest="14">
+                                        <Path.Shadow>
+                                            <Shadow Brush="{StaticResource Black}" 
+                                                    Offset="0,2" 
+                                                    Radius="4" 
+                                                    Opacity="0.6" />
+                                        </Path.Shadow>
+                                    </Path>
+                                </Border>
+
+                            </HorizontalStackLayout>
                         </Grid>
                         
                         <!-- Title and Document Type -->

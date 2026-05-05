@@ -899,7 +899,7 @@ public partial class InboxPage : ContentPage, INotifyPropertyChanged
 #else
             bool confirm = await DisplayAlert(
                 _loc["Inbox_MarkAsRead"],
-                _loc.Get("Inbox_MarkAllRead"),
+                string.Empty,
                 _loc["Alert_Yes"],
                 _loc["Alert_No"]
             );

@@ -804,7 +804,8 @@ public partial class EditTemplatedDocumentPage : ContentPage
 
         if (string.IsNullOrWhiteSpace(TitleEntry.Text))
         {
-            await this.ShowStyledAlertAsync("Validation", "Please enter a document title.", "OK");
+            var loc = LocalizationService.Instance;
+            await this.ShowStyledAlertAsync(loc["Form_ValidationTitle"], loc["Form_ValidationTemplateDocTitleRequired"], loc["Alert_OK"]);
             return;
         }
 
