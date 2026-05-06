@@ -645,8 +645,9 @@
                     </Grid>
                 </Border>
 
-                <!-- Upgrade (Simulator) - Dev test button -->
-                <Border StrokeThickness="1"
+                <!-- Upgrade (Simulator) - Dev test button (hidden in Release builds) -->
+                <Border x:Name="UpgradeSimulatorButton"
+                        StrokeThickness="1"
                         Stroke="#c9a84c"
                         StrokeShape="RoundRectangle 16"
                         Padding="0">

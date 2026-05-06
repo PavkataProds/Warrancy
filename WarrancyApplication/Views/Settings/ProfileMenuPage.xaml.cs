@@ -146,6 +146,7 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        HideDebugButtonsInRelease();
         // Refresh subscription status every time the page appears
         await LoadSubscriptionStatusAsync();
     }
@@ -581,6 +582,14 @@ public partial class ProfileMenuPage : ContentPage, INotifyPropertyChanged
     #region Subscription Management
 
     private bool _premiumAnimating = false;
+
+    // Hide the simulator upgrade button in Release builds — it must never appear in production
+    private void HideDebugButtonsInRelease()
+    {
+#if !DEBUG
+        UpgradeSimulatorButton.IsVisible = false;
+#endif
+    }
 
     private async void OnTogglePremiumExpanded(object sender, EventArgs e)
     {

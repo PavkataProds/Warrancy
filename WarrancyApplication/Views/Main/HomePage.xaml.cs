@@ -38,7 +38,7 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
     private int GetUsedScanCount() => Preferences.Get(ScanCountKey, 0);
     private void IncrementScanCount() => Preferences.Set(ScanCountKey, GetUsedScanCount() + 1);
 
-    private const string AiConsentKey = "ai_scan_consent_given";
+    private string AiConsentKey => $"ai_scan_consent_given_{_userId}";
     private bool HasAiConsent() => Preferences.Get(AiConsentKey, false);
     private void SetAiConsent() => Preferences.Set(AiConsentKey, true);
 
