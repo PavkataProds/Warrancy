@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WarrancyBackend.Middleware;
 using WarrancyBackend.Repositories;
 using WarrancyBackend.Services;
 using System.Security.Claims;
@@ -37,9 +38,9 @@ namespace WarrancyBackend.Controllers
 
         private async Task<User.User?> GetCurrentUserAsync()
         {
-            var email = User.FindFirstValue("email") ?? User.FindFirstValue("preferred_username");
-            if (string.IsNullOrEmpty(email)) return null;
-            return await _userRepository.GetByEmailAsync(email);
+            var userId = HttpContext.GetResolvedUserId();
+            if (userId == null) return null;
+            return await _userRepository.GetByIdAsync(userId.Value);
         }
 
         /// <summary>
