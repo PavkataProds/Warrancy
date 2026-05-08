@@ -106,12 +106,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             OnTokenValidated = ctx =>
             {
                 var sub = ctx.Principal?.FindFirst("sub")?.Value ?? "?";
-                Console.WriteLine($"[Auth] Token validated for user {sub}");
+                ctx.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("Auth")
+                    .LogDebug("[Auth] Token validated for user {UserId}", sub);
                 return Task.CompletedTask;
             },
             OnAuthenticationFailed = ctx =>
             {
-                Console.WriteLine($"[Auth] Token failed: {ctx.Exception.Message}");
+                ctx.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("Auth")
+                    .LogWarning("[Auth] Token validation failed: {Message}", ctx.Exception.Message);
                 return Task.CompletedTask;
             }
         };
@@ -181,6 +187,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLogging();
 app.UseAuthentication();
 app.UseUserSync(); // Auto-sync authenticated users to database
 app.UseAuthorization();

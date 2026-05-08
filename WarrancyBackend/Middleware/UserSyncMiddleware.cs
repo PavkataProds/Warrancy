@@ -45,21 +45,15 @@ namespace WarrancyBackend.Middleware
             // Only process authenticated requests
             if (context.User.Identity?.IsAuthenticated == true)
             {
-                _logger.LogInformation($"[UserSync] Processing authenticated user");
-                
-                // DEBUG: Log ALL claims to see what's available
-                var allClaims = context.User.Claims.Select(c => $"{c.Type}={c.Value}").ToList();
-                _logger.LogInformation($"[UserSync] Available claims: {string.Join(", ", allClaims)}");
-                
-                // Backend-issued tokens: sub is already the user's DB GUID.
-                // No upsert needed — user was already created during their initial Entra login.
+                _logger.LogDebug("[UserSync] Processing authenticated user");
+
                 var tokenSource = context.User.FindFirst("token_source")?.Value;
                 if (tokenSource == "warrancy_backend")
                 {
                     var sub = context.User.FindFirst("sub")?.Value;
                     if (!string.IsNullOrEmpty(sub) && Guid.TryParse(sub, out var backendUserId))
                     {
-                        _logger.LogInformation("[UserSync] Backend token — user {UserId}", backendUserId);
+                        _logger.LogDebug("[UserSync] Backend token — user {UserId}", backendUserId);
                     }
                     else
                     {
