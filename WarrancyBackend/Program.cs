@@ -11,6 +11,11 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging
+    .AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning)
+    .AddFilter("Microsoft.EntityFrameworkCore.Database.Transaction", LogLevel.Warning)
+    .AddFilter("Microsoft.EntityFrameworkCore.Infrastructure", LogLevel.Warning);
+
 // Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
