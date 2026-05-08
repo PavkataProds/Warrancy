@@ -14,10 +14,11 @@ public partial class AddCertificatePage : ContentPage
     private readonly Func<Certificate, Task<bool>> onAdd;
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
-    private string? selectedImagePath;
-    private string? uploadedImageUrl; // Blob storage URL
     private bool _isSaving = false; // Track if we're in the save process
     private bool _hasUnsavedChanges = false;
+    
+    // Image attachments (multiple images supported)
+    private readonly List<(string localPath, string blobUrl)> _uploadedImages = new();
     
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
@@ -146,13 +147,10 @@ public partial class AddCertificatePage : ContentPage
 
         if (discard)
         {
-            // Cleanup uploaded image if discarding
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // Cleanup uploaded images if discarding
+            foreach (var img in _uploadedImages.ToList())
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
+                try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
                 catch { }
             }
             
@@ -190,11 +188,15 @@ public partial class AddCertificatePage : ContentPage
     {
         base.OnDisappearing();
         
-        if (!_isSaving && !string.IsNullOrEmpty(uploadedImageUrl))
+        if (!_isSaving && _uploadedImages.Any())
         {
-            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Page closing without save, cleaning up orphaned image: {uploadedImageUrl}");
-            var imageUrlToDelete = uploadedImageUrl;
-            _ = CleanupOrphanedFileAsync(imageUrlToDelete, "image");
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Page closing without save, cleaning up {_uploadedImages.Count} orphaned image(s)");
+            var imagesToClean = _uploadedImages.Select(i => i.blobUrl).ToList();
+            _ = Task.Run(async () =>
+            {
+                foreach (var url in imagesToClean)
+                    try { await _blobStorageService.DeleteFileAsync(url); } catch { }
+            });
         }
         
         // Clean up orphaned documents
@@ -247,26 +249,19 @@ public partial class AddCertificatePage : ContentPage
         if (string.IsNullOrEmpty(_pendingScanImagePath) || !File.Exists(_pendingScanImagePath))
             return;
 
-        if (!string.IsNullOrEmpty(uploadedImageUrl))
-            return;
-
         var imagePath = _pendingScanImagePath;
         _pendingScanImagePath = null;
 
         try
         {
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Uploading scanned image: {imagePath}");
-
             using var stream = File.OpenRead(imagePath);
             var fileName = System.IO.Path.GetFileName(imagePath);
-            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, fileName);
-
-            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Scanned image uploaded: {uploadedImageUrl}");
-
-            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
-            PreviewImage.Source = resolvedSource;
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
+            var blobUrl = await _blobStorageService.UploadImageAsync(stream, fileName);
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Scanned image uploaded: {blobUrl}");
+            _uploadedImages.Add((imagePath, blobUrl));
+            _hasUnsavedChanges = true;
+            await UpdateImagesList();
         }
         catch (Exception ex)
         {
@@ -320,7 +315,6 @@ public partial class AddCertificatePage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Processing selected image: {photo.FileName}");
             
-            // Check if user is authenticated first
             var token = await _authService.GetAuthTokenAsync();
             if (string.IsNullOrEmpty(token))
             {
@@ -328,86 +322,101 @@ public partial class AddCertificatePage : ContentPage
                 return;
             }
             
-            // Delete old image if one exists (replacing previous selection)
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Deleting old image before upload: {uploadedImageUrl}");
-                try
-                {
-                    var deleted = await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    if (deleted)
-                    {
-                        System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Old image deleted successfully");
-                    }
-                }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to delete old image: {deleteEx.Message}");
-                }
-                
-                uploadedImageUrl = null;
-            }
-            
-            // Save to local cache
-            var newFile = System.IO.Path.Combine(FileSystem.CacheDirectory, photo.FileName);
-            
-            using (var stream = await photo.OpenReadAsync())
-            using (var newStream = File.OpenWrite(newFile))
-            {
-                await stream.CopyToAsync(newStream);
-            }
+            LoadingIndicator.IsVisible = true;
+            UploadStatusLabel.Text = "Uploading image...";
 
-            selectedImagePath = newFile;
+            using var stream = await photo.OpenReadAsync();
+            var blobUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
+            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Image uploaded to: {blobUrl}");
 
-            // Upload to Azure Blob Storage
-            System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Uploading to blob storage...");
-            using (var uploadStream = File.OpenRead(newFile))
-            {
-                uploadedImageUrl = await _blobStorageService.UploadImageAsync(uploadStream, photo.FileName);
-            }
-            System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Image uploaded to: {uploadedImageUrl}");
+            _uploadedImages.Add((photo.FullPath ?? string.Empty, blobUrl));
+            _hasUnsavedChanges = true;
 
-            // Update UI
-            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
-            PreviewImage.Source = resolvedSource;
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
+            UploadStatusLabel.Text = "Upload complete!";
+            await Task.Delay(1000);
+            LoadingIndicator.IsVisible = false;
 
-            if (fromCamera) TakePhotoButton.Text = "Retake Photo";
-            PickPhotoButton.Text = LocalizationService.Instance["Form_Gallery"];
+            await UpdateImagesList();
         }
         catch (UnauthorizedAccessException authEx)
         {
+            LoadingIndicator.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Authentication error: {authEx.Message}");
             await DisplayAlert("Authentication Required", authEx.Message, "OK");
         }
         catch (Exception ex)
         {
+            LoadingIndicator.IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Error processing image: {ex.Message}");
-            await DisplayAlert("Error", $"Unable to process image: {ex.Message}", "OK");
+            await DisplayAlert("Upload Error", $"Unable to process image: {ex.Message}", "OK");
         }
     }
 
-    private async void OnRemoveImageClicked(object sender, EventArgs e)
+    private async Task UpdateImagesList()
+    {
+        AttachedImagesList.Children.Clear();
+        foreach (var img in _uploadedImages)
+            AttachedImagesList.Children.Add(await CreateImageListItemAsync(img.localPath, img.blobUrl));
+    }
+
+    private async Task<Border> CreateImageListItemAsync(string localPath, string blobUrl)
+    {
+        var card = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Stroke = Color.FromArgb("#2d1f5e"),
+            StrokeThickness = 1,
+            HeightRequest = 160,
+            BackgroundColor = Color.FromArgb("#0a0e1a")
+        };
+        ImageSource? imageSource = (!string.IsNullOrEmpty(localPath) && File.Exists(localPath))
+            ? ImageSource.FromFile(localPath)
+            : await ImageUrlResolver.ResolveImageSourceAsync(blobUrl, _blobStorageService);
+        var image = new Image { Source = imageSource, Aspect = Aspect.AspectFill };
+        image.Clip = new RoundRectangleGeometry { Rect = new Rect(0, 0, 5000, 160), CornerRadius = 12 };
+        var removeXPath = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 8,8 L 16,16 M 16,8 L 8,16"),
+            Stroke = Colors.White, StrokeThickness = 2.5, StrokeLineCap = PenLineCap.Round,
+            HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform, HeightRequest = 14, WidthRequest = 14
+        };
+        var removeBtn = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 18 }, StrokeThickness = 2,
+            Stroke = Color.FromArgb("#55ffffff"), WidthRequest = 36, HeightRequest = 36,
+            HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 8, 8, 0),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0), EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#30ffffff"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#20ffffff"), Offset = 1.0f }
+                }
+            },
+            Shadow = new Shadow { Brush = Colors.Black, Offset = new Point(0, 4), Radius = 14, Opacity = 0.5f },
+            Content = removeXPath
+        };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (s, e) => await RemoveImage(blobUrl);
+        removeBtn.GestureRecognizers.Add(tap);
+        var grid = new Grid();
+        grid.Children.Add(image);
+        grid.Children.Add(removeBtn);
+        card.Content = grid;
+        return card;
+    }
+
+    private async Task RemoveImage(string blobUrl)
     {
         try
         {
-            // Delete from blob storage if it was uploaded
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Deleting image from blob storage: {uploadedImageUrl}");
-                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-            }
-            
-            selectedImagePath = null;
-            uploadedImageUrl = null;
-            PreviewImage.Source = null;
-            ImagePreviewFrame.IsVisible = false;
-            RemoveImageButton.IsVisible = false;
-
-            var loc = LocalizationService.Instance;
-            TakePhotoButton.Text = loc["Form_Camera"];
-            PickPhotoButton.Text = loc["Form_Gallery"];
+            await _blobStorageService.DeleteFileAsync(blobUrl);
+            _uploadedImages.RemoveAll(i => i.blobUrl == blobUrl);
+            _hasUnsavedChanges = true;
+            await UpdateImagesList();
         }
         catch (Exception ex)
         {
@@ -651,16 +660,12 @@ public partial class AddCertificatePage : ContentPage
                 OwnerId = userId.Value // Use authenticated user ID
             };
 
-            // Add image element if an image was uploaded to blob storage
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // Add image elements for each uploaded image
+            var imageOrder = 0;
+            foreach (var img in _uploadedImages)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Adding image element with blob URL: {uploadedImageUrl}");
-                var imageElement = new ImageElement
-                {
-                    ImageUrl = uploadedImageUrl, // Store blob storage URL
-                    Order = 0
-                };
-                certificate.AddElement(imageElement);
+                System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Adding image element with blob URL: {img.blobUrl}");
+                certificate.AddElement(new ImageElement { ImageUrl = img.blobUrl, Order = imageOrder++ });
             }
             
             // Add document elements if documents were uploaded
@@ -688,14 +693,10 @@ public partial class AddCertificatePage : ContentPage
                     SaveButtonLabel.Text = "Save Certificate";
                     SaveButtonSpinner.IsVisible = false;
                     
-                    // If save failed and we uploaded an image, delete it
-                    if (!string.IsNullOrEmpty(uploadedImageUrl))
+                    // If save failed and we uploaded images, delete them
+                    foreach (var img in _uploadedImages.ToList())
                     {
-                        System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Save failed, cleaning up uploaded image");
-                        try
-                        {
-                            await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                        }
+                        try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
                         catch (Exception cleanupEx)
                         {
                             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to cleanup image after failed save: {cleanupEx.Message}");
@@ -728,14 +729,10 @@ public partial class AddCertificatePage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Exception: {ex.Message}");
             System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Stack trace: {ex.StackTrace}");
             
-            // If there was an exception and we uploaded an image, delete it
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            // If there was an exception and we uploaded images, delete them
+            foreach (var img in _uploadedImages.ToList())
             {
-                System.Diagnostics.Debug.WriteLine("[AddCertificatePage] Exception occurred, cleaning up uploaded image");
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
+                try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
                 catch (Exception cleanupEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"[AddCertificatePage] Failed to cleanup image after exception: {cleanupEx.Message}");
@@ -785,9 +782,7 @@ public partial class AddCertificatePage : ContentPage
 
         if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
         {
-            selectedImagePath = imageFilePath;
-            PreviewImage.Source = ImageSource.FromFile(imageFilePath);
-            ImagePreviewFrame.IsVisible = true;
+            // Image will be uploaded and shown when OnAppearing calls ProcessPendingScanImageAsync
         }
 
         _hasUnsavedChanges = true;

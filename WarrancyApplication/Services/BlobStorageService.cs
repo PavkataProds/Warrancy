@@ -25,6 +25,10 @@ namespace WarrancyApplication.Services
         {
             try
             {
+                // Normalize filename - iOS camera may return filenames without extension or with .heic
+                // MAUI converts the stream to JPEG data, so we must use a .jpg filename so the
+                // backend accepts it (it validates content-type which is derived from extension).
+                fileName = NormalizeImageFileName(fileName);
                 Debug.WriteLine($"[Frontend] Uploading image: {fileName}");
                 
                 // Check if user is authenticated first
@@ -268,6 +272,20 @@ namespace WarrancyApplication.Services
         }
 
         /// <summary>
+        /// Normalizes an image filename to ensure it has a proper extension.
+        /// iOS camera can return filenames without an extension or with .heic/.heif
+        /// which the backend rejects. MAUI converts the stream to JPEG data on read,
+        /// so we rename to .jpg to match the actual content.
+        /// </summary>
+        private static string NormalizeImageFileName(string fileName)
+        {
+            var ext = Path.GetExtension(fileName).ToLowerInvariant();
+            if (ext is ".heic" or ".heif" || string.IsNullOrEmpty(ext))
+                return Path.GetFileNameWithoutExtension(fileName) + ".jpg";
+            return fileName;
+        }
+
+        /// <summary>
         /// Get the appropriate Content-Type header based on file extension
         /// </summary>
         private string GetContentType(string fileName)
@@ -281,6 +299,7 @@ namespace WarrancyApplication.Services
                 ".webp" => "image/webp",
                 ".bmp" => "image/bmp",
                 ".svg" => "image/svg+xml",
+                ".heic" or ".heif" => "image/jpeg",  // iOS camera - MAUI reads these as JPEG
                 ".pdf" => "application/pdf",
                 ".doc" => "application/msword",
                 ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

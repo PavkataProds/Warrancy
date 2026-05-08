@@ -14,13 +14,14 @@ public partial class EditContractPage : ContentPage
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
     private readonly LocalizationService _loc = LocalizationService.Instance;
-    private string? selectedImagePath;
-    private string? uploadedImageUrl;
     private readonly Contract _existingContract;
-    private readonly string? _originalImageUrl;
     private bool _isSaving = false;
-    private bool _imageChanged = false;
     private bool _hasUnsavedChanges = false;
+    
+    // Image attachments (multiple images supported)
+    private readonly List<(string localPath, string blobUrl)> _uploadedImages = new();
+    private readonly List<string> _originalImageUrls = new();
+    private readonly List<string> _imagesToDelete = new();
     
     // Document attachments tracking
     private readonly List<(string fileName, string fileUrl)> _uploadedDocuments = new();
@@ -38,11 +39,11 @@ public partial class EditContractPage : ContentPage
         _authService = AuthenticationService.Instance;
         _blobStorageService = new BlobStorageService();
         
-        var imageElement = _existingContract.Elements?.OfType<ImageElement>().FirstOrDefault();
-        if (imageElement != null && !string.IsNullOrEmpty(imageElement.ImageUrl))
+        var imageElements = _existingContract.Elements?.OfType<ImageElement>() ?? Enumerable.Empty<ImageElement>();
+        foreach (var img in imageElements.Where(e => !string.IsNullOrEmpty(e.ImageUrl)))
         {
-            _originalImageUrl = imageElement.ImageUrl;
-            uploadedImageUrl = imageElement.ImageUrl;
+            _uploadedImages.Add((string.Empty, img.ImageUrl!));
+            _originalImageUrls.Add(img.ImageUrl!);
         }
         
         LoadContractData();
@@ -100,7 +101,7 @@ public partial class EditContractPage : ContentPage
 
     private async Task HandleBackNavigation()
     {
-        if (_isSaving || (!_hasUnsavedChanges && !_imageChanged))
+        if (_isSaving || !_hasUnsavedChanges)
         {
             await Navigation.PopAsync();
             return;
@@ -130,13 +131,9 @@ public partial class EditContractPage : ContentPage
 
     private async Task DiscardChanges()
     {
-        if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
+        foreach (var img in _uploadedImages.Where(i => !_originalImageUrls.Contains(i.blobUrl)))
         {
-            try
-            {
-                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                System.Diagnostics.Debug.WriteLine("[EditContractPage] Cleaned up unsaved image");
-            }
+            try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to cleanup image: {ex.Message}");
@@ -170,11 +167,19 @@ public partial class EditContractPage : ContentPage
     {
         base.OnDisappearing();
         
-        if (!_isSaving && _imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
-            uploadedImageUrl != _originalImageUrl)
+        if (!_isSaving)
         {
-            var imageUrlToDelete = uploadedImageUrl;
-            _ = CleanupOrphanedFileAsync(imageUrlToDelete);
+            var newImages = _uploadedImages
+                .Where(i => !_originalImageUrls.Contains(i.blobUrl))
+                .Select(i => i.blobUrl).ToList();
+            if (newImages.Any())
+            {
+                _ = Task.Run(async () =>
+                {
+                    foreach (var url in newImages)
+                        try { await _blobStorageService.DeleteFileAsync(url); } catch { }
+                });
+            }
         }
         
         if (!_isSaving && _uploadedDocuments.Any())
@@ -275,9 +280,11 @@ public partial class EditContractPage : ContentPage
 
         DescriptionEditor.Text = _existingContract.Description;
 
-        if (!string.IsNullOrEmpty(_originalImageUrl))
+        // Load existing images and show them
+        if (_uploadedImages.Any())
         {
-            _ = LoadExistingImagePreviewAsync(_originalImageUrl);
+            System.Diagnostics.Debug.WriteLine($"[EditContractPage] Loading {_uploadedImages.Count} existing image(s)");
+            _ = UpdateImagesList();
         }
         
         // Load existing documents
@@ -296,16 +303,6 @@ public partial class EditContractPage : ContentPage
             
             UpdateDocumentsList();
         }
-    }
-
-    private async Task LoadExistingImagePreviewAsync(string imageUrl)
-    {
-        var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(imageUrl, _blobStorageService);
-        PreviewImage.Source = resolvedSource;
-        ImagePreviewFrame.IsVisible = true;
-        RemoveImageButton.IsVisible = true;
-        TakePhotoButton.Text = "Camera";
-        PickPhotoButton.Text = "Gallery";
     }
 
     private async void OnTakePhotoClicked(object sender, EventArgs e)
@@ -352,38 +349,20 @@ public partial class EditContractPage : ContentPage
     {
         try
         {
-            if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
-            {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
-                catch (Exception deleteEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[EditContractPage] Failed to delete previous new image: {deleteEx.Message}");
-                }
-            }
-            
             LoadingIndicator.IsVisible = true;
             UploadStatusLabel.Text = "Uploading image...";
             
             using var stream = await photo.OpenReadAsync();
-            uploadedImageUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
+            var blobUrl = await _blobStorageService.UploadImageAsync(stream, photo.FileName);
             
-            _imageChanged = true;
+            _uploadedImages.Add((photo.FullPath ?? string.Empty, blobUrl));
             _hasUnsavedChanges = true;
             
             UploadStatusLabel.Text = "Upload complete!";
             await Task.Delay(1000);
             LoadingIndicator.IsVisible = false;
 
-            var resolvedSource = await ImageUrlResolver.ResolveImageSourceAsync(uploadedImageUrl, _blobStorageService);
-            PreviewImage.Source = resolvedSource;
-            
-            ImagePreviewFrame.IsVisible = true;
-            RemoveImageButton.IsVisible = true;
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            await UpdateImagesList();
         }
         catch (Exception ex)
         {
@@ -392,27 +371,78 @@ public partial class EditContractPage : ContentPage
         }
     }
 
-    private async void OnRemoveImageClicked(object sender, EventArgs e)
+    private async Task UpdateImagesList()
+    {
+        AttachedImagesList.Children.Clear();
+        foreach (var img in _uploadedImages)
+            AttachedImagesList.Children.Add(await CreateImageListItemAsync(img.localPath, img.blobUrl));
+    }
+
+    private async Task<Border> CreateImageListItemAsync(string localPath, string blobUrl)
+    {
+        var card = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Stroke = Color.FromArgb("#2d1f5e"),
+            StrokeThickness = 1,
+            HeightRequest = 160,
+            BackgroundColor = Color.FromArgb("#0a0e1a")
+        };
+        ImageSource? imageSource = (!string.IsNullOrEmpty(localPath) && File.Exists(localPath))
+            ? ImageSource.FromFile(localPath)
+            : await ImageUrlResolver.ResolveImageSourceAsync(blobUrl, _blobStorageService);
+        var image = new Image { Source = imageSource, Aspect = Aspect.AspectFill };
+        image.Clip = new RoundRectangleGeometry { Rect = new Rect(0, 0, 5000, 160), CornerRadius = 12 };
+        var removeXPath = new Microsoft.Maui.Controls.Shapes.Path
+        {
+            Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M 8,8 L 16,16 M 16,8 L 8,16"),
+            Stroke = Colors.White, StrokeThickness = 2.5, StrokeLineCap = PenLineCap.Round,
+            HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center,
+            Aspect = Stretch.Uniform, HeightRequest = 14, WidthRequest = 14
+        };
+        var removeBtn = new Border
+        {
+            StrokeShape = new RoundRectangle { CornerRadius = 18 }, StrokeThickness = 2,
+            Stroke = Color.FromArgb("#55ffffff"), WidthRequest = 36, HeightRequest = 36,
+            HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 8, 8, 0),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0), EndPoint = new Point(1, 1),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop { Color = Color.FromArgb("#30ffffff"), Offset = 0.0f },
+                    new GradientStop { Color = Color.FromArgb("#20ffffff"), Offset = 1.0f }
+                }
+            },
+            Shadow = new Shadow { Brush = Colors.Black, Offset = new Point(0, 4), Radius = 14, Opacity = 0.5f },
+            Content = removeXPath
+        };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (s, e) => await RemoveImage(blobUrl);
+        removeBtn.GestureRecognizers.Add(tap);
+        var grid = new Grid();
+        grid.Children.Add(image);
+        grid.Children.Add(removeBtn);
+        card.Content = grid;
+        return card;
+    }
+
+    private async Task RemoveImage(string blobUrl)
     {
         try
         {
-            if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && uploadedImageUrl != _originalImageUrl)
-            {
-                await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-            }
-            
-            selectedImagePath = null;
-            uploadedImageUrl = null;
-            _imageChanged = true;
+            if (_originalImageUrls.Contains(blobUrl))
+                _imagesToDelete.Add(blobUrl);
+            else
+                await _blobStorageService.DeleteFileAsync(blobUrl);
+            _uploadedImages.RemoveAll(i => i.blobUrl == blobUrl);
             _hasUnsavedChanges = true;
-            PreviewImage.Source = null;
-            ImagePreviewFrame.IsVisible = false;
-            RemoveImageButton.IsVisible = false;
-            TakePhotoButton.Text = "Camera";
-            PickPhotoButton.Text = "Gallery";
+            await UpdateImagesList();
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"[EditContractPage] Error removing image: {ex.Message}");
             await ToastService.ShowErrorAsync($"Unable to remove image: {ex.Message}");
         }
     }
@@ -659,13 +689,10 @@ public partial class EditContractPage : ContentPage
                 contract.ContractValue = contractValue;
             }
 
-            if (!string.IsNullOrEmpty(uploadedImageUrl))
+            var imageOrder = 0;
+            foreach (var img in _uploadedImages)
             {
-                contract.AddElement(new ImageElement
-                {
-                    ImageUrl = uploadedImageUrl,
-                    Order = 0
-                });
+                contract.AddElement(new ImageElement { ImageUrl = img.blobUrl, Order = imageOrder++ });
             }
             
             // Add document elements
@@ -682,13 +709,10 @@ public partial class EditContractPage : ContentPage
                 contract.AddElement(fileElement);
             }
             
-            if (_imageChanged && !string.IsNullOrEmpty(_originalImageUrl) && 
-                uploadedImageUrl != _originalImageUrl)
+            // Delete deferred original images that were removed
+            foreach (var url in _imagesToDelete)
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(_originalImageUrl);
-                }
+                try { await _blobStorageService.DeleteFileAsync(url); }
                 catch { }
             }
 
@@ -699,17 +723,11 @@ public partial class EditContractPage : ContentPage
                 _isSaving = false;
                 SaveButtonLabel.Text = _loc["Form_UpdateContract"];
                 SaveButtonSpinner.IsVisible = false;
-                
-                if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
-                    uploadedImageUrl != _originalImageUrl)
+                foreach (var img in _uploadedImages.Where(i => !_originalImageUrls.Contains(i.blobUrl)))
                 {
-                    try
-                    {
-                        await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                    }
+                    try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
                     catch { }
                 }
-                
                 await ToastService.ShowErrorAsync("Failed to update contract");
                 return;
             }
@@ -731,17 +749,11 @@ public partial class EditContractPage : ContentPage
             _isSaving = false;
             SaveButtonLabel.Text = _loc["Form_UpdateContract"];
             SaveButtonSpinner.IsVisible = false;
-            
-            if (_imageChanged && !string.IsNullOrEmpty(uploadedImageUrl) && 
-                uploadedImageUrl != _originalImageUrl)
+            foreach (var img in _uploadedImages.Where(i => !_originalImageUrls.Contains(i.blobUrl)))
             {
-                try
-                {
-                    await _blobStorageService.DeleteFileAsync(uploadedImageUrl);
-                }
+                try { await _blobStorageService.DeleteFileAsync(img.blobUrl); }
                 catch { }
             }
-            
             await ToastService.ShowErrorAsync($"An error occurred: {ex.Message}");
         }
     }

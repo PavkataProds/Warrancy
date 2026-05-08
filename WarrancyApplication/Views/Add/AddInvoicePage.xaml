@@ -383,38 +383,11 @@
                         </Label>
                         <Label x:Name="AttachmentHintLabel" Text="Photos and documents for your invoice" FontSize="12" TextColor="#64748b" />
                     </VerticalStackLayout>
-                    <Grid>
-                        <Border x:Name="ImagePreviewFrame" IsVisible="False"
-                                StrokeShape="RoundRectangle 16" StrokeThickness="1"
-                                Stroke="#2d1f5e" HeightRequest="180" BackgroundColor="#0a0e1a">
-                            <Image x:Name="PreviewImage" Aspect="AspectFill" />
-                        </Border>
-                        <Border x:Name="RemoveImageButton" IsVisible="False"
-                                StrokeShape="RoundRectangle 18"
-                                StrokeThickness="2" Stroke="#55ffffff"
-                                WidthRequest="36" HeightRequest="36"
-                                HorizontalOptions="End" VerticalOptions="Start"
-                                Margin="0,8,8,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#30ffffff" Offset="0" />
-                                    <GradientStop Color="#20ffffff" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.Shadow>
-                                <Shadow Brush="Black" Offset="0,4" Radius="14" Opacity="0.5" />
-                            </Border.Shadow>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnRemoveImageClicked" />
-                            </Border.GestureRecognizers>
-                            <Path Data="M 8,8 L 16,16 M 16,8 L 8,16"
-                                  Stroke="White" StrokeThickness="2.5"
-                                  StrokeLineCap="Round"
-                                  HorizontalOptions="Center" VerticalOptions="Center"
-                                  Aspect="Uniform"
-                                  HeightRequest="14" WidthRequest="14" />
-                        </Border>
-                    </Grid>
+                    <VerticalStackLayout x:Name="AttachedImagesList" Spacing="8" />
+                    <VerticalStackLayout x:Name="LoadingIndicator" IsVisible="False" Spacing="8" HorizontalOptions="Center">
+                        <ActivityIndicator IsRunning="True" Color="{StaticResource AccentLight}" HeightRequest="36" WidthRequest="36" />
+                        <Label x:Name="UploadStatusLabel" Text="Uploading image..." FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <Border Grid.Column="0" StrokeShape="RoundRectangle 22"
                                 StrokeThickness="1" Stroke="#3d2a6b" Padding="0" HeightRequest="60">
