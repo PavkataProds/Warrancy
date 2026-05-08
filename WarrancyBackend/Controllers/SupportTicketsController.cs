@@ -106,9 +106,9 @@ namespace WarrancyBackend.Controllers
                 try
                 {
                     var ext = Path.GetExtension(screenshot.FileName)?.ToLower() ?? ".png";
-                    var blobName = $"support-tickets/{userGuid}/{Guid.NewGuid()}{ext}";
+                    var blobName = $"support-ticket{ext}";
                     using var stream = screenshot.OpenReadStream();
-                    screenshotUrl = await _blobStorageService.UploadImageAsync(blobName, screenshot.ContentType, stream);
+                    screenshotUrl = await _blobStorageService.UploadImageAsync(blobName, screenshot.ContentType, stream, userGuid!.Value);
                     Debug.WriteLine($"[Backend] Screenshot uploaded: {screenshotUrl}");
                 }
                 catch (Exception ex)
