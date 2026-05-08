@@ -7,23 +7,25 @@ namespace WarrancyBackend.Services
     public interface IBlobStorageService
     {
         /// <summary>
-        /// Uploads a file to blob storage
+        /// Uploads a file to blob storage under a user-scoped folder (user_{userId}/)
         /// </summary>
         /// <param name="fileName">The name of the file</param>
         /// <param name="contentType">The MIME type of the file</param>
         /// <param name="fileStream">The file stream to upload</param>
+        /// <param name="userId">The owner's user ID used to scope the blob path</param>
         /// <param name="containerName">Optional container name (defaults to 'warrancy-files')</param>
         /// <returns>The URL of the uploaded blob</returns>
-        Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, string? containerName = null);
+        Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, Guid userId, string? containerName = null);
 
         /// <summary>
-        /// Uploads an image to blob storage in the images container
+        /// Uploads an image to blob storage under a user-scoped folder (user_{userId}/) in the images container
         /// </summary>
         /// <param name="fileName">The name of the image file</param>
         /// <param name="contentType">The MIME type of the image</param>
         /// <param name="fileStream">The image stream to upload</param>
+        /// <param name="userId">The owner's user ID used to scope the blob path</param>
         /// <returns>The URL of the uploaded image</returns>
-        Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream);
+        Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream, Guid userId);
 
         /// <summary>
         /// Deletes a file from blob storage

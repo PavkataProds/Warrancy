@@ -70,21 +70,23 @@ namespace WarrancyBackend.Controllers
 
                 // Check storage quota
                 var user = await GetCurrentUserAsync();
-                if (user != null && !await _storageUsageService.CanUploadAsync(user.Id, file.Length))
+                if (user == null)
+                {
+                    return Unauthorized(new { error = "User not found" });
+                }
+
+                if (!await _storageUsageService.CanUploadAsync(user.Id, file.Length))
                 {
                     return StatusCode(StatusCodes.Status413PayloadTooLarge,
                         new { error = "Storage quota exceeded. Upgrade your plan for more storage." });
                 }
 
-                // Upload to blob storage
+                // Upload to blob storage scoped under user folder
                 using var stream = file.OpenReadStream();
-                var url = await _blobStorageService.UploadImageAsync(file.FileName, file.ContentType, stream);
+                var url = await _blobStorageService.UploadImageAsync(file.FileName, file.ContentType, stream, user.Id);
 
                 // Track storage usage
-                if (user != null)
-                {
-                    await _storageUsageService.AddStorageAsync(user.Id, file.Length);
-                }
+                await _storageUsageService.AddStorageAsync(user.Id, file.Length);
 
                 _logger.LogInformation("Image uploaded successfully: {FileName} -> {Url}", file.FileName, url);
 
@@ -131,21 +133,23 @@ namespace WarrancyBackend.Controllers
 
                 // Check storage quota
                 var user = await GetCurrentUserAsync();
-                if (user != null && !await _storageUsageService.CanUploadAsync(user.Id, file.Length))
+                if (user == null)
+                {
+                    return Unauthorized(new { error = "User not found" });
+                }
+
+                if (!await _storageUsageService.CanUploadAsync(user.Id, file.Length))
                 {
                     return StatusCode(StatusCodes.Status413PayloadTooLarge,
                         new { error = "Storage quota exceeded. Upgrade your plan for more storage." });
                 }
 
-                // Upload to blob storage
+                // Upload to blob storage scoped under user folder
                 using var stream = file.OpenReadStream();
-                var url = await _blobStorageService.UploadFileAsync(file.FileName, file.ContentType, stream);
+                var url = await _blobStorageService.UploadFileAsync(file.FileName, file.ContentType, stream, user.Id);
 
                 // Track storage usage
-                if (user != null)
-                {
-                    await _storageUsageService.AddStorageAsync(user.Id, file.Length);
-                }
+                await _storageUsageService.AddStorageAsync(user.Id, file.Length);
 
                 _logger.LogInformation("Document uploaded successfully: {FileName} -> {Url}", file.FileName, url);
 

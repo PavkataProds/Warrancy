@@ -922,18 +922,21 @@ public partial class DocumentDetailModal : ContentPage, INotifyPropertyChanged
                 value.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
     }
 
-    // Heuristic: blob container "warrancy-images" or common image extensions
+    // Heuristic: blob images container or common image extensions
     private static bool IsImageUrl(string value) =>
-        IsUrl(value) && (value.Contains("/warrancy-images/", StringComparison.OrdinalIgnoreCase) ||
+        IsUrl(value) && (IsBlobStorageUrl(value) && value.Contains("/warrancy-images/", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
                          value.EndsWith(".webp", StringComparison.OrdinalIgnoreCase));
 
-    // Heuristic: blob container "warrancy-files"
+    // Heuristic: blob files container
     private static bool IsFileUrl(string value) =>
-        IsUrl(value) && value.Contains("/warrancy-files/", StringComparison.OrdinalIgnoreCase);
+        IsUrl(value) && IsBlobStorageUrl(value) && value.Contains("/warrancy-files/", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsBlobStorageUrl(string value) =>
+        value.Contains(".blob.core.windows.net", StringComparison.OrdinalIgnoreCase);
 
     private void AddImageSummaryField(StackLayout container, string label, string imageUrl)
     {

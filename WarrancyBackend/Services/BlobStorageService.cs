@@ -29,17 +29,18 @@ namespace WarrancyBackend.Services
                 ?? "warrancy-images";
         }
 
-        public async Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, string? containerName = null)
+        public async Task<string> UploadFileAsync(string fileName, string contentType, Stream fileStream, Guid userId, string? containerName = null)
         {
             var container = containerName ?? _defaultContainerName;
-            
+
             // Ensure container exists (no public access - storage account is private)
             var containerClient = _blobServiceClient.GetBlobContainerClient(container);
             await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
 
-            // Generate unique file name to avoid collisions
-            var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
-            var blobClient = containerClient.GetBlobClient(uniqueFileName);
+            // Scope blob under user folder and generate unique name to avoid collisions
+            var userFolder = $"user_{userId}";
+            var uniqueBlobName = $"{userFolder}/{Guid.NewGuid()}_{fileName}";
+            var blobClient = containerClient.GetBlobClient(uniqueBlobName);
 
             // Upload the file
             var blobHttpHeaders = new BlobHttpHeaders { ContentType = contentType };
@@ -48,19 +49,20 @@ namespace WarrancyBackend.Services
             return blobClient.Uri.ToString();
         }
 
-        public async Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream)
+        public async Task<string> UploadImageAsync(string fileName, string contentType, Stream fileStream, Guid userId)
         {
-            return await UploadFileAsync(fileName, contentType, fileStream, _imagesContainerName);
+            return await UploadFileAsync(fileName, contentType, fileStream, userId, _imagesContainerName);
         }
 
         public async Task<bool> DeleteFileAsync(string blobUrl)
         {
             try
             {
-                var uri = new Uri(blobUrl);
-                
+                // Strip any SAS query parameters — use only the base blob URI for path parsing
+                var uri = new UriBuilder(blobUrl) { Query = string.Empty }.Uri;
+
                 // Extract container name and blob name from URL
-                // URL format: https://accountname.blob.core.windows.net/container-name/blob-name
+                // URL format: https://accountname.blob.core.windows.net/container-name/[user_id/]blob-name
                 var pathSegments = uri.AbsolutePath.TrimStart('/').Split('/', 2);
                 
                 if (pathSegments.Length < 2)
