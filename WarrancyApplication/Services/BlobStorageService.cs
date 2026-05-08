@@ -21,7 +21,7 @@ namespace WarrancyApplication.Services
         /// <summary>
         /// Upload an image to Azure Blob Storage
         /// </summary>
-        public async Task<string> UploadImageAsync(Stream imageStream, string fileName)
+        public async Task<string> UploadImageAsync(Stream imageStream, string? fileName)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace WarrancyApplication.Services
                 {
                     Debug.WriteLine($"[Frontend] ERROR: Upload failed with status {response.StatusCode}");
                     Debug.WriteLine($"[Frontend] Error response: {responseContent}");
-                    throw new Exception($"Upload failed: {response.StatusCode}");
+                    throw new Exception($"Upload failed: {response.StatusCode} - {responseContent}");
                 }
             }
             catch (UnauthorizedAccessException)
@@ -277,8 +277,10 @@ namespace WarrancyApplication.Services
         /// which the backend rejects. MAUI converts the stream to JPEG data on read,
         /// so we rename to .jpg to match the actual content.
         /// </summary>
-        private static string NormalizeImageFileName(string fileName)
+        private static string NormalizeImageFileName(string? fileName)
         {
+            if (string.IsNullOrEmpty(fileName))
+                return $"photo_{DateTime.UtcNow.Ticks}.jpg";
             var ext = Path.GetExtension(fileName).ToLowerInvariant();
             if (ext is ".heic" or ".heif" || string.IsNullOrEmpty(ext))
                 return Path.GetFileNameWithoutExtension(fileName) + ".jpg";

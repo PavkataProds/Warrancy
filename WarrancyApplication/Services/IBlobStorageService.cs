@@ -15,7 +15,7 @@ namespace WarrancyApplication.Services
         /// <param name="imageStream">The image stream</param>
         /// <param name="fileName">The file name</param>
         /// <returns>The URL of the uploaded image in blob storage</returns>
-        Task<string> UploadImageAsync(Stream imageStream, string fileName);
+        Task<string> UploadImageAsync(Stream imageStream, string? fileName);
         
         /// <summary>
         /// Upload a document (PDF, DOC, etc.) to Azure Blob Storage via the backend API
