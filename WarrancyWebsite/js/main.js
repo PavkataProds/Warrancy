@@ -3,6 +3,12 @@
    Navigation, carousel, FAQ, billing toggle
    ============================================ */
 
+// Backend API base URL — update this to match your deployed backend
+const WARRANCY_API = 'https://warrancy-backend.azurewebsites.net';
+
+// Client-side cooldown to mirror the server-side 10-minute limit
+const CONTACT_COOLDOWN_MS = 10 * 60 * 1000;
+
 (function () {
     // --- Navbar Scroll Effect ---
     const navbar = document.getElementById('navbar');
@@ -264,19 +270,99 @@
         });
     }
 
+    const SUBMIT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+    const SENT_ICON   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    // Find or create an error message element below the form
+    function getOrCreateFormError() {
+        let el = document.getElementById('contactFormError');
+        if (!el) {
+            el = document.createElement('p');
+            el.id = 'contactFormError';
+            el.style.cssText = 'color:#f87171;font-size:.875rem;margin-top:.5rem;display:none;';
+            supportForm.appendChild(el);
+        }
+        return el;
+    }
+
+    function showFormError(msg) {
+        const el = getOrCreateFormError();
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function hideFormError() {
+        const el = document.getElementById('contactFormError');
+        if (el) el.style.display = 'none';
+    }
+
     if (supportForm) {
-        supportForm.addEventListener('submit', (e) => {
+        supportForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideFormError();
+
             const btn = supportForm.querySelector('.submit-btn');
-            btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Sent!';
-            btn.style.background = 'linear-gradient(135deg, #059669, #34d399)';
-            setTimeout(() => {
-                btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit Ticket';
-                btn.style.background = '';
-                supportForm.reset();
-                charCount.textContent = '0';
-                preview.style.display = 'none';
-            }, 2500);
+            const name     = document.getElementById('supportName').value.trim();
+            const email    = document.getElementById('supportEmail').value.trim();
+            const category = document.getElementById('supportType').value;
+            const message  = messageInput.value.trim();
+            const screenshot = fileInput ? fileInput.files[0] : null;
+
+            // --- Client-side cooldown check (mirrors server-side 10 min) ---
+            const lastSent = parseInt(localStorage.getItem('warrancyContactLastSent') || '0', 10);
+            const remaining = CONTACT_COOLDOWN_MS - (Date.now() - lastSent);
+            if (remaining > 0) {
+                const mins = Math.ceil(remaining / 60000);
+                showFormError(`Please wait ${mins} more minute${mins !== 1 ? 's' : ''} before sending another message.`);
+                return;
+            }
+
+            // --- Disable button and show loading state ---
+            btn.disabled = true;
+            btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4" stroke-dashoffset="10"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/></circle></svg> Sending…';
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('email', email);
+                formData.append('category', category);
+                formData.append('message', message);
+                if (screenshot) formData.append('screenshot', screenshot);
+
+                const response = await fetch(`${WARRANCY_API}/api/contact`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    localStorage.setItem('warrancyContactLastSent', Date.now().toString());
+                    btn.innerHTML = `${SENT_ICON} Sent!`;
+                    btn.style.background = 'linear-gradient(135deg, #059669, #34d399)';
+                    setTimeout(() => {
+                        btn.innerHTML = `${SUBMIT_ICON} Submit Ticket`;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                        supportForm.reset();
+                        if (charCount) charCount.textContent = '0';
+                        if (preview) preview.style.display = 'none';
+                    }, 2500);
+                } else if (response.status === 429) {
+                    const data = await response.json().catch(() => ({}));
+                    const mins = Math.ceil((data.remainingSeconds || 600) / 60);
+                    showFormError(`Please wait ${mins} more minute${mins !== 1 ? 's' : ''} before sending another message.`);
+                    btn.innerHTML = `${SUBMIT_ICON} Submit Ticket`;
+                    btn.disabled = false;
+                } else {
+                    const text = await response.text().catch(() => '');
+                    showFormError(text || 'Submission failed. Please try again.');
+                    btn.innerHTML = `${SUBMIT_ICON} Submit Ticket`;
+                    btn.disabled = false;
+                }
+            } catch (_err) {
+                showFormError('Could not reach the server. Please check your connection and try again.');
+                btn.innerHTML = `${SUBMIT_ICON} Submit Ticket`;
+                btn.disabled = false;
+            }
         });
     }
 
