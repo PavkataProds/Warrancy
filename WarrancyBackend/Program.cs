@@ -147,8 +147,10 @@ builder.Services.AddCors(options =>
             policy.WithOrigins(
                       "https://www.warrancy.com",
                       "https://warrancy.com",
+                      "https://api.warrancy.com",
                       "http://localhost:8080"   // local preview
                   )
+                  .SetIsOriginAllowedToAllowWildcardSubdomains()
                   .AllowAnyMethod()
                   .AllowAnyHeader();
         }

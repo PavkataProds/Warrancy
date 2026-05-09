@@ -3,8 +3,8 @@
    Navigation, carousel, FAQ, billing toggle
    ============================================ */
 
-// Backend API base URL — update this to match your deployed backend
-const WARRANCY_API = 'https://warrancy-backend.azurewebsites.net';
+// Backend API base URL
+const WARRANCY_API = 'https://api.warrancy.com';
 
 // Client-side cooldown to mirror the server-side 10-minute limit
 const CONTACT_COOLDOWN_MS = 10 * 60 * 1000;
