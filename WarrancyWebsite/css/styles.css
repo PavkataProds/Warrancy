@@ -2495,8 +2495,7 @@ img {
     }
 
     .nav-actions .btn-sm {
-        padding: 8px 14px;
-        font-size: 13px;
+        display: none;
     }
 
     .hero-title {
