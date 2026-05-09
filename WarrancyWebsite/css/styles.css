@@ -2490,6 +2490,15 @@ img {
         display: flex;
     }
 
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .nav-actions .btn-sm {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
     .hero-title {
         font-size: 40px;
     }
@@ -4007,7 +4016,12 @@ img {
 
 @media (max-width: 768px) {
     .lang-toggle {
-        display: none;
+        display: flex;
+    }
+
+    .lang-btn {
+        font-size: 10px;
+        padding: 4px 10px;
     }
 }
 
