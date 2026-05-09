@@ -131,14 +131,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Add authorization
 builder.Services.AddAuthorization();
 
-// Add CORS for development
+// CORS — allow the website in production, everything in development
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        if (builder.Environment.IsDevelopment())
+        {
+            policy.AllowAnyOrigin()
+                  .AllowAnyMethod()
+                  .AllowAnyHeader();
+        }
+        else
+        {
+            policy.WithOrigins(
+                      "https://www.warrancy.com",
+                      "https://warrancy.com",
+                      "http://localhost:8080"   // local preview
+                  )
+                  .AllowAnyMethod()
+                  .AllowAnyHeader();
+        }
     });
 });
 
@@ -188,9 +201,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.UseCors();
 }
 
+app.UseCors(); // Must be before UseAuthentication/UseAuthorization
 app.UseHttpsRedirection();
 app.UseRequestLogging();
 app.UseAuthentication();
