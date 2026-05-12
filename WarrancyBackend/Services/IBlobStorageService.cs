@@ -31,8 +31,8 @@ namespace WarrancyBackend.Services
         /// Deletes a file from blob storage
         /// </summary>
         /// <param name="blobUrl">The full URL of the blob to delete</param>
-        /// <returns>True if deleted successfully, false otherwise</returns>
-        Task<bool> DeleteFileAsync(string blobUrl);
+        /// <returns>The number of bytes freed (0 if blob did not exist or deletion failed)</returns>
+        Task<long> DeleteFileAsync(string blobUrl);
 
         /// <summary>
         /// Gets a temporary SAS URL for a blob (for secure download)

@@ -175,7 +175,7 @@ namespace WarrancyBackend.Controllers
         [HttpDelete("delete")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> DeleteFile([FromQuery] string fileUrl, [FromQuery] long fileSize = 0)
+        public async Task<ActionResult> DeleteFile([FromQuery] string fileUrl)
         {
             try
             {
@@ -184,30 +184,31 @@ namespace WarrancyBackend.Controllers
                     return BadRequest(new { error = "File URL is required" });
                 }
 
-                var deleted = await _blobStorageService.DeleteFileAsync(fileUrl);
+                // Returns bytes freed (0 if blob did not exist)
+                var deletedBytes = await _blobStorageService.DeleteFileAsync(fileUrl);
 
-                // Track storage reduction
-                if (deleted && fileSize > 0)
+                // Always subtract the actual blob size — no client-supplied fileSize needed
+                if (deletedBytes > 0)
                 {
                     var user = await GetCurrentUserAsync();
                     if (user != null)
                     {
-                        await _storageUsageService.SubtractStorageAsync(user.Id, fileSize);
+                        await _storageUsageService.SubtractStorageAsync(user.Id, deletedBytes);
                     }
                 }
 
                 // ? "Not found" means "successfully deleted state" - return 200 OK
                 // We don't care if the blob doesn't exist - that's the desired end state
-                if (!deleted)
+                if (deletedBytes == 0)
                 {
                     _logger.LogInformation("File was already deleted or does not exist: {Url}", fileUrl);
                 }
                 else
                 {
-                    _logger.LogInformation("File deleted successfully: {Url}", fileUrl);
+                    _logger.LogInformation("File deleted successfully ({Bytes} bytes): {Url}", deletedBytes, fileUrl);
                 }
 
-                return Ok(new { message = "File deleted successfully", alreadyDeleted = !deleted });
+                return Ok(new { message = "File deleted successfully", alreadyDeleted = deletedBytes == 0 });
             }
             catch (Exception ex)
             {

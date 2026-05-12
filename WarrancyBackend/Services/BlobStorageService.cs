@@ -54,7 +54,7 @@ namespace WarrancyBackend.Services
             return await UploadFileAsync(fileName, contentType, fileStream, userId, _imagesContainerName);
         }
 
-        public async Task<bool> DeleteFileAsync(string blobUrl)
+        public async Task<long> DeleteFileAsync(string blobUrl)
         {
             try
             {
@@ -68,7 +68,7 @@ namespace WarrancyBackend.Services
                 if (pathSegments.Length < 2)
                 {
                     System.Diagnostics.Debug.WriteLine($"[BlobStorage] Invalid blob URL format: {blobUrl}");
-                    return false;
+                    return 0;
                 }
                 
                 var containerName = pathSegments[0];
@@ -79,27 +79,36 @@ namespace WarrancyBackend.Services
                 // Get container client with authentication
                 var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
                 var blobClient = containerClient.GetBlobClient(blobName);
+
+                // Fetch blob size before deletion so the caller can update storage counters accurately
+                long contentLength = 0;
+                try
+                {
+                    var props = await blobClient.GetPropertiesAsync();
+                    contentLength = props.Value.ContentLength;
+                }
+                catch { /* blob may not exist yet */ }
                 
                 // Delete the blob
                 var response = await blobClient.DeleteIfExistsAsync();
                 
                 if (response.Value)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[BlobStorage] ? Blob deleted successfully: {blobName}");
+                    System.Diagnostics.Debug.WriteLine($"[BlobStorage] ? Blob deleted successfully: {blobName} ({contentLength} bytes)");
                 }
                 else
                 {
                     System.Diagnostics.Debug.WriteLine($"[BlobStorage] ?? Blob not found (may already be deleted): {blobName}");
                 }
                 
-                return response.Value;
+                return response.Value ? contentLength : 0;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"[BlobStorage] ? Error deleting blob: {ex.Message}");
                 System.Diagnostics.Debug.WriteLine($"[BlobStorage] Exception type: {ex.GetType().Name}");
                 System.Diagnostics.Debug.WriteLine($"[BlobStorage] Stack trace: {ex.StackTrace}");
-                return false;
+                return 0;
             }
         }
 

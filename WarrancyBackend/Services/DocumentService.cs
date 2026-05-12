@@ -74,7 +74,7 @@ namespace WarrancyBackend.Services
                     try
                     {
                         Debug.WriteLine($"[Backend] Deleting image blob: {imageElement.ImageUrl}");
-                        var deleted = await _blobStorageService.DeleteFileAsync(imageElement.ImageUrl);
+                        var deleted = await _blobStorageService.DeleteFileAsync(imageElement.ImageUrl) > 0;
 
                         if (deleted)
                         {
@@ -98,7 +98,7 @@ namespace WarrancyBackend.Services
                     try
                     {
                         Debug.WriteLine($"[Backend] Deleting file blob: {fileElement.FileUrl}");
-                        var deleted = await _blobStorageService.DeleteFileAsync(fileElement.FileUrl);
+                        var deleted = await _blobStorageService.DeleteFileAsync(fileElement.FileUrl) > 0;
 
                         if (deleted)
                         {
