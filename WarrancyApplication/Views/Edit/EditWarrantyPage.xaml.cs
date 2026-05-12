@@ -16,6 +16,7 @@ public partial class EditWarrantyPage : ContentPage
     private readonly LocalizationService _loc = LocalizationService.Instance;
     private readonly Warranty _existingWarranty;
     private bool _isSaving = false;
+    private bool _isPickingMedia = false; // Prevents OnDisappearing cleanup when camera/gallery is active
     private bool _hasUnsavedChanges = false;
     private string _currentAttachmentCategory = "product";
     private readonly List<(string localPath, string blobUrl)> _productImages = new();
@@ -175,6 +176,7 @@ public partial class EditWarrantyPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        if (_isPickingMedia) return; // Camera/gallery is active — not a real navigation away
         
         // Cleanup orphaned images (newly uploaded, not saved)
         if (!_isSaving)
@@ -260,6 +262,7 @@ public partial class EditWarrantyPage : ContentPage
     {
         if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
         _currentAttachmentCategory = "product";
+        _isPickingMedia = true;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -278,12 +281,17 @@ public partial class EditWarrantyPage : ContentPage
         {
             await ToastService.ShowErrorAsync($"Unable to take photo: {ex.Message}");
         }
+        finally
+        {
+            _isPickingMedia = false;
+        }
     }
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
         _currentAttachmentCategory = "product";
+        _isPickingMedia = true;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -295,6 +303,10 @@ public partial class EditWarrantyPage : ContentPage
         catch (Exception ex)
         {
             await ToastService.ShowErrorAsync($"Unable to pick photo: {ex.Message}");
+        }
+        finally
+        {
+            _isPickingMedia = false;
         }
     }
 

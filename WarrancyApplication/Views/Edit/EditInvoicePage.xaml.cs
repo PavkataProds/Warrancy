@@ -16,9 +16,8 @@ public partial class EditInvoicePage : ContentPage
     private readonly LocalizationService _loc = LocalizationService.Instance;
     private readonly Invoice _existingInvoice;
     private bool _isSaving = false;
+    private bool _isPickingMedia = false; // Prevents OnDisappearing cleanup when camera/gallery is active
     private bool _hasUnsavedChanges = false;
-    
-    // Image attachments (multiple images supported)
     private readonly List<(string localPath, string blobUrl)> _uploadedImages = new();
     private readonly List<string> _originalImageUrls = new();
     private readonly List<string> _imagesToDelete = new();
@@ -171,6 +170,7 @@ public partial class EditInvoicePage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        if (_isPickingMedia) return; // Camera/gallery is active — not a real navigation away
         
         if (!_isSaving)
         {
@@ -311,6 +311,7 @@ public partial class EditInvoicePage : ContentPage
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -329,11 +330,16 @@ public partial class EditInvoicePage : ContentPage
         {
             await ToastService.ShowErrorAsync($"Unable to take photo: {ex.Message}");
         }
+        finally
+        {
+            _isPickingMedia = false;
+        }
     }
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -345,6 +351,10 @@ public partial class EditInvoicePage : ContentPage
         catch (Exception ex)
         {
             await ToastService.ShowErrorAsync($"Unable to pick photo: {ex.Message}");
+        }
+        finally
+        {
+            _isPickingMedia = false;
         }
     }
 

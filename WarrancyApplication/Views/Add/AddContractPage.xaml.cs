@@ -14,9 +14,8 @@ public partial class AddContractPage : ContentPage
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
     private bool _isSaving = false; // Track if we're in the save process
+    private bool _isPickingMedia = false; // Prevents OnDisappearing cleanup when camera/gallery is active
     private bool _hasUnsavedChanges = false;
-    
-    // Image attachments (multiple images supported)
     private readonly List<(string localPath, string blobUrl)> _uploadedImages = new();
     
     // Document attachments tracking
@@ -172,6 +171,7 @@ public partial class AddContractPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        if (_isPickingMedia) return; // Camera/gallery is active — not a real navigation away
         
         if (!_isSaving && _uploadedImages.Any())
         {
@@ -257,6 +257,7 @@ public partial class AddContractPage : ContentPage
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -275,11 +276,16 @@ public partial class AddContractPage : ContentPage
         {
             await DisplayAlert("Error", $"Unable to take photo: {ex.Message}", "OK");
         }
+        finally
+        {
+            _isPickingMedia = false;
+        }
     }
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -291,6 +297,10 @@ public partial class AddContractPage : ContentPage
         catch (Exception ex)
         {
             await DisplayAlert("Error", $"Unable to pick photo: {ex.Message}", "OK");
+        }
+        finally
+        {
+            _isPickingMedia = false;
         }
     }
 

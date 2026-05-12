@@ -14,6 +14,7 @@ public partial class AddSimpleFilePage : ContentPage
     private readonly AuthenticationService _authService;
     private readonly BlobStorageService _blobStorageService;
     private bool _isSaving = false;
+    private bool _isPickingMedia = false; // Prevents OnDisappearing cleanup when camera/gallery is active
     private bool _hasUnsavedChanges = false;
     
     // Image attachments (multiple images supported)
@@ -170,6 +171,7 @@ public partial class AddSimpleFilePage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        if (_isPickingMedia) return; // Camera/gallery is active — not a real navigation away
         
         if (!_isSaving && _uploadedImages.Any())
         {
@@ -254,6 +256,7 @@ public partial class AddSimpleFilePage : ContentPage
     private async void OnTakePhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckCameraPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
@@ -272,11 +275,16 @@ public partial class AddSimpleFilePage : ContentPage
         {
             await this.ShowStyledAlertAsync("Error", $"Unable to take photo: {ex.Message}", "OK");
         }
+        finally
+        {
+            _isPickingMedia = false;
+        }
     }
 
     private async void OnPickPhotoClicked(object sender, EventArgs e)
     {
         if (!await PhotoPermissionHelper.CheckPhotoPermissionAsync(this)) return;
+        _isPickingMedia = true;
         try
         {
             var result = await MediaPicker.Default.PickPhotoAsync();
@@ -288,6 +296,10 @@ public partial class AddSimpleFilePage : ContentPage
         catch (Exception ex)
         {
             await this.ShowStyledAlertAsync("Error", $"Unable to pick photo: {ex.Message}", "OK");
+        }
+        finally
+        {
+            _isPickingMedia = false;
         }
     }
 
