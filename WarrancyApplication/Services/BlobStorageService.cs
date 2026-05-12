@@ -5,6 +5,10 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+#if IOS
+using Foundation;
+using UIKit;
+#endif
 
 namespace WarrancyApplication.Services
 {
@@ -26,11 +30,17 @@ namespace WarrancyApplication.Services
             try
             {
                 // Normalize filename - iOS camera may return filenames without extension or with .heic
-                // MAUI converts the stream to JPEG data, so we must use a .jpg filename so the
-                // backend accepts it (it validates content-type which is derived from extension).
                 fileName = NormalizeImageFileName(fileName);
                 Debug.WriteLine($"[Frontend] Uploading image: {fileName}");
-                
+
+                // On iOS, camera captures may arrive as HEIC/HEIF data regardless of the file
+                // extension because MAUI 9 does not always transcode them.  Also, iOS's
+                // NSUrlSessionHandler requires a stream with a known Content-Length; a temp-file
+                // stream from CapturePhotoAsync may not expose one, which corrupts the multipart
+                // body.  Decode + re-encode as JPEG here so we always send a well-known format
+                // with a precise length.
+                (imageStream, fileName) = await PrepareImageForUploadAsync(imageStream, fileName);
+
                 // Check if user is authenticated first
                 var token = await _authService.GetAuthTokenAsync();
                 if (string.IsNullOrEmpty(token))
@@ -272,10 +282,60 @@ namespace WarrancyApplication.Services
         }
 
         /// <summary>
+        /// Ensures the image stream contains JPEG data and the filename reflects that.
+        /// On iOS, camera captures can be HEIC/HEIF even when MAUI reports them as JPEG.
+        /// We decode with UIImage and re-encode at 85% quality so the backend always
+        /// receives a proper JPEG with a known Content-Length.
+        /// On other platforms, the stream is copied into a MemoryStream so the handler
+        /// always has a seekable, length-aware stream.
+        /// </summary>
+        private static async Task<(Stream Stream, string FileName)> PrepareImageForUploadAsync(
+            Stream imageStream, string fileName)
+        {
+#if IOS
+            try
+            {
+                using var ms = new MemoryStream();
+                await imageStream.CopyToAsync(ms);
+                var bytes = ms.ToArray();
+
+                var nsData = NSData.FromArray(bytes);
+                var uiImage = UIImage.LoadFromData(nsData);
+                if (uiImage != null)
+                {
+                    var jpegData = uiImage.AsJPEG(0.85f);
+                    if (jpegData != null)
+                    {
+                        var jpegBytes = jpegData.ToArray();
+                        var jpegName = Path.GetFileNameWithoutExtension(fileName) + ".jpg";
+                        Debug.WriteLine($"[Frontend] iOS: re-encoded image to JPEG ({jpegBytes.Length} bytes) as {jpegName}");
+                        return (new MemoryStream(jpegBytes), jpegName);
+                    }
+                }
+
+                // UIImage conversion failed; fall back to the raw bytes in a MemoryStream
+                Debug.WriteLine("[Frontend] iOS: UIImage conversion returned null, using raw bytes");
+                return (new MemoryStream(bytes), fileName);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[Frontend] iOS JPEG conversion failed: {ex.Message} - uploading original");
+                if (imageStream.CanSeek) imageStream.Seek(0, SeekOrigin.Begin);
+                return (imageStream, fileName);
+            }
+#else
+            // Non-iOS: buffer into MemoryStream so the handler always has a known Content-Length
+            var buffer = new MemoryStream();
+            await imageStream.CopyToAsync(buffer);
+            buffer.Position = 0;
+            return (buffer, fileName);
+#endif
+        }
+
+        /// <summary>
         /// Normalizes an image filename to ensure it has a proper extension.
         /// iOS camera can return filenames without an extension or with .heic/.heif
-        /// which the backend rejects. MAUI converts the stream to JPEG data on read,
-        /// so we rename to .jpg to match the actual content.
+        /// which the backend rejects.
         /// </summary>
         private static string NormalizeImageFileName(string? fileName)
         {
