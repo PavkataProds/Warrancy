@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Linq;
 using WarrancyApplication.Models;
 using WarrancyApplication.Models.Types;
 using WarrancyApplication.Services;
@@ -59,15 +60,35 @@ public partial class ScanResultPage : ContentPage
 
             Debug.WriteLine($"[ScanResultPage] Classified as {_scanResult.DocumentType} (confidence: {_scanResult.ClassificationConfidence:P0})");
 
-            // If the AI recognized a document type, auto-navigate to the appropriate Add page
-            if (_scanResult.DocumentType != "Unknown" && _scanResult.ClassificationConfidence >= 0.5)
+            const double autoAcceptThreshold = 0.85;
+            const double suggestThreshold = 0.45;
+
+            // High confidence — auto-proceed without asking
+            if (_scanResult.DocumentType != "Unknown" && _scanResult.ClassificationConfidence >= autoAcceptThreshold)
             {
                 LoadingLabel.Text = $"Detected {_scanResult.DocumentType} — opening form...";
                 await NavigateToAddPage(_scanResult.DocumentType, _scanResult.Fields);
                 return;
             }
 
-            // Otherwise show the fallback review UI
+            // Medium confidence or a low-confidence guess — ask the user to confirm the type
+            if (_scanResult.ClassificationConfidence >= suggestThreshold || _scanResult.DocumentType != "Unknown")
+            {
+                LoadingSection.IsVisible = false;
+                var confirmedType = await PromptUserForDocumentTypeAsync(_scanResult.DocumentType, _scanResult.ClassificationConfidence);
+                if (confirmedType == null)
+                {
+                    // User dismissed — drop back to the scan result fallback UI
+                }
+                else if (confirmedType != "file")
+                {
+                    await NavigateToAddPage(confirmedType, _scanResult.Fields);
+                    return;
+                }
+                // "file" falls through to the raw-text fallback UI below
+            }
+
+            // Fallback review UI (very low confidence / Unknown, or user chose "Save as File")
             HeaderTitle.Text = "Scanned Text";
             HeaderSubtitle.Text = "We couldn't determine the document type. You can save it as a file.";
 
@@ -95,6 +116,42 @@ public partial class ScanResultPage : ContentPage
 
             ErrorLabel.Text = message;
         }
+    }
+
+    /// <summary>
+    /// Shows an action sheet asking the user to confirm or override the AI's document-type suggestion.
+    /// Returns the chosen type string ("Warranty", "Certificate", "Contract", "Invoice"),
+    /// "file" when the user wants to save as a raw file, or null when cancelled.
+    /// </summary>
+    private async Task<string?> PromptUserForDocumentTypeAsync(string aiSuggestedType, double confidence)
+    {
+        var confidenceText = aiSuggestedType == "Unknown"
+            ? "The AI couldn't determine the document type."
+            : $"AI detected: {aiSuggestedType} ({confidence:P0} confident)";
+
+        var message = $"{confidenceText}\n\nWhat type of document did you scan?";
+
+        // List all types; put the AI suggestion first for convenience
+        var allTypes = new[] { "Warranty", "Certificate", "Contract", "Invoice" };
+        var orderedTypes = aiSuggestedType != "Unknown"
+            ? allTypes.OrderBy(t => t == aiSuggestedType ? 0 : 1).ToArray()
+            : allTypes;
+
+        var buttons = orderedTypes
+            .Select(t => t == aiSuggestedType && aiSuggestedType != "Unknown" ? $"{t} (AI suggestion)" : t)
+            .Append("Save as File")
+            .ToArray();
+
+        var result = await DisplayActionSheet(message, "Cancel", null, buttons);
+
+        if (result == null || result == "Cancel")
+            return null;
+
+        if (result == "Save as File")
+            return "file";
+
+        // Strip the "(AI suggestion)" suffix if present
+        return result.Replace(" (AI suggestion)", string.Empty);
     }
 
     private async Task NavigateToAddPage(string documentType, Dictionary<string, string> fields)

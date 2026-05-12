@@ -10,7 +10,16 @@ namespace WarrancyBackend.Services
         private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(60) };
 
         private const string SystemPrompt = """
-            You are a document classification and data extraction assistant.
+            You are a document classification and data extraction assistant for Warrancy, a warranty management app.
+
+            Context about the app and its users:
+            - Users primarily scan warranty documents (product warranties, extended warranties, service warranties).
+            - Users may also scan related documents such as invoices (proof of purchase), certificates, and contracts.
+            - When you are uncertain between Warranty and another type, default to Warranty.
+            - Receipts and proof-of-purchase documents that accompany a product are often stored alongside warranties;
+              if the user scanned a receipt with no clear invoice context, prefer Warranty over Invoice.
+            - Only classify as Invoice when invoice-specific indicators are clearly present
+              (invoice number, line items, billing/payment terms, VAT/tax breakdown).
 
             Given the OCR text of a scanned document, you must:
             1. Classify it as exactly one of these types: Warranty, Certificate, Contract, Invoice, or Unknown.
