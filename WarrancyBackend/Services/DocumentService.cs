@@ -14,13 +14,16 @@ namespace WarrancyBackend.Services
     {
         private readonly IDocumentRepository _documentRepository;
         private readonly IBlobStorageService _blobStorageService;
+        private readonly IStorageUsageService _storageUsageService;
 
         public DocumentService(
             IDocumentRepository documentRepository,
-            IBlobStorageService blobStorageService)
+            IBlobStorageService blobStorageService,
+            IStorageUsageService storageUsageService)
         {
             _documentRepository = documentRepository;
             _blobStorageService = blobStorageService;
+            _storageUsageService = storageUsageService;
         }
 
         // Existing methods
@@ -69,14 +72,17 @@ namespace WarrancyBackend.Services
                 Debug.WriteLine($"[Backend] Found {imageElements.Count} image(s) and {fileElements.Count} file(s) to delete");
 
                 // Delete each image blob
+                long totalBytesFreed = 0;
+
                 foreach (var imageElement in imageElements)
                 {
                     try
                     {
                         Debug.WriteLine($"[Backend] Deleting image blob: {imageElement.ImageUrl}");
-                        var deleted = await _blobStorageService.DeleteFileAsync(imageElement.ImageUrl) > 0;
+                        var bytes = await _blobStorageService.DeleteFileAsync(imageElement.ImageUrl);
+                        totalBytesFreed += bytes;
 
-                        if (deleted)
+                        if (bytes > 0)
                         {
                             Debug.WriteLine($"[Backend] ? Image blob deleted successfully");
                         }
@@ -98,9 +104,10 @@ namespace WarrancyBackend.Services
                     try
                     {
                         Debug.WriteLine($"[Backend] Deleting file blob: {fileElement.FileUrl}");
-                        var deleted = await _blobStorageService.DeleteFileAsync(fileElement.FileUrl) > 0;
+                        var bytes = await _blobStorageService.DeleteFileAsync(fileElement.FileUrl);
+                        totalBytesFreed += bytes;
 
-                        if (deleted)
+                        if (bytes > 0)
                         {
                             Debug.WriteLine($"[Backend] ? File blob deleted successfully");
                         }
@@ -114,6 +121,13 @@ namespace WarrancyBackend.Services
                         Debug.WriteLine($"[Backend] ?? Failed to delete file blob: {ex.Message}");
                         // Continue with other files even if one fails
                     }
+                }
+
+                // Update the owner's storage counter
+                if (totalBytesFreed > 0)
+                {
+                    await _storageUsageService.SubtractStorageAsync(document.OwnerId, totalBytesFreed);
+                    Debug.WriteLine($"[Backend] ? Subtracted {totalBytesFreed} bytes from user {document.OwnerId} storage");
                 }
 
                 Debug.WriteLine($"[Backend] ? Blob cleanup completed for document: {documentId}");
