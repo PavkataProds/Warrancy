@@ -32,6 +32,11 @@ namespace WarrancyBackend.Services
         /// Returns true if allowed, false if it would exceed the quota.
         /// </summary>
         Task<bool> CanUploadAsync(Guid userId, long fileSizeBytes);
+
+        /// <summary>
+        /// Unconditionally set a user's storage counter to zero.
+        /// </summary>
+        Task ZeroStorageAsync(Guid userId);
     }
 
     public class StorageUsageService : IStorageUsageService
@@ -120,6 +125,13 @@ namespace WarrancyBackend.Services
 
             long limitBytes = (long)limitMB * 1024 * 1024;
             return (user.StorageUsedBytes + fileSizeBytes) <= limitBytes;
+        }
+
+        public async Task ZeroStorageAsync(Guid userId)
+        {
+            await _db.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(u => u.SetProperty(p => p.StorageUsedBytes, 0L));
         }
     }
 }

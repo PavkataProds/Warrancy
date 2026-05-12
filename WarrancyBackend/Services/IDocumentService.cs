@@ -14,7 +14,14 @@ namespace WarrancyBackend.Services
         Task AddDocumentAsync(DocumentModel document);
         Task UpdateDocumentAsync(DocumentModel document);
         Task DeleteDocumentAsync(Guid id);
-        
+
+        /// <summary>
+        /// Delete blobs, remove the database record, and zero the owner's storage counter
+        /// if they have no remaining documents. Use this instead of calling
+        /// DeleteDocumentBlobsAsync + DeleteDocumentAsync separately.
+        /// </summary>
+        Task DeleteDocumentFullAsync(Guid documentId);
+
         /// <summary>
         /// Delete all blob storage files associated with a document
         /// </summary>

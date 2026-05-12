@@ -219,14 +219,9 @@ namespace WarrancyBackend.Controllers
                     return NotFound();
                 }
 
-                // Delete blob storage files FIRST (before database record)
-                Debug.WriteLine($"[Backend] Step 1: Cleaning up blob storage files...");
-                await _documentService.DeleteDocumentBlobsAsync(id);
-                
-                // Then delete database record
-                Debug.WriteLine($"[Backend] Step 2: Deleting database record...");
-                await _documentService.DeleteDocumentAsync(id);
-                
+                // Delete blobs, database record, and reconcile storage counter
+                await _documentService.DeleteDocumentFullAsync(id);
+
                 Debug.WriteLine($"[Backend] ? Invoice deleted successfully (including blobs): {id}");
                 return NoContent();
             }

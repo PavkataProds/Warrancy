@@ -35,6 +35,30 @@ namespace WarrancyBackend.Services
         public Task UpdateDocumentAsync(DocumentModel document) => _documentRepository.UpdateAsync(document);
         public Task DeleteDocumentAsync(Guid id) => _documentRepository.DeleteAsync(id);
 
+        public async Task DeleteDocumentFullAsync(Guid documentId)
+        {
+            // Fetch owner before deletion so we can reconcile storage afterwards
+            var document = await _documentRepository.GetByIdAsync(documentId);
+            if (document == null) return;
+
+            var ownerId = document.OwnerId;
+
+            // 1. Delete blobs and subtract their sizes from the storage counter
+            await DeleteDocumentBlobsAsync(documentId);
+
+            // 2. Remove the database record
+            await _documentRepository.DeleteAsync(documentId);
+
+            // 3. If the owner now has zero documents, zero out their storage counter
+            //    to eliminate any accumulated rounding drift
+            var remaining = await _documentRepository.GetByOwnerIdAsync(ownerId);
+            if (!remaining.Any())
+            {
+                await _storageUsageService.ZeroStorageAsync(ownerId);
+                Debug.WriteLine($"[Backend] ? Owner {ownerId} has no remaining documents — storage counter reset to 0");
+            }
+        }
+
         // Blob cleanup methods
         public async Task DeleteDocumentBlobsAsync(Guid documentId)
         {
