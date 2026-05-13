@@ -289,7 +289,7 @@ namespace WarrancyApplication.Services
         /// On other platforms, the stream is copied into a MemoryStream so the handler
         /// always has a seekable, length-aware stream.
         /// </summary>
-        private static async Task<(Stream Stream, string FileName)> PrepareImageForUploadAsync(
+        internal static async Task<(Stream Stream, string FileName)> PrepareImageForUploadAsync(
             Stream imageStream, string fileName)
         {
 #if IOS

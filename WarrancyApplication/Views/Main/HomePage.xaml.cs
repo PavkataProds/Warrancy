@@ -1635,6 +1635,27 @@ public partial class HomePage : ContentPage, INotifyPropertyChanged
         }
         var filePath = localPath;
 
+        // On iOS the camera returns HEIC bytes. Re-encode to JPEG so Document AI
+        // accepts the file — same fix applied to blob uploads.
+        string fileName = photo.FileName;
+        using (var rawStream = File.OpenRead(filePath))
+        {
+            var (preparedStream, preparedName) = await Services.BlobStorageService.PrepareImageForUploadAsync(rawStream, fileName);
+            using (preparedStream)
+            {
+                if (preparedName != fileName)
+                {
+                    // Overwrite the cached file with the re-encoded JPEG bytes
+                    preparedStream.Position = 0;
+                    var newPath = Path.Combine(FileSystem.CacheDirectory, preparedName);
+                    using var outStream = File.OpenWrite(newPath);
+                    await preparedStream.CopyToAsync(outStream);
+                    filePath = newPath;
+                    fileName = preparedName;
+                }
+            }
+        }
+
         var ext = Path.GetExtension(filePath).ToLowerInvariant();
         var rawType = photo.ContentType ?? string.Empty;
         var mimeType = rawType switch

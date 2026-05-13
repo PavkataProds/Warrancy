@@ -129,6 +129,26 @@ namespace WarrancyBackend.Repositories
             return Task.CompletedTask;
         }
 
+        public async Task UpdateDocumentNameInNotificationsAsync(Guid documentId, string oldName, string newName)
+        {
+            if (string.IsNullOrEmpty(oldName) || oldName == newName) return;
+
+            var notifications = await _context.Notifications
+                .Where(n => n.RelatedDocumentId == documentId)
+                .ToListAsync();
+
+            var oldQuoted = $"\"{oldName}\"";
+            var newQuoted = $"\"{newName}\"";
+
+            foreach (var n in notifications)
+            {
+                if (n.Message.Contains(oldQuoted))
+                    n.Message = n.Message.Replace(oldQuoted, newQuoted);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<NotificationPreference>> GetPreferencesAsync(Guid userId)
         {
             return await _context.NotificationPreferences

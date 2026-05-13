@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using WarrancyBackend.Document;
 using WarrancyBackend.Document.Type;
 using WarrancyBackend.Services;
+using WarrancyBackend.Repositories;
 using System;
 using System.Threading.Tasks;
 using System.Diagnostics;
@@ -16,10 +17,12 @@ namespace WarrancyBackend.Controllers
     public class DocumentsController : ControllerBase
     {
         private readonly IDocumentService _documentService;
+        private readonly INotificationRepository _notificationRepository;
 
-        public DocumentsController(IDocumentService documentService)
+        public DocumentsController(IDocumentService documentService, INotificationRepository notificationRepository)
         {
             _documentService = documentService;
+            _notificationRepository = notificationRepository;
         }
 
         [HttpGet("{id}")]
@@ -267,9 +270,17 @@ namespace WarrancyBackend.Controllers
                 // Preserve original timestamps
                 document.CreatedAt = existingDocument.CreatedAt;
                 document.UpdatedAt = DateTime.UtcNow;
-                
+
+                // Capture old/new display names before saving
+                var oldName = existingDocument is Warranty ew ? ew.ProductName : existingDocument.Title;
+                var newName = document is Warranty nw ? nw.ProductName : document.Title;
+
                 await _documentService.UpdateDocumentAsync(document);
-                
+
+                // Update notification messages if the document name changed
+                if (!string.IsNullOrEmpty(oldName) && oldName != newName)
+                    await _notificationRepository.UpdateDocumentNameInNotificationsAsync(id, oldName, newName);
+
                 Debug.WriteLine($"[Backend] Document updated successfully: {id}");
                 return NoContent();
             }

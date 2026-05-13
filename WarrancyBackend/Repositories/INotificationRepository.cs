@@ -18,6 +18,7 @@ namespace WarrancyBackend.Repositories
         Task DeleteAllByUserAsync(Guid userId);
         Task<bool> ExistsAsync(Guid userId, Guid? relatedDocumentId, NotificationType type, int reminderDays);
         Task BackfillDocumentImageUrlAsync(Guid relatedDocumentId, string? imageUrl);
+        Task UpdateDocumentNameInNotificationsAsync(Guid documentId, string oldName, string newName);
 
         Task<IEnumerable<NotificationPreference>> GetPreferencesAsync(Guid userId);
         Task SavePreferencesAsync(Guid userId, IEnumerable<NotificationPreference> preferences);

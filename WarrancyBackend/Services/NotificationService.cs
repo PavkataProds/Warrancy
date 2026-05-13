@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using WarrancyBackend.Document.Element;
+using WarrancyBackend.Document.Type;
 using WarrancyBackend.Notification;
 using WarrancyBackend.Repositories;
 using NotificationModel = WarrancyBackend.Notification.Notification;
@@ -55,11 +57,30 @@ namespace WarrancyBackend.Services
                     try
                     {
                         var doc = await _documentRepository.GetByIdAsync(docId);
-                        var imageUrl = doc?.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
+                        if (doc == null) continue;
+
+                        var imageUrl = doc.Elements.OfType<ImageElement>().FirstOrDefault()?.ImageUrl;
                         if (imageUrl != null)
                         {
                             foreach (var n in notifications.Where(n => n.RelatedDocumentId == docId))
                                 n.DocumentImageUrl = imageUrl;
+                        }
+
+                        // Live-patch the document name in stored message text so renames
+                        // are reflected immediately without requiring a DB migration.
+                        var currentName = doc is Warranty w ? w.ProductName : doc.Title;
+                        if (!string.IsNullOrEmpty(currentName))
+                        {
+                            foreach (var n in notifications.Where(n => n.RelatedDocumentId == docId))
+                            {
+                                var storedNameMatch = Regex.Match(n.Message ?? "", "\"([^\"]+)\"");
+                                if (storedNameMatch.Success)
+                                {
+                                    var storedName = storedNameMatch.Groups[1].Value;
+                                    if (storedName != currentName)
+                                        n.Message = n.Message.Replace($"\"{storedName}\"", $"\"{currentName}\"");
+                                }
+                            }
                         }
                     }
                     catch (Exception ex)
