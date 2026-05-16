@@ -11,6 +11,6 @@
     ],
     "navigationFallback": {
         "rewrite": "/index.html",
-        "exclude": ["*.html", "/css/*", "/js/*", "/assets/*", "/Images/*"]
+        "exclude": ["*.html", "/css/*", "/js/*", "/assets/*", "/Images/*", "/favicon.png", "/favicon.ico"]
     }
 }
